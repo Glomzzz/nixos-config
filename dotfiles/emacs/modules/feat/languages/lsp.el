@@ -195,6 +195,12 @@ advertise whole-buffer formatting."
   ;; Code actions are not documentation; keep their visual indicators without
   ;; filling Eldoc popups with action suggestions on undocumented/empty text.
   (eglot-code-action-indications '(left-fringe margin))
+  ;; Connect in the background.  A slow server start must not hold the main
+  ;; thread while its initialize reply is pending; haskell.el still overrides this.
+  (eglot-sync-connect 0)
+  ;; The events buffer pretty-prints every JSON-RPC message in full.  Keep it
+  ;; off; set :size back to 2000000 while debugging a server.
+  (eglot-events-buffer-config '(:size 0 :format full))
   :bind (:map eglot-mode-map
               ("C-c a" . eglot-code-actions))
   :hook (eglot-managed-mode . lsp/format-on-save)
