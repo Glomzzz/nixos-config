@@ -10,3 +10,4 @@ __pycache__/
 .sops.yaml
 .env
 .pi/fabric/
+plans/
