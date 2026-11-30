@@ -33,9 +33,9 @@
   :config
   (evil-mode 1)
 
-  ;; Line cursor in the Vim states (Normal, Visual, Motion), matching Insert's
-  ;; bar.  Emacs state keeps the cursor from appearance.el.
-  (setq evil-normal-state-cursor '(bar . 2)
+  ;; Normal state shows a block (Q1, evil-keys).  Visual and Motion show a line,
+  ;; matching Insert's bar.  Emacs state keeps the cursor from appearance.el.
+  (setq evil-normal-state-cursor 'box
         evil-visual-state-cursor '(bar . 2)
         evil-motion-state-cursor '(bar . 2))
 
