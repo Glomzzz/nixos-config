@@ -130,5 +130,52 @@ started, so no language server is needed."
   (let ((esc (lookup-key input-decode-map [?\e])))
     (should-not (and (consp esc) (eq (car esc) 'menu-item)))))
 
+(defconst config-test/vim-states '(normal visual motion insert)
+  "Evil states whose keys follow the Vim layout.")
+
+(defconst config-test/audited-keys
+  (append
+   (mapcar (lambda (c) (format "M-%c" c)) (number-sequence ?a ?z))
+   '("M-<" "M->" "M-." "M-," "M-;" "M-/" "M-SPC" "M-'" "M-#")
+   '("C-a" "C-b" "C-d" "C-e" "C-f" "C-g" "C-h" "C-j" "C-k" "C-l" "C-n"
+     "C-o" "C-p" "C-r" "C-s" "C-t" "C-u" "C-w" "C-y" "C-c" "C-x" "C-v"
+     "C-z" "C-S-z"))
+  "Keys the Vim states must not leave bound to Emacs commands.")
+
+(defconst config-test/approved-emacs-keys
+  '(("C-c" . kill-ring-save) ("C-x" . kill-region) ("C-v" . yank)
+    ("C-z" . undo-tree-undo) ("C-S-z" . undo-tree-redo)
+    ("C-g" . keyboard-quit) ("M-x" . execute-extended-command))
+  "Emacs commands the Vim states keep, by key.")
+
+(defun config-test/vim-state-key (state keys)
+  "Return the command KEYS runs in a buffer in Evil STATE."
+  (with-temp-buffer
+    (text-mode)
+    (evil-local-mode 1)
+    (funcall (intern (format "evil-%s-state" state)))
+    (key-binding (kbd keys))))
+
+(defun config-test/vim-state-leaks ()
+  "Return (STATE KEYS COMMAND) for each Emacs binding a Vim state reaches."
+  (let (leaks)
+    (dolist (state config-test/vim-states)
+      (dolist (keys config-test/audited-keys)
+        (let ((binding (config-test/vim-state-key state keys)))
+          (unless (or (null binding)
+                      (eq binding 'undefined)
+                      (and (symbolp binding)
+                           (string-prefix-p "evil" (symbol-name binding)))
+                      (eq binding
+                          (cdr (assoc keys config-test/approved-emacs-keys)))
+                      (and (equal keys "C-w") (keymapp binding)))
+            (push (list state keys binding) leaks)))))
+    (nreverse leaks)))
+
+(ert-deftest config-test/vim-states-keep-no-emacs-keys ()
+  "Vim states bind no audited key to an Emacs command."
+  :expected-result :failed
+  (should (null (config-test/vim-state-leaks))))
+
 (provide 'evil-tests)
 ;;; evil-tests.el ends here
