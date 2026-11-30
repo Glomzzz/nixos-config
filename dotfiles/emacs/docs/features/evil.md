@@ -4,6 +4,8 @@ Evil gives the Emacs config Vim-style modal editing. Text starts in Normal state
 terminal buffers (`vterm`) start in Emacs state so their own keys work. The
 minibuffer keeps Emacs keys (Vertico, Consult, `C-r` history).
 
+Which keys move the cursor in each state: [Motion rules](motion.md).
+
 Files: `modules/feat/editing/evil.el` (packages, options, global keys),
 `leader.el` (the `SPC` groups), `multi-cursor.el` (evil-mc), and the mode-local
 keys in each feature file.
@@ -22,7 +24,7 @@ keys in each feature file.
 their own `C-c` prefix have it moved under `SPC ,` (see below). Normal-state `u`
 and `C-r` no longer undo; use `C-z` and `C-S-z`. Vim's visual block is `C-q`.
 
-## Scrolling (Normal and Visual)
+## Scrolling (Normal, Visual, and Motion)
 
 | Key | Action |
 | --- | --- |

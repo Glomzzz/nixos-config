@@ -247,6 +247,7 @@ ownership live with the feature; these guides explain the behavior.
 | [Help and documentation](features/help-and-documentation.md) | Helpful, Eldoc, Eldoc Box |
 | [Debugging](features/debugging.md) | Dape adapters, Hydra controls, breakpoints, watches, and evaluation |
 | [Evil editing](features/evil.md) | Modal editing, the SPC leader, copy and undo keys, and mode-local keys |
+| [Motion rules](features/motion.md) | Cursor motion, scrolling, and jump keys for each Evil state |
 | [Editing](features/editing.md) | Project policies, pairing, delimiter colors, resource limits |
 | [Org](features/org.md) | Agenda, capture, org-roam notes, and citar citations |
 | [Codewars](features/codewars.md) | Pulling kata into local projects, running tests, and opening the trainer |
