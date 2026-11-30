@@ -5,6 +5,7 @@
    "agenda.el"
    "capture.el"
    "roam.el"
-   "bibliography.el"))
+   "bibliography.el"
+   "local-keys.el"))
 
 ;;; mod.el ends here

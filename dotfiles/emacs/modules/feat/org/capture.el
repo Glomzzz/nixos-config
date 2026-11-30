@@ -3,7 +3,6 @@
 (use-package org
   :ensure nil
   :defer t
-  :bind ("C-c c" . org-capture)
   :custom
   (org-capture-templates
    '(("t" "todo" entry (file org/refile-file)

@@ -13,10 +13,8 @@
   (citar-library-paths (list org/bibtex-library))
   :after hydra
   :hook (org-mode . citar-capf-setup)
-  :bind (("C-c B" . citar-open)
-         ("C-x C-h B" . hydra-citar/body))
-  ;; C-x C-h B groups the library and resource commands.  Inserting a citation
-  ;; stays on C-c b in Org buffers, where org-cite handles it.
+  ;; SPC O b groups the library and resource commands.  Citation insertion is
+  ;; mode-local (SPC , B in Org buffers).
   :hydra (hydra-citar
           (:color blue :hint nil)
           "
@@ -27,12 +25,6 @@
           ("l" citar-open-links)
           ("a" citar-add-file-to-library)
           ("q" nil "quit")))
-
-(use-package org
-  :ensure nil
-  :defer t
-  :bind (:map org-mode-map
-              ("C-c b" . org-cite-insert)))
 
 ;; `citar-org' registers the `citar' processor with org-cite.  Loading it after
 ;; both citar and Org keeps citation activation and following in citar.

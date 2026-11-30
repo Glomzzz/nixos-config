@@ -172,9 +172,7 @@ skipped too.  Scheduled and deadline items are left to the agenda's
   :ensure nil
   :defer t
   :after hydra
-  :bind (("C-c a" . org-agenda)
-         ("C-x C-h A" . hydra-org-agenda/body))
-  ;; C-x C-h A groups the agenda views and capture into one menu.
+  ;; SPC O a groups the agenda views and capture.
   :hydra (hydra-org-agenda
           (:color blue :hint nil)
           "

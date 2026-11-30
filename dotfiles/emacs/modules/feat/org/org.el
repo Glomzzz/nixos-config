@@ -131,9 +131,6 @@ the keyword position when the caller has already computed it."
   :after hydra
   ;; Mode-local, like the Markdown menu, because heading commands need an Org
   ;; buffer.  The mode-local C-x prefix does not hide global keys like C-x C-f.
-  :bind (:map org-mode-map
-              ("C-c C-q" . counsel-org-tag)
-              ("C-x C-h O" . hydra-org-heading/body))
   :hydra (hydra-org-heading
           (:color pink :hint nil)
           "

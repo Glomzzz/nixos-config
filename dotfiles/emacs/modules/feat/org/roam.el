@@ -17,10 +17,8 @@
                  "#+title: ${title}\n#+date: %u\n#+last_modified: \n\n")
       :immediate-finish t)))
   :after hydra
-  :bind (("C-c n f" . org-roam-node-find)
-         ("C-x C-h N" . hydra-org-roam/body))
-  ;; C-x C-h N groups the note commands that work from any buffer.  Commands
-  ;; that need an Org node (ID, tags, alias) stay on C-c n in Org buffers.
+  ;; SPC O n groups the note commands.  Commands that need an Org node (ID,
+  ;; tags, alias) are mode-local under SPC , in Org buffers.
   :hydra (hydra-org-roam
           (:color blue :hint nil)
           "
@@ -37,17 +35,5 @@
   ;; `org-roam-db-autosync-mode' replaces the obsolete `org-roam-setup' alias.
   (when (file-directory-p org-roam-directory)
     (org-roam-db-autosync-mode 1)))
-
-;; Note keys that only apply inside Org buffers.  The commands are autoloaded,
-;; so these bindings do not load org-roam.
-(use-package org
-  :ensure nil
-  :defer t
-  :bind (:map org-mode-map
-              ("C-c n i" . org-roam-node-insert)
-              ("C-c n o" . org-id-get-create)
-              ("C-c n t" . org-roam-tag-add)
-              ("C-c n a" . org-roam-alias-add)
-              ("C-c n l" . org-roam-buffer-toggle)))
 
 ;;; roam.el ends here
