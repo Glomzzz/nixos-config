@@ -33,11 +33,12 @@
   :config
   (evil-mode 1)
 
-  ;; Line cursor in the Vim states (Normal, Visual, Motion), matching Insert's
-  ;; bar.  Emacs state keeps the cursor from appearance.el.
+  ;; Line cursor in every Evil state, matching Insert's bar.  Operator and
+  ;; Replace keep Evil's own shapes.
   (setq evil-normal-state-cursor '(bar . 2)
         evil-visual-state-cursor '(bar . 2)
-        evil-motion-state-cursor '(bar . 2))
+        evil-motion-state-cursor '(bar . 2)
+        evil-emacs-state-cursor '(bar . 2))
 
   ;; Copy, cut, and paste use the same keys in every state (D1).
   ;; Undo and redo use C-z and C-S-z everywhere (D5, D7, D9).
