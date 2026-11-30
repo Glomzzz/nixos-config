@@ -50,13 +50,12 @@ command, optionally followed by `-and-exit'."
   "Headings covering projects, NEXT tasks, habits, and single tasks.")
 
 (ert-deftest config-test/org-keys-are-bound ()
-  (should (eq (key-binding (kbd "C-c a")) 'org-agenda))
-  (should (eq (key-binding (kbd "C-c c")) 'org-capture))
-  (should (eq (lookup-key org-mode-map (kbd "C-c C-q")) 'counsel-org-tag))
-  (should (eq (key-binding (kbd "C-c n f")) 'org-roam-node-find))
-  (should (eq (lookup-key org-mode-map (kbd "C-c n i")) 'org-roam-node-insert))
-  (should (eq (lookup-key org-mode-map (kbd "C-c b")) 'org-cite-insert))
-  (should (eq (key-binding (kbd "C-c B")) 'citar-open)))
+  (should (eq (config-test/normal-key "SPC O a" 'org-mode) 'hydra-org-agenda/body))
+  (should (eq (config-test/normal-key "SPC O c" 'org-mode) 'org-capture))
+  (should (eq (config-test/normal-key "SPC , T" 'org-mode) 'org-set-tags-command))
+  (should (eq (config-test/normal-key "SPC O n" 'org-mode) 'org/roam-menu))
+  (should (eq (config-test/normal-key "SPC O b" 'org-mode) 'org/citar-menu))
+  (should (eq (config-test/normal-key "SPC , B" 'org-mode) 'org-cite-insert)))
 
 (ert-deftest config-test/org-state-stays-out-of-the-repository ()
   (let ((repository (expand-file-name user-emacs-directory)))
@@ -171,19 +170,16 @@ command, optionally followed by `-and-exit'."
             (kill-buffer buffer)))
       (delete-directory directory t))))
 
-(ert-deftest config-test/org-menus-are-bound-under-help-prefix ()
-  (should (eq (key-binding (kbd "C-x C-h A")) 'hydra-org-agenda/body))
-  (should (eq (key-binding (kbd "C-x C-h N")) 'hydra-org-roam/body))
-  (should (eq (key-binding (kbd "C-x C-h B")) 'hydra-citar/body))
-  (with-temp-buffer
-    (org-mode)
-    (should (eq (key-binding (kbd "C-x C-h O")) 'hydra-org-heading/body))
-    ;; The mode-local prefix must not hide global menus or built-in C-x keys.
-    (should (eq (key-binding (kbd "C-x C-h u")) 'hydra-undo-tree/body))
-    (should (eq (key-binding (kbd "C-x C-f")) 'find-file)))
-  (with-temp-buffer
-    (fundamental-mode)
-    (should-not (eq (key-binding (kbd "C-x C-h O")) 'hydra-org-heading/body))))
+(ert-deftest config-test/org-menus-are-bound-under-spc-o ()
+  (should (eq (config-test/normal-key "SPC O a" 'org-mode) 'hydra-org-agenda/body))
+  (should (eq (config-test/normal-key "SPC O n" 'org-mode) 'org/roam-menu))
+  (should (eq (config-test/normal-key "SPC O b" 'org-mode) 'org/citar-menu))
+  ;; Org-only commands are flat under SPC , (plan), not a heading menu.
+  (should (eq (config-test/normal-key "SPC , t" 'org-mode) 'org-todo))
+  (should (eq (config-test/normal-key "SPC , +" 'org-mode) 'org-priority-up))
+  (should (eq (config-test/normal-key "SPC u u" 'org-mode) 'undo-tree-visualize))
+  (should (eq (config-test/normal-key "SPC f f" 'org-mode) 'find-file))
+  (should-not (config-test/normal-key "SPC , t")))
 
 (ert-deftest config-test/org-agenda-menu-covers-views-and-capture ()
   (require 'org-agenda)
@@ -208,10 +204,9 @@ command, optionally followed by `-and-exit'."
   (should (org-test/head-runs-p hydra-citar/keymap "a" 'citar-add-file-to-library)))
 
 (ert-deftest config-test/org-roam-menu-waits-for-org-roam ()
-  ;; The menu key must not load org-roam, which may not be configured yet.
-  (should (fboundp 'hydra-org-roam/body))
-  (should (or (featurep 'org-roam)
-              (autoloadp (symbol-function 'hydra-org-roam/body)))))
+  ;; The key runs a command that loads org-roam on the first press.
+  (should (fboundp 'org/roam-menu))
+  (should (eq (config-test/normal-key "SPC O n" 'org-mode) 'org/roam-menu)))
 
 (provide 'org-tests)
 

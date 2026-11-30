@@ -247,11 +247,13 @@
   ;; A function-shaped autoload is not enough: the feature module is not
   ;; an installed `codewars' library, so that autoload cannot be resolved.
   (should-not (autoloadp (symbol-function 'hydra-codewars/body)))
-  (should (eq (key-binding (kbd "C-x C-h K")) 'hydra-codewars/body))
+  ;; The Codewars menu has no key (plan), so it opens by name.
+  (should-not (config-test/normal-key "C-x C-h K"))
   (save-window-excursion
     (unwind-protect
         (progn
-          (execute-kbd-macro (kbd "C-x C-h K q"))
+          (call-interactively 'hydra-codewars/body)
+          (execute-kbd-macro (kbd "q"))
           (should-not hydra-curr-map))
       (hydra-keyboard-quit))))
 
@@ -262,7 +264,8 @@
       (save-window-excursion
         (unwind-protect
             (progn
-              (execute-kbd-macro (kbd "C-x C-h K p"))
+              (call-interactively 'hydra-codewars/body)
+              (execute-kbd-macro (kbd "p"))
               (should called)
               (should-not hydra-curr-map))
           (hydra-keyboard-quit))))))

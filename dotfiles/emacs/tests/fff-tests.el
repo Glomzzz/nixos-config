@@ -13,10 +13,10 @@
     (should (equal (plist-get source :rev)
                    "4d00123b738fa6c4493f6e89e3eb916278c910b4"))))
 
-(ert-deftest config-test/fff-owns-c-c-s-and-moves-ripgrep ()
-  (should (eq (key-binding (kbd "C-c s")) 'fff/grep))
-  (should (eq (key-binding (kbd "C-c S")) 'consult-ripgrep))
-  (should (eq (key-binding (kbd "C-c F")) 'fff-find-file)))
+(ert-deftest config-test/fff-owns-search-keys-under-spc-s ()
+  (should (eq (config-test/normal-key "SPC s f") 'fff/grep))
+  (should (eq (config-test/normal-key "SPC s F") 'fff-find-file))
+  (should-not (config-test/normal-key "C-c s")))
 
 (ert-deftest config-test/fff-grep-falls-back-to-ripgrep-outside-project ()
   (let (called)

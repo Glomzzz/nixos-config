@@ -77,9 +77,11 @@
             (unwind-protect
                 (progn
                   (switch-to-buffer (current-buffer))
-                  (execute-kbd-macro (kbd "C-x C-h s n p g q"))
+                  (call-interactively 'hydra-dashboard/body)
+                  (execute-kbd-macro (kbd "n p g q"))
                   (should (derived-mode-p 'dashboard-mode))
                   (should-not hydra-curr-map)
+                  ;; Inside Dashboard, . opens the menu (Evil Normal state included).
                   (execute-kbd-macro (kbd ". r"))
                   (should called)
                   (should-not hydra-curr-map))
@@ -91,8 +93,10 @@
       (should (equal default-directory root)))))
 
 (ert-deftest config-test/dashboard-global-open-and-recent-file-bindings ()
-  (should (eq (key-binding (kbd "C-c D")) #'dashboard/open))
-  (should (eq (key-binding (kbd "C-c R")) #'consult-recent-file)))
+  ;; The startup dashboard has no key (plan); its menu opens with . inside it.
+  (should-not (config-test/normal-key "C-c D"))
+  (should (fboundp 'dashboard/open))
+  (should (eq (config-test/normal-key "SPC f r") #'consult-recent-file)))
 
 (ert-deftest config-test/dashboard-startup-opens-only-idle-scratch ()
   (save-window-excursion

@@ -109,14 +109,14 @@
   (let ((javascript/deno-permissions nil))
     (should-not (member "--allow-all" (append (javascript/deno-debug-arguments) nil)))))
 
-(ert-deftest config-test/code-action-shortcut-is-local-to-eglot-buffers ()
+(ert-deftest config-test/code-action-is-under-the-code-group ()
   (require 'eglot)
   (with-temp-buffer
     (let ((eglot--managed-mode t))
-      (should (eq (key-binding (kbd "C-c a")) #'eglot-code-actions))
-      (should (eq (key-binding (kbd "C-.")) #'embark-act)))
-    (let ((eglot--managed-mode nil))
-      (should-not (eq (key-binding (kbd "C-c a")) #'eglot-code-actions)))))
+      (should (eq (key-binding (kbd "C-.")) #'embark-act))))
+  ;; The Code group is global under SPC c (plan); the command reports
+  ;; no server outside an Eglot buffer.
+  (should (eq (config-test/normal-key "SPC c a") #'eglot-code-actions)))
 
 (ert-deftest config-test/eldoc-code-actions-do-not-replace-documentation ()
   (require 'eglot)
@@ -268,13 +268,11 @@
 
 (ert-deftest config-test/eldoc-scroll-keys-are-local-to-hover-buffers ()
   (require 'eldoc-box)
-  (with-temp-buffer
-    (let ((eldoc-box-hover-at-point-mode t))
-      (should (eq (key-binding (kbd "M-n")) #'completion/eldoc-scroll-forward))
-      (should (eq (key-binding (kbd "M-p")) #'completion/eldoc-scroll-backward)))
-    (let ((eldoc-box-hover-at-point-mode nil))
-      (should-not (eq (key-binding (kbd "M-n")) #'completion/eldoc-scroll-forward))
-      (should-not (eq (key-binding (kbd "M-p")) #'completion/eldoc-scroll-backward)))))
+  ;; Normal-state C-e and C-y scroll the popup only while it shows (evil.el).
+  (should (eq (config-test/normal-key "C-e") #'evil/scroll-line-down))
+  (should (eq (config-test/normal-key "C-y") #'evil/scroll-line-up))
+  (should-not (eq (config-test/normal-key "M-n") #'completion/eldoc-scroll-forward))
+  (should-not (eq (config-test/normal-key "M-p") #'completion/eldoc-scroll-backward)))
 
 (ert-deftest config-test/eldoc-scroll-keys-dispatch-and-preserve-source-point ()
   (save-window-excursion
@@ -283,15 +281,17 @@
       (insert "source text")
       (goto-char 4)
       (switch-to-buffer (current-buffer))
-      (let ((eldoc-box-hover-at-point-mode t)
+      (evil-local-mode 1)
+      (evil-normal-state)
+      (let ((eldoc-box--frame (selected-frame))
             (eldoc-box--inhibit-childframe nil)
             calls)
         (cl-letf (((symbol-function 'eldoc-box-scroll-up)
                    (lambda (lines) (push (cons 'forward lines) calls)))
                   ((symbol-function 'eldoc-box-scroll-down)
                    (lambda (lines) (push (cons 'backward lines) calls))))
-          (execute-kbd-macro (kbd "M-n M-p C-u 8 M-n"))
-          (should (equal (reverse calls) '((forward . 3) (backward . 3) (forward . 8))))
+          (execute-kbd-macro (kbd "C-e C-y C-e"))
+          (should (equal (reverse calls) '((forward . 3) (backward . 3) (forward . 3))))
           (should (= (point) 4))
           (should-not eldoc-box--inhibit-childframe))))))
 
@@ -688,6 +688,10 @@
                   (accept-process-output process 0.1))
                 (should-not (process-live-p process))
                 (should (= (process-exit-status process) 0))
+                (let ((status-deadline (+ (float-time) 5)))
+                  (while (and (not (eq (task-dashboard-task-status task) 'completed))
+                              (< (float-time) status-deadline))
+                    (accept-process-output nil 0.1)))
                 (should (eq (task-dashboard-task-status task) 'completed))
                 (should (= callback-count 1))
                 (should callback-succeeded)

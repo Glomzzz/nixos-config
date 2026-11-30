@@ -49,18 +49,11 @@
   (should-not tabspaces-use-filtered-buffers-as-default)
   (should-not tabspaces-project-fallback-to-tab)
   (should-not tabspaces-project-switch-opens-workspace)
-  (dolist (entry '(("C-c w s" . tabspaces-switch-or-create-workspace)
-                   ("C-c w o" . tabspaces-open-or-create-project-and-workspace)
-                   ("C-c w r" . tabspaces-remove-current-buffer)
-                   ("C-c w S" . tabspaces-save-session)
-                   ("C-c w L" . tabspaces-restore-session)
-                   ("C-c w ." . hydra-workspaces/body)
-                   ("C-x C-h W" . hydra-workspaces/body)
-                   ("C-x C-h w" . hydra-window/body)
-                   ("C-x b" . consult-buffer)
-                   ("C-x p b" . consult-project-buffer)
-                   ("C-c P f" . counsel-projectile-find-file)))
-    (should (eq (key-binding (kbd (car entry))) (cdr entry)))))
+  (dolist (entry '(("SPC W" . hydra-workspaces/body)
+                   ("SPC w" . hydra-window/body)
+                   ("SPC b b" . consult-buffer)
+                   ("SPC p f" . counsel-projectile-find-file)))
+    (should (eq (config-test/normal-key (car entry)) (cdr entry)))))
 
 (ert-deftest config-test/workspaces-consult-source-only-filters-workspace-buffers ()
   (config-test/with-workspaces
@@ -274,12 +267,15 @@
                    (interactive)
                    (should-not hydra-curr-map)
                    (setq called t))))
-        (unwind-protect
-            (progn
-              (execute-kbd-macro (vconcat (kbd "C-x C-h W") (kbd (car entry))))
-              (should called)
-              (should-not hydra-curr-map))
-          (hydra-keyboard-quit))))))
+        (with-temp-buffer
+          (evil-local-mode 1)
+          (evil-normal-state)
+          (unwind-protect
+              (progn
+                (execute-kbd-macro (vconcat (kbd "SPC W") (kbd (car entry))))
+                (should called)
+                (should-not hydra-curr-map))
+            (hydra-keyboard-quit)))))))
 
 (provide 'workspaces-tests)
 ;;; workspaces-tests.el ends here

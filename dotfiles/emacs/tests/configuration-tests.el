@@ -493,9 +493,10 @@ Return `not-sent' when the guard refuses to call Eglot's sender."
       (should (equal (javascript/project-root) root)))))
 
 (ert-deftest config-test/navigation-bindings-are-reachable ()
-  (should (eq (key-binding (kbd "C-c i")) 'consult-info))
+  (should (eq (config-test/normal-key "SPC s i") 'consult-info))
+  (should (eq (config-test/normal-key "SPC h i") 'info))
   (should (eq (key-binding (kbd "M-g i")) 'consult-imenu))
-  (should-not (key-binding (kbd "C-c i m"))))
+  (should-not (config-test/normal-key "C-c i")))
 
 (ert-deftest config-test/hydra-keyword-is-available-to-features ()
   (should (memq 'hydra packages/declared))
@@ -507,39 +508,42 @@ Return `not-sent' when the guard refuses to call Eglot's sender."
   (should (memq 'undo-tree packages/declared))
   (should global-undo-tree-mode)
   (should-not undo-tree-auto-save-history)
-  ;; The undo-tree keys live in its minor-mode map, so check inside a buffer
-  ;; that has the mode, as the global mode would enable it.
-  (with-temp-buffer
-    (undo-tree-mode 1)
-    (should (eq (key-binding (kbd "C-/")) #'undo-tree-undo))
-    (should (eq (key-binding (kbd "C-x u")) #'undo-tree-visualize))))
+  ;; Text undo is C-z, redo is C-S-z, and history tools live under SPC u.
+  (should (eq (config-test/normal-key "C-z") #'undo-tree-undo))
+  (should (eq (config-test/normal-key "C-S-z") #'undo-tree-redo))
+  (should (eq (config-test/normal-key "SPC u u") #'undo-tree-visualize))
+  (should-not (eq (config-test/normal-key "C-/") #'undo-tree-undo))
+  (should-not (eq (config-test/normal-key "C-x u") #'undo-tree-visualize)))
 
 (ert-deftest config-test/fingertip-menu-is-global-and-navigation-autoloaded ()
-  (should (eq (key-binding (kbd "C-x C-h f")) #'hydra-fingertip/body))
+  ;; Fingertip has no SPC menu (plan): its commands run by name.
+  (should-not (config-test/normal-key "SPC T"))
   (dolist (command '(fingertip-jump-right fingertip-jump-left
                      fingertip-jump-up fingertip-match-paren))
     (should (fboundp command))))
 
 (ert-deftest config-test/diff-hl-menu-is-bound-and-hooks-stay-eager ()
-  (should (eq (key-binding (kbd "C-x C-h g")) #'hydra-diff-hl/body))
+  ;; The diff-hl menu has no key: Git is reached through SPC j (plan).
+  (should-not (config-test/normal-key "C-x C-h g"))
   (should (featurep 'diff-hl))
   (should (memq #'git/diff-hl-maybe prog-mode-hook)))
 
 (ert-deftest config-test/window-menu-is-bound-with-winner-history ()
-  (should (eq (key-binding (kbd "C-x C-h w")) #'hydra-window/body))
+  (should (eq (config-test/normal-key "SPC w") #'hydra-window/body))
   (should (bound-and-true-p winner-mode))
   (should (lookup-key hydra-window/keymap (kbd "h")))
   (should (lookup-key hydra-window/keymap (kbd "dw"))))
 
 (ert-deftest config-test/ibuffer-menus-nest-and-bind-dot ()
-  (should (eq (key-binding (kbd "C-x C-h b")) #'hydra-ibuffer-main/body))
+  (should (eq (config-test/normal-key "SPC b i") 'ibuffer))
+  (should (eq (config-test/normal-key "SPC b I") #'hydra-ibuffer-action/body))
   (require 'ibuffer)
   (should (eq (lookup-key ibuffer-mode-map (kbd ".")) #'hydra-ibuffer-main/body))
   (dolist (menu '(hydra-ibuffer-mark hydra-ibuffer-action hydra-ibuffer-sort hydra-ibuffer-filter))
     (should (fboundp (intern (format "%s/body" menu))))))
 
 (ert-deftest config-test/recent-buffer-menu-numbers-other-buffers ()
-  (should (eq (key-binding (kbd "C-x C-h o")) #'hydra-buffers/body))
+  (should (eq (config-test/normal-key "SPC b r") #'hydra-buffers/body))
   (let ((names '("alpha" "beta")))
     (should (equal (buffers/number-names names) "1. alpha, 2. beta")))
   (let ((buffer (generate-new-buffer "recent-menu-test")))
@@ -550,40 +554,41 @@ Return `not-sent' when the guard refuses to call Eglot's sender."
       (kill-buffer buffer))))
 
 (ert-deftest config-test/avy-menu-is-bound-and-direct-jump-unchanged ()
-  (should (eq (key-binding (kbd "C-x C-h a")) #'hydra-avy/body))
+  ;; The avy menu has no key (plan); C-' stays the direct timer jump.
   (should (eq (key-binding (kbd "C-'")) #'avy-goto-char-timer))
+  (should-not (config-test/normal-key "C-x C-h a"))
   (dolist (command '(avy-goto-line avy-kill-region avy-copy-region avy-move-line))
     (should (fboundp command))))
 
 (ert-deftest config-test/rectangle-menu-is-bound-and-keeps-built-in-chord ()
-  (should (eq (key-binding (kbd "C-x C-h r")) #'hydra-rectangle/body))
-  (should (eq (key-binding (kbd "C-x SPC")) #'rectangle-mark-mode))
+  ;; C-x is cut now, so the rectangle menu and C-x SPC have no key (plan).
+  (should-not (config-test/normal-key "C-x C-h r"))
   (require 'rect)
   (dolist (key '("k" "j" "h" "l" "d" "y" "w" "o" "t" "c" "e" "N" "r" "u" "q"))
     (should (lookup-key hydra-rectangle/keymap (kbd key)))))
 
 (ert-deftest config-test/kmacro-menu-is-bound-and-ends-recording ()
-  (should (eq (key-binding (kbd "C-x C-h k")) #'hydra-macro/body))
+  ;; The macro menu has no approved key (plan); it runs by name.
+  (should-not (config-test/normal-key "C-x C-h k"))
   (require 'kmacro)
   (dolist (key '("j" "l" "i" "k" "e" "n" "t" "a" "f" "b" "K" "B" "x" "'" "," "q"))
     (should (lookup-key hydra-macro/keymap (kbd key)))))
 
 (ert-deftest config-test/compile-error-menu-is-bound-and-next-error-unchanged ()
-  (should (eq (key-binding (kbd "C-x C-h c")) #'hydra-next-error/body))
-  (should (eq (key-binding (kbd "C-x `")) #'next-error))
-  (require 'compile)
-  (dolist (key '("`" "j" "k" "h" "l" "q"))
-    (should (lookup-key hydra-next-error/keymap (kbd key)))))
+  (should (eq (config-test/normal-key "SPC g E j") #'next-error))
+  (should (eq (config-test/normal-key "SPC g e") #'consult-compile-error))
+  (should (eq (config-test/normal-key "SPC C s") #'kill-compilation)))
 
 (ert-deftest config-test/profiler-menu-is-bound-and-reports-stopped ()
-  (should (eq (key-binding (kbd "C-x C-h p")) #'hydra-profiler/body))
+  (should (eq (config-test/normal-key "SPC P") #'hydra-profiler/body))
   (should (equal (profiler/running-modes) "stopped"))
   (require 'profiler)
   (dolist (key '("s" "c" "m" "b" "." "R" "C" "q" "r" "f" "4" "5"))
     (should (lookup-key hydra-profiler/keymap (kbd key)))))
 
 (ert-deftest config-test/dired-menu-is-bound-and-covers-marks ()
-  (should (eq (key-binding (kbd "C-x C-h D")) #'hydra-dired/body))
+  ;; Dired's menu has no approved key; Dirvish owns SPC d in its listings.
+  (should-not (config-test/normal-key "C-x C-h D"))
   (require 'dired)
   (dolist (key '("+" "C" "D" "R" "m" "u" "U" "t" "g" "A" "Q" "?" "."))
     (should (lookup-key hydra-dired/keymap (kbd key)))))
@@ -592,34 +597,36 @@ Return `not-sent' when the guard refuses to call Eglot's sender."
   ;; markdown-mode loads lazily, so its :custom settings apply only after this.
   (require 'markdown-mode)
   (should (member "--from=gfm" markdown-command))
-  (with-temp-buffer
-    (markdown-mode)
-    (should (eq (key-binding (kbd "C-x C-h M")) #'hydra-markdown/body))
-    ;; The mode-local C-x C-h prefix must not hide the global undo menu.
-    (should (eq (key-binding (kbd "C-x C-h u")) #'hydra-undo-tree/body)))
-  (with-temp-buffer
-    (fundamental-mode)
-    (should-not (eq (key-binding (kbd "C-x C-h M")) #'hydra-markdown/body))))
+  (should (eq (config-test/normal-key "SPC , b" 'markdown-mode) #'markdown-insert-bold))
+  (should (eq (config-test/normal-key "SPC C v" 'markdown-mode) #'markdown-live-preview-mode))
+  (should (eq (config-test/normal-key "SPC u u" 'markdown-mode) #'undo-tree-visualize))
+  (should-not (config-test/normal-key "SPC , b")))
 
 (ert-deftest config-test/dape-menu-is-bound-and-autoloaded ()
-  (should (eq (key-binding (kbd "C-x C-h d")) #'hydra-dape/body))
+  (should (eq (config-test/normal-key "SPC d") #'hydra-dape/body))
   (dolist (command '(dape-continue dape-next dape-step-in dape-step-out
                      dape-restart dape-kill dape-breakpoint-toggle))
     (should (fboundp command))))
 
 (ert-deftest config-test/multiple-cursors-menu-is-bound ()
-  (should (eq (key-binding (kbd "C-x C-h m")) #'hydra-multiple-cursors/body))
-  (should (eq (key-binding (kbd "C-c C-S-c")) #'mc/edit-lines))
-  (should (eq (key-binding (kbd "C->")) #'mc/mark-next-like-this))
-  (should (eq (key-binding (kbd "C-S-<mouse-1>")) #'mc/toggle-cursor-on-click))
-  (require 'multiple-cursors)
-  (dolist (key '("n" "N" "M-n" "p" "P" "M-p" "|" "s" "0" "A" "l" "a" "q"))
-    (should (lookup-key hydra-multiple-cursors/keymap (kbd key))))
-  (should (lookup-key hydra-multiple-cursors/keymap [mouse-1])))
+  (require 'evil-mc)
+  (should (eq (config-test/normal-key "SPC M a") #'evil-mc-make-all-cursors))
+  (should (eq (config-test/normal-key "SPC M h") #'evil-mc-make-cursor-here))
+  (should (eq (config-test/normal-key "C-n") #'evil/next-match))
+  (should (eq (config-test/normal-key "C-p") #'evil/previous-match))
+  (should-not (eq (config-test/normal-key "C-x C-h m") #'hydra-multiple-cursors/body))
+  ;; Cursor-only keys are active while evil-mc is on in the buffer.
+  (with-temp-buffer
+    (evil-local-mode 1)
+    (evil-normal-state)
+    (evil-mc-mode 1)
+    (should (eq (key-binding (kbd "C-S-n")) #'evil-mc-skip-and-goto-next-match))
+    (should (eq (key-binding (kbd "C-S-p")) #'evil-mc-skip-and-goto-prev-match))))
 
 (ert-deftest config-test/undo-tree-menu-is-bound-and-saves-under-cache ()
-  (should (fboundp 'hydra-undo-tree/body))
-  (should (eq (key-binding (kbd "C-x C-h u")) #'hydra-undo-tree/body))
+  (should (eq (config-test/normal-key "SPC u u") #'undo-tree-visualize))
+  (should (eq (config-test/normal-key "SPC u s") #'undo-tree-save-history))
+  (should (eq (config-test/normal-key "SPC u l") #'undo-tree-load-history))
   (let ((root (file-name-as-directory (expand-file-name cache/root))))
     (should (string-prefix-p root
                              (expand-file-name (cdar undo-tree-history-directory-alist))))))
@@ -637,22 +644,11 @@ Return `not-sent' when the guard refuses to call Eglot's sender."
     (undo-tree-redo)
     (should (equal (buffer-string) "one two"))))
 
-(ert-deftest config-test/c-z-marks-in-gui-and-suspends-in-terminal ()
-  (should (eq (key-binding (kbd "C-z")) #'funcs/mark-or-suspend))
-  (let (marked suspended)
-    (cl-letf (((symbol-function 'display-graphic-p) (lambda (&rest _) t))
-              ((symbol-function 'set-mark-command) (lambda (_arg) (setq marked t)))
-              ((symbol-function 'suspend-frame) (lambda (&rest _) (setq suspended t))))
-      (funcs/mark-or-suspend nil))
-    (should marked)
-    (should-not suspended))
-  (let (marked suspended)
-    (cl-letf (((symbol-function 'display-graphic-p) (lambda (&rest _) nil))
-              ((symbol-function 'set-mark-command) (lambda (_arg) (setq marked t)))
-              ((symbol-function 'suspend-frame) (lambda (&rest _) (setq suspended t))))
-      (funcs/mark-or-suspend nil))
-    (should suspended)
-    (should-not marked)))
+(ert-deftest config-test/c-z-undoes-and-never-suspends ()
+  ;; C-z undoes text and never suspends (plan D5, D9); mark-or-suspend is retired.
+  (should (eq (config-test/normal-key "C-z") #'undo-tree-undo))
+  (should-not (eq (config-test/normal-key "C-z") #'funcs/mark-or-suspend))
+  (should-not (eq (config-test/normal-key "C-z") #'suspend-frame)))
 
 (ert-deftest config-test/stale-check-includes-local-packages ()
   (config-test/with-directory

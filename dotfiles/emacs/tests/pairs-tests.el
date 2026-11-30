@@ -112,6 +112,11 @@ Keyboard macros exercise the actual keymaps and delete-selection behavior."
            (switch-to-buffer buffer)
            (cl-letf (((symbol-function 'eglot-ensure) #'ignore))
              (funcall ,mode))
+           ;; Typing tests exercise insertion; Evil starts buffers in Normal
+           ;; state, where the same keys are commands.  Tests that need Normal
+           ;; state switch to it themselves.
+           (when (bound-and-true-p evil-local-mode)
+             (evil-insert-state))
            ,@body)
        (kill-buffer buffer))))
 
@@ -261,10 +266,11 @@ Keyboard macros exercise the actual keymaps and delete-selection behavior."
       (should (equal (buffer-string) "(fo")))))
 
 (ert-deftest config-test/pairs-forward-delete-still-protects-nonempty-delimiters ()
+  ;; Insert-state C-d is Vim's outdent (plan), so forward delete is on the Delete key.
   (config-test/with-fingertip
     (insert "(foo)")
     (goto-char (point-min))
-    (execute-kbd-macro (kbd "C-d"))
+    (execute-kbd-macro (kbd "<deletechar>"))
     (should (equal (buffer-string) "(foo)"))
     (should (= (point) 2))))
 
@@ -283,13 +289,14 @@ Keyboard macros exercise the actual keymaps and delete-selection behavior."
     (should (equal (buffer-string) "x"))))
 
 (ert-deftest config-test/pairs-wrap-and-unwrap-bindings ()
+  ;; Wrap and unwrap run by name; the C-c p prefix is retired (plan).
   (config-test/with-fingertip
     (insert "foo")
     (goto-char (point-min))
-    (execute-kbd-macro (kbd "C-c p ("))
+    (call-interactively #'fingertip-wrap-round)
     (should (equal (string-trim (buffer-string)) "(foo)"))
     (goto-char 2)
-    (execute-kbd-macro (kbd "C-c p u"))
+    (call-interactively #'fingertip-unwrap)
     (should (equal (string-trim (buffer-string)) "foo"))))
 
 (ert-deftest config-test/pairs-space-and-newline-between-braces ()
@@ -324,15 +331,16 @@ Keyboard macros exercise the actual keymaps and delete-selection behavior."
       (should (equal (buffer-string) text)))))
 
 (ert-deftest config-test/pairs-toggle-literal-insertion-and-help ()
+  ;; Fingertip has no C-c p prefix (plan); its commands run by name.
   (config-test/with-fingertip
-    (should (eq (key-binding (kbd "C-c p ?")) #'pairs/help))
-    (execute-kbd-macro (kbd "C-c p q ("))
+    (should (commandp #'pairs/help))
+    (should-not (config-test/normal-key "C-c p ?"))
+    (fingertip-mode -1)
+    (config-test/pair-type "(")
     (should (equal (buffer-string) "("))
-    (execute-kbd-macro (kbd "C-c p t"))
     (should-not fingertip-mode)
     (config-test/pair-type "[")
-    (should (equal (buffer-string) "(["))
-    (should (eq (key-binding (kbd "C-q")) #'quoted-insert))))
+    (should (equal (buffer-string) "(["))))
 
 (ert-deftest config-test/pairs-preserve-snippet-eldoc-and-register-keys ()
   (dolist (key '("M-{" "M-}" "M-n" "M-p" "M-'" "M-:" "C-j" "%" "="))

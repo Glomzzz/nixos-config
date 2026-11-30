@@ -107,21 +107,13 @@
     (cl-letf (((symbol-function 'project-current) (lambda (&rest _) nil)))
       (should-error (consult-eglot-symbols) :type 'user-error))))
 
-(ert-deftest config-test/eglot-ui-hydra-dispatches-and-leaves-menu ()
-  (should (eq (key-binding (kbd "C-x C-h l")) #'hydra-eglot/body))
-  (dolist (entry '(("d" . eglot-ui/peek-definition)
-                   ("r" . eglot-ui/peek-references)
-                   ("s" . consult-eglot-symbols)
-                   ("h" . eldoc-print-current-symbol-info)))
-    (let (called)
-      (cl-letf (((symbol-function (cdr entry))
-                 (lambda () (interactive) (setq called t))))
-        (unwind-protect
-            (progn
-              (execute-kbd-macro (vconcat (kbd "C-x C-h l") (kbd (car entry))))
-              (should called)
-              (should-not hydra-curr-map))
-          (hydra-keyboard-quit))))))
+(ert-deftest config-test/eglot-ui-keys-are-under-goto-and-code ()
+  (dolist (entry '(("SPC g d" . eglot-ui/peek-definition)
+                   ("SPC g R" . eglot-ui/peek-references)
+                   ("SPC g s" . consult-eglot-symbols)
+                   ("SPC c h" . eldoc-print-current-symbol-info)
+                   ("SPC c H" . eldoc-doc-buffer)))
+    (should (eq (config-test/normal-key (car entry)) (cdr entry)))))
 
 (provide 'eglot-ui-tests)
 ;;; eglot-ui-tests.el ends here
