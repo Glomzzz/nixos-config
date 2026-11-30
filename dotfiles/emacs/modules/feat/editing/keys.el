@@ -21,9 +21,6 @@
 ;; M-x is removed everywhere (plan decision 2).  SPC SPC runs it; see leader.el.
 (keymap-global-unset "M-x")
 
-;; M-h moves to the previous word, as M-f and M-b do.  Its built-in binding,
-;; mark-paragraph, is removed everywhere.
-(keymap-global-set "M-h" #'backward-word)
 
 (global-set-key (kbd "C-S-<left>")  'windmove-left)
 (global-set-key (kbd "C-S-<down>")  'windmove-down)
