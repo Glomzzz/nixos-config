@@ -17,7 +17,7 @@
       (and (string-prefix-p "." extension)
            (string-suffix-p "/" extension)))
     completion-ignored-extensions))
-  ;; Recursive minibuffers let commands such as M-x be used from a prompt.
+  ;; Recursive minibuffers let commands such as execute-extended-command be used from a prompt.
   (enable-recursive-minibuffers t)
   ;; Prevent accidental edits to the prompt while keeping it visually distinct.
   (minibuffer-prompt-properties

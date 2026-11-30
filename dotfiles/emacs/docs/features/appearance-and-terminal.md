@@ -67,7 +67,7 @@ family and exact point height are restored after fontset updates.  On NixOS inst
 `pkgs.cascadia-code` for the family named `Cascadia Mono NF` (the separately
 named Caskaydia Nerd Font package is not the same family).
 Customize these options and run
-`M-x appearance/apply-fonts`; new GUI frames apply them automatically, while
+`SPC SPC appearance/apply-fonts`; new GUI frames apply them automatically, while
 TTY and display-less daemon frames do not query fonts.
 
 The hl-line fallback inherits the active theme's `highlight` face (still
@@ -89,7 +89,7 @@ TTY tooltips when a terminal connects.  Ordinary GUI/batch startup does not
 load the terminal integrations.  Emacs 31 has native TTY child frames, which
 the installed Corfu uses for completion and documentation popups; do not add
 `corfu-terminal` on this version.  Eldoc keeps its normal terminal display;
-use `M-x eldoc-doc-buffer` to read complete documentation in a window.
+use `SPC SPC eldoc-doc-buffer` to read complete documentation in a window.
 
 `xclip-mode` supplies local desktop clipboard access for terminal frames,
 without replacing GUI frames' clipboard backend.  It prefers `wl-copy` and
@@ -105,7 +105,7 @@ Emoji, and Symbols Nerd Font Mono.  Terminal zoom changes the whole window;
 arbitrary per-face fonts/sizes and pixel scrolling remain GUI features.
 Some multi-codepoint emoji can still have width/cursor limitations in Emacs 31.
 
-Run `M-x tty/describe` for a capability summary and `M-x kkp-status` for the
+Run `SPC SPC tty/describe` for a capability summary and `SPC SPC kkp-status` for the
 actual keyboard negotiation status.  Hold Shift while dragging to use the
 terminal's own text selection instead of Emacs' mouse handling.
 
@@ -119,14 +119,14 @@ sets the mark in either kind of frame.
 loaded nor enabled on normal startup.  Run the package bootstrap after adding
 this declaration.  In a supporting terminal:
 
-1. Run **`M-x kitty-graphics-mode`** to enable images for this Emacs process.
-2. Run **`M-x kitty-graphics-doctor`** to check the selected terminal backend.
+1. Run **`SPC SPC kitty-graphics-mode`** to enable images for this Emacs process.
+2. Run **`SPC SPC kitty-graphics-doctor`** to check the selected terminal backend.
 3. Open an image, or a PDF in terminal Emacs (`doc-view-mode`); graphical
    frames open PDFs in Emacs Reader instead (see [Reading](reading.md)).  Or use
    Org's normal
    `C-c C-x C-v` inline-image command.  Enable graphics before opening the file;
    revert/reopen an already-open document if necessary.
-4. Run `M-x kitty-graphics-mode` again to disable it.
+4. Run `SPC SPC kitty-graphics-mode` again to disable it.
 
 Kitty's graphics protocol is preferred in Kitty.  Foot can use the Sixel
 fallback when `img2sixel` (libsixel) or ImageMagick is installed.  ImageMagick
@@ -136,10 +136,10 @@ third-party advice and redisplay hooks implement it, and tmux/scrolling/mixed
 client sessions have upstream limitations.  The mode is global to the daemon,
 although graphics are routed to individual client terminals.
 
-**`M-x kitty-graphics-org-heading-sizes`** separately enables enlarged Org
+**`SPC SPC kitty-graphics-org-heading-sizes`** separately enables enlarged Org
 headings on supporting Kitty versions.  Leave it off for heavy editing;
 upstream recommends it mainly for reading, and multiple windows on the same
-buffer can differ.  `M-x kitty-graphics-typst-preview` offers optional Typst
+buffer can differ.  `SPC SPC kitty-graphics-typst-preview` offers optional Typst
 math previews when the Typst CLI is installed.  Video, the experimental inline
 browser, and automatic heading resizing are deliberately disabled.
 
@@ -154,7 +154,7 @@ so supporting terminals such as Foot can transmit `C-.`, `C-,`, `C-'`,
 and more modified keys without handwritten escape-sequence mappings.
 
 Run the package bootstrap after adding this declaration, then restart Emacs.
-Use `M-x kkp-status` inside a terminal frame to check negotiation and `C-h k`
+Use `SPC SPC kkp-status` inside a terminal frame to check negotiation and `C-h k`
 to inspect a received key.  Desktop and terminal shortcuts still take
 precedence; KKP cannot recover combinations intercepted before Emacs sees them.
 
@@ -163,4 +163,4 @@ traditional single interrupt byte.  Ordinary command-loop cancellation works,
 but blocking synchronous subprocesses may not be interruptible with `C-g`,
 and the traditional TTY emergency escape behavior is not preserved.  The
 package's legacy-key subprocess workaround remains at its upstream default
-(disabled); use `M-x global-kkp-mode` to disable KKP if necessary.
+(disabled); use `SPC SPC global-kkp-mode` to disable KKP if necessary.

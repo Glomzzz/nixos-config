@@ -120,7 +120,7 @@ mount script, Thunar installation, or systemd service is needed to start Emacs.
 ## 3. Bootstrap **before** starting Emacs
 
 With an empty cache, normal startup can fail on eager dependencies such as
-`colorful-mode`.  Starting Emacs and then running `M-x packages/bootstrap`
+`colorful-mode`.  Starting Emacs and then running `SPC SPC packages/bootstrap`
 is therefore **not a first-run installation procedure**.
 
 From any directory run:

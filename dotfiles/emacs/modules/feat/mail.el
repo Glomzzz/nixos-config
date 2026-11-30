@@ -29,7 +29,7 @@ _MESSAGE is accepted for mu4e's public folder-function interface."
                                (file-directory-p
                                 (expand-file-name part directory)))
                              '("cur" "new" "tmp"))))
-      (user-error "Verify the %s folder with M-x mail/configure-folders first"
+      (user-error "Verify the %s folder with SPC SPC mail/configure-folders first"
                   kind))
     folder))
 

@@ -73,12 +73,12 @@ and the terminal path is kitty-graphics.
 
 First setup takes three steps:
 
-1. `M-x packages/bootstrap` installs the `reader` package.
+1. `SPC SPC packages/bootstrap` installs the `reader` package.
 2. Restart Emacs (or the daemon), so the package is active in the session.
-3. `M-x pdf/build` builds the dynamic module against nixpkgs' MuPDF and loads
+3. `SPC SPC pdf/build` builds the dynamic module against nixpkgs' MuPDF and loads
    it.  No further restart is needed for the first build.
 
-After `M-x package-vc-upgrade RET reader RET`, run `M-x pdf/build` and restart
+After `SPC SPC package-vc-upgrade RET reader RET`, run `SPC SPC pdf/build` and restart
 Emacs.  A loaded module cannot be replaced in the same process.
 
 The build runs `nix build` for MuPDF's `dev` and `out` outputs.  Out-links in
@@ -86,10 +86,10 @@ The build runs `nix build` for MuPDF's `dev` and `out` outputs.  Out-links in
 keeps the library.  The module records that library path, so it loads without
 `LD_LIBRARY_PATH`.  `pdf/build-cflags` defaults to `-O2`, because the upstream
 Makefile sets no optimization level.  Deleting the cache root removes the
-out-links; run `M-x pdf/build` again to restore them.
+out-links; run `SPC SPC pdf/build` again to restore them.
 
 Only PDF is registered for Reader.  EPUB stays with nov, and other formats keep
-their modes.  `M-x emureader-open-doc` still opens any format Reader supports.  If
+their modes.  `SPC SPC emureader-open-doc` still opens any format Reader supports.  If
 the module is missing or fails to load, a graphical PDF falls back to DocView
 with a message.  Large PDFs open in Reader without Emacs' size prompt
 (`large-file-warning-threshold`); DocView and other files keep the prompt.
@@ -114,10 +114,10 @@ package for every file, so the config runs that restore only in Reader buffers.
 ### Selecting text
 
 Drag with the mouse to select text on the page, double-click a word, or
-triple-click a line.  The highlight is painted into the page image, and `M-w`
+triple-click a line.  The highlight is painted into the page image, and `y`
 copies the selection to the kill ring.  From the keyboard, `C-SPC` starts a
-selection at the cursor, `M-f` and `M-b` move by word, `M-n` and `M-p` by line,
-and `C-g` clears it.  A selection stays on its page; turning the page clears it.
+selection at the cursor, `w` and `b` move by word, `j` and `k` by line,
+and `C-g` clears it.  `C-o` and `C-i` go back and forward in history.  A selection stays on its page; turning the page clears it.
 
 ### Search
 
@@ -133,11 +133,11 @@ is stronger.  `C-g` clears the search.
 `+`, `-`, and `0` set the zoom by hand, which clears the remembered fit.  Reader's
 bookmark keeps the zoom value itself.
 
-Text comes from `mutool draw -F stext`, which `M-x pdf/build` roots from the same
+Text comes from `mutool draw -F stext`, which `SPC SPC pdf/build` roots from the same
 nixpkgs MuPDF as Reader.  A scanned PDF without a text layer has nothing to
 select or search.
 
 Not available yet: annotations and SyncTeX.  Upstream plans its own selection and
 annotations for 0.5.0, which needs Emacs 32's canvas image type.  Until then,
-`C-s` in a DocView buffer (terminal frames) searches, and `M-x doc-view-open-text`
+`C-s` in a DocView buffer (terminal frames) searches, and `SPC SPC doc-view-open-text`
 shows a PDF as text.

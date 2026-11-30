@@ -21,7 +21,7 @@ through Consult, and directory navigation keeps its existing keys.
 
 The public `vertico-repeat` extension ships with Vertico, so no additional
 package is installed.  Savehist stores its history at `(cache/file "history")`.
-The extension's default filters omit empty input and M-x sessions.  Repetition reruns the command in the current context; it is not
+The extension's default filters omit empty input and SPC SPC sessions.  Repetition reruns the command in the current context; it is not
 an exact snapshot of files, buffers, or an old working directory.
 
 ## Incremental Search
@@ -88,7 +88,7 @@ are cached under `$XDG_CACHE_HOME/fff-emacs`.
   pinned to the same commit, because the JSON Lines protocol connects them.
 - fff searches only the project root.  It has no glob or file-type filters and
   no directory argument, so use `C-c S` for those.
-- `M-x fff-diagnostics` shows the helper state; `M-x fff-restart` restarts it.
+- `SPC SPC fff-diagnostics` shows the helper state; `SPC SPC fff-restart` restarts it.
 
 ## Visible Text Jumps
 
@@ -96,7 +96,7 @@ are cached under `$XDG_CACHE_HOME/fff-emacs`.
 window of the selected frame.  Type a short query, then pause for 500 ms
 or press RET; if several matches remain, type the label shown beside the
 one you want.  A single match jumps immediately after query entry.
-`C-g` cancels, and `M-x avy-pop-mark` returns to the previous location.
+`C-g` cancels, and `SPC SPC avy-pop-mark` returns to the previous location.
 This is separate from Consult's buffer/project searches.
 
 Avy is declared in `modules/feat/workspace/navigation.el` and loads only
@@ -104,7 +104,7 @@ on first use.  It has no background mode or timer; the delay applies only
 while entering a jump query.  `C-;` remains `embark-dwim`, `M-'` remains
 `consult-register-store`, and Isearch keeps its existing bindings.  No
 Pinyin extension or `avy-setup-default` key remapping is enabled.  Some
-terminals cannot transmit `C-'`; use M-x or a GUI frame in that case.
+terminals cannot transmit `C-'`; use SPC SPC or a GUI frame in that case.
 Run the package bootstrap before using Avy on a new machine.
 
 ## Completion Responsiveness

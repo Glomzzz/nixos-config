@@ -31,6 +31,24 @@ and `C-r` no longer undo; use `C-z` and `C-S-z`. Vim's visual block is `C-q`.
 | `C-e` / `C-y` | One line down / up |
 | `j`, `k`, `gg`, `G` | Unchanged Vim motions |
 
+## Meta keys
+
+Normal, Visual, and Motion have no Meta keys.  `SPC SPC` is removed everywhere; run
+commands with `SPC SPC` (`execute-extended-command`).  `M-.` and `M-,` stay in
+Normal state because typst and eglot use them for definition jumps.  Emacs
+state (vterm, terminals) keeps Emacs keys, so `SPC SPC` is gone there too.
+
+## Insert state
+
+| Key | Action |
+| --- | --- |
+| `C-h` / `C-j` / `C-k` / `C-l` | Left / down / up / right |
+| `M-h` / `M-l` | Previous / next word |
+| `C-u` | Delete back to indentation |
+| `<backspace>` | Delete backward; `C-h` moves left and does not delete |
+
+`RET` inserts a newline.  `C-b`, `C-f`, and `C-s` have no binding in Insert state.
+
 ## Matches and Escape
 
 - `C-n` / `C-p` select the next and previous match while multiple cursors exist
@@ -50,11 +68,14 @@ and `C-r` no longer undo; use `C-z` and `C-S-z`. Vim's visual block is `C-q`.
 | `m` | Bookmarks | `m m` picker, `m s` set, `m l` list |
 | `f` | Files | `f f` find, `f s` save, `f w` save as, `f r` recent, `f d` Dirvish, `f F` format |
 | `p` | Projects (Projectile) | `p p` switch, `p e` envrc |
+| `r` | Registers | `r l` load, `r s` store, `r r` pick |
+| `y` | Yank history | `y` pick a kill |
+| `SPC` | Commands | `SPC SPC` runs `execute-extended-command` (replaces `SPC SPC`) |
 | `P` | Profiler menu | |
 | `t` | Tasks | `t d` dashboard, `t r` shell task, `t k` cancel mount |
 | `/` | Terminal | `/` opens `vterm` in another window |
 | `s` | Search | `s s` context search, `s f` fff text, `s F` fff files, `s o` agenda text, `s i` Info search |
-| `g` | Goto | `g l` lines, `g i` symbols, `g d` definition, `g R` references, `g E j/k/K/J` compilation errors, `g h` EPUB highlights |
+| `g` | Goto | `g l` lines, `g r` grep matches, `g i` symbols, `g d` definition, `g R` references, `g E j/k/K/J` compilation errors, `g h` EPUB highlights |
 | `c` | Code | `c a` actions, `c R` rename, `c h/H` docs, `c e/E` diagnostics, `c c` reconnect |
 | `C` | Compilation | `C r` compile, `C g` recompile, `C s` stop, `C v/V/E` Markdown previews |
 | `M` | Multiple cursors | `M a` all matches, `M h` add at point, `M s/r` pause/resume, `M i/e` line start/end |
@@ -82,8 +103,8 @@ define fall through to the shared groups.
 - **Markdown only:** `q` blockquote, `P` preformatted, `<`/`>` promote/demote,
   `K`/`J` move, `U`/`W`/`R` links. Previews are `SPC C v`, `SPC C V`, `SPC C E`.
 - **EPUB:** `[`/`]` chapter, `SPC , w` width, `SPC , h`/`H` highlight, `SPC g h` highlights.
-- **PDF:** `C-c` copies the selection, `Esc` clears, `SPC , h`/`w` fit height/width.
-- **Dirvish:** `j`/`k` rows, `SPC d d` drag, `SPC d f` file manager, `SPC d h` hide rows, `SPC g j` jump to a name.
+- **PDF:** `C-c` and `y` copy the selection, `Esc` clears, `w`/`b` move by word, `j`/`k` by line, `C-o`/`C-i` go back and forward in history, `SPC , h`/`w` fit height/width.
+- **Dirvish:** `j`/`k` rows, `C-o`/`C-i` history back and forward, `SPC d d` drag, `SPC d f` file manager, `SPC d h` hide rows, `SPC g j` jump to a name.
 
 ## Modes with their own `C-c` prefix
 
@@ -93,14 +114,14 @@ Org and Markdown move their `C-c` bindings under `SPC ,` (`leader/move-c-prefix`
 their original commands are parked on the Ctrl form (`SPC , C--` for `-`,
 `SPC , C-+` for `+`, `SPC , C->` and `SPC , C-<` in Markdown).
 
-These commands work in Normal state only: Insert state uses `SPC` as text, so use
-`M-x` there. Compilation buffers move their `C-c` keys the same way.
+These commands work in Normal state only: Insert state uses `SPC` as text, so leave Insert state and use
+`SPC SPC` there. Compilation buffers move their `C-c` keys the same way.
 
 ## Dropped bindings
 
-Commands outside the approved groups have no key and are reached with `M-x`, for
+Commands outside the approved groups have no key and are reached with `SPC SPC`, for
 example `C-x C-e`, `C-x C-x`, `C-x r` registers, `C-x n` narrowing, `C-x t` tabs,
-`C-x v` version control, `C-x C-c` (use `M-x save-buffers-kill-emacs`), `C-x C-z`,
+`C-x v` version control, `C-x C-c` (use `SPC SPC save-buffers-kill-emacs`), `C-x C-z`,
 `C-x C-j`, `C-c S` (use `SPC s f`), `C-c D`, `C-c e`, `C-c P`, `C-x C-h K`,
 `C-x C-h g`, `C-x C-h D`, `C-c d` (use `dd`), `C-o`/`C-S-o` (use `o`/`O`), and
 `C-x u` (use `C-z`).

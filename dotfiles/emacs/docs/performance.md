@@ -50,8 +50,8 @@ Compare several alternating runs of identical fixtures on the same machine,
 Emacs build, and package versions; record the Git revision and working-tree
 changes beside each result.  Do not infer an interactive speedup from one batch
 run.  For actual typing/scrolling pauses, start the built-in profiler with
-`M-x profiler-start` (CPU or CPU+memory), reproduce a short workload, then use
-`M-x profiler-stop` and `M-x profiler-report`.  Sampling shows attribution, not
+`SPC SPC profiler-start` (CPU or CPU+memory), reproduce a short workload, then use
+`SPC SPC profiler-stop` and `SPC SPC profiler-report`.  Sampling shows attribution, not
 precise end-to-end latency, and profiling itself adds overhead.
 
 This workflow follows the useful lesson of

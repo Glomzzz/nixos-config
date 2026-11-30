@@ -91,7 +91,7 @@ Menus live under the `SPC` leader in Normal and Visual states, grouped by topic.
 Each group is bound in `modules/feat/editing/leader.el`; the group letters and
 their commands are listed in [Evil editing](features/evil.md).  Mode-local
 commands live under `SPC ,` (see the same page).  Menus that have no approved
-group keep their command names and are reached through `M-x`.
+group keep their command names and are reached through `SPC SPC`.
 
 
 ### Packages and Cache
@@ -128,7 +128,7 @@ installed in one of two bootstrap paths:
   and `packages/save-selection` persists `package-selected-packages` and
   refreshes quickstart metadata.  This was tested with an isolated empty
   cache and network installation, followed by a normal batch load.
-- On an already working installation, run `M-x packages/bootstrap` after
+- On an already working installation, run `SPC SPC packages/bootstrap` after
   loading to install newly added declarations.  This is **not** a reliable
   cold-start procedure: eager dependencies such as `colorful-mode` can fail
   before that command is available.
@@ -151,7 +151,7 @@ This records the package and its source in `packages/declared` and
 paths install missing source packages with Emacs' built-in `package-vc-install`
 under `(cache/folder "elpa")`, alongside archive packages.  Git and HTTPS access
 to the source host are required.  Bootstrap reuses installed checkouts; use
-`M-x package-vc-upgrade` to update an installed source package explicitly.
+`SPC SPC package-vc-upgrade` to update an installed source package explicitly.
 
 mu4e is an exception: it is supplied by Nix together with the matching `mu`
 binary, so the mail module uses `use-package ... :ensure nil` without
@@ -166,7 +166,7 @@ Package activation uses Emacs' `package-quickstart` file at
 `cache/file "package-quickstart.el"` so startup reads one generated autoload
 file instead of every installed package's autoload file.  The bootstrap path
 refreshes that file after installing declarations; run
-`M-x package-quickstart-refresh` after manually changing the package set.
+`SPC SPC package-quickstart-refresh` after manually changing the package set.
 
 #### Cache Root
 
@@ -295,7 +295,7 @@ For a hypothetical `foo` language:
 7. Register a Dape configuration with `debug/register-config` when the
    language has a debugger.  The configuration names the adapter, modes,
    launch or attach request, executable, and program or working directory.
-8. Run `M-x packages/bootstrap` if the language module declares an Emacs Lisp
+8. Run `SPC SPC packages/bootstrap` if the language module declares an Emacs Lisp
    package that is not installed.
 9. Verify the external commands, open a sample file, and test each integration
    before considering the language complete.
@@ -448,14 +448,14 @@ registers `package.json`, `deno.json`, `deno.jsonc`, and `tsconfig.json`
 with the same VC-aware project finder as Haskell.  Lockfiles are not markers
 on their own, so a stray `bun.lock` cannot claim unrelated trees.  Runtime
 and compiler commands explicitly use the nearest JavaScript manifest,
-even when another language's marker is closer.  `M-x
+even when another language's marker is closer.  `SPC SPC
 javascript/run` chooses Deno for Deno projects, Bun for Bun projects, and
 Node otherwise.  `javascript/runtime` can select node/bun/deno explicitly
 in `.dir-locals.el`; TypeScript alone no longer implies Bun.  Set
 `javascript/run-command`, `javascript/build-command`, or
 `javascript/check-command` for project scripts instead of generated commands.
-Shell command overrides require the usual directory-local approval.  `M-x javascript/compile` runs
-`tsc` for TypeScript or `node --check` for JavaScript; `M-x javascript/check`
+Shell command overrides require the usual directory-local approval.  `SPC SPC javascript/compile` runs
+`tsc` for TypeScript or `node --check` for JavaScript; `SPC SPC javascript/check`
 uses the same validation path without emitting TypeScript output.  Dape offers
 Node, Bun, Deno, attach, and Chrome configurations through the Nix-provided
 `vscode-js-debug` adapter exposed as `js-debug`.  The adapter command,
@@ -533,7 +533,7 @@ configuration registers `c`, `cpp`, `javascript`, `typescript`, `tsx`, `nix`,
 `rust`, and `typst`, which keeps the recipe/grammar scan limited to those
 languages.
 When a grammar source is needed, run
-`M-x treesit-install-language-grammar` and choose the language, or evaluate
+`SPC SPC treesit-install-language-grammar` and choose the language, or evaluate
 `(treesit-install-language-grammar 'foo)`.  The shared advice places
 the resulting library under `cache/tree-sitter`
 (`~/.cache/emacs/tree-sitter/`, or the equivalent `$XDG_CACHE_HOME` path).
@@ -569,12 +569,12 @@ files are listed in `trusted-content`.  The default trust list is `~/git/`,
 this Emacs configuration directory, and the Codewars project directory
 (`codewars/directory`), not the whole home directory or `/tmp/`: trusting
 content can permit automatic code execution, not just diagnostics.  Add only reviewed directories with
-`M-x customize-variable RET trusted-content`; a saved Customize choice
+`SPC SPC customize-variable RET trusted-content`; a saved Customize choice
 takes precedence over the defaults.  Untrusted files do not get these
 backends until explicitly trusted.  `flymake-show-diagnostics-at-end-of-line`
 is set to `short` so the most severe diagnostic is summarized at the end of
 its line, alongside the fringe indicators, `M-g f` (`consult-flymake`), and
-`M-x flymake-show-buffer-diagnostics`.  Rust hides `unused*` codes from these
+`SPC SPC flymake-show-buffer-diagnostics`.  Rust hides `unused*` codes from these
 summaries; see the Rust section.
 
 Eglot enables LSP snippet completions only when Yasnippet is available.
@@ -588,7 +588,7 @@ both range boundaries remain editable.  This buffer-local cleanup reads Tempel's
 range overlays because no public range API exists, then uses `tempel-done` to
 finalize normally.  **`M-}`** / **`M-{`** move to the next/previous field;
 **`M-RET`** finishes manually while inside the snippet, and
-`C-u M-x tempel-done` clears all active snippets even from outside them.
+`C-u SPC SPC tempel-done` clears all active snippets even from outside them.
 
 If a server needs language-specific initialization options, define a
 `foo/eglot-workspace-configuration` function in the language module and
@@ -619,7 +619,7 @@ plist.  The `modes` entry limits the configuration to the language's major
 modes; `:type`, `:request`, `:command`, `:cwd`, and `:program` are typical
 launch fields.  Use `:request "attach"` and an appropriate `:port` or `:host`
 when the adapter attaches to an existing process.  Check Dape's
-`dape-configs` documentation for adapter-specific fields.  Run `M-x dape` and
+`dape-configs` documentation for adapter-specific fields.  Run `SPC SPC dape` and
 select the registered configuration to verify it is available.  **`SPC d`**
 opens the Dape menu: `dd` launches, `n`/`i`/`o` step, `c` continues, `bb` toggles
 a breakpoint, `ds` restarts the session, `r` restarts a frame, and `q` leaves the
@@ -629,7 +629,7 @@ variables, watches, and evaluation are covered in the
 
 `diff-hl` computes Git changes asynchronously so opening a source buffer does
 not wait for the repository diff.  Markers can appear shortly after the
-buffer is displayed; remote buffers remain excluded by the feature hook.  The diff-hl hunk menu has no key; run `M-x hydra-diff-hl/body`, which opens a hunk
+buffer is displayed; remote buffers remain excluded by the feature hook.  The diff-hl hunk menu has no key; run `SPC SPC hydra-diff-hl/body`, which opens a hunk
 menu: `n` and `p` move between hunks, `*` shows the current hunk, and `q` leaves.
 
 ### Language support checklist
@@ -643,7 +643,7 @@ menu: `n` and `p` move between hunks, `*` shows the current hunk, and `q` leaves
   applicable.
 - Open a sample file and check `major-mode`, `(eglot-managed-p)`, and
   `apheleia-mode`.
-- Run `M-x dape` and confirm the language configuration appears and can start
+- Run `SPC SPC dape` and confirm the language configuration appears and can start
   a session or reports only the expected missing adapter/program.
 - Check `*Warnings*`, `*Messages*`, and the user service journal after a clean
   restart.

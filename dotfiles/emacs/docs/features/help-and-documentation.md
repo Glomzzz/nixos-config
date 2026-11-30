@@ -18,7 +18,7 @@ The normal help keys load it on first use:
 Helpful shows source, references, symbol properties, and debugging actions.
 `q` uses the package's normal special-buffer behavior.  The original
 `describe-function`, `describe-variable`, `describe-key`, and
-`describe-command` remain available through M-x; `C-h o` still runs
+`describe-command` remain available through SPC SPC; `C-h o` still runs
 built-in `describe-symbol`.  Manual search (`C-c i`) and automatic Eldoc
 are unchanged.  No private Helpful advice or symbol-table mutation is
 installed.  Run the package bootstrap before using Helpful on a new machine.
@@ -61,7 +61,7 @@ not `eldoc-hint`.  Undocumented symbols and empty space therefore do not show
 an action-hint popup.  Server hover documentation, signatures, and Flymake
 diagnostics keep their normal display.  **`C-c a`** runs `eglot-code-actions`
 in Eglot-managed buffers, offering actions at point or for the active region;
-`M-x eglot-code-actions` remains available.  `C-.` still runs Embark.
+`SPC SPC eglot-code-actions` remains available.  `C-.` still runs Embark.
 
 While the Eldoc popup is visible, **`M-n`** scrolls down three lines and
 **`M-p`** scrolls up three lines without moving the source cursor or switching
@@ -111,8 +111,8 @@ as with normal Xref commands; reference searches keep Xref's normal prompt.
 These windows work in terminal and graphical frames.
 
 `M-.`, `M-?`, and Typst's string-file navigation retain their existing behavior;
-the preview commands are also available as `M-x eglot-ui/peek-definition` and
-`M-x eglot-ui/peek-references`.  Workspace symbol search is available as
-`M-x consult-eglot-symbols`, with `M-.` to preview a candidate before visiting
+the preview commands are also available as `SPC SPC eglot-ui/peek-definition` and
+`SPC SPC eglot-ui/peek-references`.  Workspace symbol search is available as
+`SPC SPC consult-eglot-symbols`, with `M-.` to preview a candidate before visiting
 its file.  Symbol search, type/implementation lookup, rename, and code actions
 require the corresponding capabilities from an active Eglot server.

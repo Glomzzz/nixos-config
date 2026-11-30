@@ -3,7 +3,7 @@
 (require 'packages)
 
 ;; Keep inspection lazy and use only Helpful's public commands.  The original
-;; describe commands remain available through M-x for ordinary built-in help.
+;; describe commands remain available through SPC SPC for ordinary built-in help.
 (packages/declare 'helpful)
 (use-package helpful
   :ensure nil

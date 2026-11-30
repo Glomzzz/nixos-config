@@ -69,7 +69,7 @@ replaced in the same process."
   (interactive)
   (let ((library (locate-library "emureader")))
     (unless library
-      (user-error "Emacs Reader is not active; run M-x packages/bootstrap, then restart Emacs"))
+      (user-error "Emacs Reader is not active; run SPC SPC packages/bootstrap, then restart Emacs"))
     (let* ((root (cache/folder "pdf"))
            (dir (file-name-directory library))
            (dev (pdf--nix-output "dev" root))

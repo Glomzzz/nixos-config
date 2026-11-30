@@ -51,7 +51,7 @@ directory is trusted the same way `~/git/` is.
 ## Testing
 
 Save your solution and test file, then press `C-x C-h K t` (or run
-`M-x codewars/test`).  Haskell has this default test command:
+`SPC SPC codewars/test`).  Haskell has this default test command:
 
 ```sh
 ghc -ignore-dot-ghci solution.hs Test.hs -e Main.main
@@ -69,7 +69,7 @@ Codewars suite.
 directory.  Override it for projects using Cabal, Stack, or another runner;
 languages without an entry prompt for a command.  Commands run through
 `compile`, so `C-x `` and the `C-x C-h c` menu work on their errors.
-Use `g` in the compilation buffer or `M-x recompile` to rerun after saving.
+Use `g` in the compilation buffer or `SPC SPC recompile` to rerun after saving.
 
 Sample tests are not pulled.  Codewars loads the starter code and sample
 tests with client-side JavaScript, and that source is not documented.  Write

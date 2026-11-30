@@ -91,10 +91,10 @@ Corfu uses Emacs 31's native TTY child frames without corfu-terminal."
                      (if (bound-and-true-p xclip-mode) xclip-method 'terminal)
                      (bound-and-true-p kitty-graphics-mode)))
       (princ "Fonts and font size are controlled by the terminal, not Emacs.\n")
-      (princ "Use M-x kkp-status to check keyboard protocol negotiation.\n")
-      (princ "Use M-x eldoc-doc-buffer for full documentation in a window.\n")
-      (princ "Use M-x kitty-graphics-mode to toggle optional image/PDF support,\n")
-      (princ "then M-x kitty-graphics-doctor to inspect its terminal support.\n"))))
+      (princ "Use SPC SPC kkp-status to check keyboard protocol negotiation.\n")
+      (princ "Use SPC SPC eldoc-doc-buffer for full documentation in a window.\n")
+      (princ "Use SPC SPC kitty-graphics-mode to toggle optional image/PDF support,\n")
+      (princ "then SPC SPC kitty-graphics-doctor to inspect its terminal support.\n"))))
 
 (provide 'tty)
 ;;; tty.el ends here

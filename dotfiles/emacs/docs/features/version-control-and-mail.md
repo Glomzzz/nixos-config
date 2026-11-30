@@ -9,26 +9,26 @@ Majutsu for Jujutsu repositories and the local mu4e client.
 `packages/declare-vc`.  Run the package bootstrap after adding it; normal
 startup neither fetches the package nor loads its interface.
 
-In a Jujutsu workspace, **`C-x g`** (`M-x majutsu-log`, also available as
-`M-x majutsu`) opens the change graph and working-copy status.
+In a Jujutsu workspace, **`C-x g`** (`SPC SPC majutsu-log`, also available as
+`SPC SPC majutsu`) opens the change graph and working-copy status.
 **`C-x M-g`** opens `majutsu-dispatch`, the command menu.  **`C-x j`** and
 **`C-x M-j`** remain aliases for those commands.  Within Majutsu, `g`
 refreshes and `q` leaves the buffer.  The dashboard opens Majutsu too.
 
 Magit's standalone global bindings are disabled, including the old
 `C-c M-g` file menu.  Magit remains installed because Majutsu depends on it;
-its commands are still available explicitly through M-x and the graphical
+its commands are still available explicitly through SPC SPC and the graphical
 Git launcher helper.
 
 The external `jj` executable must be on Emacs' `PATH` (upstream requires
 0.41.0 or later); the author's NixOS configuration already supplies it.
 Emacs package dependencies are installed by the bootstrap, not Nix.
 Majutsu is experimental and follows the upstream default branch; use
-`M-x package-vc-upgrade` to update it explicitly.
+`SPC SPC package-vc-upgrade` to update it explicitly.
 
 ## Local Email
 
-`modules/feat/mail.el` provides lazy mu4e access on **`C-c M`** (`M-x mu4e`).
+`modules/feat/mail.el` provides lazy mu4e access on **`C-c M`** (`SPC SPC mu4e`).
 The existing **`C-c m`** still opens manual pages. This machine's external
 programs and account are supplied by Home Manager in
 `~/nixos-config/modules/home/programs/mail/default.nix`; see
@@ -43,8 +43,8 @@ You can switch buffers and keep working while SMTP, TLS, or credential
 unlocking is in progress. Only SMTP success runs Message/mu4e's normal Sent
 filing and draft cleanup. A failed send restores editing, retains the draft,
 and opens a `*Mail delivery*` error buffer; there is no automatic retry.
-`M-x mail-async/status` shows a pending draft's log, and
-`M-x mail-async/cancel` stops it after a warning. Cancellation/connection loss
+`SPC SPC mail-async/status` shows a pending draft's log, and
+`SPC SPC mail-async/cancel` stops it after a warning. Cancellation/connection loss
 is not recall: check whether a message was already accepted before retrying.
 If SMTP succeeded but local filing failed, resubmission is blocked to avoid
 duplicate delivery; inspect the error and recover the Sent copy locally.
@@ -60,7 +60,7 @@ mu4e indexes immediately on opening and every five minutes while running.
 These are separate timers: new upstream mail can take nearly ten minutes to
 appear in the UI, plus sync time/scheduling delays. Retrieval continues without
 Emacs; indexing waits until mu4e is running.
-`M-x mu4e-update-index` refreshes the index immediately but does not retrieve
+`SPC SPC mu4e-update-index` refreshes the index immediately but does not retrieve
 mail. For immediate retrieval use `systemctl --user start mbsync.service` and
 then update the index. No external `mu index` job runs alongside mu4e, avoiding
 database-lock conflicts. Both retrieval and msmtp's authenticated STARTTLS use
@@ -75,7 +75,7 @@ The password is never embedded in Elisp or Nix. OpenPGP message signing/encrypti
 can still use the YubiKey independently.
 
 Before composing, replying, trashing, or archiving, verify the special-folder
-roles in webmail, sync/index, and run **`M-x mail/configure-folders`**. It prompts
+roles in webmail, sync/index, and run **`SPC SPC mail/configure-folders`**. It prompts
 for Sent, Drafts, Trash, and Archive from mu4e's synchronized folder list and
 saves the confirmed `mail/special-folders` mapping in the existing Customize
 file. Getters refuse unset/missing Maildirs rather than create guessed folders.

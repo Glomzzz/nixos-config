@@ -12,7 +12,7 @@ installed after command-line file handling so startup files are not split
 alongside Dashboard.  Customize `dashboard/show-on-startup` to nil and restart
 Emacs to disable automatic display.
 
-Open Dashboard with **`C-c D`** (`M-x dashboard/open`).  Use `TAB` / `S-TAB` to
+Open Dashboard with **`C-c D`** (`SPC SPC dashboard/open`).  Use `TAB` / `S-TAB` to
 select an item and `RET` to visit it.  `g` refreshes and `q` leaves the buffer.
 The package's section shortcuts are `r` for recent files, `m` for bookmarks,
 and `p` for projects; `{` / `}` move between sections.
@@ -33,7 +33,7 @@ a file, bookmark, project, or buffer leaves it.
 | `q` | Leave the menu |
 
 Dashboard is declared through the shared package workflow with `:ensure nil`.
-Run `M-x packages/bootstrap` after loading a configuration with a newly added
+Run `SPC SPC packages/bootstrap` after loading a configuration with a newly added
 Dashboard declaration; see the [configuration guide](../configuration.md) for
 first-run bootstrap instructions.  Recent files, bookmarks, and project state
 live below the shared cache root.  Dashboard uses the caller's working directory

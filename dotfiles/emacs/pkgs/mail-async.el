@@ -20,7 +20,7 @@
 (defun mail-async--guard (&rest _)
   "Refuse destructive compose commands while delivery is pending."
   (when mail-async--job
-    (user-error "Mail delivery is pending or already accepted; see M-x mail-async/status")))
+    (user-error "Mail delivery is pending or already accepted; see SPC SPC mail-async/status")))
 
 (defun mail-async--keep-buffer ()
   "Keep a pending draft alive, including during ordinary Emacs shutdown."

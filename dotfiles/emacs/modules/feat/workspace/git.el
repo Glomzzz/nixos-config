@@ -36,7 +36,7 @@
   (add-hook 'text-mode-hook #'git/diff-hl-maybe)
   (add-hook 'conf-mode-hook #'git/diff-hl-maybe))
 
-;; Majutsu depends on Magit; keep it available for explicit M-x use and the
+;; Majutsu depends on Magit; keep it available for explicit SPC SPC use and the
 ;; graphical Git launcher, but let Majutsu own the global VCS shortcuts.
 (packages/declare 'magit)
 (use-package magit

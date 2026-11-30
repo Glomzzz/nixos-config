@@ -35,7 +35,7 @@ using `buffers/feature-size-limit`.  So Long disables the mode for very long
 lines and restores it on revert.  Show Paren continues to highlight the
 matching delimiter, while Fingertip retains ownership of structural editing;
 neither one's settings or shortcuts are changed.  Toggle the colors with
-`M-x rainbow-delimiters-mode` and customize
+`SPC SPC rainbow-delimiters-mode` and customize
 `rainbow-delimiters-max-face-count` to change the color cycle length.
 
 ## Pairing and Structural Editing
@@ -52,7 +52,7 @@ compilation to add missing declarations for its optional SGML, web-mode, and
 IELM functions.  Only Fingertip is added to `package-vc-allow-build-commands`;
 other VC packages are not authorized by this change.  The patch is idempotent,
 preserves upstream declarations, and does not load or install optional modes
-or suppress compiler warnings.  Reinstalls and `M-x package-vc-upgrade` use the
+or suppress compiler warnings.  Reinstalls and `SPC SPC package-vc-upgrade` use the
 same build step.  Normal startup does not rewrite package sources.  An existing
 checkout can be patched once by running the script from its directory with
 `emacs --batch -Q -l /path/to/emacs/scripts/patch-fingertip.el -f pairs/patch-fingertip`,
@@ -90,14 +90,14 @@ selection replacement and programmatic snippet insertion remain unchanged.
 disable the mode temporarily for ordinary forward deletion or other
 unstructured editing.
 
-Fingertip's structural commands have no prefix. Run them by name with `M-x` (the `fingertip-` commands). `M-x fingertip-mode` toggles the mode, and `M-x describe-minor-mode` lists its active bindings. Upstream's suggested Meta bindings are not used: they conflict with snippets, registers, and Eldoc scrolling.
+Fingertip's structural commands have no prefix. Run them by name with `SPC SPC` (the `fingertip-` commands). `SPC SPC fingertip-mode` toggles the mode, and `SPC SPC describe-minor-mode` lists its active bindings. Upstream's suggested Meta bindings are not used: they conflict with snippets, registers, and Eldoc scrolling.
 
-After disabling it, use `M-x fingertip-mode` to enable it again only in a
+After disabling it, use `SPC SPC fingertip-mode` to enable it again only in a
 buffer with an active parser.  The old Smartparens slurp/barf, raise, and angle
 wrapping shortcuts are not retained: Fingertip has no direct equivalents.
 `pairs/enabled-modes` controls eligibility, not the parser requirement.
 
-Structural navigation (next or previous syntax node, beginning of the enclosing definition, matching paren) is also `M-x` only. The `C-x C-h f` menu is retired.
+Structural navigation (next or previous syntax node, beginning of the enclosing definition, matching paren) is also `SPC SPC` only. The `C-x C-h f` menu is retired.
 
 ## Undo History
 
@@ -153,16 +153,18 @@ Unlike Fingertip, evil-mc has no build step to hook it into.
 
 `modules/feat/editing/chinese-words.el` loads `cns.el` from
 [kanglmf/emacs-chinese-word-segmentation](https://github.com/kanglmf/emacs-chinese-word-segmentation)
-through `packages/declare-vc`, so `M-x packages/bootstrap` installs it like the
+through `packages/declare-vc`, so `SPC SPC packages/bootstrap` installs it like the
 other VC packages.  Its segmenter, `cnws`, comes from NixOS
 (`pkgs/chinese-word-segmentation.nix`, installed by `modules/home/programs/emacs/packages.nix`).
 The Jieba dictionaries live beside it under `share/chinese-word-segmentation/dict/`,
 and the module finds them from the `cnws` location; nothing is configured by hand.
 
 When a small file opens and contains Han characters, `cns-mode` turns on.  Its
-commands replace the word keys in that buffer: `M-f` / `M-b` move by Chinese
+commands replace the word keys in that buffer: `M-f` / `M-b` (Emacs state) move by Chinese
 words, `M-d` / `M-DEL` / `C-<delete>` / `C-<backspace>` kill them, and `M-t`
-transposes them.  Buffers without Han text keep the usual Emacs word commands.
+transposes them.  Buffers without Han text keep the usual Emacs word commands.  Normal and Visual
+states have no Meta keys, so Chinese word motion is unavailable there; in Insert
+state `M-h` and `M-l` use the standard word commands.
 Han text inserted later, by typing, pasting, or an input method, enables it too in
 small buffers.  The check runs after each change, and the mode turns on from a
 timer once the command finishes, so the segmenter never starts inside a change hook.  Without `cnws` on

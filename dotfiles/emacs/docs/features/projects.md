@@ -32,7 +32,7 @@ Each action leaves the menu before opening its picker or command prompt.
 
 Projectile shows a fixed **Projectile** mode-line label and does not automatically
 add visited projects to its known-project list.  Use `C-c P A` or
-`M-x projectile-add-known-project` to register a project.  Projectile keeps its
+`SPC SPC projectile-add-known-project` to register a project.  Projectile keeps its
 own list; Dashboard continues to show the existing project.el list.
 
 Counsel-Projectile uses Ivy directly for its commands.  Global `ivy-mode` and

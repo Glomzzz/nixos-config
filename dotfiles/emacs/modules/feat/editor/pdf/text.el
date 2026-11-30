@@ -37,7 +37,7 @@ Prefer the copy `pdf/build' rooted, so it matches Reader's MuPDF version."
 (defun pdf--text-xml (file page)
   "Return the parsed stext document of PAGE (1-based) in FILE."
   (let ((program (or (pdf--text-program)
-                     (user-error "mutool not found; run M-x pdf/build"))))
+                     (user-error "mutool not found; run SPC SPC pdf/build"))))
     (with-temp-buffer
       (unless (zerop (call-process program nil (list (current-buffer) nil) nil
                                    "draw" "-F" "stext" "-o" "-"
