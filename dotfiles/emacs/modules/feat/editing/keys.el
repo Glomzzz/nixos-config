@@ -18,6 +18,10 @@
 (global-set-key (kbd "C-,") #'funcs/duplicate-line)
 (global-set-key (kbd "C-M-z") 'rectangle-mark-mode)
 
+;; M-h moves to the previous word, as M-f and M-b do.  Its built-in binding,
+;; mark-paragraph, is removed everywhere.
+(keymap-global-set "M-h" #'backward-word)
+
 (global-set-key (kbd "C-S-<left>")  'windmove-left)
 (global-set-key (kbd "C-S-<down>")  'windmove-down)
 (global-set-key (kbd "C-S-<up>")    'windmove-up)

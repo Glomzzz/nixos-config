@@ -498,6 +498,14 @@ Return `not-sent' when the guard refuses to call Eglot's sender."
   (should (eq (key-binding (kbd "M-g i")) 'consult-imenu))
   (should-not (config-test/normal-key "C-c i")))
 
+(ert-deftest config-test/meta-h-moves-to-previous-word ()
+  (should (eq (key-binding (kbd "M-h")) #'backward-word))
+  (with-temp-buffer
+    (insert "one two")
+    (goto-char (point-max))
+    (funcall (key-binding (kbd "M-h")))
+    (should (= (point) 5))))
+
 (ert-deftest config-test/hydra-keyword-is-available-to-features ()
   (should (memq 'hydra packages/declared))
   (should (memq 'use-package-hydra packages/declared))
