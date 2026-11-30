@@ -10,5 +10,7 @@
 !extensions/
 extensions/*
 !extensions/*.ts
+!extensions/modal-editor/
+!extensions/modal-editor/**
 !prompts/
 !themes/

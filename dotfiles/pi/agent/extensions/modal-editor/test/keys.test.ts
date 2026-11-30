@@ -1,0 +1,52 @@
+import { describe, expect, test } from "bun:test";
+import { isValidKey, parseKey } from "../keys";
+
+describe("parseKey", () => {
+	test("printable characters are themselves", () => {
+		expect(parseKey("h")).toBe("h");
+		expect(parseKey("W")).toBe("W");
+		expect(parseKey("$")).toBe("$");
+	});
+
+	test("Ctrl keys use C- notation, and C-h and C-j come from their own bytes", () => {
+		expect(parseKey("\x04")).toBe("C-d");
+		expect(parseKey("\x08")).toBe("C-h");
+		expect(parseKey("\n")).toBe("C-j");
+	});
+
+	test("special keys", () => {
+		expect(parseKey("\r")).toBe("<enter>");
+		expect(parseKey("\x7f")).toBe("<backspace>");
+		expect(parseKey("\x1b")).toBe("<escape>");
+		expect(parseKey("\x1b[D")).toBe("<left>");
+		expect(parseKey("\x1b[1;5D")).toBe("C-<left>");
+	});
+
+	test("Alt keys are ESC followed by a character", () => {
+		expect(parseKey("\x1bj")).toBe("M-j");
+	});
+
+	test("kitty CSI u sequences", () => {
+		expect(parseKey("\x1b[99;5u")).toBe("C-c");
+		expect(parseKey("\x1b[106;3u")).toBe("M-j");
+	});
+
+	test("pasted text and unknown sequences are not single keys", () => {
+		expect(parseKey("hello")).toBeNull();
+		expect(parseKey("\x1b[999~")).toBeNull();
+	});
+});
+
+describe("isValidKey", () => {
+	test("accepts the shared notation", () => {
+		for (const key of ["h", "C-h", "M-j", "C-<right>", "<escape>", "gg", "M-<", "$"]) {
+			expect(isValidKey(key)).toBe(true);
+		}
+	});
+
+	test("rejects malformed keys", () => {
+		for (const key of ["", "<nope>", "C-<nope>", "ctrl-h", "<left", "hello world"]) {
+			expect(isValidKey(key)).toBe(false);
+		}
+	});
+});
