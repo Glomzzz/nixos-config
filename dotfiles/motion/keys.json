@@ -34,8 +34,8 @@
     "screen-middle": {"normal": ["M"]},
     "screen-bottom": {"normal": ["L"]},
     "match-bracket": {"normal": ["%"]},
-    "completion-next": {"completion": ["C-j"]},
-    "completion-previous": {"completion": ["C-k"]},
+    "completion-next": {"completion": ["C-n"]},
+    "completion-previous": {"completion": ["C-p"]},
     "completion-half-page-down": {"completion": ["C-d"]},
     "completion-half-page-up": {"completion": ["C-u"]}
   }

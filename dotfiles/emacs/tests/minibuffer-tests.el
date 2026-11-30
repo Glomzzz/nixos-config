@@ -103,3 +103,62 @@ using the extension's real buffer-local command and exit hooks."
 
 (provide 'minibuffer-tests)
 ;;; minibuffer-tests.el ends here
+
+(defun config-test/completion-keys (action)
+  "Return the completion keys ACTION lists in dotfiles/motion/keys.json."
+  (cdr (assq 'completion (cdr (assq action (evil/read-motion-keys))))))
+
+(ert-deftest config-test/completion-next-and-previous-stay-on-c-n-and-c-p ()
+  "C-n and C-p select next and previous; C-j and C-k do not."
+  (should (eq (command-remapping 'next-line nil (list vertico-map)) 'vertico-next))
+  (should (eq (command-remapping 'previous-line nil (list vertico-map)) 'vertico-previous))
+  (should (eq (command-remapping 'next-line nil (list corfu-map)) 'corfu-next))
+  (should (eq (command-remapping 'previous-line nil (list corfu-map)) 'corfu-previous))
+  (should-not (memq (lookup-key corfu-map (kbd "C-j")) '(corfu-next corfu-previous)))
+  (should-not (memq (lookup-key corfu-map (kbd "C-k")) '(corfu-next corfu-previous)))
+  (should-not (memq (lookup-key vertico-map (kbd "C-k")) '(vertico-next vertico-previous)))
+  (should (eq (lookup-key vertico-map (kbd "C-j")) #'exit-minibuffer)))
+
+(ert-deftest config-test/completion-half-page-keys ()
+  "C-d and C-u page the candidate list in Vertico and Corfu."
+  (should (eq (lookup-key vertico-map (kbd "C-d")) #'completion/vertico-half-page-down))
+  (should (eq (lookup-key vertico-map (kbd "C-u")) #'completion/vertico-half-page-up))
+  (should (eq (lookup-key corfu-map (kbd "C-d")) #'completion/corfu-half-page-down))
+  (should (eq (lookup-key corfu-map (kbd "C-u")) #'completion/corfu-half-page-up)))
+
+(ert-deftest config-test/vertico-half-page-moves-half-the-list-when-shown ()
+  (let ((vertico--total 30) (seen nil))
+    (cl-letf (((symbol-function 'vertico-next) (lambda (&optional n) (setq seen n))))
+      (completion/vertico-half-page-down))
+    (should (= seen (/ vertico-count 2)))))
+
+(ert-deftest config-test/vertico-half-page-falls-back-without-candidates ()
+  "With no candidates shown, C-d still deletes forward."
+  (let ((vertico--total 0))
+    (with-temp-buffer
+      (insert "abc")
+      (goto-char (point-min))
+      (completion/vertico-half-page-down)
+      (should (equal (buffer-string) "bc")))))
+
+(ert-deftest config-test/corfu-half-page-moves-half-the-popup ()
+  (let ((seen nil))
+    (cl-letf (((symbol-function 'corfu-next) (lambda (&optional n) (setq seen n))))
+      (completion/corfu-half-page-down))
+    (should (= seen (/ corfu-count 2)))))
+
+(ert-deftest config-test/corfu-half-page-keys-stay-in-the-popup ()
+  "With Corfu mode on and no popup shown, C-d keeps its global meaning."
+  (with-temp-buffer
+    (text-mode)
+    (evil-local-mode -1)
+    (corfu-mode 1)
+    (should (eq (key-binding (kbd "C-d")) #'delete-char))))
+
+(ert-deftest config-test/completion-keys-match-the-shared-file ()
+  "The completion keys in dotfiles/motion/keys.json are the keys the lists bind."
+  (should (equal (config-test/completion-keys 'completion-next) '("C-n")))
+  (should (equal (config-test/completion-keys 'completion-previous) '("C-p")))
+  (should (equal (config-test/completion-keys 'completion-half-page-down) '("C-d")))
+  (should (equal (config-test/completion-keys 'completion-half-page-up) '("C-u")))
+  (should (eq (lookup-key vertico-map (kbd "C-d")) #'completion/vertico-half-page-down)))

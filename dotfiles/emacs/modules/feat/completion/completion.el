@@ -56,6 +56,27 @@ Corfu installs timer hooks; preserve explicit buffer-local opt-outs."
   ;; Let selection settle before resolving documentation for a candidate.
   (corfu-popupinfo-delay '(0.5 . 0.2)))
 
+;; Vim half-page keys for the popup (motion standard).  C-n and C-p already
+;; select next and previous: Corfu remaps next-line and previous-line.  Corfu's
+;; map is active only while the popup is shown.
+(declare-function corfu-next "corfu" (&optional n))
+(declare-function corfu-previous "corfu" (&optional n))
+(defvar corfu-count)
+
+(defun completion/corfu-half-page-down ()
+  "Move down half the visible Corfu candidates."
+  (interactive)
+  (corfu-next (max 1 (/ corfu-count 2))))
+
+(defun completion/corfu-half-page-up ()
+  "Move up half the visible Corfu candidates."
+  (interactive)
+  (corfu-previous (max 1 (/ corfu-count 2))))
+
+(with-eval-after-load 'corfu
+  (keymap-set corfu-map "C-d" #'completion/corfu-half-page-down)
+  (keymap-set corfu-map "C-u" #'completion/corfu-half-page-up))
+
 ;; Cape
 
 (packages/declare 'cape)

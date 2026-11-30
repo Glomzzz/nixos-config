@@ -358,12 +358,12 @@ export const DEFAULTS: ActionFile = {
 	  },
 	  "completion-next": {
 	    "completion": [
-	      "C-j"
+	      "C-n"
 	    ]
 	  },
 	  "completion-previous": {
 	    "completion": [
-	      "C-k"
+	      "C-p"
 	    ]
 	  },
 	  "completion-half-page-down": {

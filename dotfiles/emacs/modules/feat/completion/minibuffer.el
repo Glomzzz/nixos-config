@@ -72,6 +72,30 @@
 
 ;; `vertico-directory' ships inside the Vertico package declared above.
 
+(defvar vertico--total)
+(declare-function vertico-next "vertico" (&optional n))
+(declare-function vertico-previous "vertico" (&optional n))
+
+(defun completion/vertico-shown-p ()
+  "Return non-nil when Vertico is showing candidates."
+  (and (bound-and-true-p vertico-mode)
+       (bound-and-true-p vertico--total)
+       (> vertico--total 0)))
+
+(defun completion/vertico-half-page-down ()
+  "Move down half the candidates, or delete forward when none are shown."
+  (interactive)
+  (if (completion/vertico-shown-p)
+      (vertico-next (max 1 (/ vertico-count 2)))
+    (call-interactively (lookup-key global-map (kbd "C-d")))))
+
+(defun completion/vertico-half-page-up ()
+  "Move up half the candidates, or run the global C-u when none are shown."
+  (interactive)
+  (if (completion/vertico-shown-p)
+      (vertico-previous (max 1 (/ vertico-count 2)))
+    (call-interactively (lookup-key global-map (kbd "C-u")))))
+
 (defun completion/vertico-rename-prompt-p ()
   "Return non-nil when the minibuffer asks for a rename destination."
   (let ((prompt (minibuffer-prompt)))
@@ -100,6 +124,10 @@
   (keymap-set vertico-map "DEL" #'vertico-directory-delete-char)
   (keymap-set vertico-map "M-DEL" #'vertico-directory-delete-word)
   (keymap-set vertico-map "C-l" #'vertico-directory-up)
+  ;; Vim half-page keys for the candidate list (motion standard).  C-n and C-p
+  ;; already select next and previous: Vertico remaps next-line and previous-line.
+  (keymap-set vertico-map "C-d" #'completion/vertico-half-page-down)
+  (keymap-set vertico-map "C-u" #'completion/vertico-half-page-up)
   ;; Run after Vertico installs its per-minibuffer map.
   (add-hook 'minibuffer-setup-hook #'completion/vertico-rename-bindings 90)
   (add-hook 'rfn-eshadow-update-overlay-hook #'vertico-directory-tidy))
