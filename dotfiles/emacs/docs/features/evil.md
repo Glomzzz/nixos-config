@@ -131,7 +131,7 @@ example `C-x C-e`, `C-x C-x`, `C-x r` registers, `C-x n` narrowing, `C-x t` tabs
 
 ## Pi and terminals
 
-`/transcript` opens a read-only view of the active branch in an overlay, in both regular and fullscreen layouts. It uses the Vim scroll keys, and `SPC s s` starts a search in it (`dotfiles/pi/agent/extensions/transcript.ts`). The prompt is modal (Insert and Normal modes); see the `modal-editor` package README.
+`/transcript` opens a read-only view of the active branch in an overlay, in both regular and fullscreen layouts. It uses the Vim motions with a column cursor, and `SPC s s` starts a search in it (`dotfiles/pi/agent/extensions/transcript/`). The prompt is modal (Insert and Normal modes); see the `modal-editor` package README.
 
 Pi uses `C-z` for undo, has no suspend, copy-last-message, or double-`Ctrl+C` exit,
 and no `Ctrl+V` paging. Kitty maps `ctrl+c` to copy the kitty selection or send Ctrl+C, `ctrl+shift+c` to interrupt only, and `ctrl+v` to paste (`modules/home/shell/kitty.nix`, deployed).
