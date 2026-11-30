@@ -45,3 +45,10 @@ Insert state is where the shell is typed into, so the keys must work there too."
 (advice-add 'evil-collection-vterm-setup :after #'vterm/evil-keys)
 (with-eval-after-load 'vterm
   (vterm/evil-keys))
+
+;; Emacs state carries the Vim motion keys (evil.el).  vterm's own map keeps the
+;; shell keys: its map outranks the Emacs-state keys.  C-h is not in vterm's map
+;; (vterm-keymap-exceptions), so keep it as help, as it was.
+(with-eval-after-load 'vterm
+  (evil-make-overriding-map vterm-mode-map 'emacs)
+  (define-key vterm-mode-map (kbd "C-h") #'help-command))

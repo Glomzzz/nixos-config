@@ -221,11 +221,54 @@ started, so no language server is needed."
     (should (eq (config-test/vim-state-key state "M-j") #'evil-forward-paragraph))
     (should (eq (config-test/vim-state-key state "M-k") #'evil-backward-paragraph))))
 
-(ert-deftest config-test/emacs-state-keeps-emacs-ctrl-and-meta-keys ()
-  "Emacs state keeps its Emacs keys; the Vim motion keys do not reach it."
-  (should (eq (config-test/vim-state-key 'emacs "C-k") #'kill-line))
-  (should (eq (config-test/vim-state-key 'emacs "C-l") #'recenter-top-bottom))
-  (should (eq (config-test/vim-state-key 'emacs "M-h") #'mark-paragraph)))
+(ert-deftest config-test/emacs-state-uses-vim-ctrl-and-meta-hjkl ()
+  "Emacs state binds C-h, C-j, C-k, C-l, M-h, M-l, M-j, and M-k to the Vim motions."
+  (should (eq (config-test/vim-state-key 'emacs "C-h") #'evil-backward-char))
+  (should (eq (config-test/vim-state-key 'emacs "C-j") #'evil-next-line))
+  (should (eq (config-test/vim-state-key 'emacs "C-k") #'evil-previous-line))
+  (should (eq (config-test/vim-state-key 'emacs "C-l") #'evil-forward-char))
+  (should (eq (config-test/vim-state-key 'emacs "M-h") #'evil-backward-word-begin))
+  (should (eq (config-test/vim-state-key 'emacs "M-l") #'evil-forward-word-begin))
+  (should (eq (config-test/vim-state-key 'emacs "M-j") #'evil-forward-paragraph))
+  (should (eq (config-test/vim-state-key 'emacs "M-k") #'evil-backward-paragraph)))
+
+(ert-deftest config-test/vterm-keeps-shell-keys-in-emacs-state ()
+  "In Emacs state, vterm's own map keeps the shell keys; C-h stays help."
+  ;; Starts a real shell, so it runs only when asked: CONFIG_TEST_TERMINAL=1.
+  (skip-unless (getenv "CONFIG_TEST_TERMINAL"))
+  (require 'vterm)
+  (let ((buffer (generate-new-buffer " *vterm-key-test*"))
+        (kill-buffer-query-functions nil))
+    (unwind-protect
+        (with-current-buffer buffer
+          (vterm-mode)
+          (evil-emacs-state)
+          (should (eq (key-binding (kbd "C-j")) #'vterm--self-insert))
+          (should (eq (key-binding (kbd "C-k")) #'vterm--self-insert))
+          (should (eq (key-binding (kbd "M-h")) #'vterm--self-insert-meta))
+          (should (eq (key-binding (kbd "M-l")) #'vterm--self-insert-meta))
+          (should (eq (key-binding (kbd "C-l")) #'vterm-clear))
+          (should (eq (key-binding (kbd "C-h")) #'help-command))
+          (should (eq (key-binding (kbd "C-c")) #'vterm/copy-or-interrupt)))
+      (when-let ((process (get-buffer-process buffer)))
+        (set-process-query-on-exit-flag process nil))
+      (kill-buffer buffer))))
+
+(ert-deftest config-test/visual-cursor-reaches-end-of-line ()
+  "Visual state lets the cursor pass the last character; Normal state stops on it."
+  (with-temp-buffer
+    (evil-local-mode 1)
+    (insert "abc")
+    (evil-normal-state)
+    (goto-char 3)
+    (ignore-errors (funcall (key-binding (kbd "l"))))
+    (should (= (point) 3))
+    (evil-visual-state)
+    (goto-char 3)
+    (funcall (key-binding (kbd "l")))
+    (should (= (point) 4))
+    (evil-normal-state)
+    (should-not (local-variable-p 'evil-move-beyond-eol))))
 
 (ert-deftest config-test/insert-meta-h-and-l-move-by-word ()
   (with-temp-buffer

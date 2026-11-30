@@ -74,6 +74,18 @@
     (match-bracket . evil-jump-item))
   "The Emacs command for each motion action in `evil/motion-keys-file'.")
 
+(defconst evil/emacs-state-motion-keys
+  '(("C-h" . evil-backward-char)
+    ("C-j" . evil-next-line)
+    ("C-k" . evil-previous-line)
+    ("C-l" . evil-forward-char)
+    ("M-h" . evil-backward-word-begin)
+    ("M-l" . evil-forward-word-begin)
+    ("M-j" . evil-forward-paragraph)
+    ("M-k" . evil-backward-paragraph))
+  "Vim motion keys bound in Emacs state, which otherwise keeps Emacs keys.
+vterm keeps its shell keys through an overriding map (process/terminal.el).")
+
 (defun evil/read-motion-keys ()
   "Return the actions in `evil/motion-keys-file'.
 Each entry is (ACTION . ((STATE . KEYS) ...)), with symbols for names and lists
@@ -159,6 +171,19 @@ of key strings for KEYS."
   (evil-global-set-key 'insert (kbd "M-}") #'snippets/next-field-or-undefined)
   ;; Motion keys for the Vim states, from the shared file (after the policy above).
   (evil/apply-motion-keys)
+
+  ;; Emacs state (Q2, evil-keys): the Vim motion keys replace the Emacs keys here.
+  ;; vterm keeps its shell keys through an overriding map (process/terminal.el).
+  (dolist (entry evil/emacs-state-motion-keys)
+    (evil-global-set-key 'emacs (kbd (car entry)) (cdr entry)))
+
+  ;; Visual state (Q1, evil-keys): the cursor may reach the end of the last character,
+  ;; as in Insert, so its bar can sit after the text.  Normal keeps Vim's block on a
+  ;; character.  Leaving Visual restores the default.
+  (add-hook 'evil-visual-state-entry-hook
+            (lambda () (setq-local evil-move-beyond-eol t)))
+  (add-hook 'evil-visual-state-exit-hook
+            (lambda () (kill-local-variable 'evil-move-beyond-eol)))
 
   ;; Physical Esc: clear multiple cursors first, otherwise leave a pending
   ;; Evil state.  Idle Esc does nothing else.
