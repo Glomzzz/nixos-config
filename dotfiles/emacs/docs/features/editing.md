@@ -90,31 +90,14 @@ selection replacement and programmatic snippet insertion remain unchanged.
 disable the mode temporarily for ordinary forward deletion or other
 unstructured editing.
 
-Structural commands keep a buffer-local `C-c p` prefix rather than adopting
-upstream's suggested Meta bindings, which conflict with snippets, registers,
-and Eldoc scrolling:
-
-| Key | Action |
-| --- | --- |
-| `C-c p (` / `[` / `{` | Wrap the selection or syntax node |
-| `C-c p "` / `'` | Wrap with double/single quotes |
-| `C-c p u` | Remove the enclosing delimiters (unwrap) |
-| `C-c p n` / `p` | Jump right/left by syntax node |
-| `C-c p m` | Jump to the matching delimiter |
-| `C-c p j` | Leave the pair and insert a newline |
-| `C-c p a` | Jump to the beginning of a definition |
-| `C-c p q` | Insert the next character literally (also `C-q`) |
-| `C-c p t` | Disable Fingertip in this buffer |
-| `C-c p ?` | Describe Fingertip and its active bindings |
+Fingertip's structural commands have no prefix. Run them by name with `M-x` (the `fingertip-` commands). `M-x fingertip-mode` toggles the mode, and `M-x describe-minor-mode` lists its active bindings. Upstream's suggested Meta bindings are not used: they conflict with snippets, registers, and Eldoc scrolling.
 
 After disabling it, use `M-x fingertip-mode` to enable it again only in a
 buffer with an active parser.  The old Smartparens slurp/barf, raise, and angle
 wrapping shortcuts are not retained: Fingertip has no direct equivalents.
 `pairs/enabled-modes` controls eligibility, not the parser requirement.
 
-**`C-x C-h f`** opens a structural-navigation menu that works in any buffer:
-`n` / `p` jump to the next or previous syntax node, `a` jumps to the beginning of
-the enclosing definition, `m` matches the paren, and `q` leaves the menu.
+Structural navigation (next or previous syntax node, beginning of the enclosing definition, matching paren) is also `M-x` only. The `C-x C-h f` menu is retired.
 
 ## Undo History
 
@@ -123,28 +106,33 @@ single linear list.  `global-undo-tree-mode` enables it in ordinary buffers.
 
 | Key | Action |
 | --- | --- |
-| `C-/` or `C-_` | Undo (`undo-tree-undo`) |
-| `M-_` or `C-?` | Redo (`undo-tree-redo`) |
-| `C-x u` | Visualize the undo tree (`undo-tree-visualize`) |
+| `C-z` | Undo (`undo-tree-undo`) |
+| `C-S-z` | Redo (`undo-tree-redo`) |
+| `SPC u u` | Visualize the undo tree (`undo-tree-visualize`) |
+| `SPC u s` / `SPC u l` | Save / load the history |
 
-`C-x u` therefore no longer runs the built-in `undo` command.  The tree is
+`C-/` and `C-_` are unbound, so `C-z` is the only text undo key.  `C-x` is
+cut, so `C-x u` no longer undoes or visualizes; use `SPC u u`.  The tree is
 kept in memory (`undo-tree-auto-save-history` is nil), so it is discarded when
 the buffer is killed or Emacs exits.
 
-**`C-x C-h u`** opens the undo menu (`hydra-undo-tree/body`): `p` undo, `n`
-redo, `s` save the history, `l` load it, `u` visualize, and `q` quits.  Saved
-history goes to `(cache/folder "undo-tree")`, not beside the edited file, so
+Saved history goes to `(cache/folder "undo-tree")`, not beside the edited file, so
 no `.~undo-tree~` files appear in project directories.
 
 ## Multiple Cursors
 
-The direct chords (`C->`, `C-<`, `C-"`, `C-:`, `C-c C-<`, `C-c C-S-c`) still
-work.  **`C-x C-h m`** opens a menu that stays active for repeated marking: `n` / `p`
-mark the next or previous occurrence, `N` / `P` skip, `M-n` / `M-p` unmark, `a`
-marks all, `l` edits the lines of the region, `s` marks matches of a regexp in
-the region, `0` inserts numbers, `A` inserts letters, `|` aligns with a typed
-character, and `q` quits.  **`C-S-<mouse-1>`** toggles a cursor at the click, and
-a click inside the menu adds one.  The direct chords above are unchanged.
+Multiple cursors use evil-mc (`modules/feat/editing/multi-cursor.el`). The old
+`C->`, `C-<`, `C-c C-<`, and `C-x C-h m` keys are retired.
+
+| Key | Action |
+| --- | --- |
+| `C-n` / `C-p` | Next / previous match while cursors exist; otherwise line motion |
+| `C-S-n` / `C-S-p` | Skip a match and go to the next / previous one |
+| `Esc` | Clear multiple cursors in Normal state |
+| `SPC M a` | Cursor on every match |
+| `SPC M h` | Cursor at point |
+| `SPC M i` / `SPC M e` | Cursor at the start / end of the visual selection |
+| `SPC M s` / `SPC M r` | Pause / resume cursors |
 
 ## Chinese Word Motion
 
@@ -170,3 +158,7 @@ The segmenter runs as one process per Emacs session (`cns-process-type` is
 to `cnws`'s stdin, and reads one reply line of the form
 `["中文", "分词"]: 2 2` from stdout.  Only the word lengths after `: ` are used.
 Opening the first Chinese file waits briefly while the dictionaries load.
+
+## Evil modal editing
+
+Evil is the editing model. Copy, cut, paste, undo, and redo use `C-c`, `C-x`, `C-v`, `C-z`, and `C-S-z` in every state. The `SPC` leader and mode-local `SPC ,` keys are listed in [Evil editing](evil.md).

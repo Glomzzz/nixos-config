@@ -1,0 +1,126 @@
+# Evil editing
+
+Evil gives the Emacs config Vim-style modal editing. Text starts in Normal state;
+terminal buffers (`vterm`) start in Emacs state so their own keys work. The
+minibuffer keeps Emacs keys (Vertico, Consult, `C-r` history).
+
+Files: `modules/feat/editing/evil.el` (packages, options, global keys),
+`leader.el` (the `SPC` groups), `multi-cursor.el` (evil-mc), and the mode-local
+keys in each feature file.
+
+## Keys that work in every state
+
+| Key | Action |
+| --- | --- |
+| `C-c` | Copy (`kill-ring-save`); never interrupts |
+| `C-x` | Cut (`kill-region`) |
+| `C-v` | Paste (`yank`) |
+| `C-z` | Undo text edits (undo-tree) |
+| `C-S-z` | Redo |
+
+`C-c`, `C-x`, and `C-v` replace the former `C-c`/`C-x` prefixes. Modes that keep
+their own `C-c` prefix have it moved under `SPC ,` (see below). Normal-state `u`
+and `C-r` no longer undo; use `C-z` and `C-S-z`. Vim's visual block is `C-q`.
+
+## Scrolling (Normal and Visual)
+
+| Key | Action |
+| --- | --- |
+| `C-d` / `C-u` | Half page down / up |
+| `C-f` / `C-b` | Page down / up |
+| `C-e` / `C-y` | One line down / up |
+| `j`, `k`, `gg`, `G` | Unchanged Vim motions |
+
+## Matches and Escape
+
+- `C-n` / `C-p` select the next and previous match while multiple cursors exist
+  or a PDF search is active; otherwise they move by line.
+- `C-S-n` / `C-S-p` skip a cursor match while cursors exist.
+- `Esc` clears multiple cursors in Normal state, otherwise leaves a pending Evil state.
+- `SPC s s` starts the search that fits the buffer: text search in ordinary
+  buffers, whole-book search in EPUB, whole-document search in PDF, and file search
+  in Dirvish. The old `/`, `?`, and global `M-s` search starters are retired.
+
+## Leader groups (`SPC`, Normal and Visual)
+
+| Key | Group | Examples |
+| --- | --- | --- |
+| `b` | Buffers | `b b` picker, `b i` ibuffer, `b I` actions, `b k` kill, `b r` recent, `b o/f/t` other window/frame/tab |
+| `w` | Windows (existing menu) | `w w`/`W` cycle, `w v`/`x` split, `w o` only, `w d w` close |
+| `m` | Bookmarks | `m m` picker, `m s` set, `m l` list |
+| `f` | Files | `f f` find, `f s` save, `f w` save as, `f r` recent, `f d` Dirvish, `f F` format |
+| `p` | Projects (Projectile) | `p p` switch, `p e` envrc |
+| `P` | Profiler menu | |
+| `t` | Tasks | `t d` dashboard, `t r` shell task, `t k` cancel mount |
+| `/` | Terminal | `/` opens `vterm` in another window |
+| `s` | Search | `s s` context search, `s f` fff text, `s F` fff files, `s o` agenda text, `s i` Info search |
+| `g` | Goto | `g l` lines, `g i` symbols, `g d` definition, `g R` references, `g E j/k/K/J` compilation errors, `g h` EPUB highlights |
+| `c` | Code | `c a` actions, `c R` rename, `c h/H` docs, `c e/E` diagnostics, `c c` reconnect |
+| `C` | Compilation | `C r` compile, `C g` recompile, `C s` stop, `C v/V/E` Markdown previews |
+| `M` | Multiple cursors | `M a` all matches, `M h` add at point, `M s/r` pause/resume, `M i/e` line start/end |
+| `h` | Help | `h c` command history, `h m` man, `h i` Info, `h ?` mode commands |
+| `j` | Jujutsu | `j l` log, `j d` dispatch |
+| `u` | Undo history | `u u` visualize, `u s` save, `u l` load |
+| `d` | Debug | `d` Dape menu outside Dirvish |
+| `o` | Devices | `o m s` sync to Mac mini, `o m m` connect, `o a m/u` Android |
+| `O` | Org | `O a` agenda, `O c` capture, `O n` notes, `O b` bibliography |
+| `W` | Workspaces | existing menu |
+| `'` | Mail | `mu4e` |
+
+`SPC a` is reserved. `SPC ,` is the mode-local leader (below).
+
+## Mode-local keys (`SPC ,`)
+
+Each mode keeps its own `SPC` prefix (`leader/local-spc-map`), so keys it does not
+define fall through to the shared groups.
+
+- **Org and Markdown** share `b` bold, `i` italic, `c` inline code, `h` heading,
+  `1`–`4` heading levels, `m` list item, `l` link, `f` footnote.
+- **Org only:** `n`/`p` heading, `z` fold, `t` TODO, `+`/`-` priority, `T` tags,
+  `s`/`d` schedule/deadline, `O`/`o` clock in/out, `r` refile, `a` archive,
+  `B` citation, `I` note ID, `N` note tag, `A` alias.
+- **Markdown only:** `q` blockquote, `P` preformatted, `<`/`>` promote/demote,
+  `K`/`J` move, `U`/`W`/`R` links. Previews are `SPC C v`, `SPC C V`, `SPC C E`.
+- **EPUB:** `[`/`]` chapter, `SPC , w` width, `SPC , h`/`H` highlight, `SPC g h` highlights.
+- **PDF:** `C-c` copies the selection, `Esc` clears, `SPC , h`/`w` fit height/width.
+- **Dirvish:** `j`/`k` rows, `SPC d d` drag, `SPC d f` file manager, `SPC d h` hide rows, `SPC g j` jump to a name.
+
+## Modes with their own `C-c` prefix
+
+Org and Markdown move their `C-c` bindings under `SPC ,` (`leader/move-c-prefix`), so
+`C-c` copies in those buffers. For example `C-c C-t` is `SPC , C-t`. Org's `C-c -`,
+`C-c +`, Markdown's `C-c >`, and `C-c <` keep the shared keys `SPC , -`/`+`/`>`/`<`;
+their original commands are parked on the Ctrl form (`SPC , C--` for `-`,
+`SPC , C-+` for `+`, `SPC , C->` and `SPC , C-<` in Markdown).
+
+These commands work in Normal state only: Insert state uses `SPC` as text, so use
+`M-x` there. Compilation buffers move their `C-c` keys the same way.
+
+## Dropped bindings
+
+Commands outside the approved groups have no key and are reached with `M-x`, for
+example `C-x C-e`, `C-x C-x`, `C-x r` registers, `C-x n` narrowing, `C-x t` tabs,
+`C-x v` version control, `C-x C-c` (use `M-x save-buffers-kill-emacs`), `C-x C-z`,
+`C-x C-j`, `C-c S` (use `SPC s f`), `C-c D`, `C-c e`, `C-c P`, `C-x C-h K`,
+`C-x C-h g`, `C-x C-h D`, `C-c d` (use `dd`), `C-o`/`C-S-o` (use `o`/`O`), and
+`C-x u` (use `C-z`).
+
+## Pi and terminals
+
+`/transcript` opens a read-only view of the active branch in an overlay, in both regular and fullscreen layouts. It uses the Vim scroll keys, and `SPC s s` starts a search in it (`dotfiles/pi/agent/extensions/transcript.ts`). Prompt editing is unchanged.
+
+Pi uses `C-z` for undo, has no suspend, copy-last-message, or double-`Ctrl+C` exit,
+and no `Ctrl+V` paging. Kitty maps `ctrl+c` to copy the kitty selection or send Ctrl+C, `ctrl+shift+c` to interrupt only, and `ctrl+v` to paste (`modules/home/shell/kitty.nix`, deployed).
+
+## Known gaps
+
+- Checked by the user in kitty: copy (kitty selection and Emacs region, locally and over SSH), interrupt, paste, and Esc leaving insert state. Checked in batch: the test suite (`tests/run.el`).
+- Not checked live: vterm and the task dashboard in a GUI or TTY (plan steps 6 and 7), and the `/transcript` view in regular and fullscreen Pi (step 15).
+- Evil requires a string for `evil-toggle-key`; it is `<f20>` so `C-z` stays free.
+- `gud` and Dape bind `C-x C-a` when they load; the config loads `gud` first and disables Dape's prefix.
+
+## Terminal buffers
+
+In `vterm` (Emacs state), `C-c` copies an active region and otherwise sends Ctrl+C to the shell, so interrupt works. `C-x` and `C-z` go to the shell, and `C-v` pastes (`modules/feat/process/terminal.el`). The kitty side is deployed; see Pi and terminals above.
+
+Terminal Esc comes through kitty's keyboard protocol (kkp). Evil's own terminal ESC interception is off (`evil-intercept-esc`), because it blocks kkp's Ctrl+C and Ctrl+Shift keys from being decoded.

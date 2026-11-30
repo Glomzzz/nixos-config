@@ -87,36 +87,12 @@ loads instead of its older `.elc`.  Compiled files are gitignored.
 
 `modules/core/hydra.el` installs Hydra and its `:hydra` use-package keyword, so
 a feature module can define a repeatable menu next to its other settings.  Put
-menus under the `C-x C-h` prefix, which is otherwise unbound, and give each one
-the `:ensure nil` form used by every other package here.  Keep the menu's
-commands in the feature module; the menu only groups them.
+Menus live under the `SPC` leader in Normal and Visual states, grouped by topic.
+Each group is bound in `modules/feat/editing/leader.el`; the group letters and
+their commands are listed in [Evil editing](features/evil.md).  Mode-local
+commands live under `SPC ,` (see the same page).  Menus that have no approved
+group keep their command names and are reached through `M-x`.
 
-| Key | Menu | Defined in |
-| --- | --- | --- |
-| `C-x C-h u` | undo-tree | `modules/feat/editing/undo.el` |
-| `C-x C-h m` | multiple cursors | `modules/feat/editing/multi-cursor.el` |
-| `C-x C-h d` | Dape debugging | `modules/feat/languages/debug.el` |
-| `C-x C-h l` | Eglot navigation, symbols, documentation, and actions | `modules/feat/languages/eglot-ui.el` |
-| `C-x C-h g` | diff-hl hunks | `modules/feat/workspace/git.el` |
-| `C-x C-h f` | fingertip navigation | `modules/feat/editing/pairs.el` |
-| `C-x C-h w` | windows | `modules/feat/workspace/navigation.el` |
-| `C-x C-h W` | Tabspaces workspaces (also `C-c w .`) | `modules/feat/workspace/workspaces.el` |
-| `C-x C-h b` | Ibuffer (also `.` inside Ibuffer) | `modules/feat/workspace/navigation.el` |
-| `C-x C-h o` | recent buffers | `modules/feat/workspace/navigation.el` |
-| `C-x C-h a` | avy line, region, and goto actions | `modules/feat/workspace/navigation.el` |
-| `C-x C-h r` | rectangle editing | `modules/feat/editing/menus.el` |
-| `C-x C-h k` | keyboard macros | `modules/feat/editing/menus.el` |
-| `C-x C-h c` | compilation errors (`C-x `` still `next-error`) | `modules/feat/process/tasks.el` |
-| `C-x C-h p` | elisp profiler | `modules/feat/process/tasks.el` |
-| `C-x C-h P` | Projectile (also `C-c P .`) | `modules/feat/workspace/projects.el` |
-| `C-x C-h D` | Dired file operations | `modules/feat/files/dired.el` |
-| `C-x C-h s` | Dashboard (also `.` inside Dashboard) | `modules/ui/dashboard-config.el` |
-| `C-x C-h M` | markdown formatting (Markdown buffers only) | `modules/feat/languages/support/markdown.el` |
-| `C-x C-h A` | Org agenda views and capture | `modules/feat/org/agenda.el` |
-| `C-x C-h O` | Org heading editing (Org buffers only) | `modules/feat/org/org.el` |
-| `C-x C-h N` | org-roam notes | `modules/feat/org/roam.el` |
-| `C-x C-h B` | citar bibliography | `modules/feat/org/bibliography.el` |
-| `C-x C-h K` | Codewars kata pulls, tests, and trainer | `modules/feat/codewars.el` |
 
 ### Packages and Cache
 
@@ -134,7 +110,7 @@ feature:
   :commands (example-command)
   :custom
   (example-option t)
-  :bind (("C-c x" . example-command)))
+  :bind (("<f9>" . example-command)))
 ```
 
 Use `packages/declare` once for every package the module needs, before its
@@ -265,14 +241,14 @@ ownership live with the feature; these guides explain the behavior.
 | [Reading](features/reading.md) | EPUB and PDF readers |
 | [Dashboard](features/dashboard.md) | Startup screen, recent files, bookmarks, projects, and Hydra menu |
 | [Version control and mail](features/version-control-and-mail.md) | Majutsu and local mu4e |
-| [Projects](features/projects.md) | Projectile, Counsel-Projectile, and the `C-c P` prefix |
-| [Workspaces](features/workspaces.md) | Tabspaces, workspace-local Consult buffers, automatic session restoration, and `C-c w` |
+| [Projects](features/projects.md) | Projectile, Counsel-Projectile, and the `SPC p` group |
+| [Workspaces](features/workspaces.md) | Tabspaces, workspace-local Consult buffers, automatic session restoration, and the `SPC W` menu |
 | [Completion and search](features/completion-and-search.md) | Completion, Isearch, Consult, Avy, Corfu timing |
 | [Help and documentation](features/help-and-documentation.md) | Helpful, Eldoc, Eldoc Box |
 | [Debugging](features/debugging.md) | Dape adapters, Hydra controls, breakpoints, watches, and evaluation |
+| [Evil editing](features/evil.md) | Modal editing, the SPC leader, copy and undo keys, and mode-local keys |
 | [Editing](features/editing.md) | Project policies, pairing, delimiter colors, resource limits |
 | [Org](features/org.md) | Agenda, capture, org-roam notes, and citar citations |
-| [Inline Pi editing](features/pi-inline.md) | Pi file editing from Emacs |
 | [Codewars](features/codewars.md) | Pulling kata into local projects, running tests, and opening the trainer |
 | [Performance measurements](performance.md) | Opt-in synchronous workload harness |
 
@@ -288,7 +264,7 @@ The following four modules under `modules/feat/languages/` define shared APIs:
 | `debug.el` | Configures Dape and provides `debug/register-config` for language-specific adapters. |
 
 `eglot-ui.el` adds navigation previews, Consult workspace-symbol search, a top
-Eldoc documentation pane, and the `C-x C-h l` Hydra.  It uses Eglot's existing
+Eldoc documentation pane, and an Eglot Hydra (`hydra-eglot/body`) with no key in the Evil layout; use the `SPC c` and `SPC g` groups.  It uses Eglot's existing
 connections; see [Help and documentation](features/help-and-documentation.md#eglot-navigation-and-symbols)
 for keys and preview behavior.
 
@@ -390,8 +366,8 @@ rust-analyzer are registered for both the Tree-sitter and fallback modes,
 clang-format and rustfmt own the Apheleia side, and Dape's built-in
 mode-scoped configurations (`gdb` for C/C++, `lldb-dap` for Rust) cover
 debugging without a language-specific registration.
-In Rust buffers, **`C-c r`** runs `rust/rename` (`eglot-rename`); recent files
-remain available globally as **`C-c R`**.
+In every Eglot buffer, **`SPC c R`** renames through `eglot-rename`; recent files
+remain available globally as **`SPC f r`**.
 
 Rust uses a single **push diagnostic stream**.  Rust Analyzer's pull reports
 contain native diagnostics, while compiler warnings such as `unused_variables`
@@ -449,8 +425,9 @@ libraries need nothing else.
 `markdown.el` is the editing-and-preview exception: `markdown-mode` owns
 `.md`/`.markdown`/`.mdx` buffers (with `gfm-mode` for README files), and
 preview uses markdown-mode's own commands — `markdown-live-preview-mode`
-(`C-c C-c l`) renders in an Emacs window, `markdown-export-and-preview`
-(`C-c C-c v`) opens the exported HTML in the browser — both backed by pandoc.
+(`SPC C v`) renders in an Emacs window, `markdown-preview`
+(`SPC C V`) previews in the browser, and `markdown-export-and-preview`
+(`SPC C E`) exports the HTML and opens it.  All three are backed by pandoc.
 Both write their HTML under `/tmp/emacs/markdown-preview/` (via
 `temporary-file-directory`) instead of next to the source file; set
 `markdown/preview-directory` to relocate them.  Markdown is deliberately not
@@ -579,7 +556,7 @@ is made on a buffer's first save, not when it opens, so Apheleia is not loaded
 for programming buffers that are never saved or that Eglot formats.
 
 A language can keep Apheleia in charge by setting `format/apheleia-owns`
-buffer-locally.  Both save-time formatting and `C-c f`
+buffer-locally.  Both save-time formatting and `SPC f F`
 (`funcs/format-buffer`) honor that preference.  `haskell.el` uses this
 because HLS formatting is synchronous and can wait for a cradle load.
 Manual Eglot formatting requires range-formatting support when a region is
@@ -643,7 +620,7 @@ modes; `:type`, `:request`, `:command`, `:cwd`, and `:program` are typical
 launch fields.  Use `:request "attach"` and an appropriate `:port` or `:host`
 when the adapter attaches to an existing process.  Check Dape's
 `dape-configs` documentation for adapter-specific fields.  Run `M-x dape` and
-select the registered configuration to verify it is available.  **`C-x C-h d`**
+select the registered configuration to verify it is available.  **`SPC d`**
 opens the Dape menu: `dd` launches, `n`/`i`/`o` step, `c` continues, `bb` toggles
 a breakpoint, `ds` restarts the session, `r` restarts a frame, and `q` leaves the
 menu.  Session/thread/frame selection, conditional and log breakpoints, scope
@@ -652,7 +629,7 @@ variables, watches, and evaluation are covered in the
 
 `diff-hl` computes Git changes asynchronously so opening a source buffer does
 not wait for the repository diff.  Markers can appear shortly after the
-buffer is displayed; remote buffers remain excluded by the feature hook.  **`C-x C-h g`** opens a hunk
+buffer is displayed; remote buffers remain excluded by the feature hook.  The diff-hl hunk menu has no key; run `M-x hydra-diff-hl/body`, which opens a hunk
 menu: `n` and `p` move between hunks, `*` shows the current hunk, and `q` leaves.
 
 ### Language support checklist
@@ -762,8 +739,8 @@ modified file buffers, or background mail sends.  A timed-out health check is
 not permission to kill an active daemon.  Restart the daemon to apply
 configuration changes; batch validation alone does not update a running session.
 
-`C-c i` opens `consult-info`, and `M-g i` opens `consult-imenu`.  Do not
-install a longer binding below `C-c i`: it is a command, not a prefix.
+`SPC s i` opens `consult-info`, and `SPC g i` opens `consult-imenu`.  `C-c` copies
+in every Evil state, so do not bind keys below it.
 
 ## 4. Function Naming
 

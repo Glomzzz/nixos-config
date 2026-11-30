@@ -5,7 +5,7 @@ the PDF modules are in `modules/feat/editor/pdf/`.
 
 ## EPUB Reading
 
-Open an `.epub` with `C-x C-f` or `emc book.epub`. The reader in
+Open an `.epub` with `SPC f f` or `emc book.epub`. The reader in
 `modules/feat/editor/reading.el` uses Nov and Visual Fill Column, both already
 in the package declarations. Text stays centered at **80 columns** (roughly
 40 full-width Han characters), soft-wraps in narrower windows, and reflows

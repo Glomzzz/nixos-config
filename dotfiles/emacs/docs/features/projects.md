@@ -16,7 +16,7 @@ structural-editing prefix in source buffers.
 | `C-c P c c` | Compile the project |
 | `C-c P k` | Kill project buffers |
 
-**`C-x C-h P`** opens the Projectile Hydra, also available as **`C-c P .`**.
+**`SPC p`** opens Projectile's command map (`SPC p p` switches projects, `SPC p f` finds files).
 Each action leaves the menu before opening its picker or command prompt.
 
 | Hydra key | Action |

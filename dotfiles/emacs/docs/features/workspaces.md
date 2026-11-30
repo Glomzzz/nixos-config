@@ -15,7 +15,7 @@ bootstrap workflow with `:ensure nil`; no installation runs during startup.
 ## Commands
 
 The workspace prefix is **`C-c w`**.  The existing **`C-c P`** Projectile prefix
-and **`C-x C-h w`** window menu are unchanged.
+and **`SPC w`** window menu are unchanged.
 
 | Key | Action |
 | --- | --- |
@@ -28,7 +28,7 @@ and **`C-x C-h w`** window menu are unchanged.
 | `C-c w r` / `C-c w R` | Remove current / selected buffer from the workspace |
 | `C-c w S` | Save a complete snapshot of all tabs |
 | `C-c w L` | Restore the current project's session, or the global snapshot outside a project |
-| `C-c w .` / `C-x C-h W` | Open the workspace Hydra |
+| `SPC W` | Open the workspace Hydra |
 
 The Hydra provides switch/create (`s`), project (`o`), Consult buffer selection
 (`b`), next/previous tab (`n`/`p`), rename (`R`), close (`d`), buffer removal
