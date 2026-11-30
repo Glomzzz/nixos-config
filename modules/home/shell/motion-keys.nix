@@ -19,6 +19,8 @@
     ctrl-word-backward = "backward-word";
     line-start = "beginning-of-line";
     line-end = "end-of-line";
+    paragraph-forward = "__motion_paragraph_forward";
+    paragraph-backward = "__motion_paragraph_backward";
   };
 
   modes = {
