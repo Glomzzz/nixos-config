@@ -85,7 +85,7 @@ Normal (through `evil-make-overriding-map`): `5x5-mode`, `blackbox-mode`,
 | Definition / back | `M-.` / `M-,` | same | same | same |
 | Next / previous match, else line | `C-n` / `C-p` (matches while cursors or a PDF search are active) | same | same | `C-n` / `C-p`, next and previous line |
 
-Visual uses the Normal column for every motion, except that the cursor may move past the last character (Q1, evil-keys): `l`, `C-l`, and `$` reach the end of the line, so a selection can include the line break. Motion uses the same motions without
+Visual uses the Normal column for every motion. `l` and `C-l` stop on the last character; `$` goes to the end of the line, so a selection can include the line break. Motion uses the same motions without
 operators.
 
 ## Completion lists
@@ -120,7 +120,7 @@ Corfu's keys are active only while its popup is shown.
 - `C-u` scrolls in Normal and deletes to indentation in Insert.
 - `C-o` and `C-i` move in the jump list in Normal, but through history in PDF and Dirvish.
 - The minibuffer's `C-d` and `C-u` page the candidate list only while it is shown.
-- In Visual, `l` at the end of a line selects the line break, so `d` and `c` can join lines. Revert the Visual hooks in `evil.el` to keep the cursor on the last character.
+- In Visual, `$` goes to the end of the line, so the selection can include the line break and `d` or `c` can join lines. Vim's `v$` does the same.
 - Chinese word keys (`M-f`/`M-b`) do not run in Normal or Visual.
 
 ## Other programs

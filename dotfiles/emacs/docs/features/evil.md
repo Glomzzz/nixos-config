@@ -49,7 +49,7 @@ state keeps the Vim motion keys (`C-h`, `C-j`, `C-k`, `C-l`, `M-h`, `M-l`, `M-j`
 | `C-u` | Delete back to indentation |
 | `<backspace>` | Delete backward; `C-h` moves left and does not delete |
 
-`RET` inserts a newline.  `C-b`, `C-f`, and `C-s` have no binding in Insert state.
+`C-l` and `<right>` move past the last character.  `RET` inserts a newline.  `C-b`, `C-f`, and `C-s` have no binding in Insert state.
 
 ## Matches and Escape
 
