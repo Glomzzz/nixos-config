@@ -33,14 +33,10 @@ can otherwise clear compiler warnings until the next save."
 (use-package rust-mode
   :ensure nil
   :mode "\\.rs\\'"
-  :hook (rust-mode . rust/eglot-ensure)
-  :bind (:map rust-mode-map
-              ("C-c r" . rust/rename)))
+  :hook (rust-mode . rust/eglot-ensure))
 
 (use-package rust-ts-mode
-  :ensure nil
-  :bind (:map rust-ts-mode-map
-              ("C-c r" . rust/rename)))
+  :ensure nil)
 
 ;; Replace the old direct hooks too when reloading an existing session.
 (remove-hook 'rust-mode-hook #'eglot-ensure)

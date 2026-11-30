@@ -255,6 +255,5 @@ Codewars: _p_ pull  _t_ test  _d_ description  _o_ open trainer (attempt, submit
           ("d" codewars/open-description)
           ("o" codewars/open-trainer)
           ("q" nil)))
-(keymap-global-set "C-x C-h K" #'hydra-codewars/body)
 
 ;;; codewars.el ends here

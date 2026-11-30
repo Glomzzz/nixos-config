@@ -201,8 +201,6 @@ advertise whole-buffer formatting."
   ;; The events buffer pretty-prints every JSON-RPC message in full.  Keep it
   ;; off; set :size back to 2000000 while debugging a server.
   (eglot-events-buffer-config '(:size 0 :format full))
-  :bind (:map eglot-mode-map
-              ("C-c a" . eglot-code-actions))
   :hook (eglot-managed-mode . lsp/format-on-save)
   :init
   ;; Eglot feeds server documentation through Eldoc's normal display.

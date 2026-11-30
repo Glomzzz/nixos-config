@@ -57,7 +57,6 @@ Use the active Xref backend, including Eglot when it manages the buffer."
   :commands (eglot-find-typeDefinition eglot-find-implementation
              eglot-code-actions eglot-rename eglot-reconnect)
   :after hydra
-  :bind ("C-x C-h l" . hydra-eglot/body)
   :hydra (hydra-eglot
           (:exit t :hint nil)
           "

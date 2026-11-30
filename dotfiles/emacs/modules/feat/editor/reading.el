@@ -329,21 +329,27 @@ own fonts."
   (dolist (map (list nov-mode-map nov-button-map))
     (dolist (binding '(("j" . next-line)
                        ("k" . previous-line)
-                       ("<next>" . nov-scroll-up)
-                       ("<prior>" . nov-scroll-down)
-                       ("C-v" . nov-scroll-up)
-                       ("M-v" . nov-scroll-down)
-                       ("i" . consult-imenu)
-                       ("w" . reading/set-width)
                        ("+" . reading/widen)
                        ("-" . reading/narrow)
                        ("=" . reading/reset-width)
                        ("?" . describe-mode)
-                       ("/" . reading/search-book)
-                       ("h" . reading/highlight-region)
-                       ("H" . reading/unhighlight)
-                       ("L" . reading/highlights)))
-      (define-key map (kbd (car binding)) (cdr binding)))))
+                       ("[" . nov-previous-document)
+                       ("]" . nov-next-document)))
+      (define-key map (kbd (car binding)) (cdr binding))))
+
+  ;; Emacs scroll keys (C-f/C-b, C-d/C-u, C-e/C-y) come from Evil's Normal state;
+  ;; drop nov's own page keys so they do not take C-v (paste) or PageDown.
+  (dolist (map (list nov-mode-map nov-button-map))
+    (dolist (key '("<next>" "<prior>" "C-v" "M-v"))
+      (define-key map (kbd key) nil)))
+
+  ;; Reader commands under SPC , are mode-local; search and highlight lists use
+  ;; SPC s s and SPC g h, and the Vim scroll keys come from evil.el.
+  (dolist (map (list nov-mode-map nov-button-map))
+    (leader/define-local map
+      '(("w" . reading/set-width)
+        ("h" . reading/highlight-region)
+        ("H" . reading/unhighlight)))))
 
 (use-package visual-fill-column
   :ensure nil

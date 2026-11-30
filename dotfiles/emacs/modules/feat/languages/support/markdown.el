@@ -22,8 +22,6 @@
          ("README\\(?:\\.md\\)?\\'" . gfm-mode))
   :after hydra
   ;; The menu lives in the mode map, so it only runs in Markdown buffers.
-  :bind (:map markdown-mode-map
-              ("C-x C-h M" . hydra-markdown/body))
   ;; Menu adapted from the hydra wiki's markdown-mode example.
   :hydra (hydra-markdown
           (:hint nil)
@@ -101,5 +99,38 @@ buffer does not visit a file."
     (advice-add 'markdown-export-and-preview
                 :around
                 #'markdown/export-and-preview)))
+
+;; Markdown shares the document keys under SPC , with Org; the rest are
+;; Markdown-only, and previews are grouped under SPC C.
+(with-eval-after-load 'markdown-mode
+  (leader/define-local markdown-mode-map
+    '(("b" . markdown-insert-bold)
+      ("i" . markdown-insert-italic)
+      ("c" . markdown-insert-code)
+      ("h" . markdown-insert-header-dwim)
+      ("1" . markdown-insert-header-atx-1)
+      ("2" . markdown-insert-header-atx-2)
+      ("3" . markdown-insert-header-atx-3)
+      ("4" . markdown-insert-header-atx-4)
+      ("m" . markdown-insert-list-item)
+      ("l" . markdown-insert-link)
+      ("f" . markdown-insert-footnote)
+      ("q" . markdown-insert-blockquote)
+      ("P" . markdown-insert-pre)
+      ("<" . markdown-promote)
+      (">" . markdown-demote)
+      ("K" . markdown-move-up)
+      ("J" . markdown-move-down)
+      ("U" . markdown-insert-uri)
+      ("W" . markdown-insert-wiki-link)
+      ("R" . markdown-insert-reference-link-dwim)))
+  (let ((spc (leader/local-spc-map markdown-mode-map)))
+    (define-key spc (kbd "C v") #'markdown-live-preview-mode)
+    (define-key spc (kbd "C V") #'markdown-preview)
+    (define-key spc (kbd "C E") #'markdown-export-and-preview)))
+
+;; Markdown's own C-c prefix moves under SPC , so C-c copies here too.
+(with-eval-after-load 'markdown-mode
+  (leader/move-c-prefix markdown-mode-map))
 
 ;;; markdown.el ends here

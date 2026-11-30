@@ -160,6 +160,10 @@ keeps that handler here: EPUB stays with nov, and other formats keep theirs."
 (with-eval-after-load 'emureader
   ;; Loading emureader.el registers its formats again, ahead of this entry.
   (pdf--claim-auto-mode))
+(with-eval-after-load 'reader
+  ;; The upstream reader package maps PDFs to reader-mode when it loads, which can
+  ;; happen after this module; claim the route again.
+  (pdf--claim-auto-mode))
 
 (defun pdf--restore-reader-place ()
   "Restore the saved page and fit of the current Emacs Reader buffer."
@@ -205,6 +209,16 @@ package.  Reader buffers are already loaded, so the guard costs nothing."
 
 (add-hook 'emureader-mode-hook #'pdf--mode-setup)
 
+;; Mode-local keys for Reader: C-c copies a selection, Esc clears the search
+;; or selection, and SPC , fits the page.  Search starts from SPC s s.
+(with-eval-after-load 'emureader
+  (evil-define-key* 'normal emureader-mode-map
+    (kbd "C-c") #'pdf/select-copy
+    (kbd "<escape>") #'pdf/clear)
+  (leader/define-local emureader-mode-map
+    '(("h" . pdf/fit-height)
+      ("w" . pdf/fit-width))))
+
 (with-eval-after-load 'emureader
   (advice-add 'emureader--process-command-queue :after #'pdf--after-queue)
   (advice-add 'emureader-rotate-clockwise :after #'pdf--rotated-clockwise)
@@ -214,9 +228,6 @@ package.  Reader buffers are already loaded, so the guard costs nothing."
   :ensure nil
   :commands (emureader-mode emureader-open-doc)
   :bind (:map emureader-mode-map
-              ("/" . pdf/search-new)
-              ("C-s" . pdf/search-forward)
-              ("C-r" . pdf/search-backward)
               ("C-SPC" . pdf/select-start)
               ("M-w" . pdf/select-copy)
               ("C-g" . pdf/clear)
@@ -231,8 +242,6 @@ package.  Reader buffers are already loaded, so the guard costs nothing."
               ("<mouse-1>" . pdf/select-mouse-end)
               ("<double-mouse-1>" . pdf/select-word)
               ("<triple-mouse-1>" . pdf/select-line)
-              ("H" . pdf/fit-height)
-              ("W" . pdf/fit-width)
               ("+" . pdf/zoom-in)
               ("=" . pdf/zoom-in)
               ("-" . pdf/zoom-out)

@@ -121,6 +121,9 @@ adapter's REPL context expects debugger commands, as GDB does."
 (packages/declare 'dape)
 (use-package dape
   :ensure nil
+  ;; C-x is the cut command now (see keys.el), so Dape gets no C-x prefix.
+  :custom
+  (dape-key-prefix nil)
   :commands (dape
              dape-breakpoint-toggle
              dape-breakpoint-remove-at-point
@@ -151,7 +154,6 @@ adapter's REPL context expects debugger commands, as GDB does."
              dape-disconnect-quit
              dape-kill)
   :after hydra
-  :bind ("C-x C-h d" . hydra-dape/body)
   ;; Hydra calls Dape heads with `this-command' set to the Dape command.
   ;; Restore the actual Hydra wrapper before Repeat's post-command hook so
   ;; Dape's repeat map cannot take precedence over this persistent menu.
