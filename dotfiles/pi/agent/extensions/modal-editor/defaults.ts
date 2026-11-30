@@ -339,20 +339,44 @@ export const DEFAULTS: ActionFile = {
 	  "screen-top": {
 	    "normal": [
 	      "H"
+	    ],
+	    "visual": [
+	      "H"
+	    ],
+	    "motion": [
+	      "H"
 	    ]
 	  },
 	  "screen-middle": {
 	    "normal": [
+	      "M"
+	    ],
+	    "visual": [
+	      "M"
+	    ],
+	    "motion": [
 	      "M"
 	    ]
 	  },
 	  "screen-bottom": {
 	    "normal": [
 	      "L"
+	    ],
+	    "visual": [
+	      "L"
+	    ],
+	    "motion": [
+	      "L"
 	    ]
 	  },
 	  "match-bracket": {
 	    "normal": [
+	      "%"
+	    ],
+	    "visual": [
+	      "%"
+	    ],
+	    "motion": [
 	      "%"
 	    ]
 	  },
