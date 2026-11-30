@@ -128,6 +128,24 @@ describe("normal mode edits", () => {
 	});
 });
 
+describe("insert mode keys from the shared list", () => {
+	test("C-l moves right, M-h and M-l move by word, M-j and M-k by paragraph", () => {
+		const controller = new ModalController(() => keymap);
+		let view = v(["ab cd", "", "ef"], 0, 0);
+		view = (press(controller, "\x0c", view) as { view: View }).view;
+		expect(view.col).toBe(1);
+		view = (press(controller, "\x1bl", view) as { view: View }).view;
+		expect(view).toMatchObject({ row: 0, col: 3 });
+		view = (press(controller, "\x1bh", view) as { view: View }).view;
+		expect(view).toMatchObject({ row: 0, col: 0 });
+		view = (press(controller, "\x1bj", view) as { view: View }).view;
+		expect(view).toMatchObject({ row: 1, col: 0 });
+		view = v(["a", "", "b"], 2, 0);
+		view = (press(controller, "\x1bk", view) as { view: View }).view;
+		expect(view).toMatchObject({ row: 1, col: 0 });
+	});
+});
+
 describe("keys Normal mode passes to pi", () => {
 	test("copy, paste, undo, submit, and Ctrl-C stay with pi", () => {
 		for (const key of ["\x03", "\x18", "\x16", "\x1a", "\r"]) {
