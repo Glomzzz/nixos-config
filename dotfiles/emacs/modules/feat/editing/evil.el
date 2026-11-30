@@ -137,7 +137,7 @@ of key strings for KEYS."
                   (mapcar (lambda (c) (format "M-%c" c)) (number-sequence ?a ?z))
                   '("M-<" "M->" "M-;" "M-/" "M-SPC" "M-'" "M-#")))
       (evil-global-set-key state (kbd key) #'undefined))
-    (dolist (key '("C-a" "C-k" "C-l" "C-t"))
+    (dolist (key '("C-a" "C-t"))
       (evil-global-set-key state (kbd key) #'undefined))
     ;; Tempel field keys in the Vim states (motion standard).  Motion keys come
     ;; from `evil/apply-motion-keys', after the Insert policy below.

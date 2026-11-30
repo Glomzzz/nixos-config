@@ -190,7 +190,7 @@ started, so no language server is needed."
   (should (eq (config-test/normal-key "C-h") #'evil-backward-char))
   (should (eq (config-test/normal-key "C-j") #'evil-next-line))
   (should (eq (config-test/normal-key "<f1>") #'help-command))
-  (should (eq (config-test/normal-key "M-l") 'undefined))
+  (should (eq (config-test/normal-key "M-l") #'evil-forward-word-begin))
   (should (eq (config-test/normal-key "SPC SPC") #'execute-extended-command))
   (should (eq (config-test/normal-key "M-x") 'undefined)))
 
@@ -207,7 +207,25 @@ started, so no language server is needed."
               #'evil-delete-back-to-indentation))
   (should (eq (config-test/vim-state-key 'insert "M-w") 'undefined))
   (should (eq (config-test/vim-state-key 'insert "C-s") 'undefined))
-  (should (eq (config-test/vim-state-key 'normal "M-h") 'undefined)))
+  (should (eq (config-test/vim-state-key 'normal "M-h") #'evil-backward-word-begin)))
+
+(ert-deftest config-test/vim-states-bind-ctrl-and-meta-hjkl ()
+  "C-h, C-j, C-k, C-l and M-h, M-j, M-k, M-l move in Normal, Visual, and Motion."
+  (dolist (state '(normal visual motion))
+    (should (eq (config-test/vim-state-key state "C-h") #'evil-backward-char))
+    (should (eq (config-test/vim-state-key state "C-j") #'evil-next-line))
+    (should (eq (config-test/vim-state-key state "C-k") #'evil-previous-line))
+    (should (eq (config-test/vim-state-key state "C-l") #'evil-forward-char))
+    (should (eq (config-test/vim-state-key state "M-h") #'evil-backward-word-begin))
+    (should (eq (config-test/vim-state-key state "M-l") #'evil-forward-word-begin))
+    (should (eq (config-test/vim-state-key state "M-j") #'evil-forward-paragraph))
+    (should (eq (config-test/vim-state-key state "M-k") #'evil-backward-paragraph))))
+
+(ert-deftest config-test/emacs-state-keeps-emacs-ctrl-and-meta-keys ()
+  "Emacs state keeps its Emacs keys; the Vim motion keys do not reach it."
+  (should (eq (config-test/vim-state-key 'emacs "C-k") #'kill-line))
+  (should (eq (config-test/vim-state-key 'emacs "C-l") #'recenter-top-bottom))
+  (should (eq (config-test/vim-state-key 'emacs "M-h") #'mark-paragraph)))
 
 (ert-deftest config-test/insert-meta-h-and-l-move-by-word ()
   (with-temp-buffer

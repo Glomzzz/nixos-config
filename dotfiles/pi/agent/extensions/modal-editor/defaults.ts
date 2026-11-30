@@ -24,13 +24,16 @@ export const DEFAULTS: ActionFile = {
 	  },
 	  "char-right": {
 	    "normal": [
-	      "l"
+	      "l",
+	      "C-l"
 	    ],
 	    "visual": [
-	      "l"
+	      "l",
+	      "C-l"
 	    ],
 	    "motion": [
-	      "l"
+	      "l",
+	      "C-l"
 	    ],
 	    "insert": [
 	      "C-l"
@@ -55,13 +58,16 @@ export const DEFAULTS: ActionFile = {
 	  },
 	  "line-up": {
 	    "normal": [
-	      "k"
+	      "k",
+	      "C-k"
 	    ],
 	    "visual": [
-	      "k"
+	      "k",
+	      "C-k"
 	    ],
 	    "motion": [
-	      "k"
+	      "k",
+	      "C-k"
 	    ],
 	    "insert": [
 	      "C-k"
@@ -69,24 +75,30 @@ export const DEFAULTS: ActionFile = {
 	  },
 	  "word-forward": {
 	    "normal": [
-	      "w"
+	      "w",
+	      "M-l"
 	    ],
 	    "visual": [
-	      "w"
+	      "w",
+	      "M-l"
 	    ],
 	    "motion": [
-	      "w"
+	      "w",
+	      "M-l"
 	    ]
 	  },
 	  "word-backward": {
 	    "normal": [
-	      "b"
+	      "b",
+	      "M-h"
 	    ],
 	    "visual": [
-	      "b"
+	      "b",
+	      "M-h"
 	    ],
 	    "motion": [
-	      "b"
+	      "b",
+	      "M-h"
 	    ]
 	  },
 	  "word-end": {
