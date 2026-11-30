@@ -124,9 +124,12 @@ no `.~undo-tree~` files appear in project directories.
 Multiple cursors use evil-mc (`modules/feat/editing/multi-cursor.el`). The old
 `C->`, `C-<`, `C-c C-<`, and `C-x C-h m` keys are retired.
 
-evil-mc's sources need a declaration patch so native compilation is clean:
-`scripts/patch-evil-mc.el` adds the missing `declare-function` forms to the
-installed checkout.  Run it from that checkout, then recompile:
+evil-mc's installed sources need `scripts/patch-evil-mc.el` so compilation is clean.
+It adds declarations for symbols defined in other files, renames unused or
+shadowing arguments, replaces obsolete `point-at-bol` and `point-at-eol` with
+`pos-bol` and `pos-eol`, and adds `:group` to `global-evil-mc-mode`.  The three
+`defadvice` forms stay, under `with-no-warnings`, because teardown removes them
+with `ad-remove-advice`.  Run it from that checkout, then recompile:
 
 ```sh
 cd ~/.cache/emacs/elpa/evil-mc-20241025.2045
