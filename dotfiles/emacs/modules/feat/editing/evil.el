@@ -123,9 +123,14 @@
     (evil-global-set-key state (kbd "C-n") #'evil/next-match)
     (evil-global-set-key state (kbd "C-p") #'evil/previous-match))
 
-  ;; Terminal and tool buffers start in Emacs state so their own keys win.
+  ;; Terminals start in Emacs state so their own keys win.
   (evil-set-initial-state 'vterm-mode 'emacs)
-  (evil-set-initial-state 'eat-mode 'emacs))
+  (evil-set-initial-state 'eat-mode 'emacs)
+  ;; Every other mode Evil starts in Emacs state moves to Normal, so installed
+  ;; packages and ones added later follow the motion standard (motion.md).
+  (dolist (mode (copy-sequence evil-emacs-state-modes))
+    (unless (memq mode '(vterm-mode eat-mode))
+      (evil-set-initial-state mode 'normal))))
 
 (declare-function snippets/next-field-or-undefined "snippets" ())
 (declare-function snippets/previous-field-or-undefined "snippets" ())

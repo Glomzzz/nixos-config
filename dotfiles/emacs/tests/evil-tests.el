@@ -308,5 +308,18 @@ started, so no language server is needed."
     (funcall (key-binding (kbd "M-k")))
     (should (= (point) (point-min)))))
 
+(ert-deftest config-test/former-emacs-state-modes-start-in-normal ()
+  "Modes Evil started in Emacs state now start in Normal, except terminals."
+  (should (eq (evil-initial-state 'magit-status-mode 'emacs) 'normal))
+  (should (eq (evil-initial-state 'org-agenda-mode 'emacs) 'normal))
+  (should (eq (evil-initial-state 'pdf-view-mode 'emacs) 'normal))
+  (should (null (seq-remove (lambda (m) (memq m '(vterm-mode eat-mode)))
+                            evil-emacs-state-modes))))
+
+(ert-deftest config-test/terminal-modes-start-in-emacs-state ()
+  "Terminal buffers keep Emacs state, so their own keys reach the shell."
+  (should (eq (evil-initial-state 'vterm-mode 'normal) 'emacs))
+  (should (eq (evil-initial-state 'eat-mode 'normal) 'emacs)))
+
 (provide 'evil-tests)
 ;;; evil-tests.el ends here
