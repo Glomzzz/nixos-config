@@ -55,7 +55,7 @@
     (execute-kbd-macro "x")
     (should tempel--active)
     ;; Ordinary cursor motion between fields must not end the snippet.
-    (execute-kbd-macro (kbd "C-f"))
+    (execute-kbd-macro (kbd "C-l"))
     (should (eq (char-before) ?,))
     (should tempel--active)
     (execute-kbd-macro (kbd "M-}"))

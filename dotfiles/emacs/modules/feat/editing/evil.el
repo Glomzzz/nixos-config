@@ -17,6 +17,8 @@
       evil-want-minibuffer nil
       evil-want-C-u-scroll t
       evil-want-C-i-jump t
+      ;; Insert C-u deletes back to indentation (plan step 3).
+      evil-want-C-u-delete t
       ;; Evil's terminal ESC hack (evil-init-esc) replaces input-decode-map's ESC
       ;; entry with a menu-item.  kkp then cannot bind ESC C-<delete>, its setup
       ;; aborts, and kitty's CSI u keys (C-c, C-S-z, ...) stay undecoded.  kkp
@@ -79,6 +81,22 @@
     (evil-global-set-key state (kbd "C-h") #'evil-backward-char))
   (dolist (key '("C-r" "C-s"))
     (evil-global-set-key 'motion (kbd key) #'undefined))
+
+  ;; Insert state (plan step 3, decision Q1 Vim order).  Ctrl-h, j, k, l move
+  ;; the cursor, M-h and M-l move by word, and every other Emacs Meta key is
+  ;; undefined.  Ctrl-u deletes back to indentation (evil-want-C-u-delete).
+  (dolist (key (append
+                (mapcar (lambda (c) (format "M-%c" c)) (number-sequence ?a ?z))
+                '("M-<" "M->" "M-;" "M-/" "M-SPC" "M-'" "M-#")))
+    (evil-global-set-key 'insert (kbd key) #'undefined))
+  (evil-global-set-key 'insert (kbd "M-h") #'backward-word)
+  (evil-global-set-key 'insert (kbd "M-l") #'forward-word)
+  (dolist (key '("C-b" "C-f" "C-s"))
+    (evil-global-set-key 'insert (kbd key) #'undefined))
+  (evil-global-set-key 'insert (kbd "C-h") #'evil-backward-char)
+  (evil-global-set-key 'insert (kbd "C-j") #'evil-next-line)
+  (evil-global-set-key 'insert (kbd "C-k") #'evil-previous-line)
+  (evil-global-set-key 'insert (kbd "C-l") #'evil-forward-char)
 
   ;; Physical Esc: clear multiple cursors first, otherwise leave a pending
   ;; Evil state.  Idle Esc does nothing else.

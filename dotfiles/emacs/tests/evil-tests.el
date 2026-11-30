@@ -169,13 +169,15 @@ started, so no language server is needed."
                            (string-prefix-p "evil" (symbol-name binding)))
                       (eq binding
                           (cdr (assoc keys config-test/approved-emacs-keys)))
+                      (and (eq state 'insert)
+                           (eq binding
+                               (cdr (assoc keys config-test/insert-word-keys))))
                       (and (equal keys "C-w") (keymapp binding)))
             (push (list state keys binding) leaks)))))
     (nreverse leaks)))
 
 (ert-deftest config-test/vim-states-keep-no-emacs-keys ()
   "Vim states bind no audited key to an Emacs command."
-  :expected-result :failed
   (should (null (config-test/vim-state-leaks))))
 
 (ert-deftest config-test/vim-layout-keys-are-reachable ()
@@ -189,6 +191,31 @@ started, so no language server is needed."
   (should (eq (config-test/normal-key "M-l") 'undefined))
   (should (eq (config-test/normal-key "SPC SPC") #'execute-extended-command))
   (should (eq (config-test/normal-key "M-x") 'undefined)))
+
+(defconst config-test/insert-word-keys
+  '(("M-h" . backward-word) ("M-l" . forward-word))
+  "Word motion the Insert state keeps from Emacs (Q1, Vim order).")
+
+(ert-deftest config-test/insert-keys-follow-the-vim-layout ()
+  (should (eq (config-test/vim-state-key 'insert "C-h") #'evil-backward-char))
+  (should (eq (config-test/vim-state-key 'insert "C-j") #'evil-next-line))
+  (should (eq (config-test/vim-state-key 'insert "C-k") #'evil-previous-line))
+  (should (eq (config-test/vim-state-key 'insert "C-l") #'evil-forward-char))
+  (should (eq (config-test/vim-state-key 'insert "C-u")
+              #'evil-delete-back-to-indentation))
+  (should (eq (config-test/vim-state-key 'insert "M-w") 'undefined))
+  (should (eq (config-test/vim-state-key 'insert "C-s") 'undefined))
+  (should (eq (config-test/vim-state-key 'normal "M-h") 'undefined)))
+
+(ert-deftest config-test/insert-meta-h-and-l-move-by-word ()
+  (with-temp-buffer
+    (evil-local-mode 1)
+    (evil-insert-state)
+    (insert "one two")
+    (funcall (key-binding (kbd "M-h")))
+    (should (= (point) 5))
+    (funcall (key-binding (kbd "M-l")))
+    (should (= (point) 8))))
 
 (provide 'evil-tests)
 ;;; evil-tests.el ends here

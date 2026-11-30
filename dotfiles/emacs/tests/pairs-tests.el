@@ -262,6 +262,8 @@ Keyboard macros exercise the actual keymaps and delete-selection behavior."
   (dolist (key '("DEL" "<backspace>"))
     (config-test/with-fingertip
       (insert "(foo)")
+      ;; Insert C-u deletes to indentation (plan step 3); the count needs Emacs state.
+      (when (bound-and-true-p evil-local-mode) (evil-emacs-state))
       (execute-kbd-macro (kbd (concat "C-u 2 " key)))
       (should (equal (buffer-string) "(fo")))))
 
