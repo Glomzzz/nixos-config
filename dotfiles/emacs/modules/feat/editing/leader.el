@@ -35,6 +35,11 @@
     ("f F" . funcs/format-buffer)
     ;; Projects (Projectile); e is envrc, added in projects.el.
     ("p" . projectile-command-map)
+    ;; Yank history and registers (were M-y, M-#, M-', C-M-#).
+    ("y" . consult-yank-pop)
+    ("r l" . consult-register-load)
+    ("r s" . consult-register-store)
+    ("r r" . consult-register)
     ;; Profiler
     ("P" . hydra-profiler/body)
     ;; Tasks and terminals
@@ -55,6 +60,7 @@
     ("g o" . consult-outline)
     ("g i" . consult-imenu)
     ("g I" . consult-imenu-multi)
+    ("g r" . consult-grep-match)
     ("g m" . consult-mark)
     ("g k" . consult-global-mark)
     ("g e" . consult-compile-error)
@@ -122,7 +128,8 @@
     ("s" . "search") ("g" . "goto") ("g E" . "compilation errors")
     ("c" . "code") ("C" . "compilation") ("M" . "multiple cursors")
     ("h" . "help") ("j" . "jujutsu") ("O" . "org") ("u" . "undo history")
-    ("o" . "devices") ("o m" . "mac mini") ("o a" . "android"))
+    ("o" . "devices") ("o m" . "mac mini") ("o a" . "android")
+    ("r" . "registers"))
   "Which-key labels for the leader groups.")
 
 (defvar leader/local-spc-maps nil

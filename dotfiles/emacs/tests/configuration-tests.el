@@ -495,7 +495,7 @@ Return `not-sent' when the guard refuses to call Eglot's sender."
 (ert-deftest config-test/navigation-bindings-are-reachable ()
   (should (eq (config-test/normal-key "SPC s i") 'consult-info))
   (should (eq (config-test/normal-key "SPC h i") 'info))
-  (should (eq (key-binding (kbd "M-g i")) 'consult-imenu))
+  (should (eq (config-test/normal-key "SPC g i") 'consult-imenu))
   (should-not (config-test/normal-key "C-c i")))
 
 (ert-deftest config-test/hydra-keyword-is-available-to-features ()

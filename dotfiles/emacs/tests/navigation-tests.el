@@ -69,8 +69,8 @@
   (should (memq 'avy packages/declared))
   (should (eq (key-binding (kbd "C-'")) #'avy-goto-char-timer))
   (should (eq (key-binding (kbd "C-;")) #'embark-dwim))
-  (should (eq (key-binding (kbd "M-'")) #'consult-register-store))
-  (should (eq (key-binding (kbd "M-g f")) #'consult-flymake))
+  (should (eq (lookup-key leader/map (kbd "r s")) #'consult-register-store))
+  (should (eq (lookup-key leader/map (kbd "g f")) #'consult-flymake))
   (should-not (eq (lookup-key isearch-mode-map (kbd "C-'")) #'avy-isearch)))
 
 (ert-deftest config-test/avy-declares-upstream-vc-source ()

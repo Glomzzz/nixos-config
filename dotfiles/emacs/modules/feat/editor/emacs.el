@@ -48,7 +48,7 @@ and on an unreachable FUSE mount that call blocks the Emacs thread."
                (file-name-as-directory
                 (expand-file-name user-emacs-directory))))))
 ;; Summarize the most severe diagnostic at the end of its line, in addition
-;; to the fringe indicators and `M-g f' (`consult-flymake').
+;; to the fringe indicators and `SPC g f' (`consult-flymake').
 (setq flymake-show-diagnostics-at-end-of-line 'short)
 
 (setq create-lockfiles nil)

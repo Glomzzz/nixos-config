@@ -68,7 +68,7 @@ Run this again after manually creating a parser in an existing buffer."
   ;; Keep ordinary Emacs Backspace instead of protecting/skipping delimiters.
   ;; Other editing commands retain upstream behavior.  Fingertip's commands run by name (no C-c p prefix).  Insert-state C-d is
   ;; Vim's outdent, so forward delete is on the Delete key.
-  ;; Percent and equals remain literal, and M-' still stores registers.
+  ;; Percent and equals remain literal, and SPC r s still stores registers.
   ;; The menu's binding is global; the keys below stay buffer-local.
   :bind (:map fingertip-mode-map
               ("(" . fingertip-open-round)
