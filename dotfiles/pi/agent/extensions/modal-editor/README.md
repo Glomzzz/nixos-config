@@ -18,6 +18,7 @@ In this repo the extension is loaded from `~/.pi/agent/extensions/modal-editor/`
 
 - `C-h`, `C-j`, `C-k`, `C-l`: left, down, up, right.
 - `M-h` and `M-l`: previous and next word. `C-<left>` and `C-<right>` do the same.
+- `M-<backspace>`: delete the word before the cursor (pi's editor does this).
 - `M-j` and `M-k`: next and previous paragraph. `M-<` and `M->`: start and end of the text.
 - `<escape>`: enters Normal when the agent is idle. While the agent runs, Escape goes to
   pi and interrupts it.
