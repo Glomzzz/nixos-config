@@ -202,7 +202,7 @@ started, so no language server is needed."
   (should (eq (config-test/vim-state-key 'insert "C-h") #'evil-backward-char))
   (should (eq (config-test/vim-state-key 'insert "C-j") #'evil-next-line))
   (should (eq (config-test/vim-state-key 'insert "C-k") #'evil-previous-line))
-  (should (eq (config-test/vim-state-key 'insert "C-l") #'evil-forward-char))
+  (should (eq (config-test/vim-state-key 'insert "C-l") #'evil/forward-char))
   (should (eq (config-test/vim-state-key 'insert "C-u")
               #'evil-delete-back-to-indentation))
   (should (eq (config-test/vim-state-key 'insert "M-w") 'undefined))
@@ -215,7 +215,7 @@ started, so no language server is needed."
     (should (eq (config-test/vim-state-key state "C-h") #'evil-backward-char))
     (should (eq (config-test/vim-state-key state "C-j") #'evil-next-line))
     (should (eq (config-test/vim-state-key state "C-k") #'evil-previous-line))
-    (should (eq (config-test/vim-state-key state "C-l") #'evil-forward-char))
+    (should (eq (config-test/vim-state-key state "C-l") #'evil/forward-char))
     (should (eq (config-test/vim-state-key state "M-h") #'evil-backward-word-begin))
     (should (eq (config-test/vim-state-key state "M-l") #'evil-forward-word-begin))
     (should (eq (config-test/vim-state-key state "M-j") #'evil-forward-paragraph))
@@ -254,8 +254,8 @@ started, so no language server is needed."
         (set-process-query-on-exit-flag process nil))
       (kill-buffer buffer))))
 
-(ert-deftest config-test/visual-cursor-reaches-end-of-line ()
-  "Visual state lets the cursor pass the last character; Normal state stops on it."
+(ert-deftest config-test/visual-cursor-stops-on-last-character ()
+  "Visual state keeps the cursor on the last character, as Normal state does."
   (with-temp-buffer
     (evil-local-mode 1)
     (insert "abc")
@@ -265,10 +265,23 @@ started, so no language server is needed."
     (should (= (point) 3))
     (evil-visual-state)
     (goto-char 3)
-    (funcall (key-binding (kbd "l")))
-    (should (= (point) 4))
+    (ignore-errors (funcall (key-binding (kbd "l"))))
+    (should (= (point) 3))
     (evil-normal-state)
     (should-not (local-variable-p 'evil-move-beyond-eol))))
+
+(ert-deftest config-test/insert-c-l-moves-past-the-last-character ()
+  "C-l moves right in Insert state past the last character, as the right arrow does."
+  (with-temp-buffer
+    (evil-local-mode 1)
+    (insert "abc")
+    (evil-insert-state)
+    (goto-char 3)
+    (funcall (key-binding (kbd "C-l")))
+    (should (= (point) 4))
+    (goto-char 3)
+    (funcall (key-binding (kbd "<right>")))
+    (should (= (point) 4))))
 
 (ert-deftest config-test/insert-meta-h-and-l-move-by-word ()
   (with-temp-buffer

@@ -40,7 +40,7 @@
 
 (defconst evil/motion-commands
   '((char-left . evil-backward-char)
-    (char-right . evil-forward-char)
+    (char-right . evil/forward-char)
     (line-down . evil-next-line)
     (line-up . evil-previous-line)
     (word-forward . evil-forward-word-begin)
@@ -73,6 +73,21 @@
     (screen-bottom . evil-window-bottom)
     (match-bracket . evil-jump-item))
   "The Emacs command for each motion action in `evil/motion-keys-file'.")
+
+(declare-function evil-forward-char "evil-commands" (&optional count))
+
+(defun evil/forward-char (&optional count)
+  "Move right COUNT characters.
+In Insert state the cursor may move past the last character, as the right arrow does
+(`right-char').  In Visual state it stops on the last character, as Vim does, although
+Evil's own motion goes one past it.  Elsewhere this is `evil-forward-char'."
+  (interactive "p")
+  (let ((count (or count 1)))
+    (cond ((eq evil-state 'insert) (right-char count))
+          ((eq evil-state 'visual)
+           (evil-forward-char count)
+           (when (and (eolp) (not (bolp))) (backward-char)))
+          (t (evil-forward-char count)))))
 
 (defconst evil/emacs-state-motion-keys
   '(("C-h" . evil-backward-char)
@@ -177,13 +192,6 @@ of key strings for KEYS."
   (dolist (entry evil/emacs-state-motion-keys)
     (evil-global-set-key 'emacs (kbd (car entry)) (cdr entry)))
 
-  ;; Visual state (Q1, evil-keys): the cursor may reach the end of the last character,
-  ;; as in Insert, so its bar can sit after the text.  Normal keeps Vim's block on a
-  ;; character.  Leaving Visual restores the default.
-  (add-hook 'evil-visual-state-entry-hook
-            (lambda () (setq-local evil-move-beyond-eol t)))
-  (add-hook 'evil-visual-state-exit-hook
-            (lambda () (kill-local-variable 'evil-move-beyond-eol)))
 
   ;; Physical Esc: clear multiple cursors first, otherwise leave a pending
   ;; Evil state.  Idle Esc does nothing else.
