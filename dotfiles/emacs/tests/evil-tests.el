@@ -342,5 +342,17 @@ started, so no language server is needed."
     (run-hooks 'ediff-meta-buffer-keymap-setup-hook)
     (should (eq (lookup-key ediff-meta-buffer-map [override-state]) 'normal))))
 
+(ert-deftest config-test/motion-keys-match-the-shared-file ()
+  "Each Vim-state key in dotfiles/motion/keys.json runs its action's Emacs command."
+  (should (>= (length (evil/read-motion-keys)) 30))
+  (dolist (action (evil/read-motion-keys))
+    (let ((command (cdr (assq (car action) evil/motion-commands))))
+      (when command
+        (dolist (state-keys (cdr action))
+          (when (memq (car state-keys) config-test/vim-states)
+            (dolist (key (cdr state-keys))
+              (should (eq (config-test/vim-state-key (car state-keys) key)
+                          command)))))))))
+
 (provide 'evil-tests)
 ;;; evil-tests.el ends here

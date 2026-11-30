@@ -27,6 +27,71 @@
 
 (packages/declare 'evil 'evil-collection 'evil-surround)
 
+;; Motion keys shared with fish and the pi prompt editor: dotfiles/motion/keys.json
+;; lists each motion as an action with its keys per state.  `evil/motion-commands'
+;; gives the Emacs command for each action.  Completion actions have no entry here:
+;; the completion modules apply them.
+(defconst evil/motion-keys-file
+  (expand-file-name "../../../../motion/keys.json"
+                    (file-name-directory
+                     (file-truename (or load-file-name buffer-file-name
+                                        default-directory))))
+  "The shared motion key file, dotfiles/motion/keys.json.")
+
+(defconst evil/motion-commands
+  '((char-left . evil-backward-char)
+    (char-right . evil-forward-char)
+    (line-down . evil-next-line)
+    (line-up . evil-previous-line)
+    (word-forward . evil-forward-word-begin)
+    (word-backward . evil-backward-word-begin)
+    (word-end . evil-forward-word-end)
+    (WORD-forward . evil-forward-WORD-begin)
+    (WORD-backward . evil-backward-WORD-begin)
+    (WORD-end . evil-forward-WORD-end)
+    (insert-word-forward . forward-word)
+    (insert-word-backward . backward-word)
+    (ctrl-word-forward . right-word)
+    (ctrl-word-backward . left-word)
+    (line-start . evil-beginning-of-line)
+    (first-non-blank . evil-first-non-blank)
+    (line-end . evil-end-of-line)
+    (paragraph-forward . evil-forward-paragraph)
+    (paragraph-backward . evil-backward-paragraph)
+    (buffer-start . evil-goto-first-line)
+    (buffer-end . evil-goto-line)
+    (half-page-down . evil-scroll-down)
+    (half-page-up . evil-scroll-up)
+    (page-down . evil-scroll-page-down)
+    (page-up . evil-scroll-page-up)
+    (line-scroll-down . evil/scroll-line-down)
+    (line-scroll-up . evil/scroll-line-up)
+    (jump-back . evil-jump-backward)
+    (jump-forward . evil-jump-forward)
+    (screen-top . evil-window-top)
+    (screen-middle . evil-window-middle)
+    (screen-bottom . evil-window-bottom)
+    (match-bracket . evil-jump-item))
+  "The Emacs command for each motion action in `evil/motion-keys-file'.")
+
+(defun evil/read-motion-keys ()
+  "Return the actions in `evil/motion-keys-file'.
+Each entry is (ACTION . ((STATE . KEYS) ...)), with symbols for names and lists
+of key strings for KEYS."
+  (with-temp-buffer
+    (insert-file-contents evil/motion-keys-file)
+    (cdr (assq 'actions (json-parse-buffer :object-type 'alist :array-type 'list)))))
+
+(defun evil/apply-motion-keys ()
+  "Bind each Vim-state motion key in `evil/motion-keys-file' to its command."
+  (dolist (action (evil/read-motion-keys))
+    (let ((command (cdr (assq (car action) evil/motion-commands))))
+      (when command
+        (dolist (state-keys (cdr action))
+          (when (memq (car state-keys) '(normal visual motion insert))
+            (dolist (key (cdr state-keys))
+              (evil-global-set-key (car state-keys) (kbd key) command))))))))
+
 (use-package evil
   :ensure nil
   :demand t
@@ -64,15 +129,6 @@
   ;; falls through to the mode map.
   (keymap-unset evil-normal-state-map "M-." t)
 
-  ;; Vim scrolling in Normal and Visual states (approved scroll keys).
-  (dolist (state '(normal visual))
-    (evil-global-set-key state (kbd "C-d") #'evil-scroll-down)
-    (evil-global-set-key state (kbd "C-u") #'evil-scroll-up)
-    (evil-global-set-key state (kbd "C-f") #'evil-scroll-page-down)
-    (evil-global-set-key state (kbd "C-b") #'evil-scroll-page-up)
-    (evil-global-set-key state (kbd "C-e") #'evil/scroll-line-down)
-    (evil-global-set-key state (kbd "C-y") #'evil/scroll-line-up))
-
   ;; Vim layout for Normal, Visual, and Motion (plan step 2).  Every Meta key a
   ;; Vim state would otherwise reach through Emacs becomes undefined.  M-. and
   ;; M-, stay: typst and eglot use them in Normal state for definition jumps.
@@ -83,13 +139,10 @@
       (evil-global-set-key state (kbd key) #'undefined))
     (dolist (key '("C-a" "C-k" "C-l" "C-t"))
       (evil-global-set-key state (kbd key) #'undefined))
-    (evil-global-set-key state (kbd "C-j") #'evil-next-line)
-    (evil-global-set-key state (kbd "C-h") #'evil-backward-char)
-    ;; Paragraph motion and Tempel field keys in the Vim states (motion standard).
+    ;; Tempel field keys in the Vim states (motion standard).  Motion keys come
+    ;; from `evil/apply-motion-keys', after the Insert policy below.
     (evil-global-set-key state (kbd "M-{") #'snippets/previous-field-or-undefined)
-    (evil-global-set-key state (kbd "M-}") #'snippets/next-field-or-undefined)
-    (evil-global-set-key state (kbd "M-j") #'evil-forward-paragraph)
-    (evil-global-set-key state (kbd "M-k") #'evil-backward-paragraph))
+    (evil-global-set-key state (kbd "M-}") #'snippets/next-field-or-undefined))
   (dolist (key '("C-r" "C-s"))
     (evil-global-set-key 'motion (kbd key) #'undefined))
 
@@ -100,18 +153,12 @@
                 (mapcar (lambda (c) (format "M-%c" c)) (number-sequence ?a ?z))
                 '("M-<" "M->" "M-;" "M-/" "M-SPC" "M-'" "M-#")))
     (evil-global-set-key 'insert (kbd key) #'undefined))
-  (evil-global-set-key 'insert (kbd "M-h") #'backward-word)
-  (evil-global-set-key 'insert (kbd "M-l") #'forward-word)
   (dolist (key '("C-b" "C-f" "C-s"))
     (evil-global-set-key 'insert (kbd key) #'undefined))
-  (evil-global-set-key 'insert (kbd "C-h") #'evil-backward-char)
-  (evil-global-set-key 'insert (kbd "C-j") #'evil-next-line)
-  (evil-global-set-key 'insert (kbd "C-k") #'evil-previous-line)
-  (evil-global-set-key 'insert (kbd "C-l") #'evil-forward-char)
   (evil-global-set-key 'insert (kbd "M-{") #'snippets/previous-field-or-undefined)
   (evil-global-set-key 'insert (kbd "M-}") #'snippets/next-field-or-undefined)
-  (evil-global-set-key 'insert (kbd "M-j") #'evil-forward-paragraph)
-  (evil-global-set-key 'insert (kbd "M-k") #'evil-backward-paragraph)
+  ;; Motion keys for the Vim states, from the shared file (after the policy above).
+  (evil/apply-motion-keys)
 
   ;; Physical Esc: clear multiple cursors first, otherwise leave a pending
   ;; Evil state.  Idle Esc does nothing else.
