@@ -15,6 +15,7 @@
     WORD-backward = "backward-bigword";
     insert-word-forward = "forward-word";
     insert-word-backward = "backward-word";
+    word-delete-backward = "backward-kill-word";
     ctrl-word-forward = "forward-word";
     ctrl-word-backward = "backward-word";
     line-start = "beginning-of-line";
@@ -29,14 +30,16 @@
     insert = "insert";
   };
 
-  # Emacs notation to fish's: C-x and C-<key> become ctrl-, M-x becomes alt-.
+  # Emacs notation to fish's: C-x and C-<key> become ctrl-, M-x and M-<key> become alt-.
   fishKey = key: let
     ctrlBracket = builtins.match "C-<(.*)>" key;
     ctrl = builtins.match "C-(.)" key;
     meta = builtins.match "M-(.)" key;
+    metaBracket = builtins.match "M-<(.*)>" key;
   in
     if ctrlBracket != null then "ctrl-${builtins.head ctrlBracket}"
     else if ctrl != null then "ctrl-${builtins.head ctrl}"
+    else if metaBracket != null then "alt-${builtins.head metaBracket}"
     else if meta != null then "alt-${builtins.head meta}"
     else key;
 
