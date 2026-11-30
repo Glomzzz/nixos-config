@@ -51,7 +51,7 @@ Normal (through `evil-make-overriding-map`): `5x5-mode`, `blackbox-mode`,
    Normal state, because typst and eglot use them for definition jumps.
 3. `M-j` and `M-k` move by paragraph in Normal, Visual, Motion, and Insert.
 4. Ctrl-arrows, `<home>`/`<end>`, and `<prior>`/`<next>` work in every state.
-5. Insert uses `C-h`/`C-j`/`C-k`/`C-l` for the cursor and `M-h`/`M-l` for words. Its
+5. Insert uses `C-h`/`C-j`/`C-k`/`C-l` for the cursor and `M-h`/`M-l` for words, and `M-<backspace>` deletes the word before the cursor. Its
    Ctrl letters follow Vim, not Emacs.
 6. Emacs state binds the Vim motion keys in place of its Emacs keys (Q2, evil-keys). vterm keeps its shell keys, and `C-h` stays help there. `M-x` is unbound
    (use `SPC SPC` in Normal).
@@ -68,6 +68,7 @@ Normal (through `evil-make-overriding-map`): `5x5-mode`, `blackbox-mode`,
 | Down / up | `j` / `k`, `C-j` / `C-k` | same | `C-j` / `C-k` | `C-j` / `C-k`, `C-n` / `C-p`, next and previous line |
 | Visual line down / up | `gj` / `gk` | same | none | none |
 | Word forward / back | `w` / `b`, `M-l` / `M-h` | same | `M-l` / `M-h` | `M-l` / `M-h` |
+| Delete word back | none | none | `M-<backspace>` | Emacs default (`M-DEL`) |
 | Word end, back to end | `e` / `ge` | same | none | none |
 | WORD forward / back / end | `W` / `B` / `E`, `gE` | same | none | none |
 | Word, Ctrl-arrows | `C-<right>` / `C-<left>` | same | same | same |
@@ -130,7 +131,7 @@ Corfu's keys are active only while its popup is shown.
 | Emacs (Evil) | `modules/feat/editing/evil.el` | As above | Follows the standard |
 | pi prompt | `dotfiles/pi/agent/extensions/modal-editor/` | Insert and Normal modes; motions and operators from `defaults.ts` | Follows the standard, with two Insert differences: `C-j` moves down instead of inserting a newline (use shift+enter), and `C-k` moves up instead of deleting to line end. Both can be changed in `modal-editor.json`. See its README. |
 | pi transcript | `dotfiles/pi/agent/extensions/transcript/` | The Vim motions with a column cursor (`h l 0 ^ $ w b e W B E { } gg G H M L`), `C-d`/`C-u`, `C-f`/`C-b`, `C-e`/`C-y`, `C-n`/`C-p`; keys from the shared file. `SPC s s` searches. Messages render as Markdown. Follows the standard. |
-| fish | `modules/home/shell/fish.nix`, `motion-keys.nix` | Vi mode. `h j k l`, `C-h C-l C-j C-k` in Insert, `w b W B`, `0 $`, `C-left`/`C-right`, `M-h`/`M-l` | Gaps: `^`, `e`, `gg`, `G`, paragraphs, and scroll and page keys are not bound. Insert `C-j`, `C-h`, and `C-k` replace fish's defaults (`execute`, `backward-delete-char`, `kill-line`): `C-j` no longer runs a command, `C-h` moves left instead of deleting, and `C-k` no longer kills to line end. Enter still runs a command. Open question. |
+| fish | `modules/home/shell/fish.nix`, `motion-keys.nix` | Vi mode. `h j k l`, `C-h C-l C-j C-k` in Insert, `w b W B`, `0 $`, `C-left`/`C-right`, `M-h`/`M-l`, `M-<backspace>` | Gaps: `^`, `e`, `gg`, `G`, paragraphs, and scroll and page keys are not bound. Insert `C-j`, `C-h`, and `C-k` replace fish's defaults (`execute`, `backward-delete-char`, `kill-line`): `C-j` no longer runs a command, `C-h` moves left instead of deleting, and `C-k` no longer kills to line end. Enter still runs a command. Open question. Fish's vi mode drops its default `alt-backspace`, so the file binds it. |
 | tmux copy mode | `modules/home/programs/cli/programs.nix` (`keyMode = "vi"`) | `h j k l`, `w b e`, `W B E`, `0 ^ $`, `{ }`, `%`, `g G`, `H M L`, `C-d C-u C-f C-b C-e C-y` | `C-n` and `C-p` move the cursor down and up; `n` and `N` step matches. Follows the standard. |
 | niri | `modules/home/desktop/niri/settings.nix` | Column focus `Mod+H`/`Mod+L` and `Mod+Left`/`Mod+Right`; window focus `Mod+J`/`Mod+K` and `Mod+Up`/`Mod+Down`; workspace focus `Mod+Ctrl+J`/`Mod+Ctrl+K`; monitor focus `Mod+Ctrl+H`/`Mod+Ctrl+L`. | Focus keys, not text motion. Kept as is (decided in the evil-keys thread): `Mod+J`/`Mod+K` focus windows, not workspaces. |
 | kitty | `modules/home/shell/kitty.nix` | None (copy, paste, and scrollback) | No motion keys. No change. |
