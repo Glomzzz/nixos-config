@@ -126,12 +126,11 @@ Scroll three lines by default, or LINES with a prefix argument."
     ((beginning-of-buffer end-of-buffer) nil)))
 
 (defvar completion--eldoc-navigation-map
-  (let ((map (make-sparse-keymap)))
-    (keymap-set map "M-n" #'completion/eldoc-scroll-forward)
-    (keymap-set map "M-p" #'completion/eldoc-scroll-backward)
-    map)
-  "Scrolling keys active only in Eldoc Box at-point hover buffers.
-Use Emacs' public minor-mode map registry; the package defines no keymap.")
+  (make-sparse-keymap)
+  "Keys for Eldoc Box at-point hover buffers.
+No keys are bound here: scrolling the popup is dispatched from Evil's C-e and C-y
+in Normal and Visual states (see `evil/scroll-line-down' in evil.el), so that
+Insert and Emacs states keep their own line keys.")
 
 (defvar-local completion--eldoc-font-remap nil
   "Cookie for the documentation buffer's source-font remapping.")

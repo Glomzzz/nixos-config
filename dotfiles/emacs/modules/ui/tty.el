@@ -7,24 +7,39 @@
   :ensure nil
   :commands xclip-mode)
 
+(defun tty/local-clipboard-p ()
+  "Non-nil when a local clipboard tool can reach this terminal's desktop."
+  (or (and (getenv "WAYLAND_DISPLAY")
+           (executable-find "wl-copy") (executable-find "wl-paste"))
+      (and (getenv "DISPLAY")
+           (or (executable-find "xclip") (executable-find "xsel")))
+      (and (eq system-type 'darwin)
+           (executable-find "pbcopy") (executable-find "pbpaste"))))
+
+(defun tty/osc52-copy (text)
+  "Send TEXT to the clipboard of the terminal the user is sitting at.
+An OSC 52 escape carries the text through SSH to the local terminal, which
+stores it (kitty allows this by default: clipboard_control write-clipboard)."
+  (send-string-to-terminal
+   (concat "\e]52;c;"
+           (base64-encode-string (encode-coding-string text 'utf-8) t)
+           "\a")))
+
 (defun tty/enable-clipboard ()
   "Use a local desktop clipboard backend when one is available.
-Prefer native Wayland over XWayland on a Wayland desktop.  Headless/SSH
-installations without clipboard tools retain Emacs' terminal backend.
+Prefer native Wayland over XWayland on a Wayland desktop.  Without a local
+clipboard tool, as in an SSH session, copies go out as OSC 52 escapes.
 Xclip's selection methods are TTY-specific, leaving GUI frames alone."
-  (let ((wayland (and (getenv "WAYLAND_DISPLAY")
-                      (executable-find "wl-copy")
-                      (executable-find "wl-paste"))))
-    (when (or wayland
-              (and (getenv "DISPLAY")
-                   (or (executable-find "xclip") (executable-find "xsel")))
-              (and (eq system-type 'darwin)
-                   (executable-find "pbcopy") (executable-find "pbpaste")))
-      (require 'xclip)
-      (when (and wayland (not (get 'xclip-method 'saved-value)))
-        (setq xclip-method 'wl-copy
-              xclip-program (executable-find "wl-copy")))
-      (xclip-mode 1))))
+  (if (tty/local-clipboard-p)
+      (let ((wayland (and (getenv "WAYLAND_DISPLAY")
+                          (executable-find "wl-copy")
+                          (executable-find "wl-paste"))))
+        (require 'xclip)
+        (when (and wayland (not (get 'xclip-method 'saved-value)))
+          (setq xclip-method 'wl-copy
+                xclip-program (executable-find "wl-copy")))
+        (xclip-mode 1))
+    (setq interprogram-cut-function #'tty/osc52-copy)))
 
 (defun tty/setup ()
   "Enable mouse, tooltips, Unicode borders, and clipboard for a TTY.

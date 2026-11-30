@@ -12,7 +12,6 @@
   :commands (envrc-mode envrc-allow envrc-deny envrc-reload)
   :init
   (when (executable-find "direnv")
-    (envrc-global-mode 1)
-    (define-key global-map (kbd "C-c e") envrc-command-map)))
+    (envrc-global-mode 1)))
 
 ;;; environment.el ends here

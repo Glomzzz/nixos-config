@@ -57,10 +57,6 @@ startup files are not split alongside Dashboard."
   (dashboard-items '((recents . 5)
                      (bookmarks . 5)
                      (projects . 10)))
-  :bind (("C-c D" . dashboard/open)
-         ("C-x C-h s" . hydra-dashboard/body)
-         :map dashboard-mode-map
-         ("." . hydra-dashboard/body))
   :hydra (hydra-dashboard
           (:color pink :hint nil :body-pre (dashboard/open))
           "
@@ -82,3 +78,8 @@ startup files are not split alongside Dashboard."
   (add-hook 'emacs-startup-hook #'dashboard/startup))
 
 ;;; dashboard-config.el ends here
+
+;; Evil's Normal and Motion states bind `.' to repeat, which would hide this menu.
+(with-eval-after-load 'evil
+  (with-eval-after-load 'dashboard
+    (evil-define-key* '(normal motion) dashboard-mode-map (kbd ".") #'hydra-dashboard/body)))

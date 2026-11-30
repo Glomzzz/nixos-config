@@ -13,8 +13,6 @@ Eglot and the existing Consult/Dashboard commands continue to use."
 (use-package projectile
   :ensure nil
   :demand t
-  :bind (:map projectile-mode-map
-              ("C-c P" . projectile-command-map))
   :custom
   (projectile-mode-line-prefix " Projectile")
   (projectile-dynamic-mode-line nil)
@@ -28,9 +26,6 @@ Eglot and the existing Consult/Dashboard commands continue to use."
   :ensure nil
   :after (projectile hydra)
   :demand t
-  :bind (("C-x C-h P" . hydra-proj/body)
-         :map projectile-command-map
-         ("." . hydra-proj/body))
   :hydra (hydra-proj
           (:exit t :hint nil)
           "

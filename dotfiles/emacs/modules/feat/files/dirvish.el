@@ -176,16 +176,7 @@ redisplay behavior without restricting which window triggers it."
                            'dirvish-pre-redisplay-h)
     (advice-add 'dirvish-pre-redisplay-h
                 :around #'dirvish--pre-redisplay-selected-window))
-  :bind
-  (("C-x d" . dirvish-dwim)
-   :map dirvish-mode-map
-   ("C-c j" . dirvish/list-tasks)
-   ("C-c C-r" . mounts/rsync-to-mac-mini)
-   ("C-c C-a" . mounts/mount-android)
-   ("C-c C-k" . mounts/cancel-background-operation)
-   ("C-c C-u" . mounts/unmount-android)
-   ("C-c C-d" . dirvish/drag-files)
-   ("C-c C-t" . dirvish/open-in-file-manager)))
+  )
 
 (use-package dirvish-history
   :ensure nil
@@ -260,6 +251,26 @@ redisplay behavior without restricting which window triggers it."
   :ensure nil
   :commands dirvish-yank-menu
   :bind (:map dirvish-mode-map ("y" . dirvish-yank-menu)))
+
+;; Dirvish keeps its own actions under SPC d and its listing keys in Normal
+;; state.  Vim j and k move rows; SPC g j jumps to a named file.  Search from
+;; SPC s s is file search here, so the old / key is no longer bound.
+(with-eval-after-load 'evil
+  (dolist (binding '(("o" . dirvish-quick-access)
+                     ("s" . dirvish-quicksort)
+                     ("y" . dirvish-yank-menu)
+                     ("N" . dirvish-narrow)
+                     ("?" . dirvish-dispatch)
+                     ("TAB" . dirvish-subtree-toggle)
+                     ("j" . evil-next-line)
+                     ("k" . evil-previous-line)
+                     ("/" . undefined)))
+    (evil-define-key* 'normal dirvish-mode-map (kbd (car binding)) (cdr binding)))
+  (let ((spc (leader/local-spc-map dirvish-mode-map)))
+    (define-key spc (kbd "d d") #'dirvish/drag-files)
+    (define-key spc (kbd "d f") #'dirvish/open-in-file-manager)
+    (define-key spc (kbd "d h") #'dired-do-kill-lines)
+    (define-key spc (kbd "g j") #'dired-goto-file)))
 
 (with-eval-after-load 'dirvish-yank
   (dirvish/configure-task-tracking))

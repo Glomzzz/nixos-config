@@ -17,24 +17,8 @@
   (xref-show-xrefs-function #'consult-xref)
   ;; Keep the stock commands available through familiar keys while replacing
   ;; their UI with Consult's richer candidates and live previews.
-  :bind (;; C-c bindings in `mode-specific-map'
-         ;; C-c s is fff (see fff.el); ripgrep stays one key away.
-         ("C-c S" . consult-ripgrep)
-         ("C-c R" . consult-recent-file)
-         ("C-c M-x" . consult-mode-command)
-         ("C-c h" . consult-history)
-         ("C-c k" . consult-kmacro)
-         ("C-c m" . consult-man)
-         ("C-c i" . consult-info)
+  :bind (
          ([remap Info-search] . consult-info)
-         ;; C-x bindings in `ctl-x-map'
-         ("C-x M-:" . consult-complex-command)     ;; orig. repeat-complex-command
-         ("C-x b" . consult-buffer)                ;; orig. switch-to-buffer
-         ("C-x 4 b" . consult-buffer-other-window) ;; orig. switch-to-buffer-other-window
-         ("C-x 5 b" . consult-buffer-other-frame)  ;; orig. switch-to-buffer-other-frame
-         ("C-x t b" . consult-buffer-other-tab)    ;; orig. switch-to-buffer-other-tab
-         ("C-x r b" . consult-bookmark)            ;; orig. bookmark-jump
-         ("C-x p b" . consult-project-buffer)      ;; orig. project-switch-to-buffer
          ;; Custom M-# bindings for fast register access
          ("M-#" . consult-register-load)
          ("M-'" . consult-register-store)          ;; orig. abbrev-prefix-mark
@@ -52,16 +36,6 @@
          ("M-g k" . consult-global-mark)
          ("M-g i" . consult-imenu)
          ("M-g I" . consult-imenu-multi)
-         ;; M-s bindings in `search-map'
-         ("M-s d" . consult-find)                  ;; Alternative: consult-fd
-         ("M-s c" . consult-locate)
-         ("M-s g" . consult-grep)
-         ("M-s G" . consult-git-grep)
-         ("M-s r" . consult-ripgrep)
-         ("M-s l" . consult-line)
-         ("M-s L" . consult-line-multi)
-         ("M-s k" . consult-keep-lines)
-         ("M-s u" . consult-focus-lines)
          ;; Isearch integration
          ("M-s e" . consult-isearch-history)
          :map isearch-mode-map
@@ -103,12 +77,9 @@
   ;; The current release has an Emacs 31 native-compiler warning while its
   ;; source plist variables are defined later in the file.  Keep the package
   ;; autoloaded until a directory command is actually used.
-  :bind (:map minibuffer-local-completion-map
-              ("C-x C-d" . consult-dir)
-              ("C-x C-j" . consult-dir-jump-file)
-              :map minibuffer-local-filename-completion-map
-              ("C-x C-d" . consult-dir)
-              ("C-x C-j" . consult-dir-jump-file)))
+  :bind (:map minibuffer-local-filename-completion-map
+              ("M-D" . consult-dir)
+              ("M-F" . consult-dir-jump-file)))
 
 ;; Jump to visible text without opening a completion prompt.  Keep Avy's
 ;; optional default-key setup off so Embark, Consult, and Isearch retain keys.
@@ -120,8 +91,7 @@
 (use-package avy
   :ensure nil
   :after hydra
-  :bind (("C-'" . avy-goto-char-timer)
-         ("C-x C-h a" . hydra-avy/body))
+  :bind (("C-'" . avy-goto-char-timer))
   :custom
   (avy-all-windows t)
   (avy-timeout-seconds 0.5)
@@ -153,14 +123,13 @@
 (use-package window
   :ensure nil
   :after hydra
-  :bind ("C-x C-h w" . hydra-window/body)
   :hydra (hydra-window
           (:color red :hint nil)
           "
  Move: _h_ left  _j_ down  _k_ up  _l_ right    Swap: _s_
  Split: _v_ertical  _x_ horizontal    Resize: _H_ narrower  _L_ wider  _J_ shorter  _K_ taller
  Delete: _o_nly  _dw_ window  _db_ buffer  _df_ frame    Frame: _f_ new
- History: _u_ undo  _r_ redo    _q_ quit"
+ History: _u_ undo  _r_ redo    Cycle: _w_ next  _W_ previous    _q_ quit"
           ("h" windmove-left)
           ("j" windmove-down)
           ("k" windmove-up)
@@ -182,6 +151,8 @@
           ("u" winner-undo)
           ("r" winner-redo)
           ("o" delete-other-windows :exit t)
+          ("w" other-window)
+          ("W" (other-window -1))
           ("s" window-swap-states)
           ("dw" delete-window)
           ("db" kill-this-buffer)
@@ -195,9 +166,6 @@
 (use-package ibuffer
   :ensure nil
   :after hydra
-  :bind (("C-x C-h b" . hydra-ibuffer-main/body)
-         :map ibuffer-mode-map
-         ("." . hydra-ibuffer-main/body))
   :hydra
   ((hydra-ibuffer-main
     (:color pink :hint nil)
@@ -286,7 +254,7 @@
 
 ;; Recent-buffer switcher adapted from the hydra wiki's "Switch to buffer"
 ;; example.  The wiki's C-o is `funcs/open-line-below' in this config, so the
-;; menu uses C-x C-h o.
+;; menu lives under SPC b r.
 (defvar buffers/recent-names nil
   "Names offered by `hydra-buffers', most recently used first.")
 
@@ -332,6 +300,11 @@ Other buffers: %s(buffers/number-names buffers/recent-names)
   ("3" (buffers/switch-to-recent 3))
   ("4" (buffers/switch-to-recent 4))
   ("<escape>" nil))
-(keymap-global-set "C-x C-h o" #'hydra-buffers/body)
 
 ;;; navigation.el ends here
+
+;; Evil's Normal and Motion states bind `.' to repeat, which would hide this menu.
+(with-eval-after-load 'evil
+  (with-eval-after-load 'ibuffer
+    (define-key ibuffer-mode-map (kbd ".") #'hydra-ibuffer-main/body)
+    (evil-define-key* '(normal motion) ibuffer-mode-map (kbd ".") #'hydra-ibuffer-main/body)))

@@ -916,15 +916,30 @@ Output buffers are kept so their logs remain available through `C-x b'."
 (defvar task-dashboard-mode-map
   (let ((map (make-sparse-keymap)))
     (set-keymap-parent map tabulated-list-mode-map)
-    (define-key map (kbd "g") #'task-dashboard-refresh)
+    (define-key map (kbd "g r") #'task-dashboard-refresh)
     (define-key map (kbd "RET") #'task-dashboard-view-task)
     (define-key map (kbd "p") #'task-dashboard-toggle-pause)
     (define-key map (kbd "c") #'task-dashboard-cancel)
-    (define-key map (kbd "k") #'task-dashboard-cancel)
+    (define-key map (kbd "j") #'next-line)
+    (define-key map (kbd "k") #'previous-line)
     (define-key map (kbd "x") #'task-dashboard-clear-finished)
     (define-key map (kbd "q") #'quit-window)
     map)
   "Keymap for `task-dashboard-mode'.")
+
+;; Evil's Normal and Motion auxiliary maps for tabulated lists bind c, x, p, and
+;; RET for other commands (evil-collection), and those win over the map above.
+;; Bind the dashboard keys there too.  Esc closes the dashboard without
+;; cancelling tasks.
+(with-eval-after-load 'evil
+  (evil-define-key* '(normal motion) task-dashboard-mode-map
+    (kbd "g r") #'task-dashboard-refresh
+    (kbd "RET") #'task-dashboard-view-task
+    (kbd "p") #'task-dashboard-toggle-pause
+    (kbd "c") #'task-dashboard-cancel
+    (kbd "x") #'task-dashboard-clear-finished
+    (kbd "q") #'quit-window
+    (kbd "<escape>") #'quit-window))
 
 (define-derived-mode task-dashboard-mode tabulated-list-mode "Task Dashboard"
   "Major mode for viewing and controlling asynchronous tasks."

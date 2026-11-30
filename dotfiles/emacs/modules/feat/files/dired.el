@@ -6,7 +6,6 @@
   :ensure nil
   :defer t
   :after hydra
-  :bind (("C-x C-h D" . hydra-dired/body))
   :custom
   ;; Move deleted files to the desktop trash when supported.
   (delete-by-moving-to-trash t)

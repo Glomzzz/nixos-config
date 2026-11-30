@@ -107,7 +107,6 @@ timer, so a message that has just arrived may not be searchable yet."
 (use-package mu4e
   :ensure nil
   :commands (mu4e mu4e-compose-new)
-  :bind (("C-c M" . mu4e))
   :init
   (setq user-mail-address "me@glomzzz.com"
         user-full-name "Glom Zhao"

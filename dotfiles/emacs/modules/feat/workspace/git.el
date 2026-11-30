@@ -18,7 +18,6 @@
   ;; the menu's `:bind' alone would defer them until the first key press.
   :demand t
   :after hydra
-  :bind ("C-x C-h g" . hydra-diff-hl/body)
   :hydra (hydra-diff-hl (:hint nil)
                         "
  _n_: next hunk _p_: previous hunk _*_: show hunk  _q_: quit"

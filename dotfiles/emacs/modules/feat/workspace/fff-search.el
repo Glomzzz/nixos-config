@@ -18,7 +18,7 @@
 (defun fff/grep ()
   "Grep the current project with fff, or with ripgrep outside a project.
 fff indexes one project root, so `project-current' decides which tool runs.
-Use \\[consult-ripgrep] (C-c S) to force ripgrep."
+Use \\[consult-ripgrep] to force ripgrep."
   (interactive)
   (if (project-current)
       (fff-grep)
@@ -31,8 +31,7 @@ Use \\[consult-ripgrep] (C-c S) to force ripgrep."
   :custom
   ;; NixOS installs the helper on the session PATH, including the daemon's.
   (fff-helper-program "fff-emacs-helper")
-  :bind (("C-c s" . fff/grep)
-         ("C-c F" . fff-find-file)))
+  )
 
 (provide 'fff-search)
 
