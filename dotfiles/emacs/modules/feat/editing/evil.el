@@ -65,13 +65,28 @@
     (evil-global-set-key state (kbd "C-e") #'evil/scroll-line-down)
     (evil-global-set-key state (kbd "C-y") #'evil/scroll-line-up))
 
+  ;; Vim layout for Normal, Visual, and Motion (plan step 2).  Every Meta key a
+  ;; Vim state would otherwise reach through Emacs becomes undefined.  M-. and
+  ;; M-, stay: typst and eglot use them in Normal state for definition jumps.
+  (dolist (state '(normal visual motion))
+    (dolist (key (append
+                  (mapcar (lambda (c) (format "M-%c" c)) (number-sequence ?a ?z))
+                  '("M-<" "M->" "M-;" "M-/" "M-SPC" "M-'" "M-#")))
+      (evil-global-set-key state (kbd key) #'undefined))
+    (dolist (key '("C-a" "C-k" "C-l" "C-t"))
+      (evil-global-set-key state (kbd key) #'undefined))
+    (evil-global-set-key state (kbd "C-j") #'evil-next-line)
+    (evil-global-set-key state (kbd "C-h") #'evil-backward-char))
+  (dolist (key '("C-r" "C-s"))
+    (evil-global-set-key 'motion (kbd key) #'undefined))
+
   ;; Physical Esc: clear multiple cursors first, otherwise leave a pending
   ;; Evil state.  Idle Esc does nothing else.
   (evil-global-set-key 'normal (kbd "<escape>") #'evil/escape)
 
   ;; C-n and C-p step matches when cursors or a PDF search are active; in
   ;; every other buffer they keep their line motion.
-  (dolist (state '(normal visual insert))
+  (dolist (state '(normal visual insert motion))
     (evil-global-set-key state (kbd "C-n") #'evil/next-match)
     (evil-global-set-key state (kbd "C-p") #'evil/previous-match))
 

@@ -9,7 +9,9 @@
   "Topic groups under SPC in Evil Normal, Visual, and Motion states.")
 
 (defconst leader/bindings
-  '(;; Buffers
+  '(;; Commands: M-x is removed everywhere, so SPC SPC runs it.
+    ("SPC" . execute-extended-command)
+    ;; Buffers
     ("b b" . consult-buffer)
     ("b i" . ibuffer)
     ("b I" . hydra-ibuffer-action/body)

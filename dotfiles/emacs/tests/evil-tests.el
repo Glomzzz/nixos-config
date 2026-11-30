@@ -145,7 +145,8 @@ started, so no language server is needed."
 (defconst config-test/approved-emacs-keys
   '(("C-c" . kill-ring-save) ("C-x" . kill-region) ("C-v" . yank)
     ("C-z" . undo-tree-undo) ("C-S-z" . undo-tree-redo)
-    ("C-g" . keyboard-quit) ("M-x" . execute-extended-command))
+    ("C-g" . keyboard-quit) ("M-." . xref-find-definitions)
+    ("M-," . xref-go-back))
   "Emacs commands the Vim states keep, by key.")
 
 (defun config-test/vim-state-key (state keys)
@@ -176,6 +177,18 @@ started, so no language server is needed."
   "Vim states bind no audited key to an Emacs command."
   :expected-result :failed
   (should (null (config-test/vim-state-leaks))))
+
+(ert-deftest config-test/vim-layout-keys-are-reachable ()
+  (should (eq (config-test/normal-key "gU") #'evil-upcase))
+  (should (eq (config-test/normal-key "gu") #'evil-downcase))
+  (should (eq (config-test/normal-key "g~") #'evil-invert-case))
+  (should (eq (config-test/normal-key "gq") #'evil-fill-and-move))
+  (should (eq (config-test/normal-key "C-h") #'evil-backward-char))
+  (should (eq (config-test/normal-key "C-j") #'evil-next-line))
+  (should (eq (config-test/normal-key "<f1>") #'help-command))
+  (should (eq (config-test/normal-key "M-l") 'undefined))
+  (should (eq (config-test/normal-key "SPC SPC") #'execute-extended-command))
+  (should (eq (config-test/normal-key "M-x") 'undefined)))
 
 (provide 'evil-tests)
 ;;; evil-tests.el ends here

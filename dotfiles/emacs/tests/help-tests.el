@@ -65,10 +65,10 @@ Capture this before individual tests exercise its inspection commands.")
 (ert-deftest config-test/helpful-key-describes-current-binding ()
   (require 'helpful)
   (config-test/with-helpful-buffer
-    (helpful-key (kbd "M-x"))
+    (helpful-key (kbd "C-v"))
     (should (derived-mode-p 'helpful-mode))
-    (should (string-match-p "execute-extended-command" (buffer-string)))
-    (should (string-match-p "M-x" (buffer-string)))))
+    (should (string-match-p "yank" (buffer-string)))
+    (should (string-match-p "C-v" (buffer-string)))))
 
 (ert-deftest config-test/helpful-at-point-uses-elisp-symbol ()
   (require 'helpful)
