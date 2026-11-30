@@ -241,5 +241,75 @@ started, so no language server is needed."
   (should (eq evil-normal-state-cursor 'box))
   (should-not evil-emacs-state-cursor))
 
+(defconst config-test/paragraph-keys
+  '(("M-j" . evil-forward-paragraph) ("M-k" . evil-backward-paragraph))
+  "Paragraph motion on M-j and M-k in the Vim states.")
+
+(defconst config-test/snippet-field-keys
+  '(("M-{" . snippets/previous-field-or-undefined)
+    ("M-}" . snippets/next-field-or-undefined))
+  "Tempel field keys the Vim states dispatch on: fields in a snippet, else undefined.")
+
+(ert-deftest config-test/vim-states-paragraph-keys ()
+  "M-j and M-k move by paragraph in every Vim state."
+  :expected-result :failed
+  (dolist (state config-test/vim-states)
+    (dolist (pair config-test/paragraph-keys)
+      (should (eq (config-test/vim-state-key state (car pair)) (cdr pair))))))
+
+(ert-deftest config-test/vim-states-bind-meta-braces-to-snippet-fields ()
+  "M-{ and M-} in the Vim states dispatch to Tempel fields, not Emacs paragraphs."
+  :expected-result :failed
+  (dolist (state config-test/vim-states)
+    (dolist (pair config-test/snippet-field-keys)
+      (should (eq (config-test/vim-state-key state (car pair)) (cdr pair))))))
+
+(ert-deftest config-test/meta-braces-are-inert-outside-snippets ()
+  "Outside a snippet, M-{ and M-} leave point where it is in every Vim state."
+  :expected-result :failed
+  (dolist (state config-test/vim-states)
+    (with-temp-buffer
+      (text-mode)
+      (evil-local-mode 1)
+      (funcall (intern (format "evil-%s-state" state)))
+      (insert "one two")
+      (goto-char 4)
+      (dolist (key '("M-}" "M-{"))
+        (funcall (key-binding (kbd key)))
+        (should (= (point) 4))))))
+
+(ert-deftest config-test/snippet-fields-move-with-meta-braces-in-vim-states ()
+  "During a Tempel snippet, M-} and M-{ move between fields in every Vim state."
+  (dolist (state config-test/vim-states)
+    (with-temp-buffer
+      (text-mode)
+      (evil-local-mode 1)
+      (funcall (intern (format "evil-%s-state" state)))
+      (unwind-protect
+          (progn
+            (tempel-insert '("(" (p "x") (p "y") ")"))
+            (should (bound-and-true-p tempel--active))
+            (let ((first (point)))
+              (funcall (key-binding (kbd "M-}")))
+              (should (> (point) first))
+              (funcall (key-binding (kbd "M-{")))
+              (should (= (point) first))
+              (should (bound-and-true-p tempel--active))))
+        (ignore-errors (tempel-done t))))))
+
+(ert-deftest config-test/meta-j-and-k-move-by-paragraph-in-normal ()
+  "M-j moves to a blank line and M-k moves back, in Normal state."
+  :expected-result :failed
+  (with-temp-buffer
+    (text-mode)
+    (evil-local-mode 1)
+    (evil-normal-state)
+    (insert "a\n\nb\n\nc")
+    (goto-char (point-min))
+    (funcall (key-binding (kbd "M-j")))
+    (should (looking-at "^$"))
+    (funcall (key-binding (kbd "M-k")))
+    (should (= (point) (point-min)))))
+
 (provide 'evil-tests)
 ;;; evil-tests.el ends here
