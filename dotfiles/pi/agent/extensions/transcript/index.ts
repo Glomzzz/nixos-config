@@ -1,11 +1,13 @@
 // /transcript: a read-only view of the active branch, with Vim motions.
 //
-// Opens as an overlay in both regular and fullscreen layouts.  Prompt editing is
-// untouched: the overlay only captures keys while it is open.  Keys are listed in
-// view.ts and motions.ts; the motion keys come from dotfiles/motion/keys.json.
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+// Opens as an overlay in both regular and fullscreen layouts. Prompt editing is
+// untouched: the overlay only captures keys while it is open. Message bodies render
+// as Markdown with the pi Markdown theme. Keys are listed in view.ts and motions.ts;
+// the motion keys come from dotfiles/motion/keys.json.
+import { getMarkdownTheme, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Markdown } from "@earendil-works/pi-tui";
 import { loadKeymap } from "../modal-editor/config";
-import { TranscriptView, type SessionEntry, type Theme, type TuiLike } from "./view";
+import { type BodyRenderer, type SessionEntry, TranscriptView, type Theme, type TuiLike } from "./view";
 
 export default function (pi: ExtensionAPI) {
 	pi.registerCommand("transcript", {
@@ -17,9 +19,18 @@ export default function (pi: ExtensionAPI) {
 			}
 			const entries = ctx.sessionManager.getBranch() as unknown as SessionEntry[];
 			const keymap = loadKeymap();
+			const mdTheme = getMarkdownTheme();
+			const renderBody: BodyRenderer = (text, width) => [...new Markdown(text, 0, 0, mdTheme).render(width)];
 			await ctx.ui.custom<void>(
 				(tui, theme, _keybindings, done) =>
-					new TranscriptView(tui as unknown as TuiLike, theme as unknown as Theme, entries, () => done(), keymap),
+					new TranscriptView(
+						tui as unknown as TuiLike,
+						theme as unknown as Theme,
+						entries,
+						() => done(),
+						keymap,
+						renderBody,
+					),
 				{
 					overlay: true,
 					overlayOptions: { anchor: "top-left", width: "100%", maxHeight: "100%" },

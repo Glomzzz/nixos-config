@@ -135,3 +135,55 @@ describe("TranscriptView search and escape", () => {
 		expect(state.closed).toBe(true);
 	});
 });
+
+// Markdown bodies: the renderer is injected, so these tests use a stand-in for pi"s Markdown.
+const { highlightColumn, stripAnsi } = await import("../view");
+
+describe("Markdown bodies", () => {
+	const widths: number[] = [];
+	// A stand-in for the Markdown component: a bold first line, then a plain line.
+	const styled = (text: string, width: number): string[] => {
+		widths.push(width);
+		return ["\x1b[1m" + (text.split("\n")[0] ?? "") + "\x1b[22m", "second line"];
+	};
+
+	function openWith(renderBody?: (text: string, width: number) => string[]) {
+		const tui = { terminal: { rows: 30 }, requestRender() {} };
+		const theme = { fg: (_color: string, text: string) => text };
+		return new TranscriptView(tui, theme, entries, () => {}, buildKeymap(DEFAULTS), renderBody);
+	}
+
+	test("bodies render at the body width and keep their styling in the drawn text", () => {
+		widths.length = 0;
+		const rows = transcriptRows(entries, 80, styled);
+		expect(widths).toEqual([76, 76]);
+		expect(rows[0]).toEqual({ text: "you", plain: "you", header: true });
+		expect(rows[1]!.text).toBe("  \x1b[1malpha beta\x1b[22m");
+		expect(rows[1]!.plain).toBe("  alpha beta");
+		expect(rows[2]!.plain).toBe("  second line");
+	});
+
+	test("search matches the text without its styling", () => {
+		const split = (_text: string): string[] => ["del\x1b[1mta epsilon"];
+		const view = openWith(split);
+		press(view, " ss");
+		press(view, "delta");
+		view.handleInput("\r");
+		expect(view.position.row).toBe(1);
+	});
+
+	test("the cursor row keeps its styling while the cursor is drawn", () => {
+		const view = openWith(styled);
+		press(view, "j");
+		const lines = view.render(80);
+		const cursorLine = lines.find((line) => line.includes("\x1b[7m"));
+		expect(cursorLine).toBeDefined();
+		expect(cursorLine).toContain("\x1b[1m");
+	});
+
+	test("highlightColumn and stripAnsi work on visible columns", () => {
+		expect(highlightColumn("\x1b[1mab\x1b[22mc", 1)).toBe("\x1b[1ma\x1b[7mb\x1b[27m\x1b[22mc");
+		expect(highlightColumn("ab", 5)).toBe("ab\x1b[7m \x1b[27m");
+		expect(stripAnsi("\x1b[1mhi\x1b[22m there")).toBe("hi there");
+	});
+});

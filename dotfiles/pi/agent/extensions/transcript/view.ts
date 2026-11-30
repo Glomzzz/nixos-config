@@ -5,9 +5,15 @@ import { actionFor, hasPrefix, type Keymap } from "../modal-editor/keymap";
 import { applyMotion, clampCursor, type Cursor } from "./motions";
 
 export interface Row {
+	/** The row as drawn. It may carry ANSI styling from the Markdown renderer. */
 	text: string;
+	/** The row without styling. Motions and search read this. */
+	plain: string;
 	header: boolean;
 }
+
+/** Renders a message body to lines at "width". index.ts supplies the Markdown component. */
+export type BodyRenderer = (text: string, width: number) => string[];
 
 export interface Theme {
 	fg(color: string, text: string): string;
@@ -37,6 +43,41 @@ const EXTRA_KEYS: Record<string, string> = {
 const HINT =
 	"h/j/k/l w/b/e W/B/E 0/^/$ {/} gg/G H/M/L ^d/^u ^f/^b ^e/^y ^n/^p  SPC s s search  esc close";
 
+// Splits text on SGR styling (ESC [ ... m). The separators land at odd indices.
+const SGR = /(\x1b\[[0-9;]*m)/;
+
+/** The text without SGR styling. */
+export function stripAnsi(text: string): string {
+	return text
+		.split(SGR)
+		.filter((_, i) => i % 2 === 0)
+		.join("");
+}
+
+/** Reverse-video the visible character at "col". Past the end of the text, a space. */
+export function highlightColumn(text: string, col: number): string {
+	let out = "";
+	let visible = 0;
+	let placed = false;
+	text.split(SGR).forEach((part, i) => {
+		if (i % 2 === 1) {
+			out += part;
+			return;
+		}
+		for (let k = 0; k < part.length; k++) {
+			const ch = part.charAt(k);
+			if (!placed && visible === col) {
+				out += "\x1b[7m" + ch + "\x1b[27m";
+				placed = true;
+			} else {
+				out += ch;
+			}
+			visible++;
+		}
+	});
+	return placed ? out : out + "\x1b[7m \x1b[27m";
+}
+
 function messageTexts(content: unknown): string[] {
 	if (typeof content === "string") return [content];
 	if (!Array.isArray(content)) return [];
@@ -51,36 +92,43 @@ function messageTexts(content: unknown): string[] {
 	return out;
 }
 
-/** Flatten message entries into display rows wrapped to `width`. */
-export function transcriptRows(entries: SessionEntry[], width: number): Row[] {
+/** Body lines wrapped as plain text, used when there is no renderer. */
+function plainLines(texts: string[], body: number): string[] {
+	const out: string[] = [];
+	for (const text of texts) {
+		for (const line of text.split("\n")) out.push(...wrapTextWithAnsi(line, body));
+	}
+	return out;
+}
+
+function roleLabel(role: string | undefined, toolName: string | undefined): string {
+	if (role === "user") return "you";
+	if (role === "assistant") return "pi";
+	if (role === "toolResult") return ("tool " + (toolName ?? "")).trim();
+	return role ?? "message";
+}
+
+/**
+ * Flatten message entries into display rows. Each body goes through "renderBody"
+ * (Markdown) at the body width; without it the body is wrapped as plain text.
+ */
+export function transcriptRows(entries: SessionEntry[], width: number, renderBody?: BodyRenderer): Row[] {
 	const rows: Row[] = [];
-	const body = Math.max(10, width - 2);
+	const body = Math.max(10, width - 4);
 	for (const entry of entries) {
 		if (entry.type !== "message" || !entry.message) continue;
 		const { role, content, toolName } = entry.message;
-		const label =
-			role === "user"
-				? "you"
-				: role === "assistant"
-					? "pi"
-					: role === "toolResult"
-						? ("tool " + (toolName ?? "")).trim()
-						: (role ?? "message");
-		rows.push({ text: label, header: true });
-		for (const text of messageTexts(content)) {
-			for (const line of text.split("\n")) {
-				for (const wrapped of wrapTextWithAnsi(line, body)) rows.push({ text: "  " + wrapped, header: false });
-			}
+		const label = roleLabel(role, toolName);
+		rows.push({ text: label, plain: label, header: true });
+		const texts = messageTexts(content);
+		const lines = renderBody ? renderBody(texts.join("\n\n"), body) : plainLines(texts, body);
+		for (const line of lines) {
+			const drawn = "  " + line;
+			rows.push({ text: drawn, plain: stripAnsi(drawn), header: false });
 		}
-		rows.push({ text: "", header: false });
+		rows.push({ text: "", plain: "", header: false });
 	}
 	return rows;
-}
-
-/** Reverse-video the character under the cursor; past the end of the text, a space. */
-function withCursor(text: string, col: number): string {
-	const ch = text[col] ?? " ";
-	return text.slice(0, col) + "\x1b[7m" + ch + "\x1b[27m" + text.slice(col + 1);
 }
 
 export class TranscriptView {
@@ -103,6 +151,7 @@ export class TranscriptView {
 		private readonly entries: SessionEntry[],
 		private readonly close: () => void,
 		private readonly keymap: Keymap,
+		private readonly renderBody?: BodyRenderer,
 	) {}
 
 	/** The cursor position: row and column. */
@@ -123,8 +172,8 @@ export class TranscriptView {
 		this.width = width;
 		if (this.cachedWidth === width) return;
 		this.cachedWidth = width;
-		this.rows = transcriptRows(this.entries, width);
-		this.lines = this.rows.map((row) => row.text);
+		this.rows = transcriptRows(this.entries, width, this.renderBody);
+		this.lines = this.rows.map((row) => row.plain);
 		this.cur = clampCursor(this.lines, this.cur);
 		this.clamp();
 	}
@@ -188,7 +237,7 @@ export class TranscriptView {
 	private runSearch(): void {
 		const needle = this.query.toLowerCase();
 		this.matches = needle
-			? this.rows.flatMap((row, index) => (row.text.toLowerCase().includes(needle) ? [index] : []))
+			? this.rows.flatMap((row, index) => (row.plain.toLowerCase().includes(needle) ? [index] : []))
 			: [];
 		const next = this.matches.findIndex((index) => index >= this.cur.row);
 		this.matchIdx = this.matches.length === 0 ? -1 : next >= 0 ? next : 0;
@@ -276,6 +325,7 @@ export class TranscriptView {
 
 	render(width: number): string[] {
 		this.ensureRows(width);
+		this.clamp();
 		const body = this.bodyRows();
 		const out: string[] = [];
 		for (let i = this.top; i < this.top + body; i++) {
@@ -286,7 +336,11 @@ export class TranscriptView {
 			}
 			const current = i === this.cur.row;
 			const mark = current ? this.theme.fg("accent", "> ") : "  ";
-			const text = current ? withCursor(row.text, this.cur.col) : row.header ? this.theme.fg("accent", row.text) : row.text;
+			const text = current
+				? highlightColumn(row.text, this.cur.col)
+				: row.header
+					? this.theme.fg("accent", row.text)
+					: row.text;
 			out.push(truncateToWidth(mark + text, width));
 		}
 
