@@ -155,6 +155,11 @@ export const DEFAULTS: ActionFile = {
 	      "M-h"
 	    ]
 	  },
+	  "word-delete-backward": {
+	    "insert": [
+	      "M-<backspace>"
+	    ]
+	  },
 	  "ctrl-word-forward": {
 	    "normal": [
 	      "C-<right>"

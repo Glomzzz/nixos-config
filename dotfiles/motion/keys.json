@@ -13,6 +13,7 @@
     "WORD-end": {"normal": ["E"], "visual": ["E"], "motion": ["E"]},
     "insert-word-forward": {"insert": ["M-l"]},
     "insert-word-backward": {"insert": ["M-h"]},
+    "word-delete-backward": {"insert": ["M-<backspace>"]},
     "ctrl-word-forward": {"normal": ["C-<right>"], "visual": ["C-<right>"], "motion": ["C-<right>"], "insert": ["C-<right>"]},
     "ctrl-word-backward": {"normal": ["C-<left>"], "visual": ["C-<left>"], "motion": ["C-<left>"], "insert": ["C-<left>"]},
     "line-start": {"normal": ["0"], "visual": ["0"], "motion": ["0"]},

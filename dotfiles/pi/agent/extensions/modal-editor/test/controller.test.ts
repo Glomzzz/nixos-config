@@ -146,6 +146,13 @@ describe("insert mode keys from the shared list", () => {
 	});
 });
 
+describe("insert mode word delete", () => {
+	test("M-<backspace> is sent to pi, which deletes the word", () => {
+		const controller = new ModalController(() => keymap);
+		expect(press(controller, "\x1b\x7f", v(["ab cd"], 0, 5))).toEqual({ kind: "send" });
+	});
+});
+
 describe("keys Normal mode passes to pi", () => {
 	test("copy, paste, undo, submit, and Ctrl-C stay with pi", () => {
 		for (const key of ["\x03", "\x18", "\x16", "\x1a", "\r"]) {
