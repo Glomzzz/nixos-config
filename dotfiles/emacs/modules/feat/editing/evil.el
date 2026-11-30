@@ -125,10 +125,10 @@ of key strings for KEYS."
   :config
   (evil-mode 1)
 
-  ;; Normal state shows a block (Q1, evil-keys).  Visual and Motion show a line,
+  ;; Normal and Visual states show a block (Q1 and Visual, evil-keys).  Motion shows a line,
   ;; matching Insert's bar.  Emacs state keeps the cursor from appearance.el.
   (setq evil-normal-state-cursor 'box
-        evil-visual-state-cursor '(bar . 2)
+        evil-visual-state-cursor 'box
         evil-motion-state-cursor '(bar . 2))
 
   ;; Copy, cut, and paste use the same keys in every state (D1).

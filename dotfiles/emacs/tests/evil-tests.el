@@ -309,11 +309,11 @@ started, so no language server is needed."
     (should-not (lookup-key emureader-mode-map (kbd "M-f")))))
 
 (ert-deftest config-test/evil-state-cursor-shapes ()
-  (dolist (cursor (list evil-visual-state-cursor evil-motion-state-cursor
-                        evil-insert-state-cursor))
-    (should (equal cursor '(bar . 2))))
-  ;; Normal state is a block (Q1, evil-keys); Emacs state keeps appearance.el's.
+  (should (equal evil-motion-state-cursor '(bar . 2)))
+  (should (equal evil-insert-state-cursor '(bar . 2)))
+  ;; Normal and Visual are blocks; Motion and Insert are bars (Q1, evil-keys).
   (should (eq evil-normal-state-cursor 'box))
+  (should (eq evil-visual-state-cursor 'box))
   (should-not evil-emacs-state-cursor))
 
 (defconst config-test/paragraph-keys
