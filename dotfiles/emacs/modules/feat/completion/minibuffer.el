@@ -114,4 +114,8 @@
          :map vertico-map
          ("C-r" . vertico-repeat-select)))
 
+;; The *Completions* list keeps its own keys in Normal state (motion standard).
+(with-eval-after-load 'simple
+  (evil-make-overriding-map completion-list-mode-map 'normal))
+
 ;;; minibuffer.el ends here

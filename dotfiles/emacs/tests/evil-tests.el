@@ -321,5 +321,26 @@ started, so no language server is needed."
   (should (eq (evil-initial-state 'vterm-mode 'normal) 'emacs))
   (should (eq (evil-initial-state 'eat-mode 'normal) 'emacs)))
 
+(ert-deftest config-test/uncovered-modes-keep-their-keys-in-normal ()
+  "Installed modes evil-collection does not cover keep their own keys in Normal."
+  (dolist (entry '((5x5 5x5-mode-map) (blackbox blackbox-mode-map)
+                   (bookmark bookmark-edit-annotation-mode-map)
+                   (bubbles bubbles-mode-map) (simple completion-list-mode-map)
+                   (dunnet dun-mode-map) (gdb-mi gdb-breakpoints-mode-map)
+                   (gdb-mi gdb-disassembly-mode-map) (gdb-mi gdb-frames-mode-map)
+                   (gdb-mi gdb-locals-mode-map) (gdb-mi gdb-memory-mode-map)
+                   (gdb-mi gdb-registers-mode-map) (gdb-mi gdb-threads-mode-map)
+                   (gomoku gomoku-mode-map) (mh-e mh-folder-mode-map)
+                   (mpuz mpuz-mode-map) (solitaire solitaire-mode-map)))
+    (require (car entry) nil t)
+    (should (eq (lookup-key (symbol-value (cadr entry)) [override-state]) 'normal))))
+
+(ert-deftest config-test/ediff-meta-buffer-keeps-its-keys-in-normal ()
+  "The ediff meta buffer's map gets the Normal override from its setup hook."
+  (require 'ediff-mult nil t)
+  (let ((ediff-meta-buffer-map (make-sparse-keymap)))
+    (run-hooks 'ediff-meta-buffer-keymap-setup-hook)
+    (should (eq (lookup-key ediff-meta-buffer-map [override-state]) 'normal))))
+
 (provide 'evil-tests)
 ;;; evil-tests.el ends here

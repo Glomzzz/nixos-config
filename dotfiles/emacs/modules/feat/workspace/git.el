@@ -72,4 +72,11 @@
         ;; this launcher is non-interactive and always opens the right repo.
         (magit-status-setup-buffer repository)))))
 
+;; Ediff's meta buffer keeps its own keys in Normal state (motion standard).
+;; The map is built during setup, so the change runs from the setup hook.
+(with-eval-after-load 'ediff-mult
+  (add-hook 'ediff-meta-buffer-keymap-setup-hook
+            (lambda ()
+              (evil-make-overriding-map ediff-meta-buffer-map 'normal))))
+
 ;;; git.el ends here
