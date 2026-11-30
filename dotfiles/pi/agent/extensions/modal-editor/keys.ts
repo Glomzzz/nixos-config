@@ -45,12 +45,14 @@ export function parseKey(data: string): string | null {
 		if (code >= 1 && code <= 26) return "C-" + String.fromCharCode(code + 96);
 		return code >= 32 && code !== 127 ? data : null;
 	}
+	if (data === "\x1b\x7f") return "M-<backspace>";
 	if (data.length === 2 && data[0] === "\x1b" && data.charCodeAt(1) >= 32) return "M-" + data[1];
 	const csi = CSI_U.exec(data);
 	if (!csi) return null;
 	const code = Number(csi[1]);
 	const mods = csi[2] ? Number(csi[2]) - 1 : 0;
 	const named = NAMED[code];
+	if (code === 127 && mods & 2) return "M-<backspace>";
 	if (named !== undefined) return named;
 	let key = String.fromCodePoint(code);
 	if (mods & 1) key = key.toUpperCase();

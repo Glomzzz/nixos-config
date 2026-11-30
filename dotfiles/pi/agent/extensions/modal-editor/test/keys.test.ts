@@ -26,6 +26,12 @@ describe("parseKey", () => {
 		expect(parseKey("\x1bj")).toBe("M-j");
 	});
 
+	test("Alt+Backspace is M-<backspace> in both encodings", () => {
+		expect(parseKey("\x1b\x7f")).toBe("M-<backspace>");
+		expect(parseKey("\x1b[127;3u")).toBe("M-<backspace>");
+		expect(parseKey("\x1b[127u")).toBe("<backspace>");
+	});
+
 	test("kitty CSI u sequences", () => {
 		expect(parseKey("\x1b[99;5u")).toBe("C-c");
 		expect(parseKey("\x1b[106;3u")).toBe("M-j");
@@ -39,7 +45,7 @@ describe("parseKey", () => {
 
 describe("isValidKey", () => {
 	test("accepts the shared notation", () => {
-		for (const key of ["h", "C-h", "M-j", "C-<right>", "<escape>", "gg", "M-<", "$"]) {
+		for (const key of ["h", "C-h", "M-j", "C-<right>", "<escape>", "gg", "M-<", "M-<backspace>", "$"]) {
 			expect(isValidKey(key)).toBe(true);
 		}
 	});
