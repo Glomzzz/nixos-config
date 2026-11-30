@@ -29,14 +29,20 @@
       paste_actions = "quote-urls-at-prompt,replace-dangerous-control-codes";
 
       # Let Emacs receive Ctrl/Alt/Shift combinations, including Ctrl+Tab,
-      # Ctrl+Shift+arrows, and Ctrl+Shift+letters. Ctrl+Shift+C/V below are always
-      # clipboard actions, including over ssh and in protocol-aware programs.
+      # Ctrl+Shift+arrows, and Ctrl+Shift+letters. Ctrl+C copies the kitty
+      # selection or sends Ctrl+C to the program; Ctrl+Shift+C only interrupts;
+      # Ctrl+V pastes. Programs receive the same keys over ssh.
       clear_all_shortcuts = true;
       kitty_mod = "ctrl+alt+shift";
     };
 
     keybindings = {
-      "ctrl+shift+c" = "copy_to_clipboard";
+      # Copy the kitty selection, else send Ctrl+C. The copy clears the selection,
+      # so a stale kitty selection cannot shadow an Emacs region.
+      "ctrl+c" = "copy_and_clear_or_interrupt";
+      "ctrl+v" = "paste_from_clipboard";
+      # Interrupt only: never copy or clear the prompt.
+      "ctrl+shift+c" = "send_text all \\x03";
       "ctrl+shift+v" = "paste_from_clipboard";
       # Explicit terminal clipboard access even in protocol-aware applications.
       "kitty_mod+c" = "copy_to_clipboard";
