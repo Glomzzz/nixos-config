@@ -1,9 +1,11 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: let
   emc = "${config.home.homeDirectory}/.local/bin/emc";
+  motion = import ./motion-keys.nix {inherit lib;};
 in {
   programs.fish = {
     enable = true;
@@ -11,6 +13,9 @@ in {
     generateCompletions = true;
     interactiveShellInit = ''
       set --global fish_greeting
+      fish_vi_key_bindings
+      # Motion keys shared with Emacs and pi: dotfiles/motion/keys.json.
+      ${motion.fishBinds}
     '';
     shellInitLast = ''
       if test "$INSIDE_EMACS" = vterm; and set --query EMACS_VTERM_PATH

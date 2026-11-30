@@ -1,0 +1,50 @@
+# Fish bindings generated from the shared motion key file, dotfiles/motion/keys.json.
+# Only actions fish can run get a binding; visual and motion states map to fish's
+# vi modes where fish has them.  Completion keys stay with fish's own pager.
+{lib}: let
+  keys = (builtins.fromJSON (builtins.readFile ../../../dotfiles/motion/keys.json)).actions;
+
+  commands = {
+    char-left = "backward-char";
+    char-right = "forward-char";
+    line-down = "down-line";
+    line-up = "up-line";
+    word-forward = "forward-word";
+    word-backward = "backward-word";
+    WORD-forward = "forward-bigword";
+    WORD-backward = "backward-bigword";
+    insert-word-forward = "forward-word";
+    insert-word-backward = "backward-word";
+    ctrl-word-forward = "forward-word";
+    ctrl-word-backward = "backward-word";
+    line-start = "beginning-of-line";
+    line-end = "end-of-line";
+  };
+
+  modes = {
+    normal = "default";
+    visual = "visual";
+    insert = "insert";
+  };
+
+  # Emacs notation to fish's: C-x and C-<key> become ctrl-, M-x becomes alt-.
+  fishKey = key: let
+    ctrlBracket = builtins.match "C-<(.*)>" key;
+    ctrl = builtins.match "C-(.)" key;
+    meta = builtins.match "M-(.)" key;
+  in
+    if ctrlBracket != null then "ctrl-${builtins.head ctrlBracket}"
+    else if ctrl != null then "ctrl-${builtins.head ctrl}"
+    else if meta != null then "alt-${builtins.head meta}"
+    else key;
+
+  bindLines = lib.concatLists (lib.mapAttrsToList (action: states:
+    lib.optionals (builtins.hasAttr action commands) (lib.concatLists (lib.mapAttrsToList (state: stateKeys:
+      lib.optionals (builtins.hasAttr state modes)
+        (map (key: "bind -M ${modes.${state}} ${lib.escapeShellArg (fishKey key)} ${commands.${action}}")
+          stateKeys)
+    ) states))
+  ) keys);
+in {
+  fishBinds = lib.concatStringsSep "\n" bindLines;
+}
