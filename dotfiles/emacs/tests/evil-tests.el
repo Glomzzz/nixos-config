@@ -232,11 +232,12 @@ started, so no language server is needed."
     (should (eq (lookup-key pdf (kbd "C-o")) #'pdf/history-back))
     (should-not (lookup-key emureader-mode-map (kbd "M-f")))))
 
-(ert-deftest config-test/evil-states-use-a-line-cursor ()
+(ert-deftest config-test/vim-states-use-a-line-cursor ()
   (dolist (cursor (list evil-normal-state-cursor evil-visual-state-cursor
-                        evil-motion-state-cursor evil-insert-state-cursor
-                        evil-emacs-state-cursor))
-    (should (equal cursor '(bar . 2)))))
+                        evil-motion-state-cursor evil-insert-state-cursor))
+    (should (equal cursor '(bar . 2))))
+  ;; Emacs state keeps the block from appearance.el.
+  (should-not evil-emacs-state-cursor))
 
 (provide 'evil-tests)
 ;;; evil-tests.el ends here
