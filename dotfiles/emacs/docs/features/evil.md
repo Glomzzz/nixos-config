@@ -38,7 +38,7 @@ and `C-r` no longer undo; use `C-z` and `C-S-z`. Vim's visual block is `C-q`.
 In Normal, Visual, and Motion the Meta keys are `M-h`/`M-l` (words) and `M-j`/`M-k` (paragraphs); the others are undefined.  `SPC SPC` is removed everywhere; run
 commands with `SPC SPC` (`execute-extended-command`).  `M-.` and `M-,` stay in
 Normal state because typst and eglot use them for definition jumps.  Emacs
-state (vterm, terminals) keeps Emacs keys, so `SPC SPC` is gone there too.
+state keeps the Vim motion keys (`C-h`, `C-j`, `C-k`, `C-l`, `M-h`, `M-l`, `M-j`, `M-k`); vterm keeps its shell keys, and `SPC SPC` is gone there too.
 
 ## Insert state
 
@@ -145,6 +145,6 @@ and no `Ctrl+V` paging. Kitty maps `ctrl+c` to copy the kitty selection or send 
 
 ## Terminal buffers
 
-In `vterm` (Emacs state), `C-c` copies an active region and otherwise sends Ctrl+C to the shell, so interrupt works. `C-x` and `C-z` go to the shell, and `C-v` pastes (`modules/feat/process/terminal.el`). The kitty side is deployed; see Pi and terminals above.
+In `vterm` (Emacs state), `C-c` copies an active region and otherwise sends Ctrl+C to the shell, so interrupt works. `C-x` and `C-z` go to the shell, and `C-v` pastes (`modules/feat/process/terminal.el`). vterm's own map outranks the Emacs-state keys, so `C-h`, `C-j`, `C-k`, `C-l`, and `M-h`/`M-j`/`M-k`/`M-l` still reach the shell, and `C-h` stays help. The kitty side is deployed; see Pi and terminals above.
 
 Terminal Esc comes through kitty's keyboard protocol (kkp). Evil's own terminal ESC interception is off (`evil-intercept-esc`), because it blocks kkp's Ctrl+C and Ctrl+Shift keys from being decoded.

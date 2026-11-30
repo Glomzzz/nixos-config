@@ -31,7 +31,7 @@ sees git-tracked files, so `git add` the file before a rebuild.
 | Visual | Entered from Normal with `v`, `V`, or `C-q` | Vim motions; operators act on the selection |
 | Motion | Evil's default list: `Man-mode`, `woman-mode`, `apropos-mode`, `dictionary-mode`, `ert-results-mode`, `speedbar-mode`, `undo-tree-visualizer-mode`, `color-theme-mode`, `command-history-mode` | Vim motions only; no operators |
 | Insert | After `i`, `a`, `o`, and similar | Ctrl letters for the cursor, `M-h`/`M-l` for words, `M-j`/`M-k` for paragraphs |
-| Emacs | `vterm-mode` and `eat-mode` only | Emacs keys, unchanged |
+| Emacs | `vterm-mode` and `eat-mode` (set here) | The Vim motion keys `C-h`/`C-j`/`C-k`/`C-l` and `M-h`/`M-l`/`M-j`/`M-k`; vterm keeps its shell keys |
 
 The minibuffer keeps Emacs keys, except the completion keys below.
 
@@ -53,7 +53,7 @@ Normal (through `evil-make-overriding-map`): `5x5-mode`, `blackbox-mode`,
 4. Ctrl-arrows, `<home>`/`<end>`, and `<prior>`/`<next>` work in every state.
 5. Insert uses `C-h`/`C-j`/`C-k`/`C-l` for the cursor and `M-h`/`M-l` for words. Its
    Ctrl letters follow Vim, not Emacs.
-6. Emacs state keeps the Emacs keys. `M-h` is `mark-paragraph` there, and `M-x` is unbound
+6. Emacs state binds the Vim motion keys in place of its Emacs keys (Q2, evil-keys). vterm keeps its shell keys, and `C-h` stays help there. `M-x` is unbound
    (use `SPC SPC` in Normal).
 7. Clipboard and undo keys work everywhere: `C-c` copy, `C-x` cut, `C-v` paste, `C-z`
    undo, `C-S-z` redo.
@@ -64,15 +64,15 @@ Normal (through `evil-make-overriding-map`): `5x5-mode`, `blackbox-mode`,
 
 | Action | Normal and Visual | Motion | Insert | Emacs state |
 | --- | --- | --- | --- | --- |
-| Left / right | `h` / `l`, `C-h` / `C-l`, `<left>` / `<right>` | same | `C-h` / `C-l`, `<left>` / `<right>` | `C-b` / `C-f`, `<left>` / `<right>` |
-| Down / up | `j` / `k`, `C-j` / `C-k` | same | `C-j` / `C-k` | `C-n` / `C-p`, next and previous line |
+| Left / right | `h` / `l`, `C-h` / `C-l`, `<left>` / `<right>` | same | `C-h` / `C-l`, `<left>` / `<right>` | `C-h` / `C-l`, `<left>` / `<right>` |
+| Down / up | `j` / `k`, `C-j` / `C-k` | same | `C-j` / `C-k` | `C-j` / `C-k`, `C-n` / `C-p`, next and previous line |
 | Visual line down / up | `gj` / `gk` | same | none | none |
-| Word forward / back | `w` / `b`, `M-l` / `M-h` | same | `M-l` / `M-h` | `M-f` / `M-b` |
+| Word forward / back | `w` / `b`, `M-l` / `M-h` | same | `M-l` / `M-h` | `M-l` / `M-h` |
 | Word end, back to end | `e` / `ge` | same | none | none |
 | WORD forward / back / end | `W` / `B` / `E`, `gE` | same | none | none |
 | Word, Ctrl-arrows | `C-<right>` / `C-<left>` | same | same | same |
 | Line start / end | `0`, `^`, `$`, `g_`, `<home>` / `<end>` | same | `<home>` / `<end>` | `C-a` / `C-e`, `<home>` / `<end>` |
-| Paragraph | `{` / `}`, `M-j` / `M-k`, `C-<up>` / `C-<down>`; `M-{` / `M-}` in snippets only | same | `M-j` / `M-k`, `C-<up>` / `C-<down>`; `M-{` / `M-}` in snippets only | `C-<up>` / `C-<down>`, `M-{` / `M-}` |
+| Paragraph | `{` / `}`, `M-j` / `M-k`, `C-<up>` / `C-<down>`; `M-{` / `M-}` in snippets only | same | `M-j` / `M-k`, `C-<up>` / `C-<down>`; `M-{` / `M-}` in snippets only | `M-j` / `M-k`, `C-<up>` / `C-<down>`, `M-{` / `M-}` |
 | Sentence | `(` / `)` | same | none | Emacs default |
 | File start / end | `gg` / `G` | same | none | `M-<` / `M->` |
 | Screen top / middle / bottom | `H` / `M` / `L` | same | none | none |
@@ -85,7 +85,7 @@ Normal (through `evil-make-overriding-map`): `5x5-mode`, `blackbox-mode`,
 | Definition / back | `M-.` / `M-,` | same | same | same |
 | Next / previous match, else line | `C-n` / `C-p` (matches while cursors or a PDF search are active) | same | same | `C-n` / `C-p`, next and previous line |
 
-Visual uses the Normal column for every motion. Motion uses the same motions without
+Visual uses the Normal column for every motion, except that the cursor may move past the last character (Q1, evil-keys): `l`, `C-l`, and `$` reach the end of the line, so a selection can include the line break. Motion uses the same motions without
 operators.
 
 ## Completion lists
@@ -120,6 +120,7 @@ Corfu's keys are active only while its popup is shown.
 - `C-u` scrolls in Normal and deletes to indentation in Insert.
 - `C-o` and `C-i` move in the jump list in Normal, but through history in PDF and Dirvish.
 - The minibuffer's `C-d` and `C-u` page the candidate list only while it is shown.
+- In Visual, `l` at the end of a line selects the line break, so `d` and `c` can join lines. Revert the Visual hooks in `evil.el` to keep the cursor on the last character.
 - Chinese word keys (`M-f`/`M-b`) do not run in Normal or Visual.
 
 ## Other programs
