@@ -124,6 +124,18 @@ no `.~undo-tree~` files appear in project directories.
 Multiple cursors use evil-mc (`modules/feat/editing/multi-cursor.el`). The old
 `C->`, `C-<`, `C-c C-<`, and `C-x C-h m` keys are retired.
 
+evil-mc's sources need a declaration patch so native compilation is clean:
+`scripts/patch-evil-mc.el` adds the missing `declare-function` forms to the
+installed checkout.  Run it from that checkout, then recompile:
+
+```sh
+cd ~/.cache/emacs/elpa/evil-mc-20241025.2045
+emacs --batch -Q -l /path/to/emacs/scripts/patch-evil-mc.el -f multi-cursor/patch-evil-mc
+```
+
+Reinstalls and upgrades replace the files, so rerun the script afterwards.
+Unlike Fingertip, evil-mc has no build step to hook it into.
+
 | Key | Action |
 | --- | --- |
 | `C-n` / `C-p` | Next / previous match while cursors exist; otherwise line motion |
