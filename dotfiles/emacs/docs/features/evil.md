@@ -56,6 +56,7 @@ state (vterm, terminals) keeps Emacs keys, so `SPC SPC` is gone there too.
 - `C-n` / `C-p` select the next and previous match while multiple cursors exist
   or a PDF search is active; otherwise they move by line.
 - `C-S-n` / `C-S-p` skip a cursor match while cursors exist.
+- In completion lists (Vertico and Corfu), `C-n` and `C-p` select next and previous, and `C-d` and `C-u` move half a page. `C-j` and `C-k` do not select. See [Motion rules](motion.md).
 - `Esc` clears multiple cursors in Normal state, otherwise leaves a pending Evil state.
 - `SPC s s` starts the search that fits the buffer: text search in ordinary
   buffers, whole-book search in EPUB, whole-document search in PDF, and file search
@@ -130,7 +131,7 @@ example `C-x C-e`, `C-x C-x`, `C-x r` registers, `C-x n` narrowing, `C-x t` tabs
 
 ## Pi and terminals
 
-`/transcript` opens a read-only view of the active branch in an overlay, in both regular and fullscreen layouts. It uses the Vim scroll keys, and `SPC s s` starts a search in it (`dotfiles/pi/agent/extensions/transcript.ts`). Prompt editing is unchanged.
+`/transcript` opens a read-only view of the active branch in an overlay, in both regular and fullscreen layouts. It uses the Vim scroll keys, and `SPC s s` starts a search in it (`dotfiles/pi/agent/extensions/transcript.ts`). The prompt is modal (Insert and Normal modes); see the `modal-editor` package README.
 
 Pi uses `C-z` for undo, has no suspend, copy-last-message, or double-`Ctrl+C` exit,
 and no `Ctrl+V` paging. Kitty maps `ctrl+c` to copy the kitty selection or send Ctrl+C, `ctrl+shift+c` to interrupt only, and `ctrl+v` to paste (`modules/home/shell/kitty.nix`, deployed).
