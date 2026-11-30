@@ -9,7 +9,6 @@
 (use-package rect
   :ensure nil
   :after hydra
-  :bind (("C-x C-h r" . hydra-rectangle/body))
   :hydra (hydra-rectangle
           (:body-pre (rectangle-mark-mode 1)
            :color pink
@@ -43,7 +42,6 @@ _h_   _l_     _y_ank        _t_ype       _e_xchange point
 (use-package kmacro
   :ensure nil
   :after hydra
-  :bind (("C-x C-h k" . hydra-macro/body))
   :hydra (hydra-macro
           (:hint nil
            :color pink

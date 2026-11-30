@@ -66,12 +66,11 @@ Run this again after manually creating a parser in an existing buffer."
   :after hydra
   :hook (after-change-major-mode . pairs/enable)
   ;; Keep ordinary Emacs Backspace instead of protecting/skipping delimiters.
-  ;; Other editing commands retain upstream behavior.  Navigation lives under
-  ;; C-c p instead of stealing Tempel's M-{ / M-} or Eldoc's M-n / M-p.
+  ;; Other editing commands retain upstream behavior.  Fingertip's commands run by name (no C-c p prefix).  Insert-state C-d is
+  ;; Vim's outdent, so forward delete is on the Delete key.
   ;; Percent and equals remain literal, and M-' still stores registers.
   ;; The menu's binding is global; the keys below stay buffer-local.
-  :bind (("C-x C-h f" . hydra-fingertip/body)
-         :map fingertip-mode-map
+  :bind (:map fingertip-mode-map
               ("(" . fingertip-open-round)
               ("[" . fingertip-open-bracket)
               ("{" . fingertip-open-curly)
@@ -90,22 +89,8 @@ Run this again after manually creating a parser in an existing buffer."
               ("RET" . fingertip-newline)
               ("DEL" . backward-delete-char-untabify)
               ("<backspace>" . backward-delete-char-untabify)
-              ("C-d" . fingertip-forward-delete)
-              ("C-k" . fingertip-kill)
-              ("C-c p (" . fingertip-wrap-round)
-              ("C-c p [" . fingertip-wrap-bracket)
-              ("C-c p {" . fingertip-wrap-curly)
-              ("C-c p \"" . fingertip-wrap-double-quote)
-              ("C-c p '" . fingertip-wrap-single-quote)
-              ("C-c p u" . fingertip-unwrap)
-              ("C-c p n" . fingertip-jump-right)
-              ("C-c p p" . fingertip-jump-left)
-              ("C-c p m" . fingertip-match-paren)
-              ("C-c p j" . fingertip-jump-out-pair-and-newline)
-              ("C-c p a" . fingertip-jump-up)
-              ("C-c p q" . quoted-insert)
-              ("C-c p t" . fingertip-mode)
-              ("C-c p ?" . pairs/help))
+              ("<deletechar>" . fingertip-forward-delete)
+              ("C-k" . fingertip-kill))
   :hydra (hydra-fingertip (:hint nil)
                           "
  _n_: next _p_: previous _a_: up _m_: match paren  _q_: quit"
