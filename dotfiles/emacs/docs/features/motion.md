@@ -45,7 +45,7 @@ Normal (through `evil-make-overriding-map`): `5x5-mode`, `blackbox-mode`,
 
 ## Rules
 
-1. Normal, Visual, and Motion use Vim motions. Meta letters are undefined there.
+1. Normal, Visual, and Motion use Vim motions. Meta letters are undefined there, except `M-h`/`M-l` (words) and `M-j`/`M-k` (paragraphs).
 2. `M-{` and `M-}` are Tempel snippet field keys. Inside a snippet they move between
    fields in every Vim state. Outside one they are undefined. `M-.` and `M-,` stay in
    Normal state, because typst and eglot use them for definition jumps.
@@ -64,10 +64,10 @@ Normal (through `evil-make-overriding-map`): `5x5-mode`, `blackbox-mode`,
 
 | Action | Normal and Visual | Motion | Insert | Emacs state |
 | --- | --- | --- | --- | --- |
-| Left / right | `h` / `l`, `C-h`, `<left>` / `<right>` | same | `C-h` / `C-l`, `<left>` / `<right>` | `C-b` / `C-f`, `<left>` / `<right>` |
-| Down / up | `j` / `k`, `C-j` (down only) | same | `C-j` / `C-k` | `C-n` / `C-p`, next and previous line |
+| Left / right | `h` / `l`, `C-h` / `C-l`, `<left>` / `<right>` | same | `C-h` / `C-l`, `<left>` / `<right>` | `C-b` / `C-f`, `<left>` / `<right>` |
+| Down / up | `j` / `k`, `C-j` / `C-k` | same | `C-j` / `C-k` | `C-n` / `C-p`, next and previous line |
 | Visual line down / up | `gj` / `gk` | same | none | none |
-| Word forward / back | `w` / `b` | same | `M-l` / `M-h` | `M-f` / `M-b` |
+| Word forward / back | `w` / `b`, `M-l` / `M-h` | same | `M-l` / `M-h` | `M-f` / `M-b` |
 | Word end, back to end | `e` / `ge` | same | none | none |
 | WORD forward / back / end | `W` / `B` / `E`, `gE` | same | none | none |
 | Word, Ctrl-arrows | `C-<right>` / `C-<left>` | same | same | same |
@@ -100,10 +100,10 @@ Corfu's keys are active only while its popup is shown.
 
 ## Removed keys
 
-- Meta letters, `M-<`, `M->`, `M-;`, `M-/`, `M-SPC`, `M-'`, `M-#`: undefined in Normal,
+- Meta letters except `M-h`, `M-j`, `M-k`, and `M-l`; also `M-<`, `M->`, `M-;`, `M-/`, `M-SPC`, `M-'`, `M-#`: undefined in Normal,
   Visual, and Motion. `M-x` is removed everywhere.
 - `M-{` and `M-}`: undefined outside snippets in Normal, Visual, Motion, and Insert.
-- `C-a`, `C-k`, `C-l`, `C-t` in Normal, Visual, and Motion; `C-r` and `C-s` in all three.
+- `C-a`, `C-t` in Normal, Visual, and Motion; `C-r` and `C-s` in all three.
 - `C-b`, `C-f`, and `C-s` in Insert.
 - `C-h` moves left in Normal and Insert. Help is `<f1>` and `SPC h`.
 

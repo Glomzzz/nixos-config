@@ -35,7 +35,7 @@ and `C-r` no longer undo; use `C-z` and `C-S-z`. Vim's visual block is `C-q`.
 
 ## Meta keys
 
-Normal, Visual, and Motion have no Meta keys.  `SPC SPC` is removed everywhere; run
+In Normal, Visual, and Motion the Meta keys are `M-h`/`M-l` (words) and `M-j`/`M-k` (paragraphs); the others are undefined.  `SPC SPC` is removed everywhere; run
 commands with `SPC SPC` (`execute-extended-command`).  `M-.` and `M-,` stay in
 Normal state because typst and eglot use them for definition jumps.  Emacs
 state (vterm, terminals) keeps Emacs keys, so `SPC SPC` is gone there too.
