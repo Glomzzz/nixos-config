@@ -214,7 +214,15 @@ package.  Reader buffers are already loaded, so the guard costs nothing."
 (with-eval-after-load 'emureader
   (evil-define-key* 'normal emureader-mode-map
     (kbd "C-c") #'pdf/select-copy
-    (kbd "<escape>") #'pdf/clear)
+    (kbd "<escape>") #'pdf/clear
+    ;; Vim keys for the selection and history (plan decision 5, Q5).
+    (kbd "w") #'pdf/select-forward-word
+    (kbd "b") #'pdf/select-backward-word
+    (kbd "j") #'pdf/select-next-line
+    (kbd "k") #'pdf/select-previous-line
+    (kbd "y") #'pdf/select-copy
+    (kbd "C-o") #'pdf/history-back
+    (kbd "C-i") #'pdf/history-forward)
   (leader/define-local emureader-mode-map
     '(("h" . pdf/fit-height)
       ("w" . pdf/fit-width))))
@@ -229,14 +237,7 @@ package.  Reader buffers are already loaded, so the guard costs nothing."
   :commands (emureader-mode emureader-open-doc)
   :bind (:map emureader-mode-map
               ("C-SPC" . pdf/select-start)
-              ("M-w" . pdf/select-copy)
               ("C-g" . pdf/clear)
-              ("M-f" . pdf/select-forward-word)
-              ("M-b" . pdf/select-backward-word)
-              ("M-n" . pdf/select-next-line)
-              ("M-p" . pdf/select-previous-line)
-              ("M-<left>" . pdf/history-back)
-              ("M-<right>" . pdf/history-forward)
               ("<down-mouse-1>" . pdf/select-mouse-start)
               ("<drag-mouse-1>" . pdf/select-mouse-extend)
               ("<mouse-1>" . pdf/select-mouse-end)

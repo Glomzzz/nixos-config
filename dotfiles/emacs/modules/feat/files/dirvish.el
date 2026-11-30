@@ -182,11 +182,7 @@ redisplay behavior without restricting which window triggers it."
   :ensure nil
   :commands (dirvish-history-go-backward
              dirvish-history-go-forward
-             dirvish-history-menu)
-  :bind
-  (:map dirvish-mode-map
-   ("M-f" . dirvish-history-go-forward)
-   ("M-b" . dirvish-history-go-backward)))
+             dirvish-history-menu))
 
 (use-package dirvish-emerge
   :ensure nil
@@ -264,7 +260,10 @@ redisplay behavior without restricting which window triggers it."
                      ("TAB" . dirvish-subtree-toggle)
                      ("j" . evil-next-line)
                      ("k" . evil-previous-line)
-                     ("/" . undefined)))
+                     ("/" . undefined)
+                     ;; Vim jump keys for history (plan decision 5, Q5): C-o back, C-i forward.
+                     ("C-o" . dirvish-history-go-backward)
+                     ("C-i" . dirvish-history-go-forward)))
     (evil-define-key* 'normal dirvish-mode-map (kbd (car binding)) (cdr binding)))
   (let ((spc (leader/local-spc-map dirvish-mode-map)))
     (define-key spc (kbd "d d") #'dirvish/drag-files)

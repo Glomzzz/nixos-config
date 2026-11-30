@@ -217,5 +217,20 @@ started, so no language server is needed."
     (funcall (key-binding (kbd "M-l")))
     (should (= (point) 8))))
 
+(ert-deftest config-test/pdf-and-dirvish-use-vim-keys ()
+  ;; Needs both features loaded; requiring them here would change the state
+  ;; the PDF lazy-load tests check, so this only runs when they are loaded.
+  (skip-unless (and (boundp 'dirvish-mode-map) (boundp 'emureader-mode-map)))
+  (let ((dirvish (evil-get-auxiliary-keymap dirvish-mode-map 'normal))
+        (pdf (evil-get-auxiliary-keymap emureader-mode-map 'normal)))
+    (should (keymapp dirvish))
+    (should (keymapp pdf))
+    (should (eq (lookup-key dirvish (kbd "C-o")) #'dirvish-history-go-backward))
+    (should (eq (lookup-key dirvish (kbd "C-i")) #'dirvish-history-go-forward))
+    (should (eq (lookup-key pdf (kbd "w")) #'pdf/select-forward-word))
+    (should (eq (lookup-key pdf (kbd "y")) #'pdf/select-copy))
+    (should (eq (lookup-key pdf (kbd "C-o")) #'pdf/history-back))
+    (should-not (lookup-key emureader-mode-map (kbd "M-f")))))
+
 (provide 'evil-tests)
 ;;; evil-tests.el ends here
