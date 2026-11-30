@@ -51,6 +51,7 @@
     (WORD-end . evil-forward-WORD-end)
     (insert-word-forward . forward-word)
     (insert-word-backward . backward-word)
+    (word-delete-backward . backward-kill-word)
     (ctrl-word-forward . right-word)
     (ctrl-word-backward . left-word)
     (line-start . evil-beginning-of-line)

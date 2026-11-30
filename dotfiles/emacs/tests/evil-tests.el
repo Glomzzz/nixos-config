@@ -206,6 +206,7 @@ started, so no language server is needed."
   (should (eq (config-test/vim-state-key 'insert "C-u")
               #'evil-delete-back-to-indentation))
   (should (eq (config-test/vim-state-key 'insert "M-w") 'undefined))
+  (should (eq (config-test/vim-state-key 'insert "M-<backspace>") #'backward-kill-word))
   (should (eq (config-test/vim-state-key 'insert "C-s") 'undefined))
   (should (eq (config-test/vim-state-key 'normal "M-h") #'evil-backward-word-begin)))
 
