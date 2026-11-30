@@ -84,7 +84,12 @@
     (dolist (key '("C-a" "C-k" "C-l" "C-t"))
       (evil-global-set-key state (kbd key) #'undefined))
     (evil-global-set-key state (kbd "C-j") #'evil-next-line)
-    (evil-global-set-key state (kbd "C-h") #'evil-backward-char))
+    (evil-global-set-key state (kbd "C-h") #'evil-backward-char)
+    ;; Paragraph motion and Tempel field keys in the Vim states (motion standard).
+    (evil-global-set-key state (kbd "M-{") #'snippets/previous-field-or-undefined)
+    (evil-global-set-key state (kbd "M-}") #'snippets/next-field-or-undefined)
+    (evil-global-set-key state (kbd "M-j") #'evil-forward-paragraph)
+    (evil-global-set-key state (kbd "M-k") #'evil-backward-paragraph))
   (dolist (key '("C-r" "C-s"))
     (evil-global-set-key 'motion (kbd key) #'undefined))
 
@@ -103,6 +108,10 @@
   (evil-global-set-key 'insert (kbd "C-j") #'evil-next-line)
   (evil-global-set-key 'insert (kbd "C-k") #'evil-previous-line)
   (evil-global-set-key 'insert (kbd "C-l") #'evil-forward-char)
+  (evil-global-set-key 'insert (kbd "M-{") #'snippets/previous-field-or-undefined)
+  (evil-global-set-key 'insert (kbd "M-}") #'snippets/next-field-or-undefined)
+  (evil-global-set-key 'insert (kbd "M-j") #'evil-forward-paragraph)
+  (evil-global-set-key 'insert (kbd "M-k") #'evil-backward-paragraph)
 
   ;; Physical Esc: clear multiple cursors first, otherwise leave a pending
   ;; Evil state.  Idle Esc does nothing else.
@@ -117,6 +126,9 @@
   ;; Terminal and tool buffers start in Emacs state so their own keys win.
   (evil-set-initial-state 'vterm-mode 'emacs)
   (evil-set-initial-state 'eat-mode 'emacs))
+
+(declare-function snippets/next-field-or-undefined "snippets" ())
+(declare-function snippets/previous-field-or-undefined "snippets" ())
 
 (defun evil/escape ()
   "Clear multiple cursors if any exist, otherwise leave a pending Evil state."

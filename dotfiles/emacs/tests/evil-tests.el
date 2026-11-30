@@ -146,7 +146,9 @@ started, so no language server is needed."
   '(("C-c" . kill-ring-save) ("C-x" . kill-region) ("C-v" . yank)
     ("C-z" . undo-tree-undo) ("C-S-z" . undo-tree-redo)
     ("C-g" . keyboard-quit) ("M-." . xref-find-definitions)
-    ("M-," . xref-go-back))
+    ("M-," . xref-go-back)
+    ("M-{" . snippets/previous-field-or-undefined)
+    ("M-}" . snippets/next-field-or-undefined))
   "Emacs commands the Vim states keep, by key.")
 
 (defun config-test/vim-state-key (state keys)
@@ -178,7 +180,6 @@ started, so no language server is needed."
 
 (ert-deftest config-test/vim-states-keep-no-emacs-keys ()
   "Vim states bind no audited key to an Emacs command."
-  :expected-result :failed
   (should (null (config-test/vim-state-leaks))))
 
 (ert-deftest config-test/vim-layout-keys-are-reachable ()
@@ -252,21 +253,18 @@ started, so no language server is needed."
 
 (ert-deftest config-test/vim-states-paragraph-keys ()
   "M-j and M-k move by paragraph in every Vim state."
-  :expected-result :failed
   (dolist (state config-test/vim-states)
     (dolist (pair config-test/paragraph-keys)
       (should (eq (config-test/vim-state-key state (car pair)) (cdr pair))))))
 
 (ert-deftest config-test/vim-states-bind-meta-braces-to-snippet-fields ()
   "M-{ and M-} in the Vim states dispatch to Tempel fields, not Emacs paragraphs."
-  :expected-result :failed
   (dolist (state config-test/vim-states)
     (dolist (pair config-test/snippet-field-keys)
       (should (eq (config-test/vim-state-key state (car pair)) (cdr pair))))))
 
 (ert-deftest config-test/meta-braces-are-inert-outside-snippets ()
   "Outside a snippet, M-{ and M-} leave point where it is in every Vim state."
-  :expected-result :failed
   (dolist (state config-test/vim-states)
     (with-temp-buffer
       (text-mode)
@@ -299,7 +297,6 @@ started, so no language server is needed."
 
 (ert-deftest config-test/meta-j-and-k-move-by-paragraph-in-normal ()
   "M-j moves to a blank line and M-k moves back, in Normal state."
-  :expected-result :failed
   (with-temp-buffer
     (text-mode)
     (evil-local-mode 1)

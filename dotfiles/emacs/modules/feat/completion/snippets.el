@@ -5,6 +5,8 @@
 
 (declare-function tempel-done "tempel" (&optional all))
 (defvar tempel--active)
+(declare-function tempel-next "tempel" (&optional n))
+(declare-function tempel-previous "tempel" (&optional n))
 
 (packages/declare 'tempel 'tempel-collection)
 
@@ -22,6 +24,22 @@ Keep fields editable at either boundary and inside enclosing snippets."
                             (<= (overlay-start range) (point) (overlay-end range)))))
                    tempel--active)))
     (tempel-done t)))
+
+(defun snippets/next-field-or-undefined ()
+  "Move to the next Tempel field while a snippet is active; otherwise act as undefined.
+Bound to M-} in the Vim states, so snippet fields work in every mode."
+  (interactive)
+  (if (bound-and-true-p tempel--active)
+      (tempel-next 1)
+    (call-interactively #'undefined)))
+
+(defun snippets/previous-field-or-undefined ()
+  "Move to the previous Tempel field while a snippet is active; otherwise act as undefined.
+Bound to M-{ in the Vim states, so snippet fields work in every mode."
+  (interactive)
+  (if (bound-and-true-p tempel--active)
+      (tempel-previous 1)
+    (call-interactively #'undefined)))
 
 (defun snippets/setup-capf ()
   "Add Tempel completion and snippet cleanup to the current buffer."
