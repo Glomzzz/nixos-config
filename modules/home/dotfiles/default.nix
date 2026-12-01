@@ -64,6 +64,12 @@ in {
     force = true;
   };
 
+  # Overrides the same path that programs.starship writes from its settings.
+  xdg.configFile."starship.toml" = {
+    source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/starship/starship.toml");
+    force = true;
+  };
+
   systemd.user.services.pi-render-secrets = {
     Unit = {
       Description = "Render pi credentials from nixos-secrets and link them into the agent directory";

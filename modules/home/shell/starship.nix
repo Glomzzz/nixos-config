@@ -1,14 +1,10 @@
 {config, ...}: {
   home.sessionVariables.STARSHIP_CACHE = "${config.xdg.cacheHome}/starship";
 
+  # The prompt config is dotfiles/starship/starship.toml, linked from the repo
+  # in modules/home/dotfiles/default.nix. Nix installs starship and its fish hook.
   programs.starship = {
     enable = true;
-    settings = {
-      character = {
-        success_symbol = "[›](bold green)";
-        error_symbol = "[›](bold red)";
-      };
-    };
     enableFishIntegration = true;
   };
 }
