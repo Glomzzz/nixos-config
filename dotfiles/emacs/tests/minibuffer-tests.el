@@ -101,6 +101,33 @@ using the extension's real buffer-local command and exit hooks."
           (call-interactively (lookup-key vertico-map (kbd (car case))))
           (should (equal accepted (cdr case))))))))
 
+(defun config-test/minibuffer-keys (action)
+  "Return the minibuffer keys ACTION lists in dotfiles/motion/keys.json."
+  (cdr (assq 'minibuffer (cdr (assq action (evil/read-motion-keys))))))
+
+(ert-deftest config-test/minibuffer-ctrl-q-keys-match-the-shared-file ()
+  "C-q is clear and quit in every minibuffer, as keys.json says."
+  (should (equal (config-test/minibuffer-keys 'clear) '("C-q")))
+  (should (equal (config-test/minibuffer-keys 'quit) '("C-q")))
+  (should (eq (lookup-key minibuffer-local-map (kbd "C-q")) #'minibuffer/clear-or-abort)))
+
+(ert-deftest config-test/minibuffer-ctrl-q-clears-text-then-aborts ()
+  "C-q clears the input when it has text, and aborts the prompt when it is empty."
+  (let ((cleared nil) (aborted nil))
+    (cl-letf (((symbol-function 'minibuffer-contents) (lambda () "abc"))
+              ((symbol-function 'delete-minibuffer-contents) (lambda () (setq cleared t)))
+              ((symbol-function 'abort-recursive-edit) (lambda () (setq aborted t))))
+      (minibuffer/clear-or-abort))
+    (should cleared)
+    (should-not aborted))
+  (let ((cleared nil) (aborted nil))
+    (cl-letf (((symbol-function 'minibuffer-contents) (lambda () ""))
+              ((symbol-function 'delete-minibuffer-contents) (lambda () (setq cleared t)))
+              ((symbol-function 'abort-recursive-edit) (lambda () (setq aborted t))))
+      (minibuffer/clear-or-abort))
+    (should-not cleared)
+    (should aborted)))
+
 (provide 'minibuffer-tests)
 ;;; minibuffer-tests.el ends here
 

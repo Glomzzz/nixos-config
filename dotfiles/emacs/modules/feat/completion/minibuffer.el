@@ -76,6 +76,17 @@
 (declare-function vertico-next "vertico" (&optional n))
 (declare-function vertico-previous "vertico" (&optional n))
 
+;; Ctrl+Q in any minibuffer prompt (keys.json: clear and quit, state minibuffer): clear the
+;; input when it has text, otherwise abort the prompt.
+(defun minibuffer/clear-or-abort ()
+  "Clear the minibuffer input when it has text, otherwise abort the prompt."
+  (interactive)
+  (if (string-empty-p (minibuffer-contents))
+      (abort-recursive-edit)
+    (delete-minibuffer-contents)))
+
+(keymap-set minibuffer-local-map "C-q" #'minibuffer/clear-or-abort)
+
 (defun completion/vertico-shown-p ()
   "Return non-nil when Vertico is showing candidates."
   (and (bound-and-true-p vertico-mode)
