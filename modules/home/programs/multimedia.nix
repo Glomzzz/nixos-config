@@ -1,19 +1,17 @@
-{pkgs, ...}: let
-  celluloidMpvConfig = pkgs.writeText "celluloid-mpv.conf" ''
-    hwdec=auto-safe
-    profile=high-quality
-    keep-open=yes
-  '';
-in {
+{
+  config,
+  pkgs,
+  ...
+}: {
   programs.obs-studio.enable = true;
 
   # Celluloid embeds libmpv: retain decoding/quality preferences, but let its
   # GTK render context own video output instead of forcing gpu-next/Vulkan.
-  xdg.configFile."celluloid/mpv.conf".source = celluloidMpvConfig;
+  # The mpv config is dotfiles/celluloid/mpv.conf, linked from the repo in modules/home/dotfiles/default.nix.
   dconf.settings."io/github/celluloid-player/celluloid" = {
     mpv-config-enable = true;
     # Celluloid expects a file URI here, not a plain filesystem path.
-    mpv-config-file = "file://${celluloidMpvConfig}";
+    mpv-config-file = "file://${config.xdg.configHome}/celluloid/mpv.conf";
     mpris-enable = true;
   };
 
