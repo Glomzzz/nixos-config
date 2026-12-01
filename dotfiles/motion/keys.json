@@ -1,5 +1,5 @@
 {
-  "description": "Motion keys shared by Emacs, fish, and the pi prompt editor. Each action names one motion; each program maps the action to its own command. Keys are per state: normal, visual, motion, insert, and completion (Vertico and Corfu).",
+  "description": "Motion keys shared by Emacs, fish, and the pi prompt editor. Each action names one motion or command, such as clear and quit; each program maps the action to its own command. Keys are per state: normal, visual, motion, insert, completion (Vertico and Corfu), and minibuffer (every minibuffer prompt).",
   "actions": {
     "char-left": {"normal": ["h", "C-h"], "visual": ["h", "C-h"], "motion": ["h", "C-h"], "insert": ["C-h"]},
     "char-right": {"normal": ["l", "C-l"], "visual": ["l", "C-l"], "motion": ["l", "C-l"], "insert": ["C-l"]},
@@ -16,9 +16,9 @@
     "word-delete-backward": {"insert": ["M-<backspace>"]},
     "ctrl-word-forward": {"normal": ["C-<right>"], "visual": ["C-<right>"], "motion": ["C-<right>"], "insert": ["C-<right>"]},
     "ctrl-word-backward": {"normal": ["C-<left>"], "visual": ["C-<left>"], "motion": ["C-<left>"], "insert": ["C-<left>"]},
-    "line-start": {"normal": ["0"], "visual": ["0"], "motion": ["0"]},
+    "line-start": {"normal": ["0", "C-S-h"], "visual": ["0", "C-S-h"], "motion": ["0", "C-S-h"], "insert": ["C-S-h"]},
     "first-non-blank": {"normal": ["^"], "visual": ["^"], "motion": ["^"]},
-    "line-end": {"normal": ["$"], "visual": ["$"], "motion": ["$"]},
+    "line-end": {"normal": ["$", "C-S-l"], "visual": ["$", "C-S-l"], "motion": ["$", "C-S-l"], "insert": ["C-S-l"]},
     "paragraph-forward": {"normal": ["}", "M-j"], "visual": ["}", "M-j"], "motion": ["}", "M-j"], "insert": ["M-j"]},
     "paragraph-backward": {"normal": ["{", "M-k"], "visual": ["{", "M-k"], "motion": ["{", "M-k"], "insert": ["M-k"]},
     "buffer-start": {"normal": ["gg"], "visual": ["gg"], "motion": ["gg"]},
@@ -35,6 +35,8 @@
     "screen-middle": {"normal": ["M"], "visual": ["M"], "motion": ["M"]},
     "screen-bottom": {"normal": ["L"], "visual": ["L"], "motion": ["L"]},
     "match-bracket": {"normal": ["%"], "visual": ["%"], "motion": ["%"]},
+    "clear": {"normal": ["C-q"], "visual": ["C-q"], "motion": ["C-q"], "insert": ["C-q"], "minibuffer": ["C-q"]},
+    "quit": {"normal": ["C-q"], "visual": ["C-q"], "motion": ["C-q"], "insert": ["C-q"], "minibuffer": ["C-q"]},
     "completion-next": {"completion": ["C-n"]},
     "completion-previous": {"completion": ["C-p"]},
     "completion-half-page-down": {"completion": ["C-d"]},

@@ -309,6 +309,12 @@ started, so no language server is needed."
     (should (eq (lookup-key pdf (kbd "C-o")) #'pdf/history-back))
     (should-not (lookup-key emureader-mode-map (kbd "M-f")))))
 
+(ert-deftest config-test/line-start-and-end-on-ctrl-shift-h-and-l ()
+  "C-S-h goes to line start and C-S-l to line end in the Vim states."
+  (dolist (state '(normal visual motion insert))
+    (should (eq (config-test/vim-state-key state "C-S-h") #'evil-beginning-of-line))
+    (should (eq (config-test/vim-state-key state "C-S-l") #'evil-end-of-line))))
+
 (ert-deftest config-test/evil-state-cursor-shapes ()
   (should (equal evil-motion-state-cursor '(bar . 2)))
   (should (equal evil-insert-state-cursor '(bar . 2)))

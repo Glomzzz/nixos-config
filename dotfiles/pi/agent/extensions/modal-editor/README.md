@@ -40,7 +40,7 @@ In this repo the extension is loaded from `~/.pi/agent/extensions/modal-editor/`
 
 The defaults come from `dotfiles/motion/keys.json` (the shared motion actions) plus the
 editor's own actions (`operator-*`, `delete-char`, `paste-*`, `insert-*`, and so on). They
-live in `defaults.ts`, which a test keeps in step with the shared file.
+live in `own-actions.ts`. The shared part is `shared-actions.ts`, generated from `dotfiles/motion/keys.json` by `gen-shared-actions.ts`: run `bun gen-shared-actions.ts` after editing the file. A test fails while the generated file is stale.
 
 To change keys, write `modal-editor.json` in the pi agent directory (`~/.pi/agent/`), or
 set `PI_MODAL_EDITOR_KEYS` to another path:

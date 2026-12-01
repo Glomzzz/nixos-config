@@ -16,7 +16,7 @@ buffer in that state. The pi editor and fish cells come from their config and te
 | --- | --- | --- |
 | Emacs (Evil) | `evil/apply-motion-keys` binds each Vim-state key to its command | `modules/feat/editing/evil.el` |
 | fish | `motion-keys.nix` generates `bind` lines for the motions it knows | `modules/home/shell/motion-keys.nix` |
-| pi prompt | `defaults.ts` is generated from the file, plus the editor's own actions | `dotfiles/pi/agent/extensions/modal-editor/defaults.ts` |
+| pi prompt | `shared-actions.ts` is generated from the file by `gen-shared-actions.ts`; run it after each edit to `keys.json`. `defaults.ts` adds the editor's own actions from `own-actions.ts` | `dotfiles/pi/agent/extensions/modal-editor/gen-shared-actions.ts` |
 
 Drift tests fail when a key differs from the file: `config-test/motion-keys-match-the-shared-file`
 (`tests/evil-tests.el`), `config-test/completion-keys-match-the-shared-file`
@@ -72,7 +72,7 @@ Normal (through `evil-make-overriding-map`): `5x5-mode`, `blackbox-mode`,
 | Word end, back to end | `e` / `ge` | same | none | none |
 | WORD forward / back / end | `W` / `B` / `E`, `gE` | same | none | none |
 | Word, Ctrl-arrows | `C-<right>` / `C-<left>` | same | same | same |
-| Line start / end | `0`, `^`, `$`, `g_`, `<home>` / `<end>` | same | `<home>` / `<end>` | `C-a` / `C-e`, `<home>` / `<end>` |
+| Line start / end | `0`, `^`, `$`, `g_`, `<home>` / `<end>`, `C-S-h` / `C-S-l` | same | `<home>` / `<end>`, `C-S-h` / `C-S-l` | `C-a` / `C-e`, `<home>` / `<end>` |
 | Paragraph | `{` / `}`, `M-j` / `M-k`, `C-<up>` / `C-<down>`; `M-{` / `M-}` in snippets only | same | `M-j` / `M-k`, `C-<up>` / `C-<down>`; `M-{` / `M-}` in snippets only | `M-j` / `M-k`, `C-<up>` / `C-<down>`, `M-{` / `M-}` |
 | Sentence | `(` / `)` | same | none | Emacs default |
 | File start / end | `gg` / `G` | same | none | `M-<` / `M->` |
