@@ -9,6 +9,8 @@ import type { View } from "./vim";
 export interface ModalShared {
 	busy: boolean;
 	keymap: Keymap;
+	/** Quits pi. The extension sets it at session start, for Ctrl+Q on an empty prompt. */
+	quit?: () => void;
 }
 
 type Base = ConstructorParameters<typeof CustomEditor>;
@@ -39,6 +41,10 @@ export class ModalEditor extends CustomEditor {
 			super.handleInput(data);
 		} else if (outcome.kind === "view") {
 			this.apply(outcome.view, view);
+		} else if (outcome.kind === "clear") {
+			this.setText("");
+		} else if (outcome.kind === "quit") {
+			this.shared.quit?.();
 		}
 	}
 

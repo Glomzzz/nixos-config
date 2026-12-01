@@ -33,7 +33,7 @@ In this repo the extension is loaded from `~/.pi/agent/extensions/modal-editor/`
 - Operators with motions: `d`, `c`, `y`. Doubled: `dd`, `cc`, `yy`. Counts work before
   either.
 - Edits: `x X D C Y`, `p P`, `u` (undo), `i a I A o O` (enter Insert mode).
-- `Enter` submits in both modes. `C-c`, `C-x`, `C-v`, `C-z`, and `C-g` go to pi.
+- `Enter` submits in both modes. `C-q` clears the prompt when it has text, and quits pi when it is empty. `C-c`, `C-x`, `C-v`, `C-z`, and `C-g` go to pi.
 - Pasted text goes straight into the prompt in Insert mode.
 
 ## Keys file

@@ -10,6 +10,7 @@ export default function (pi: ExtensionAPI) {
 
 	pi.on("session_start", (_event, ctx) => {
 		shared.busy = false;
+		shared.quit = () => ctx.shutdown();
 		const settings = readEditorSettings();
 		ctx.ui.setEditorComponent(
 			(tui, theme, keybindings) =>

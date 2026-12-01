@@ -1,9 +1,14 @@
-import { actionFor, hasPrefix, type Keymap } from "./keymap";
+import { actionFor, actionsFor, hasPrefix, type Keymap } from "./keymap";
 import * as vim from "./vim";
 import type { Motion, Op } from "./vim";
 
 export type Mode = "normal" | "insert";
-export type Outcome = { kind: "send" } | { kind: "none" } | { kind: "view"; view: vim.View; mode: Mode };
+export type Outcome =
+	| { kind: "send" }
+	| { kind: "none" }
+	| { kind: "view"; view: vim.View; mode: Mode }
+	| { kind: "clear" }
+	| { kind: "quit" };
 
 const SEND: Outcome = { kind: "send" };
 const NONE: Outcome = { kind: "none" };
@@ -103,7 +108,19 @@ export class ModalController {
 
 	// key is the notation from parseKey(data), or null for text pi should handle.
 	handle(data: string, key: string | null, view: vim.View, busy: boolean): Outcome {
+		if (key !== null) {
+			const actions = actionsFor(this.keymap(), this.mode, key);
+			if (actions.includes("clear") || actions.includes("quit")) return this.clearOrQuit(view, actions);
+		}
 		return this.mode === "insert" ? this.insert(data, key, view, busy) : this.normal(data, key, view, busy);
+	}
+
+	// Ctrl+Q: clear the prompt when it has text, otherwise quit pi.
+	private clearOrQuit(view: vim.View, actions: string[]): Outcome {
+		this.reset();
+		const hasText = view.lines.join("\n").length > 0;
+		if (hasText) return actions.includes("clear") ? { kind: "clear" } : NONE;
+		return actions.includes("quit") ? { kind: "quit" } : NONE;
 	}
 
 	private insert(_data: string, key: string | null, view: vim.View, busy: boolean): Outcome {
