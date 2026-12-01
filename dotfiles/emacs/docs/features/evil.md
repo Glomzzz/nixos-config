@@ -22,7 +22,7 @@ keys in each feature file.
 
 `C-c`, `C-x`, and `C-v` replace the former `C-c`/`C-x` prefixes. Modes that keep
 their own `C-c` prefix have it moved under `SPC ,` (see below). Normal-state `u`
-and `C-r` no longer undo; use `C-z` and `C-S-z`. Vim's visual block is `C-q`.
+and `C-r` no longer undo; use `C-z` and `C-S-z`. Vim's visual block is `C-S-v` (GUI frames). `C-q` closes the current buffer in Normal, Visual, and Motion.
 
 ## Scrolling (Normal, Visual, and Motion)
 

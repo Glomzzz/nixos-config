@@ -28,7 +28,7 @@ sees git-tracked files, so `git add` the file before a rebuild.
 | State | Buffers | Keys |
 | --- | --- | --- |
 | Normal (default) | Text, code, and most other buffers, including the modes in the next section | Vim motions and operators |
-| Visual | Entered from Normal with `v`, `V`, or `C-q` | Vim motions; operators act on the selection |
+| Visual | Entered from Normal with `v`, `V`, or `C-S-v` | Vim motions; operators act on the selection |
 | Motion | Evil's default list: `Man-mode`, `woman-mode`, `apropos-mode`, `dictionary-mode`, `ert-results-mode`, `speedbar-mode`, `undo-tree-visualizer-mode`, `color-theme-mode`, `command-history-mode` | Vim motions only; no operators |
 | Insert | After `i`, `a`, `o`, and similar | Ctrl letters for the cursor, `M-h`/`M-l` for words, `M-j`/`M-k` for paragraphs |
 | Emacs | `vterm-mode` and `eat-mode` (set here) | The Vim motion keys `C-h`/`C-j`/`C-k`/`C-l` and `M-h`/`M-l`/`M-j`/`M-k`; vterm keeps its shell keys |

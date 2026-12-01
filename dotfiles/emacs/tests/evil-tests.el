@@ -309,6 +309,13 @@ started, so no language server is needed."
     (should (eq (lookup-key pdf (kbd "C-o")) #'pdf/history-back))
     (should-not (lookup-key emureader-mode-map (kbd "M-f")))))
 
+(ert-deftest config-test/c-q-kills-buffer-and-c-S-v-starts-visual-block ()
+  "C-q kills the current buffer in the Vim states; C-S-v starts visual block."
+  (dolist (state '(normal visual motion))
+    (should (eq (config-test/vim-state-key state "C-q") #'kill-current-buffer)))
+  (dolist (state '(normal visual))
+    (should (eq (config-test/vim-state-key state "C-S-v") #'evil-visual-block))))
+
 (ert-deftest config-test/line-start-and-end-on-ctrl-shift-h-and-l ()
   "C-S-h goes to line start and C-S-l to line end in the Vim states."
   (dolist (state '(normal visual motion insert))

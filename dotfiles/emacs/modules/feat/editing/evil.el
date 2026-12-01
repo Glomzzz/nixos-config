@@ -153,10 +153,13 @@ of key strings for KEYS."
     (evil-global-set-key state (kbd "C-S-z") #'undo-tree-redo))
 
   ;; Remove the direct undo routes in Normal state so that C-z is the only
-  ;; text-undo key.  Vim's C-v visual block moves to C-q.
+  ;; text-undo key.
   (evil-global-set-key 'normal (kbd "u") #'undefined)
   (evil-global-set-key 'normal (kbd "C-r") #'undefined)
-  (evil-global-set-key 'normal (kbd "C-q") #'evil-visual-block)
+  ;; Vim's C-v visual block moves to C-S-v (GUI frames; kitty takes C-S-v as paste in a
+  ;; terminal).  C-q (quit) comes from keys.json, through evil/motion-commands.
+  (dolist (state '(normal visual))
+    (evil-global-set-key state (kbd "C-S-v") #'evil-visual-block))
 
   ;; Search starts only under SPC s (plan), so the Isearch starter is retired in
   ;; Normal and Visual states; Isearch keeps working in Emacs state.
