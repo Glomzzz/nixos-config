@@ -14,8 +14,6 @@ in {
     interactiveShellInit = ''
       set --global fish_greeting
       fish_vi_key_bindings
-      # bat without its pager as cat. Interactive shells only, so scripts keep the real cat.
-      alias cat 'bat --paging=never'
       # Motion keys shared with Emacs and pi: dotfiles/motion/keys.json.
       ${motion.fishBinds}
     '';
