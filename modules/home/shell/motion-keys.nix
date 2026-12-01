@@ -22,6 +22,7 @@
     line-end = "end-of-line";
     paragraph-forward = "__motion_paragraph_forward";
     paragraph-backward = "__motion_paragraph_backward";
+    clear = "__motion_clear_or_quit";
   };
 
   modes = {
@@ -30,14 +31,16 @@
     insert = "insert";
   };
 
-  # Emacs notation to fish's: C-x and C-<key> become ctrl-, M-x and M-<key> become alt-.
+  # Emacs notation to fish's: C-x and C-<key> become ctrl-, C-S-x becomes ctrl-shift-x, M-x and M-<key> become alt-.
   fishKey = key: let
+    ctrlShift = builtins.match "C-S-(.)" key;
     ctrlBracket = builtins.match "C-<(.*)>" key;
     ctrl = builtins.match "C-(.)" key;
     meta = builtins.match "M-(.)" key;
     metaBracket = builtins.match "M-<(.*)>" key;
   in
-    if ctrlBracket != null then "ctrl-${builtins.head ctrlBracket}"
+    if ctrlShift != null then "ctrl-shift-${builtins.head ctrlShift}"
+    else if ctrlBracket != null then "ctrl-${builtins.head ctrlBracket}"
     else if ctrl != null then "ctrl-${builtins.head ctrl}"
     else if metaBracket != null then "alt-${builtins.head metaBracket}"
     else if meta != null then "alt-${builtins.head meta}"
