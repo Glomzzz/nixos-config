@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { DEFAULTS } from "../defaults";
-import { actionFor, buildKeymap, hasPrefix } from "../keymap";
+import { actionFor, actionsFor, buildKeymap, hasPrefix } from "../keymap";
 
 describe("buildKeymap", () => {
 	test("defaults bind the shared motions without issues", () => {
@@ -33,9 +33,9 @@ describe("buildKeymap", () => {
 		expect(actionFor(keymap, "normal", "J")).toBe("line-down");
 	});
 
-	test("reports two actions bound to one key; the later one wins", () => {
+	test("two actions bound to one key are both listed; actionFor takes the later one", () => {
 		const keymap = buildKeymap(DEFAULTS, { actions: { "char-left": { normal: ["j"] } } });
-		expect(keymap.issues.some((issue) => issue.startsWith("normal j:"))).toBe(true);
+		expect(actionsFor(keymap, "normal", "j").sort()).toEqual(["char-left", "line-down"]);
 		expect(actionFor(keymap, "normal", "j")).toBeDefined();
 	});
 

@@ -1,6 +1,6 @@
 import { isValidKey } from "./keys";
 
-export const STATES = ["normal", "visual", "motion", "insert", "completion"] as const;
+export const STATES = ["normal", "visual", "motion", "insert", "completion", "minibuffer"] as const;
 export type State = (typeof STATES)[number];
 export type Bindings = Partial<Record<State, string[]>>;
 
@@ -10,7 +10,7 @@ export interface ActionFile {
 
 export interface Keymap {
 	actions: Map<string, Bindings>;
-	tables: Record<State, Map<string, string>>;
+	tables: Record<State, Map<string, string[]>>;
 	issues: string[];
 }
 
@@ -59,28 +59,34 @@ export function buildKeymap(defaults: ActionFile, user?: unknown): Keymap {
 	}
 
 	const tables = {
-		normal: new Map<string, string>(),
-		visual: new Map<string, string>(),
-		motion: new Map<string, string>(),
-		insert: new Map<string, string>(),
-		completion: new Map<string, string>(),
+		normal: new Map<string, string[]>(),
+		visual: new Map<string, string[]>(),
+		motion: new Map<string, string[]>(),
+		insert: new Map<string, string[]>(),
+		completion: new Map<string, string[]>(),
+		minibuffer: new Map<string, string[]>(),
 	};
 	for (const [name, bindings] of actions) {
 		for (const state of STATES) {
 			for (const key of bindings[state] ?? []) {
-				const prior = tables[state].get(key);
-				if (prior !== undefined && prior !== name) {
-					issues.push(state + " " + key + ": bound to " + prior + " and " + name + "; " + name + " wins");
-				}
-				tables[state].set(key, name);
+				const names = tables[state].get(key) ?? [];
+				names.push(name);
+				tables[state].set(key, names);
 			}
 		}
 	}
 	return { actions, tables, issues };
 }
 
+// Every action bound to key in state, in definition order.
+export function actionsFor(keymap: Keymap, state: State, key: string): string[] {
+	return keymap.tables[state].get(key) ?? [];
+}
+
+// The action that wins when a key has more than one: the later one.
 export function actionFor(keymap: Keymap, state: State, key: string): string | undefined {
-	return keymap.tables[state].get(key);
+	const names = keymap.tables[state].get(key);
+	return names?.[names.length - 1];
 }
 
 // True when some binding in state is longer than prefix and starts with it (gg for g).
