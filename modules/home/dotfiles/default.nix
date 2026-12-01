@@ -49,6 +49,11 @@ in {
     force = true;
   };
 
+  xdg.configFile."fuzzel/fuzzel.ini" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${repo}/fuzzel/fuzzel.ini";
+    force = true;
+  };
+
   systemd.user.services.pi-render-secrets = {
     Unit = {
       Description = "Render pi credentials from nixos-secrets and link them into the agent directory";
