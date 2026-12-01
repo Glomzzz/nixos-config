@@ -309,6 +309,13 @@ started, so no language server is needed."
     (should (eq (lookup-key pdf (kbd "C-o")) #'pdf/history-back))
     (should-not (lookup-key emureader-mode-map (kbd "M-f")))))
 
+(ert-deftest config-test/image-view-keeps-space-for-the-leader ()
+  "In image view SPC is the leader, not image-scroll-up; q still closes the image."
+  (require 'image-mode)
+  (should-not (lookup-key (evil-get-auxiliary-keymap image-mode-map 'normal)
+                          (kbd "SPC")))
+  (should (eq (lookup-key image-mode-map (kbd "q")) #'quit-window)))
+
 (ert-deftest config-test/c-q-kills-buffer-and-c-S-v-starts-visual-block ()
   "C-q kills the current buffer in the Vim states; C-S-v starts visual block."
   (dolist (state '(normal visual motion))

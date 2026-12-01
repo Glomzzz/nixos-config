@@ -308,6 +308,13 @@ Same precedence as `evil/next-match'."
   :config
   (evil-collection-init))
 
+;; Image view: evil-collection binds SPC to image-scroll-up in Normal state,
+;; which hid the leader (SPC f u, SPC SPC).  Unbind it there so the leader
+;; works; q still closes the image.
+(with-eval-after-load 'image-mode
+  (with-eval-after-load 'evil
+    (evil-define-key* 'normal image-mode-map (kbd "SPC") nil)))
+
 (use-package evil-surround
   :ensure nil
   :after evil

@@ -105,6 +105,7 @@ define fall through to the shared groups.
   `B` citation, `I` note ID, `N` note tag, `A` alias.
 - **Markdown only:** `q` blockquote, `P` preformatted, `<`/`>` promote/demote,
   `K`/`J` move, `U`/`W`/`R` links. Previews are `SPC C v`, `SPC C V`, `SPC C E`.
+- **Image view:** `q` closes the image; `SPC` stays the leader, so `SPC f u` and `SPC SPC` work there.
 - **EPUB:** `[`/`]` chapter, `SPC , w` width, `SPC , h`/`H` highlight, `SPC g h` highlights.
 - **PDF:** `C-c` and `y` copy the selection, `Esc` clears, `w`/`b` move by word, `j`/`k` by line, `C-o`/`C-i` go back and forward in history, `SPC , h`/`w` fit height/width.
 - **Dirvish:** `j`/`k` rows, `C-o`/`C-i` history back and forward, `SPC d d` drag, `SPC d f` file manager, `SPC d h` hide rows, `SPC g j` jump to a name.
