@@ -75,6 +75,7 @@ Normal (through `evil-make-overriding-map`): `5x5-mode`, `blackbox-mode`,
 | Line start / end | `0`, `^`, `$`, `g_`, `<home>` / `<end>`, `C-S-h` / `C-S-l` | same | `<home>` / `<end>`, `C-S-h` / `C-S-l` | `C-a` / `C-e`, `<home>` / `<end>` |
 | Paragraph | `{` / `}`, `M-j` / `M-k`, `C-<up>` / `C-<down>`; `M-{` / `M-}` in snippets only | same | `M-j` / `M-k`, `C-<up>` / `C-<down>`; `M-{` / `M-}` in snippets only | `M-j` / `M-k`, `C-<up>` / `C-<down>`, `M-{` / `M-}` |
 | Sentence | `(` / `)` | same | none | Emacs default |
+| Clear and quit (`clear`, `quit`) | `C-q`: Emacs kills the buffer (`quit`); fish clears the line (`clear`); pi clears the prompt if it has text, else quits pi | same | `C-q`: pi clears or quits; fish clears the line; Emacs keeps quoted-insert in Insert | none; the minibuffer clears or aborts on C-q |
 | File start / end | `gg` / `G` | same | none | `M-<` / `M->` |
 | Screen top / middle / bottom | `H` / `M` / `L` | same | none | none |
 | Matching bracket | `%` | same | none | none |

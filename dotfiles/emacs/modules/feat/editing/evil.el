@@ -72,7 +72,8 @@
     (screen-top . evil-window-top)
     (screen-middle . evil-window-middle)
     (screen-bottom . evil-window-bottom)
-    (match-bracket . evil-jump-item))
+    (match-bracket . evil-jump-item)
+    (quit . kill-current-buffer))
   "The Emacs command for each motion action in `evil/motion-keys-file'.")
 
 (declare-function evil-forward-char "evil-commands" (&optional count))
@@ -102,6 +103,15 @@ Evil's own motion goes one past it.  Elsewhere this is `evil-forward-char'."
   "Vim motion keys bound in Emacs state, which otherwise keeps Emacs keys.
 vterm keeps its shell keys through an overriding map (process/terminal.el).")
 
+(defconst evil/motion-skipped-states
+  '((quit . (insert)))
+  "States where an action's keys stay as Emacs keys.  Ctrl+Q is quit in the pi prompt's Insert
+ mode, but Emacs Insert keeps `quoted-insert' on it.")
+
+(defun evil/motion-key-bound-p (action state)
+  "Non-nil when ACTION's keys bind in STATE, see `evil/motion-skipped-states'."
+  (not (memq state (cdr (assq action evil/motion-skipped-states)))))
+
 (defun evil/read-motion-keys ()
   "Return the actions in `evil/motion-keys-file'.
 Each entry is (ACTION . ((STATE . KEYS) ...)), with symbols for names and lists
@@ -116,7 +126,8 @@ of key strings for KEYS."
     (let ((command (cdr (assq (car action) evil/motion-commands))))
       (when command
         (dolist (state-keys (cdr action))
-          (when (memq (car state-keys) '(normal visual motion insert))
+          (when (and (memq (car state-keys) '(normal visual motion insert))
+                     (evil/motion-key-bound-p (car action) (car state-keys)))
             (dolist (key (cdr state-keys))
               (evil-global-set-key (car state-keys) (kbd key) command))))))))
 

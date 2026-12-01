@@ -430,10 +430,15 @@ started, so no language server is needed."
     (let ((command (cdr (assq (car action) evil/motion-commands))))
       (when command
         (dolist (state-keys (cdr action))
-          (when (memq (car state-keys) config-test/vim-states)
+          (when (and (memq (car state-keys) config-test/vim-states)
+                     (evil/motion-key-bound-p (car action) (car state-keys)))
             (dolist (key (cdr state-keys))
               (should (eq (config-test/vim-state-key (car state-keys) key)
                           command)))))))))
+
+(ert-deftest config-test/quit-key-stays-out-of-emacs-insert ()
+  "Ctrl+Q is Emacs quoted-insert in Insert, not kill-current-buffer."
+  (should-not (eq (config-test/vim-state-key 'insert "C-q") #'kill-current-buffer)))
 
 (provide 'evil-tests)
 ;;; evil-tests.el ends here
