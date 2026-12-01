@@ -50,6 +50,9 @@ const WORD_MOTIONS = new Set(["word-forward", "WORD-forward", "ctrl-word-forward
 // Keys Normal mode leaves to pi: copy, cut, paste, undo, cancel, and submit.
 const PASS_THROUGH = new Set(["C-c", "C-x", "C-v", "C-z", "C-g", "<enter>"]);
 
+// Insert keys that pi's own editor would run (line start and end), turned off here.
+const INSERT_OFF = new Set(["C-a", "C-e"]);
+
 function clampNormal(view: vim.View): vim.View {
 	const len = (view.lines[view.row] ?? "").length;
 	return { ...view, col: Math.max(0, Math.min(view.col, len - 1)) };
@@ -110,8 +113,10 @@ export class ModalController {
 			this.mode = "normal";
 			return { kind: "view", view: { ...view, col: Math.max(0, view.col - 1) }, mode: "normal" };
 		}
+		if (key !== null && INSERT_OFF.has(key)) return NONE;
 		const action = key === null ? undefined : actionFor(this.keymap(), "insert", key);
 		if (action === "insert-buffer-start") return this.moved({ ...view, row: 0, col: 0 });
+		if (action === "line-end") return this.moved({ ...view, col: (view.lines[view.row] ?? "").length });
 		if (action === "insert-buffer-end") {
 			const row = view.lines.length - 1;
 			return this.moved({ ...view, row, col: (view.lines[row] ?? "").length });

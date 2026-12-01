@@ -1,6 +1,7 @@
 // Key notation shared with dotfiles/motion/keys.json:
 //   h, W, $            a printable character
 //   C-d, M-h           Ctrl or Alt with a character
+//   C-S-h              Ctrl and Shift with a letter
 //   <left>, C-<left>   a special key, with an optional Ctrl or Alt prefix
 //   gg                 a sequence of printable characters
 
@@ -27,7 +28,7 @@ const CSI_KEYS: Record<string, string> = {
 };
 
 // Kitty keyboard protocol: ESC [ code ; modifiers u
-const CSI_U = /^\x1b\[(\d+)(?:;(\d+))?u$/;
+const CSI_U = /^\x1b\[(\d+)(?::\d*)*(?:;(\d+)(?::\d+)*)?u$/;
 
 const NAMED: Record<number, string> = { 9: "<tab>", 13: "<enter>", 27: "<escape>", 127: "<backspace>" };
 
@@ -47,7 +48,8 @@ export function parseKey(data: string): string | null {
 	}
 	if (data === "\x1b\x7f") return "M-<backspace>";
 	if (data.length === 2 && data[0] === "\x1b" && data.charCodeAt(1) >= 32) return "M-" + data[1];
-	const csi = CSI_U.exec(data);
+	const modified = /^\x1b\[27;(\d+);(\d+)~$/.exec(data);
+	const csi = CSI_U.exec(modified ? "\x1b[" + modified[2] + ";" + modified[1] + "u" : data);
 	if (!csi) return null;
 	const code = Number(csi[1]);
 	const mods = csi[2] ? Number(csi[2]) - 1 : 0;
@@ -55,6 +57,7 @@ export function parseKey(data: string): string | null {
 	if (code === 127 && mods & 2) return "M-<backspace>";
 	if (named !== undefined) return named;
 	let key = String.fromCodePoint(code);
+	if ((mods & 4) && (mods & 1) && /^[a-z]$/i.test(key)) return "C-S-" + key.toLowerCase();
 	if (mods & 1) key = key.toUpperCase();
 	if (mods & 4) key = "C-" + key.toLowerCase();
 	if (mods & 2) key = "M-" + key;
@@ -65,10 +68,12 @@ const SPECIAL = new RegExp("^(?:[CM]-)?<(?:" + SPECIAL_KEYS.join("|") + ")>$");
 const CHAR_WITH_PREFIX = /^[CM]-[\x21-\x7e]$/;
 const PRINTABLE = /^[\x21-\x7e]$/;
 const SEQUENCE = /^[A-Za-z]{2,}$/;
+const CTRL_SHIFT = /^C-S-[a-z]$/;
 
 // True for notation a user may write in modal-editor.json.
 export function isValidKey(key: string): boolean {
 	if (SPECIAL.test(key)) return true;
+	if (CTRL_SHIFT.test(key)) return true;
 	if (CHAR_WITH_PREFIX.test(key) || PRINTABLE.test(key)) return true;
 	return SEQUENCE.test(key);
 }

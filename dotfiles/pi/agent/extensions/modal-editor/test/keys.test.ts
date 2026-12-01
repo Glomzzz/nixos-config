@@ -32,6 +32,17 @@ describe("parseKey", () => {
 		expect(parseKey("\x1b[127u")).toBe("<backspace>");
 	});
 
+	test("kitty alternate keys and modifyOtherKeys read as Ctrl+Shift letters", () => {
+		expect(parseKey("\x1b[104:72;6u")).toBe("C-S-h");
+		expect(parseKey("\x1b[27;6;104~")).toBe("C-S-h");
+	});
+
+	test("Ctrl+Shift letters are C-S- keys", () => {
+		expect(parseKey("\x1b[104;6u")).toBe("C-S-h");
+		expect(parseKey("\x1b[108;6u")).toBe("C-S-l");
+		expect(isValidKey("C-S-h")).toBe(true);
+	});
+
 	test("kitty CSI u sequences", () => {
 		expect(parseKey("\x1b[99;5u")).toBe("C-c");
 		expect(parseKey("\x1b[106;3u")).toBe("M-j");

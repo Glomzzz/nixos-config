@@ -26,6 +26,18 @@ function type(controller: ModalController, seq: string, view: View): View {
 }
 
 describe("insert mode", () => {
+	test("C-a and C-e do nothing in Insert", () => {
+		const controller = new ModalController(() => keymap);
+		expect(press(controller, "\x01", v(["abc"], 0, 1))).toEqual({ kind: "none" });
+		expect(press(controller, "\x05", v(["abc"], 0, 1))).toEqual({ kind: "none" });
+	});
+
+	test("C-S-h goes to the line start and C-S-l to the line end", () => {
+		const controller = new ModalController(() => keymap);
+		expect(press(controller, "\x1b[104;6u", v(["abc"], 0, 2))).toEqual({ kind: "view", view: v(["abc"], 0, 0), mode: "insert" });
+		expect(press(controller, "\x1b[108;6u", v(["abc"], 0, 1))).toEqual({ kind: "view", view: v(["abc"], 0, 3), mode: "insert" });
+	});
+
 	test("C-h moves the cursor left and does not delete", () => {
 		const controller = new ModalController(() => keymap);
 		const outcome = press(controller, "\x08", v(["abc"], 0, 2));
