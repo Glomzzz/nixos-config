@@ -80,6 +80,11 @@ in {
     force = true;
   };
 
+  xdg.configFile."swaylock/config" = {
+    source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/swaylock/config");
+    force = true;
+  };
+
   systemd.user.services.pi-render-secrets = {
     Unit = {
       Description = "Render pi credentials from nixos-secrets and link them into the agent directory";

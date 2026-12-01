@@ -12,47 +12,11 @@ in {
   # swaylock draws the lock screen; swayidle decides when to show it.
   # The NixOS-side PAM service for swaylock is provided by niri-flake's module
   # (security.pam.services.swaylock), without which unlocking always fails.
-  programs.swaylock = {
-    enable = true;
-    package = swaylockPackage;
-
-    settings = {
-      # Blur the current screen rather than showing a flat colour, so it is
-      # obvious which machine is locked.
-      screenshots = true;
-      effect-blur = "9x5";
-      effect-vignette = "0.5:0.5";
-      clock = true;
-      timestr = "%H:%M";
-      datestr = "%Y-%m-%d";
-
-      indicator = true;
-      indicator-radius = 110;
-      indicator-thickness = 8;
-
-      # Catppuccin Mocha.
-      ring-color = "89b4fa";
-      ring-ver-color = "a6e3a1";
-      ring-wrong-color = "f38ba8";
-      key-hl-color = "f5c2e7";
-      bs-hl-color = "fab387";
-      inside-color = "1e1e2e";
-      inside-ver-color = "1e1e2e";
-      inside-wrong-color = "1e1e2e";
-      text-color = "cdd6f4";
-      text-ver-color = "cdd6f4";
-      text-wrong-color = "f38ba8";
-      separator-color = "00000000";
-      line-color = "00000000";
-      line-ver-color = "00000000";
-      line-wrong-color = "00000000";
-
-      fade-in = 0.2;
-      # Enter with no password starts a face-only PAM attempt. If recognition
-      # fails, type the password and press Enter; PAM rejects empty passwords.
-      ignore-empty-password = false;
-    };
-  };
+  # The lock screen config is dotfiles/swaylock/config, linked from the repo in
+  # modules/home/dotfiles/default.nix. Nix only installs swaylock-effects; the
+  # package path below is what the locker commands use.
+  programs.swaylock.package = swaylockPackage;
+  home.packages = [swaylockPackage];
 
   services.swayidle = {
     enable = true;
