@@ -114,6 +114,7 @@ Corfu's keys are active only while its popup is shown.
 - **PDF:** `w`/`b` by word, `j`/`k` by line, `C-o`/`C-i` back and forward in page history.
   `C-o` there is history, not the jump list.
 - **Dirvish:** `j`/`k` by row, `C-o`/`C-i` back and forward in directory history.
+- **Dired (plain and Dirvish):** `h` goes to the parent folder and `l` opens the folder or file on the row, in Normal state. Vim `h` and `l` still move by character in text buffers. `SPC f u` in a file opens its folder with the file selected (`dired-jump`).
 - **Chinese text (`cns-mode`):** `M-f`/`M-b` move by Chinese word in Emacs state. Normal
   and Visual undefine Meta keys, so Chinese word motion is unavailable there.
 

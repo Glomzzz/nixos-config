@@ -56,6 +56,7 @@ started, so no language server is needed."
                    ("SPC f f" . find-file)
                    ("SPC f s" . save-buffer)
                    ("SPC f r" . consult-recent-file)
+                   ("SPC f u" . dired-jump)
                    ("SPC m m" . consult-bookmark)
                    ("SPC j l" . majutsu-log)
                    ("SPC j d" . majutsu-dispatch)
@@ -308,6 +309,15 @@ started, so no language server is needed."
     (should (eq (lookup-key pdf (kbd "y")) #'pdf/select-copy))
     (should (eq (lookup-key pdf (kbd "C-o")) #'pdf/history-back))
     (should-not (lookup-key emureader-mode-map (kbd "M-f")))))
+
+(ert-deftest config-test/dired-h-and-l-move-between-folders ()
+  "In dired, h goes to the parent folder and l opens the row; text keeps Vim h and l."
+  (require 'dired)
+  (should (eq (config-test/normal-key "h" 'dired-mode) #'dired-up-directory))
+  (should (eq (config-test/normal-key "l" 'dired-mode) #'dired-find-file))
+  (should (eq (config-test/normal-key "^" 'dired-mode) #'dired-up-directory))
+  (should (eq (config-test/normal-key "h") #'evil-backward-char))
+  (should (eq (config-test/normal-key "l") #'evil/forward-char)))
 
 (ert-deftest config-test/image-view-keeps-space-for-the-leader ()
   "In image view SPC is the leader, not image-scroll-up; q still closes the image."

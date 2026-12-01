@@ -32,6 +32,8 @@
     ("f w" . write-file)
     ("f r" . consult-recent-file)
     ("f d" . dirvish-dwim)
+    ;; Up from a file: plain dired on its folder, the file selected.
+    ("f u" . dired-jump)
     ("f F" . funcs/format-buffer)
     ;; Projects (Projectile); e is envrc, added in projects.el.
     ("p" . projectile-command-map)

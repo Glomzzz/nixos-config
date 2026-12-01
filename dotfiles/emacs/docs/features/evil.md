@@ -69,7 +69,7 @@ state keeps the Vim motion keys (`C-h`, `C-j`, `C-k`, `C-l`, `M-h`, `M-l`, `M-j`
 | `b` | Buffers | `b b` picker, `b i` ibuffer, `b I` actions, `b k` kill, `b r` recent, `b o/f/t` other window/frame/tab |
 | `w` | Windows (existing menu) | `w w`/`W` cycle, `w v`/`x` split, `w o` only, `w d w` close |
 | `m` | Bookmarks | `m m` picker, `m s` set, `m l` list |
-| `f` | Files | `f f` find, `f s` save, `f w` save as, `f r` recent, `f d` Dirvish, `f F` format |
+| `f` | Files | `f f` find, `f s` save, `f w` save as, `f r` recent, `f d` Dirvish, `f u` the file's folder in dired, `f F` format |
 | `p` | Projects (Projectile) | `p p` switch, `p e` envrc |
 | `r` | Registers | `r l` load, `r s` store, `r r` pick |
 | `y` | Yank history | `y` pick a kill |
@@ -108,7 +108,7 @@ define fall through to the shared groups.
 - **Image view:** `q` closes the image; `SPC` stays the leader, so `SPC f u` and `SPC SPC` work there.
 - **EPUB:** `[`/`]` chapter, `SPC , w` width, `SPC , h`/`H` highlight, `SPC g h` highlights.
 - **PDF:** `C-c` and `y` copy the selection, `Esc` clears, `w`/`b` move by word, `j`/`k` by line, `C-o`/`C-i` go back and forward in history, `SPC , h`/`w` fit height/width.
-- **Dirvish:** `j`/`k` rows, `C-o`/`C-i` history back and forward, `SPC d d` drag, `SPC d f` file manager, `SPC d h` hide rows, `SPC g j` jump to a name.
+- **Dirvish:** `j`/`k` rows, `h`/`l` parent folder and open (as in dired), `C-o`/`C-i` history back and forward, `SPC d d` drag, `SPC d f` file manager, `SPC d h` hide rows, `SPC g j` jump to a name.
 
 ## Modes with their own `C-c` prefix
 

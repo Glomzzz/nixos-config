@@ -76,6 +76,14 @@
   ;; `dired-find-alternate-file' is useful for keeping one Dired buffer tidy.
   (put 'dired-find-alternate-file 'disabled nil))
 
+;; In Dired listings, plain and Dirvish: h goes to the parent folder and l
+;; opens the folder or file on the row.  Vim's h and l stay in text buffers.
+(with-eval-after-load 'dired
+  (with-eval-after-load 'evil
+    (evil-define-key* 'normal dired-mode-map
+      (kbd "h") #'dired-up-directory
+      (kbd "l") #'dired-find-file)))
+
 (use-package wdired
   :ensure nil
   :commands (wdired-change-to-wdired-mode)
