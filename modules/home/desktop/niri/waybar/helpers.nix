@@ -1,9 +1,4 @@
 {pkgs}: {
-  # GtkBuilder IDs are matched against settings.nix's menu-actions. Nesting
-  # uses real submenus; stateful check marks are deliberately not used because
-  # Waybar constructs this menu only once and cannot synchronize their state.
-  powerMenu = ./power-menu.xml;
-
   # asusd owns this host's Quiet/Balanced/Performance profiles, not TLP or PPD.
   setProfile = pkgs.writeShellApplication {
     name = "waybar-set-profile";

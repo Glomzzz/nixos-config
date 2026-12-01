@@ -1,11 +1,16 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}: let
+{pkgs, ...}: let
   helpers = import ./waybar/helpers.nix {inherit pkgs;};
 in {
+  # The bar's config is dotfiles/waybar/config and its style is dotfiles/waybar/style.css,
+  # both linked from the repo in modules/home/dotfiles/default.nix. The config calls
+  # these helper scripts by name, so Nix only installs them.
+  home.packages = [
+    helpers.setProfile
+    helpers.idleInhibit
+    helpers.weatherScript
+    helpers.netspeed
+  ];
+
   programs.waybar = {
     enable = true;
     systemd = {
@@ -13,10 +18,5 @@ in {
       # niri.service binds to graphical-session.target.
       enableInspect = false;
     };
-    settings.main = import ./waybar/settings.nix {
-      inherit config lib pkgs helpers;
-    };
-    # style.css is a plain file, dotfiles/waybar/style.css, linked from the repo
-    # in modules/home/dotfiles/default.nix.
   };
 }

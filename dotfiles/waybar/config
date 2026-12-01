@@ -1,0 +1,243 @@
+[
+  {
+    "backlight": {
+      "format": "󰃟 {percent}%",
+      "tooltip": false
+    },
+    "battery": {
+      "format": "{icon} {capacity}%",
+      "format-charging": "󰂄 {capacity}%",
+      "format-icons": [
+        "󰁺",
+        "󰁼",
+        "󰁾",
+        "󰂀",
+        "󰂂"
+      ],
+      "menu": "on-click",
+      "menu-actions": {
+        "hibernate": "systemctl hibernate",
+        "lock": "swaylock -f",
+        "logout": "niri msg action quit",
+        "prevent-lock": "waybar-idle-inhibit",
+        "profile-balanced": "waybar-set-profile Balanced",
+        "profile-performance": "waybar-set-profile Performance",
+        "profile-quiet": "waybar-set-profile Quiet",
+        "reboot": "systemctl reboot",
+        "shutdown": "systemctl poweroff",
+        "suspend": "systemctl suspend"
+      },
+      "menu-file": "/home/glom/.config/waybar/power-menu.xml",
+      "states": {
+        "critical": 15,
+        "warning": 30
+      }
+    },
+    "bluetooth": {
+      "format": "󰂯 {status}",
+      "format-connected": "󰂱 {num_connections}",
+      "format-disabled": "󰂲",
+      "format-no-controller": "󰂲",
+      "format-off": "󰂲",
+      "format-on": "󰂯",
+      "on-click": "niri msg action spawn -- blueman-manager",
+      "tooltip-format": "{controller_alias}\n{controller_address}",
+      "tooltip-format-connected": "{controller_alias}\n{num_connections} connected\n\n<tt>{device_enumerate}</tt>",
+      "tooltip-format-disabled": "Bluetooth disabled",
+      "tooltip-format-enumerate-connected": "{device_alias:<16.16}        {device_address}",
+      "tooltip-format-enumerate-connected-battery": "{device_alias:<16.16}  {device_battery_percentage:>3}%  {device_address}",
+      "tooltip-format-off": "Bluetooth off\n{controller_alias}",
+      "tooltip-format-on": "Bluetooth on, nothing connected\n{controller_alias}"
+    },
+    "clock": {
+      "actions": {
+        "on-click-right": "mode",
+        "on-scroll-down": "shift_down",
+        "on-scroll-up": "shift_up"
+      },
+      "calendar": {
+        "format": {
+          "days": "<span color='#cdd6f4'>{}</span>",
+          "months": "<span color='#89b4fa'><b>{}</b></span>",
+          "today": "<span color='#f38ba8'><b><u>{}</u></b></span>",
+          "weekdays": "<span color='#a6adc8'><b>{}</b></span>",
+          "weeks": "<span color='#6c7086'><b>W{}</b></span>"
+        },
+        "mode": "month",
+        "mode-mon-col": 3,
+        "on-scroll": 1,
+        "weeks-pos": "left"
+      },
+      "format": "{:%Y-%m-%d %H:%M:%S}",
+      "format-alt": "{:%a %d %b %Y  %H:%M:%S}",
+      "interval": 1,
+      "locale": "en_US.UTF-8",
+      "timezone": "Asia/Singapore",
+      "tooltip-format": "<tt><small>{calendar}</small></tt>"
+    },
+    "cpu": {
+      "format": "󰻠 {usage}%",
+      "interval": 2,
+      "tooltip": true
+    },
+    "custom/clipboard": {
+      "format": "󰅍",
+      "on-click": "clipboard-history",
+      "tooltip": false
+    },
+    "custom/launcher": {
+      "format": "󱄅",
+      "on-click": "app-launcher",
+      "tooltip": false
+    },
+    "custom/network": {
+      "escape": true,
+      "exec": "waybar-netspeed",
+      "format": "{}",
+      "on-click": "nm-connection-editor",
+      "restart-interval": 5,
+      "return-type": "json",
+      "tooltip": true
+    },
+    "custom/notification": {
+      "escape": true,
+      "exec": "swaync-client -swb",
+      "format": "{icon}",
+      "format-icons": {
+        "dnd-inhibited-none": "󰂛",
+        "dnd-inhibited-notification": "󰂛",
+        "dnd-none": "󰂛",
+        "dnd-notification": "󰂛",
+        "inhibited-none": "󰂠",
+        "inhibited-notification": "󰂠",
+        "none": "󰂜",
+        "notification": "󰂚"
+      },
+      "on-click": "swaync-client -t -sw",
+      "on-click-right": "swaync-client -d -sw",
+      "return-type": "json",
+      "tooltip": false
+    },
+    "custom/weather": {
+      "escape": true,
+      "exec": "waybar-weather",
+      "interval": 900,
+      "return-type": "json"
+    },
+    "group/sensors": {
+      "modules": [
+        "custom/network",
+        "cpu",
+        "temperature"
+      ],
+      "orientation": "inherit"
+    },
+    "group/tray-drawer": {
+      "drawer": {
+        "children-class": "tray-drawer-child",
+        "click-to-reveal": true,
+        "transition-duration": 500
+      },
+      "modules": [
+        "tray",
+        "mpris",
+        "backlight",
+        "niri/language",
+        "custom/clipboard",
+        "privacy"
+      ],
+      "orientation": "inherit"
+    },
+    "height": 32,
+    "layer": "top",
+    "modules-center": [
+      "clock",
+      "custom/weather"
+    ],
+    "modules-left": [
+      "custom/launcher",
+      "niri/workspaces",
+      "niri/window"
+    ],
+    "modules-right": [
+      "group/tray-drawer",
+      "group/sensors",
+      "pulseaudio",
+      "bluetooth",
+      "custom/notification",
+      "battery"
+    ],
+    "mpris": {
+      "artist-len": 20,
+      "dynamic-order": [
+        "title",
+        "artist"
+      ],
+      "format": "{status_icon} {dynamic}",
+      "format-stopped": "󰝚",
+      "max-length": 48,
+      "player": "playerctld",
+      "status-icons": {
+        "paused": "󰏤",
+        "playing": "󰐊",
+        "stopped": "󰓛"
+      },
+      "title-len": 32,
+      "tooltip-format": "{status_icon} {title}\n{artist}\n{album}\n{player}"
+    },
+    "niri/language": {
+      "format": "{short}",
+      "tooltip": false
+    },
+    "niri/window": {
+      "format": "{title}",
+      "max-length": 60,
+      "separate-outputs": true
+    },
+    "niri/workspaces": {
+      "all-outputs": false,
+      "format": "{value}"
+    },
+    "position": "top",
+    "privacy": {
+      "icon-size": 18,
+      "icon-spacing": 4,
+      "modules": [
+        {
+          "tooltip": true,
+          "tooltip-icon-size": 24,
+          "type": "screenshare"
+        }
+      ],
+      "transition-duration": 250
+    },
+    "pulseaudio": {
+      "format": "{icon} {volume}%",
+      "format-icons": {
+        "default": [
+          "󰕿",
+          "󰖀",
+          "󰕾"
+        ]
+      },
+      "format-muted": "󰝟",
+      "on-click": "niri msg action spawn -- pwvucontrol"
+    },
+    "spacing": 6,
+    "temperature": {
+      "critical-threshold": 105,
+      "format": "󰔏 {temperatureC}°C",
+      "format-critical": "󰸁 {temperatureC}°C",
+      "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+      "input-filename": "temp1_input",
+      "interval": 2,
+      "tooltip-format": "CPU package: {temperatureC}°C ({temperatureF}°F)",
+      "warning-threshold": 95
+    },
+    "tray": {
+      "icon-size": 20,
+      "show-passive-items": true,
+      "spacing": 8
+    }
+  }
+]

@@ -90,6 +90,16 @@ in {
     force = true;
   };
 
+  xdg.configFile."waybar/config" = {
+    source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/waybar/config");
+    force = true;
+  };
+
+  xdg.configFile."waybar/power-menu.xml" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${repo}/waybar/power-menu.xml";
+    force = true;
+  };
+
   systemd.user.services.pi-render-secrets = {
     Unit = {
       Description = "Render pi credentials from nixos-secrets and link them into the agent directory";

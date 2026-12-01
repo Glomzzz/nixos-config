@@ -1,9 +1,9 @@
 # Waybar ownership
 
 - `../waybar.nix`: Home Manager entrypoint and systemd integration.
-- `settings.nix`: module layout, behavior, and actions, with Nix-resolved paths.
+- `dotfiles/waybar/config`: module layout, behavior, and actions, linked from the repo. Commands are bare names on PATH; the helper commands come from `helpers.nix`.
 - `style.css`: GTK3 stylesheet; selector order is preserved from the original.
-- `power-menu.xml`: GtkBuilder session/profile popup.
+- `dotfiles/waybar/power-menu.xml`: GtkBuilder session/profile popup, linked next to the config.
 - `helpers.nix`: packages shell helpers with explicit runtime dependencies.
 - `scripts/*.sh`: profile switching, idle inhibition, weather, and network
   speed/connection information.
