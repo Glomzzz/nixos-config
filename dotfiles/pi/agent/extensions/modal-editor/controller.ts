@@ -59,6 +59,32 @@ function sameText(a: vim.View, b: vim.View): boolean {
 	return a.lines.length === b.lines.length && a.lines.every((line, i) => line === b.lines[i]);
 }
 
+// Walk a base editor's cursor to (row, col) with its own arrow keys.  Up and down go first, one
+// visual line per key; then left or right, from wherever the vertical walk ended.  Each walk stops
+// when a key makes no progress, and its length follows the distance, not the text size.
+export interface CursorWalker {
+	cursor(): { line: number; col: number };
+	arrow(key: "up" | "down" | "left" | "right"): void;
+}
+
+export function walkCursor(walker: CursorWalker, lines: string[], row: number, col: number): void {
+	const lineBound = lines.join("").length + lines.length + 4;
+	let at = walker.cursor();
+	for (let steps = 0; at.line !== row && steps < lineBound; steps++) {
+		walker.arrow(at.line > row ? "up" : "down");
+		const next = walker.cursor();
+		if (next.line === at.line && next.col === at.col) break;
+		at = next;
+	}
+	const colBound = Math.abs(col - at.col) * 2 + 4;
+	for (let steps = 0; at.col !== col && steps < colBound; steps++) {
+		walker.arrow(at.col > col ? "left" : "right");
+		const next = walker.cursor();
+		if (next.line === at.line && next.col === at.col) break;
+		at = next;
+	}
+}
+
 // Modal state for one editor: Insert passes keys to pi except the cursor keys
 // of the shared layout; Normal runs Vim motions, operators, and edits itself.
 export class ModalController {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { DEFAULTS } from "../defaults";
-import { ModalController, type Outcome } from "../controller";
+import { ModalController, type Outcome, walkCursor } from "../controller";
 import { buildKeymap } from "../keymap";
 import { parseKey } from "../keys";
 import type { View } from "../vim";
@@ -150,6 +150,52 @@ describe("insert mode word delete", () => {
 	test("M-<backspace> is sent to pi, which deletes the word", () => {
 		const controller = new ModalController(() => keymap);
 		expect(press(controller, "\x1b\x7f", v(["ab cd"], 0, 5))).toEqual({ kind: "send" });
+	});
+});
+
+describe("walkCursor", () => {
+	// A base editor that moves one character or one line per arrow key, as pi's editor does.
+	function fake(lines: string[], row: number, col: number) {
+		const state = { row, col };
+		const walker = {
+			cursor: () => ({ line: state.row, col: state.col }),
+			arrow: (key: "up" | "down" | "left" | "right") => {
+				if (key === "left" && state.col > 0) state.col--;
+				if (key === "right" && state.col < (lines[state.row] ?? "").length) state.col++;
+				if (key === "up" && state.row > 0) {
+					state.row--;
+					state.col = Math.min(state.col, (lines[state.row] ?? "").length);
+				}
+				if (key === "down" && state.row < lines.length - 1) {
+					state.row++;
+					state.col = Math.min(state.col, (lines[state.row] ?? "").length);
+				}
+			},
+		};
+		return { state, walker };
+	}
+
+	test("reaches a column in the middle of a long line", () => {
+		const lines = ["x".repeat(200)];
+		const editor = fake(lines, 0, 199);
+		walkCursor(editor.walker, lines, 0, 100);
+		expect(editor.state).toEqual({ row: 0, col: 100 });
+	});
+
+	test("walks up and down several lines, then along", () => {
+		const lines = ["short", "a much longer line of text", "", "mid line"];
+		const editor = fake(lines, 3, 7);
+		walkCursor(editor.walker, lines, 0, 3);
+		expect(editor.state).toEqual({ row: 0, col: 3 });
+		walkCursor(editor.walker, lines, 1, 20);
+		expect(editor.state).toEqual({ row: 1, col: 20 });
+	});
+
+	test("a key that does not move the cursor ends the walk", () => {
+		let presses = 0;
+		const walker = { cursor: () => ({ line: 0, col: 0 }), arrow: () => presses++ };
+		walkCursor(walker, ["abc", "def"], 1, 2);
+		expect(presses).toBe(2);
 	});
 });
 

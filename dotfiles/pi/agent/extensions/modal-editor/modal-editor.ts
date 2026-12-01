@@ -1,6 +1,6 @@
 import { CustomEditor } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
-import { ModalController } from "./controller";
+import { ModalController, walkCursor } from "./controller";
 import { parseKey } from "./keys";
 import type { Keymap } from "./keymap";
 import type { View } from "./vim";
@@ -17,6 +17,7 @@ const UP = "\x1b[A";
 const DOWN = "\x1b[B";
 const LEFT = "\x1b[D";
 const RIGHT = "\x1b[C";
+const ARROW = { up: UP, down: DOWN, left: LEFT, right: RIGHT } as const;
 
 // The prompt editor.  pi's base editor has no cursor setter, so the controller's
 // view is written back with setText and the editor's own cursor keys.
@@ -50,21 +51,15 @@ export class ModalEditor extends CustomEditor {
 	// Move the cursor with the editor's own keys.  Up and down stop at the first
 	// and last logical lines, so they never reach prompt history.
 	private placeCursor(row: number, col: number): void {
-		let budget = this.getLines().reduce((sum, line) => sum + line.length + 2, 0) + 16;
-		let at = this.getCursor();
-		while (at.line > row && budget-- > 0) {
-			super.handleInput(UP);
-			at = this.getCursor();
-		}
-		while (at.line < row && budget-- > 0) {
-			super.handleInput(DOWN);
-			at = this.getCursor();
-		}
-		while (at.col > 0 && budget-- > 0) {
-			super.handleInput(LEFT);
-			at = this.getCursor();
-		}
-		for (let i = 0; i < col && budget-- > 0; i++) super.handleInput(RIGHT);
+		walkCursor(
+			{
+				cursor: () => this.getCursor(),
+				arrow: (key) => super.handleInput(ARROW[key]),
+			},
+			this.getLines(),
+			row,
+			col,
+		);
 	}
 
 	override render(width: number): string[] {
