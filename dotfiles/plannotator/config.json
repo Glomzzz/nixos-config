@@ -16,5 +16,6 @@
   },
   "agentTool": true,
   "inboxMarkReadWarning": false,
-  "urlHost": "plannotator.localhost"
+  "urlHost": "plannotator.localhost",
+  "inboxTextSize": 14
 }
