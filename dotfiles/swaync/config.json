@@ -1,0 +1,49 @@
+{
+  "control-center-height": 600,
+  "control-center-layer": "top",
+  "control-center-margin-bottom": 12,
+  "control-center-margin-left": 12,
+  "control-center-margin-right": 12,
+  "control-center-margin-top": 12,
+  "control-center-width": 420,
+  "cssPriority": "user",
+  "fit-to-screen": true,
+  "hide-on-action": true,
+  "hide-on-clear": false,
+  "ignore-gtk-theme": true,
+  "image-visibility": "when-available",
+  "keyboard-shortcuts": true,
+  "layer": "overlay",
+  "layer-shell": true,
+  "notification-2fa-action": true,
+  "notification-grouping": true,
+  "notification-inline-replies": false,
+  "notification-window-height": -1,
+  "notification-window-width": 380,
+  "positionX": "right",
+  "positionY": "top",
+  "relative-timestamps": true,
+  "text-empty": "No Notifications",
+  "timeout": 6,
+  "timeout-critical": 0,
+  "timeout-low": 4,
+  "transition-time": 200,
+  "widget-config": {
+    "dnd": {
+      "text": "Do Not Disturb"
+    },
+    "notifications": {
+      "vexpand": true
+    },
+    "title": {
+      "button-text": "Clear All",
+      "clear-all-button": true,
+      "text": "Notifications"
+    }
+  },
+  "widgets": [
+    "title",
+    "dnd",
+    "notifications"
+  ]
+}

@@ -75,6 +75,11 @@ in {
     force = true;
   };
 
+  xdg.configFile."swaync/config.json" = {
+    source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/swaync/config.json");
+    force = true;
+  };
+
   systemd.user.services.pi-render-secrets = {
     Unit = {
       Description = "Render pi credentials from nixos-secrets and link them into the agent directory";
