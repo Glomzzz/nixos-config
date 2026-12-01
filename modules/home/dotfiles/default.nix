@@ -85,6 +85,11 @@ in {
     force = true;
   };
 
+  xdg.configFile."tmux/tmux.conf" = {
+    source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/tmux/tmux.conf");
+    force = true;
+  };
+
   systemd.user.services.pi-render-secrets = {
     Unit = {
       Description = "Render pi credentials from nixos-secrets and link them into the agent directory";

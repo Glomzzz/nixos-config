@@ -1,18 +1,8 @@
 _: {
   programs = {
-    tmux = {
-      enable = true;
-      clock24 = true;
-      keyMode = "vi";
-      mouse = true;
-      extraConfig = ''
-        set -g allow-passthrough on
-        set -ga update-environment TERM
-        set -ga update-environment TERM_PROGRAM
-        bind -T copy-mode-vi C-n send-keys -X cursor-down
-        bind -T copy-mode-vi C-p send-keys -X cursor-up
-      '';
-    };
+    # The tmux config is dotfiles/tmux/tmux.conf, linked from the repo in
+    # modules/home/dotfiles/default.nix. Nix only installs tmux.
+    tmux.enable = true;
 
     bat = {
       enable = true;
