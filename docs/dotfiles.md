@@ -1,12 +1,13 @@
 # Dotfiles
 
-Program configuration is versioned in this repository under `dotfiles/`. Home Manager will link it into `$HOME` once the link modules are activated. Until then the files here are staged copies only.
+Program configuration is versioned in this repository under `dotfiles/`. Home Manager links each program into `$HOME` from `modules/home/dotfiles/default.nix`, so an edit to a linked file takes effect without a rebuild.
 
 ## Layout
 
-- `dotfiles/pi/agent/`: pi agent configuration. `.gitignore` is default-deny: only the listed files are tracked. `models.json.tmpl` holds placeholders for the two provider base URLs. Not linked yet.
-- `dotfiles/cortexkit/`: `magic-context.jsonc`, default-deny `.gitignore`. Not linked yet.
-- `dotfiles/emacs/` (history import) and `dotfiles/nvim/` (deferred): not in this repository yet.
+- `dotfiles/pi/agent/`: pi agent configuration, linked to `~/.pi/agent`. `.gitignore` is default-deny: only the listed files are tracked. `models.json.tmpl` holds placeholders for the two provider base URLs.
+- `dotfiles/cortexkit/`: `magic-context.jsonc`, default-deny `.gitignore`, linked to `~/.config/cortexkit`.
+- `dotfiles/plannotator/`: `config.json` only, default-deny `.gitignore`, linked as one file to `~/.local/share/plannotator/config.json`. The rest of that directory is runtime data (inbox, drafts, plans, history, logs) and is never tracked.
+- `dotfiles/emacs/`: linked to `~/.config/emacs`. `dotfiles/nvim/`: deferred, not in this repository yet.
 
 ## Rules
 

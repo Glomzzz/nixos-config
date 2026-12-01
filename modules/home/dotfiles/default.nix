@@ -33,6 +33,12 @@ in {
     force = true;
   };
 
+  # One file, not the directory: the rest of ~/.local/share/plannotator is runtime data.
+  home.file.".local/share/plannotator/config.json" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${repo}/plannotator/config.json";
+    force = true;
+  };
+
   systemd.user.services.pi-render-secrets = {
     Unit = {
       Description = "Render pi credentials from nixos-secrets and link them into the agent directory";

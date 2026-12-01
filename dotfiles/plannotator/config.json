@@ -1,0 +1,20 @@
+{
+  "displayOptions": {
+    "showGrid": false,
+    "inputMethod": "drag"
+  },
+  "inboxTool": {
+    "pi": true
+  },
+  "theme": {
+    "mode": "system"
+  },
+  "inboxNotifications": {
+    "allowedOrigin": "http://plannotator.localhost:35539",
+    "enabled": true,
+    "dismissed": false
+  },
+  "agentTool": true,
+  "inboxMarkReadWarning": false,
+  "urlHost": "plannotator.localhost"
+}
