@@ -43,7 +43,7 @@ in {
   };
 
   # cliphist itself has no picker UI, so pair it with fuzzel in dmenu mode.
-  # Bound in settings.nix via this script rather than a long inline command.
+  # Bound in dotfiles/niri/config.kdl via this script rather than a long inline command.
   home.packages = [
     pkgs.clipferry
     (pkgs.writeShellScriptBin "clipboard-history" ''

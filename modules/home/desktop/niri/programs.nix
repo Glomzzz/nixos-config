@@ -113,7 +113,7 @@ in {
 
     # Region select -> annotate -> save/clipboard. niri's own `screenshot`
     # action saves straight to disk with no editing step, so satty needs its
-    # own path in. Bound to Mod+Shift+S in settings.nix.
+    # own path in. Bound to Mod+Shift+S in dotfiles/niri/config.kdl.
     # niri spawns commands with a minimal environment, so coreutils is
     # referenced by store path rather than assumed to be on PATH.
     (writeShellScriptBin "screenshot-annotate" ''
@@ -156,7 +156,7 @@ in {
     # so cannot be set declaratively. See docs/authentication.md.
     seahorse
 
-    # Hardware keys wired up in settings.nix.
+    # Hardware keys wired up in dotfiles/niri/config.kdl.
     brightnessctl
     playerctl
   ];

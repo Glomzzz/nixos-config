@@ -100,6 +100,14 @@ in {
     force = true;
   };
 
+  # niri-flake writes its own copy from programs.niri.settings, which is unset here,
+  # so its entry is disabled. Force this link to be the only definition of the file.
+  xdg.configFile."niri/config.kdl" = {
+    enable = lib.mkForce true;
+    source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/niri/config.kdl");
+    force = true;
+  };
+
   systemd.user.services.pi-render-secrets = {
     Unit = {
       Description = "Render pi credentials from nixos-secrets and link them into the agent directory";

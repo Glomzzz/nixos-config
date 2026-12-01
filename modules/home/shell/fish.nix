@@ -108,7 +108,7 @@ in {
         '';
       };
 
-      # Win+; and Win+' (niri/settings.nix) run these through fish, since niri
+      # Win+; and Win+' (dotfiles/niri/config.kdl) run these through fish, since niri
       # spawns argv directly. Each opens a new GUI frame and returns at once.
       # emc/open-calc waits 0.3 s for a brand-new frame to settle; emc/open-mail
       # shows mu4e at once and falls back to the whole window if the frame refuses

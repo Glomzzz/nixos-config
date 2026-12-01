@@ -7,7 +7,7 @@ _: {
     ./network.nix
     ./notifications.nix
     ./programs.nix
-    ./settings.nix
+    ./host.nix
     ./wallpaper.nix
     ./waybar.nix
     ./yubikey-touch.nix

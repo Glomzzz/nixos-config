@@ -1,0 +1,240 @@
+// Shared niri config, linked from the repo to ~/.config/niri/config.kdl.
+// Host parts (per-host outputs, the patched xwayland-satellite) come from
+// host.kdl, which Nix generates and this file includes.
+include "host.kdl"
+
+input {
+    keyboard {
+        xkb {
+            layout "us"
+            model ""
+            rules ""
+            variant ""
+            options "ctrl:nocaps"
+        }
+        repeat-delay 600
+        repeat-rate 25
+        track-layout "global"
+    }
+    touchpad {
+        tap
+        dwt
+        natural-scroll
+        accel-profile "adaptive"
+        click-method "clickfinger"
+    }
+    mouse { accel-profile "flat"; }
+    workspace-auto-back-and-forth
+}
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%dT%H-%M-%S.png"
+prefer-no-csd
+layout {
+    gaps 8
+    struts {
+        left 4
+        right 4
+        top 0
+        bottom 0
+    }
+    focus-ring {
+        width 2
+        active-color "#89b4fa"
+        inactive-color "#45475a"
+    }
+    border { off; }
+    shadow {
+        on
+        offset x=0 y=3
+        softness 20
+        spread 3
+        draw-behind-window false
+        color "#00000060"
+    }
+    tab-indicator {
+        gap 5.000000
+        width 4.000000
+        length total-proportion=0.500000
+        position "left"
+        gaps-between-tabs 4
+        corner-radius 0.000000
+    }
+    default-column-width { proportion 0.500000; }
+    preset-column-widths {
+        proportion 0.333333
+        proportion 0.500000
+        proportion 0.666667
+    }
+    preset-window-heights {
+        proportion 0.333333
+        proportion 0.500000
+        proportion 0.666667
+    }
+    center-focused-column "never"
+}
+cursor {
+    xcursor-theme "breeze_cursors"
+    xcursor-size 24
+    hide-when-typing
+}
+hotkey-overlay { skip-at-startup; }
+environment {
+    "ALTERNATE_EDITOR" "false"
+    DISPLAY ":0"
+    EDITOR "/home/glom/.local/bin/emc"
+    "SUDO_EDITOR" "/home/glom/.local/bin/emc"
+    VISUAL "/home/glom/.local/bin/emc"
+}
+binds {
+    Alt+Print { screenshot-window; }
+    Ctrl+Print { screenshot-screen; }
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Alt+H { move-workspace-to-monitor-left; }
+    Mod+Alt+J { move-workspace-down; }
+    Mod+Alt+K { move-workspace-up; }
+    Mod+Alt+L { move-workspace-to-monitor-right; }
+    Mod+Alt+Left { move-workspace-to-monitor-left; }
+    "Mod+Alt+Page_Down" { move-workspace-down; }
+    "Mod+Alt+Page_Up" { move-workspace-up; }
+    Mod+Alt+Right { move-workspace-to-monitor-right; }
+    Mod+Apostrophe { spawn "fish" "-c" "email"; }
+    Mod+BracketLeft { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+C { center-column; }
+    Mod+Comma { consume-window-into-column; }
+    Mod+Ctrl+Down { focus-workspace-down; }
+    Mod+Ctrl+F { expand-column-to-available-width; }
+    Mod+Ctrl+H { focus-monitor-left; }
+    Mod+Ctrl+J { focus-workspace-down; }
+    Mod+Ctrl+K { focus-workspace-up; }
+    Mod+Ctrl+L { focus-monitor-right; }
+    Mod+Ctrl+Left { focus-monitor-left; }
+    Mod+Ctrl+R { reset-window-height; }
+    Mod+Ctrl+Right { focus-monitor-right; }
+    Mod+Ctrl+Shift+Tab { focus-monitor-previous; }
+    Mod+Ctrl+Tab { focus-monitor-next; }
+    Mod+Ctrl+Up { focus-workspace-up; }
+    Mod+D { spawn "app-launcher"; }
+    Mod+Down { focus-window-down; }
+    Mod+E { spawn "/home/glom/.local/bin/emc" "--create-frame" "--no-wait" "/home/glom"; }
+    Mod+End { focus-column-last; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+Escape { spawn "swaylock"; }
+    Mod+F { maximize-column; }
+    Mod+Grave { focus-window-previous; }
+    Mod+H { focus-column-left; }
+    Mod+Home { focus-column-first; }
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+    Mod+L { focus-column-right; }
+    Mod+Left { focus-column-left; }
+    Mod+Minus { set-column-width "-10%"; }
+    "Mod+Page_Down" { focus-workspace-down; }
+    "Mod+Page_Up" { focus-workspace-up; }
+    Mod+Period { expel-window-from-column; }
+    Mod+Q { close-window; }
+    Mod+R { switch-preset-column-width; }
+    Mod+Return { spawn "/home/glom/.local/bin/emc" "--create-frame" "--no-wait"; }
+    Mod+Right { focus-column-right; }
+    Mod+Semicolon { spawn "fish" "-c" "calc"; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+Shift+Alt+H { swap-window-left; }
+    Mod+Shift+Alt+L { swap-window-right; }
+    Mod+Shift+C { spawn "clipboard-history"; }
+    Mod+Shift+Ctrl+Down { move-column-to-workspace-down; }
+    Mod+Shift+Ctrl+H { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+J { move-column-to-workspace-down; }
+    Mod+Shift+Ctrl+K { move-column-to-workspace-up; }
+    Mod+Shift+Ctrl+L { move-column-to-monitor-right; }
+    Mod+Shift+Ctrl+Left { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+    Mod+Shift+Ctrl+Up { move-column-to-workspace-up; }
+    Mod+Shift+Down { move-window-down; }
+    Mod+Shift+E { quit; }
+    Mod+Shift+End { move-column-to-last; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+Shift+Grave { focus-workspace-previous; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+Home { move-column-to-first; }
+    Mod+Shift+J { move-window-down; }
+    Mod+Shift+K { move-window-up; }
+    Mod+Shift+L { move-column-right; }
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+P { power-off-monitors; }
+    "Mod+Shift+Page_Down" { move-column-to-workspace-down; }
+    "Mod+Shift+Page_Up" { move-column-to-workspace-up; }
+    Mod+Shift+R { switch-preset-window-height; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+S { spawn "screenshot-annotate"; }
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Shift+Up { move-window-up; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+    Mod+Slash { spawn "kitty"; }
+    Mod+Tab { toggle-overview; }
+    Mod+Up { focus-window-up; }
+    Mod+V { toggle-window-floating; }
+    Mod+W { toggle-column-tabbed-display; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollLeft { focus-column-left; }
+    Mod+WheelScrollRight { focus-column-right; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Print { screenshot; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "sh" "-c" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "sh" "-c" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioMute allow-when-locked=true { spawn "sh" "-c" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "sh" "-c" "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
+}
+switch-events { lid-close { spawn "sh" "-c" "loginctl lock-session"; }; }
+window-rule {
+    geometry-corner-radius 8.000000 8.000000 8.000000 8.000000
+    clip-to-geometry true
+}
+window-rule {
+    match app-id="(?i)^(steam|steamwebhelper)$"
+    open-on-output "eDP-1"
+}
+window-rule {
+    match app-id="^org\\.keepassxc\\.KeePassXC$"
+    match app-id="^Bitwarden$"
+    block-out-from "screencast"
+}
+window-rule {
+    match title="^Picture-in-Picture$"
+    match app-id="^(blueman-manager|blueman-adapters|org\\.blueman\\.(Manager|Adapters))$"
+    match app-id="^(pwvucontrol|com\\.saivert\\.pwvucontrol)$"
+    match app-id="^(nm-connection-editor|org\\.gnome\\.nm_connection_editor)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^steam$" title="^notificationtoasts_[0-9]+_desktop$"
+    open-floating true
+    open-focused false
+    default-floating-position relative-to="bottom-right" x=16 y=16
+}
+layer-rule {
+    match namespace="^launcher$"
+    block-out-from "screencast"
+}
+animations { slowdown 0.800000; }

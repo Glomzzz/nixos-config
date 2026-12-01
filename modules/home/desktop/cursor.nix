@@ -4,7 +4,7 @@
   # is in fact the dark theme Plasma ships as its default.
   #
   # This is the single source of truth for the pointer: niri reads the name and
-  # size back out of `home.pointerCursor` in niri/settings.nix, so the
+  # size back out of `home.pointerCursor` in dotfiles/niri/config.kdl, so the
   # compositor cursor and the XCURSOR_* variables handed to Xwayland and to
   # every client cannot drift apart.
   home.pointerCursor = {

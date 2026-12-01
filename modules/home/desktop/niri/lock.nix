@@ -43,7 +43,7 @@ in {
     events = {
       # Lock before the machine sleeps, so resuming never shows the desktop.
       before-sleep = "${locker} -f";
-      # `loginctl lock-session` (bound to the lid switch in settings.nix)
+      # `loginctl lock-session` (bound to the lid switch in dotfiles/niri/config.kdl)
       # arrives here.
       lock = "${locker} -f";
     };
