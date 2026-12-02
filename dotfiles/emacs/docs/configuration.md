@@ -391,6 +391,11 @@ smoke test verified warning retention after unsaved edits, live native syntax
 diagnostics, removal after saving a fix, and absence of pull requests.
 
 `haskell.el` owns `.hs`, `.lhs`, and `.hsc` buffers through `haskell-mode`.
+Text yanked or pasted into a `haskell-mode` buffer (C-v, `p`, or terminal paste) is
+dedented to column 0 and re-indented with Ormolu before it lands, so copied code
+with its own leading spaces parses.  Text Ormolu cannot parse, such as a fragment
+that is not a whole declaration, is only dedented.  Literate Haskell is left alone.
+Pasting inside an indented block still lands at column 0; re-indent it by hand.
 It registers `hie.yaml`, `stack.yaml`, `cabal.project`, `package.yaml`, and
 package `*.cabal` files in `project-vc-extra-root-markers`.  Emacs' built-in
 project finder chooses the nearest root across Haskell and JavaScript

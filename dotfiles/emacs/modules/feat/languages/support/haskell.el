@@ -113,4 +113,53 @@ that carry its `extend import' command."
   :hook ((haskell-mode . haskell/eglot-ensure)
          (haskell-mode . format/mode-maybe)))
 
+;;; Paste formatting.  Code yanked into a Haskell buffer is dedented to column 0 and
+;;; re-indented with Ormolu, so a copied block that carries its own leading spaces still
+;;; parses at the layout Haskell expects.
+
+(require 'subr-x)
+
+(defun haskell/dedent-string (text)
+  "Return TEXT with the indentation its non-blank lines share removed.
+Tabs count as eight columns.  Blank lines come back empty."
+  (let* ((lines (split-string (replace-regexp-in-string "\t" "        " text) "\n"))
+         (indents (delq nil (mapcar (lambda (line)
+                                      (unless (string-blank-p line)
+                                        (string-match "\\` *" line)
+                                        (match-end 0)))
+                                    lines)))
+         (common (if indents (apply #'min indents) 0)))
+    (mapconcat (lambda (line)
+                 (if (string-blank-p line) "" (substring line common)))
+               lines "\n")))
+
+(defun haskell/format-string (text)
+  "Return TEXT formatted by Ormolu, or TEXT itself when Ormolu cannot parse it.
+A snippet that is not a whole declaration does not parse, so it stays as given."
+  (let ((ormolu (executable-find "ormolu")))
+    (if (not ormolu)
+        text
+      (let* ((out (generate-new-buffer " *haskell-paste-ormolu*"))
+             (status (with-temp-buffer
+                       (insert text)
+                       (call-process-region (point-min) (point-max) ormolu
+                                            nil out nil
+                                            "--stdin-input-file" "Paste.hs")))
+             (result (with-current-buffer out (buffer-string))))
+        (kill-buffer out)
+        (if (and (integerp status) (zerop status) (not (string-empty-p result)))
+            (concat (string-trim-right result "\n")
+                    (if (string-suffix-p "\n" text) "\n" ""))
+          text)))))
+
+(defun haskell/yank-transform (text)
+  "Dedent and re-indent TEXT when it is yanked into a Haskell buffer."
+  (if (and (derived-mode-p 'haskell-mode)
+           (not (derived-mode-p 'haskell-literate-mode))
+           (or (string-match-p "\n" text) (string-match-p "\\`[ \t]" text)))
+      (haskell/format-string (haskell/dedent-string text))
+    text))
+
+(add-hook 'yank-transform-functions #'haskell/yank-transform)
+
 ;;; haskell.el ends here
