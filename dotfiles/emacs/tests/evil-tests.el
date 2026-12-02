@@ -336,8 +336,37 @@ started, so no language server is needed."
 (ert-deftest config-test/line-start-and-end-on-ctrl-shift-h-and-l ()
   "C-S-h goes to line start and C-S-l to line end in the Vim states."
   (dolist (state '(normal visual motion insert))
-    (should (eq (config-test/vim-state-key state "C-S-h") #'evil-beginning-of-line))
-    (should (eq (config-test/vim-state-key state "C-S-l") #'evil-end-of-line))))
+    (should (eq (config-test/vim-state-key state "C-S-h") #'evil-beginning-of-line)))
+  (dolist (state '(normal motion))
+    (should (eq (config-test/vim-state-key state "C-S-l") #'evil-end-of-line)))
+  (should (eq (config-test/vim-state-key 'visual "C-S-l") #'evil/visual-line-end))
+  (should (eq (config-test/vim-state-key 'insert "C-S-l") #'evil/insert-line-end)))
+
+(ert-deftest config-test/c-S-l-in-visual-stops-on-the-last-character ()
+  "In Visual, C-S-l stops on the last character, as a real key press does."
+  (save-window-excursion
+    (with-temp-buffer
+      (switch-to-buffer (current-buffer))
+      (evil-local-mode 1)
+      (insert "abc")
+      (goto-char (point-min))
+      (evil-normal-state)
+      (execute-kbd-macro "v")
+      (execute-kbd-macro (vector (event-convert-list '(control shift ?l))))
+      (should (eq evil-state 'visual))
+      (should (= (current-column) 2))
+      (should-not (eolp)))))
+
+(ert-deftest config-test/c-S-l-in-insert-goes-after-the-last-character ()
+  "In Insert, C-S-l moves past the last character; Normal and Visual stop on it."
+  (with-temp-buffer
+    (evil-local-mode 1)
+    (insert "abc")
+    (goto-char (point-min))
+    (evil-insert-state)
+    (funcall (config-test/vim-state-key 'insert "C-S-l"))
+    (should (= (current-column) 3))
+    (should (eolp))))
 
 (ert-deftest config-test/evil-state-cursor-shapes ()
   (should (equal evil-motion-state-cursor '(bar . 2)))
@@ -458,7 +487,9 @@ started, so no language server is needed."
                      (evil/motion-key-bound-p (car action) (car state-keys)))
             (dolist (key (cdr state-keys))
               (should (eq (config-test/vim-state-key (car state-keys) key)
-                          command)))))))))
+                          (or (cdr (assq (car action)
+                                         (cdr (assq (car state-keys) evil/motion-state-commands))))
+                              command))))))))))
 
 (ert-deftest config-test/quit-key-stays-out-of-emacs-insert ()
   "Ctrl+Q is Emacs quoted-insert in Insert, not kill-current-buffer."

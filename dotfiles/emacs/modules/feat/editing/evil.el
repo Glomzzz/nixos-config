@@ -120,6 +120,28 @@ of key strings for KEYS."
     (insert-file-contents evil/motion-keys-file)
     (cdr (assq 'actions (json-parse-buffer :object-type 'alist :array-type 'list)))))
 
+;; Only Insert rests after the last character.  Evil's `evil-end-of-line' stops on it in Normal
+;; and Motion, and in Visual it goes one past, so Visual backs up onto the last character.
+(defconst evil/motion-state-commands
+  '((insert . ((line-end . evil/insert-line-end)))
+    (visual . ((line-end . evil/visual-line-end))))
+  "Per-state commands for motion actions whose state needs a different command from Normal.")
+
+(defun evil/insert-line-end ()
+  "Move to the end of the line, after its last character."
+  (interactive)
+  (end-of-line))
+
+(defun evil/visual-line-end ()
+  "Move to the last character of the line in Visual state, not past it."
+  (interactive)
+  (goto-char (max (line-beginning-position) (1- (line-end-position)))))
+
+;; Without :keep-visual, Evil expands the selection before a command and contracts it after,
+;; which moves the cursor back one more character.  Mark it as a motion so it does not.
+(with-eval-after-load 'evil
+  (evil-set-command-property 'evil/visual-line-end :keep-visual t))
+
 (defun evil/apply-motion-keys ()
   "Bind each Vim-state motion key in `evil/motion-keys-file' to its command."
   (dolist (action (evil/read-motion-keys))
@@ -128,8 +150,11 @@ of key strings for KEYS."
         (dolist (state-keys (cdr action))
           (when (and (memq (car state-keys) '(normal visual motion insert))
                      (evil/motion-key-bound-p (car action) (car state-keys)))
-            (dolist (key (cdr state-keys))
-              (evil-global-set-key (car state-keys) (kbd key) command))))))))
+            (let ((bound (or (cdr (assq (car action)
+                                        (cdr (assq (car state-keys) evil/motion-state-commands))))
+                             command)))
+              (dolist (key (cdr state-keys))
+                (evil-global-set-key (car state-keys) (kbd key) bound)))))))))
 
 (use-package evil
   :ensure nil
