@@ -78,6 +78,8 @@
               nil 'nomessage)
         (load (expand-file-name "tests/haskell-tests.el" user-emacs-directory)
               nil 'nomessage)
+        (load (expand-file-name "tests/key-inventory-tests.el" user-emacs-directory)
+              nil 'nomessage)
         (load (expand-file-name "tests/language-selection-tests.el" user-emacs-directory)
               nil 'nomessage)
         (load (expand-file-name "tests/codewars-tests.el" user-emacs-directory)
