@@ -17,13 +17,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "plannotator";
-  version = "0.29.5";
+  version = "0.29.12";
 
   # Each asset is one Bun-compiled ELF binary. The hashes match the SHA256
-  # sidecar files in the v0.29.4 release.
+  # sidecar files in the v0.29.12 release.
   src = fetchurl {
     url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-linux-x64";
-    hash = "sha256-Z8Lj2JMa5mwr7c+qpMZ+tz8WX8VdeDzdFHN8sTN5riI=";
+    hash = "sha256-EKHDxyIwbDITLTapFM/4FO3HEHN8QSuvia1C2+9UzYY=";
   };
 
   pasteSrc = fetchurl {
