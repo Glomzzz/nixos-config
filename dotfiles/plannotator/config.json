@@ -7,7 +7,8 @@
     "pi": true
   },
   "theme": {
-    "mode": "system"
+    "mode": "dark",
+    "dark": "plannotator"
   },
   "inboxNotifications": {
     "allowedOrigin": "http://plannotator.localhost:35539",
@@ -17,5 +18,27 @@
   "agentTool": true,
   "inboxMarkReadWarning": false,
   "urlHost": "plannotator.localhost",
-  "inboxTextSize": 14
+  "inboxTextSize": 14,
+  "inboxSidebar": {
+    "top": [
+      "search",
+      "new-message",
+      "inbox",
+      "drafts",
+      "board",
+      "scheduled",
+      "artifacts",
+      "reviews"
+    ],
+    "bottom": [
+      "copy-prompt",
+      "usage",
+      "settings"
+    ],
+    "hidden": [
+      "copy-prompt"
+    ],
+    "v": 2
+  },
+  "inboxSidebarRev": 1
 }
