@@ -10,7 +10,7 @@ import { type BodyRenderer, type SessionEntry, TranscriptView, type Theme, type 
 
 export default function (pi: ExtensionAPI) {
 	pi.registerCommand("transcript", {
-		description: "Read the active transcript with Vim motions",
+		description: "Read the active transcript with the shared motion keys",
 		handler: async (_args, ctx) => {
 			if (ctx.mode !== "tui") {
 				ctx.ui.notify("transcript needs the interactive TUI", "error");

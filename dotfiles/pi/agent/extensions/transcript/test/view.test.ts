@@ -13,7 +13,7 @@ mock.module("@earendil-works/pi-tui", () => ({
 	},
 }));
 
-const { TranscriptView, transcriptRows } = await import("../view");
+const { TranscriptView, transcriptRows, highlightColumn, stripAnsi } = await import("../view");
 const { buildViewKeymap } = await import("../keymap");
 
 const entries = [
@@ -21,18 +21,31 @@ const entries = [
 	{ type: "message", message: { role: "assistant", content: [{ type: "text", text: "delta epsilon" }] } },
 ];
 
-function open(state: { closed: boolean }) {
+function open(state: { closed: boolean }, renderBody?: (text: string, width: number) => string[]) {
 	const tui = { terminal: { rows: 30 }, requestRender() {} };
 	const theme = { fg: (_color: string, text: string) => text };
-	const view = new TranscriptView(tui, theme, entries, () => {
-		state.closed = true;
-	}, buildViewKeymap());
+	const view = new TranscriptView(
+		tui,
+		theme,
+		entries,
+		() => {
+			state.closed = true;
+		},
+		buildViewKeymap(),
+		renderBody,
+	);
 	view.render(80);
 	return view;
 }
 
-function press(view: { handleInput(data: string): void }, keys: string): void {
-	for (const ch of keys) view.handleInput(ch);
+// Each argument is one key, as the terminal sends it.
+function press(view: { handleInput(data: string): void }, ...keys: string[]): void {
+	for (const key of keys) view.handleInput(key);
+}
+
+// Plain text, one character at a time.
+function typed(view: { handleInput(data: string): void }, text: string): void {
+	for (const ch of text) view.handleInput(ch);
 }
 
 describe("transcriptRows", () => {
@@ -46,63 +59,52 @@ describe("transcriptRows", () => {
 
 describe("TranscriptView motions", () => {
 	test("starts at the top row, column 0", () => {
+		expect(open({ closed: false }).position).toEqual({ row: 0, col: 0 });
+	});
+
+	test("C-j and C-k move a row; M-l and M-h move by word", () => {
 		const view = open({ closed: false });
+		press(view, "\n", "\x1bl", "\x1bl");
+		expect(view.position).toEqual({ row: 1, col: 8 });
+		press(view, "\x1bh");
+		expect(view.position).toEqual({ row: 1, col: 2 });
+		press(view, "\x0b");
+		expect(view.position).toEqual({ row: 0, col: 2 });
+	});
+
+	test("C-a and C-e move within the row", () => {
+		const view = open({ closed: false });
+		press(view, "\n", "\x05");
+		expect(view.position).toEqual({ row: 1, col: 11 });
+		press(view, "\x01");
+		expect(view.position).toEqual({ row: 1, col: 0 });
+	});
+
+	test("M-< and M-> go to the first and last rows", () => {
+		const view = open({ closed: false });
+		press(view, "\x1b>");
+		expect(view.position).toEqual({ row: 6, col: 0 });
+		press(view, "\x1b<");
 		expect(view.position).toEqual({ row: 0, col: 0 });
 	});
 
-	test("j moves down a row; w and w move across words", () => {
+	test("M-j and M-k move by paragraph", () => {
 		const view = open({ closed: false });
-		press(view, "jww");
-		expect(view.position).toEqual({ row: 1, col: 8 });
-	});
-
-	test("0, dollar, and caret move within the row", () => {
-		const view = open({ closed: false });
-		press(view, "j$");
-		expect(view.position).toEqual({ row: 1, col: 11 });
-		press(view, "0");
-		expect(view.position).toEqual({ row: 1, col: 0 });
-		press(view, "^");
-		expect(view.position).toEqual({ row: 1, col: 2 });
-	});
-
-	test("e and b move to word ends and starts", () => {
-		const view = open({ closed: false });
-		press(view, "je");
-		expect(view.position).toEqual({ row: 1, col: 6 });
-		press(view, "b");
-		expect(view.position).toEqual({ row: 1, col: 2 });
-	});
-
-	test("G and gg go to the last and first rows", () => {
-		const view = open({ closed: false });
-		press(view, "G");
-		expect(view.position.row).toBe(6);
-		press(view, "gg");
+		press(view, "\x1bj");
+		expect(view.position.row).toBe(3);
+		press(view, "\x1bk");
 		expect(view.position.row).toBe(0);
 	});
 
-	test("braces move between blank rows", () => {
+	test("the arrow keys move like C-h to C-l and C-j, C-k", () => {
 		const view = open({ closed: false });
-		press(view, "}");
-		expect(view.position.row).toBe(3);
+		press(view, "\x1b[B", "\x1b[C");
+		expect(view.position).toEqual({ row: 1, col: 1 });
 	});
 
-	test("H, M, and L use the rows on screen", () => {
-		const view = open({ closed: false });
-		press(view, "L");
-		expect(view.position.row).toBe(6);
-		press(view, "H");
-		expect(view.position.row).toBe(0);
-		press(view, "M");
-		expect(view.position.row).toBe(3);
-	});
-
-	test("C-n and C-p move by line when no search is kept", () => {
+	test("C-n and C-p do nothing without a search", () => {
 		const view = open({ closed: false });
 		press(view, "\x0e");
-		expect(view.position.row).toBe(1);
-		press(view, "\x10");
 		expect(view.position.row).toBe(0);
 	});
 });
@@ -110,34 +112,44 @@ describe("TranscriptView motions", () => {
 describe("TranscriptView search and escape", () => {
 	test("SPC s s, a query, and Enter jump to the first match", () => {
 		const view = open({ closed: false });
-		press(view, " ss");
-		press(view, "delta");
-		view.handleInput("\r");
+		typed(view, " ss");
+		typed(view, "delta");
+		press(view, "\r");
 		expect(view.position.row).toBe(5);
+	});
+
+	test("C-n and C-p step through the matches of a kept search", () => {
+		const view = open({ closed: false });
+		typed(view, " ss");
+		typed(view, "a");
+		press(view, "\r");
+		expect(view.position.row).toBe(1);
+		press(view, "\x0e");
+		expect(view.position.row).toBe(2);
+		press(view, "\x10");
+		expect(view.position.row).toBe(1);
 	});
 
 	test("Escape clears a search, then closes the view", () => {
 		const state = { closed: false };
 		const view = open(state);
-		press(view, " ss");
-		press(view, "gamma");
-		view.handleInput("\r");
-		view.handleInput("\x1b");
+		typed(view, " ss");
+		typed(view, "gamma");
+		press(view, "\r");
+		press(view, "\x1b");
 		expect(state.closed).toBe(false);
-		view.handleInput("\x1b");
+		press(view, "\x1b");
 		expect(state.closed).toBe(true);
 	});
 
 	test("Escape closes the view when nothing is open", () => {
 		const state = { closed: false };
-		open(state).handleInput("\x1b");
+		press(open(state), "\x1b");
 		expect(state.closed).toBe(true);
 	});
 });
 
-// Markdown bodies: the renderer is injected, so these tests use a stand-in for pi"s Markdown.
-const { highlightColumn, stripAnsi } = await import("../view");
-
+// Markdown bodies: the renderer is injected, so these tests use a stand-in for pi's Markdown.
 describe("Markdown bodies", () => {
 	const widths: number[] = [];
 	// A stand-in for the Markdown component: a bold first line, then a plain line.
@@ -145,12 +157,6 @@ describe("Markdown bodies", () => {
 		widths.push(width);
 		return ["\x1b[1m" + (text.split("\n")[0] ?? "") + "\x1b[22m", "second line"];
 	};
-
-	function openWith(renderBody?: (text: string, width: number) => string[]) {
-		const tui = { terminal: { rows: 30 }, requestRender() {} };
-		const theme = { fg: (_color: string, text: string) => text };
-		return new TranscriptView(tui, theme, entries, () => {}, buildViewKeymap(), renderBody);
-	}
 
 	test("bodies render at the body width and keep their styling in the drawn text", () => {
 		widths.length = 0;
@@ -164,16 +170,16 @@ describe("Markdown bodies", () => {
 
 	test("search matches the text without its styling", () => {
 		const split = (_text: string): string[] => ["del\x1b[1mta epsilon"];
-		const view = openWith(split);
-		press(view, " ss");
-		press(view, "delta");
-		view.handleInput("\r");
+		const view = open({ closed: false }, split);
+		typed(view, " ss");
+		typed(view, "delta");
+		press(view, "\r");
 		expect(view.position.row).toBe(1);
 	});
 
 	test("the cursor row keeps its styling while the cursor is drawn", () => {
-		const view = openWith(styled);
-		press(view, "j");
+		const view = open({ closed: false }, styled);
+		press(view, "\n");
 		const lines = view.render(80);
 		const cursorLine = lines.find((line) => line.includes("\x1b[7m"));
 		expect(cursorLine).toBeDefined();

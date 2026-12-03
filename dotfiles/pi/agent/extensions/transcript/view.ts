@@ -1,7 +1,7 @@
 // The /transcript overlay: a read-only, scrollable view of the active branch.
 import { matchesKey, truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { parseKey } from "../modal-editor/keys";
-import { actionFor, hasPrefix, type ViewKeymap } from "./keymap";
+import { actionFor, type ViewKeymap } from "./keymap";
 import { applyMotion, clampCursor, type Cursor } from "./motions";
 
 export interface Row {
@@ -30,18 +30,16 @@ export interface SessionEntry {
 	message?: { role?: string; content?: unknown; toolName?: string };
 }
 
-// Arrow and page keys the view takes on top of the motion keys.
+// Arrow keys the view takes on top of the shared motion keys.
 const EXTRA_KEYS: Record<string, string> = {
 	"<up>": "line-up",
 	"<down>": "line-down",
 	"<left>": "char-left",
 	"<right>": "char-right",
-	"<prior>": "page-up",
-	"<next>": "page-down",
 };
 
 const HINT =
-	"h/j/k/l w/b/e W/B/E 0/^/$ {/} gg/G H/M/L ^d/^u ^f/^b ^e/^y ^n/^p  SPC s s search  esc close";
+	"C-h C-j C-k C-l  M-h M-l words  M-j M-k paragraphs  C-a C-e line  M-< M-> text  C-n C-p match  SPC s s search  esc close";
 
 // Splits text on SGR styling (ESC [ ... m). The separators land at odd indices.
 const SGR = /(\x1b\[[0-9;]*m)/;
@@ -139,7 +137,6 @@ export class TranscriptView {
 	private cur: Cursor = { row: 0, col: 0 };
 	private top = 0;
 	private pending = "";
-	private gPending = false;
 	private searching = false;
 	private query = "";
 	private matches: number[] = [];
@@ -197,25 +194,9 @@ export class TranscriptView {
 		this.clamp();
 	}
 
-	private scroll(delta: number): void {
-		this.top = Math.max(0, Math.min(this.top + delta, this.maxTop()));
-		const body = this.bodyRows();
-		if (this.cur.row < this.top) this.cur = { row: this.top, col: this.cur.col };
-		if (this.cur.row >= this.top + body) this.cur = { row: this.top + body - 1, col: this.cur.col };
-		this.clamp();
-	}
-
-	/** Run a motion action from the viewer's key list. */
+	/** Run a motion action from the shared key list. */
 	private runMotion(action: string): void {
-		if (action === "line-scroll-down") {
-			this.scroll(1);
-			return;
-		}
-		if (action === "line-scroll-up") {
-			this.scroll(-1);
-			return;
-		}
-		const next = applyMotion(action, this.lines, this.cur, { top: this.top, body: this.bodyRows() });
+		const next = applyMotion(action, this.lines, this.cur);
 		if (next !== null) this.cur = next;
 		this.clamp();
 	}
@@ -244,12 +225,9 @@ export class TranscriptView {
 		if (this.matchIdx >= 0) this.jumpTo(this.matches[this.matchIdx]!);
 	}
 
-	/** Step to the next or previous match; without a search, move by line. */
+	/** Step to the next or previous match; with no search kept, do nothing. */
 	private step(forward: boolean): void {
-		if (this.matches.length === 0) {
-			this.runMotion(forward ? "line-down" : "line-up");
-			return;
-		}
+		if (this.matches.length === 0) return;
 		const count = this.matches.length;
 		this.matchIdx = (this.matchIdx + (forward ? 1 : count - 1)) % count;
 		this.jumpTo(this.matches[this.matchIdx]!);
@@ -271,7 +249,6 @@ export class TranscriptView {
 	private handleKey(data: string): void {
 		if (matchesKey(data, "escape")) {
 			this.pending = "";
-			this.gPending = false;
 			if (this.query || this.matches.length > 0) this.clearSearch();
 			else this.close();
 			return;
@@ -293,23 +270,13 @@ export class TranscriptView {
 
 		const key = parseKey(data);
 		if (key === null) return;
-		// C-n and C-p step matches while a search is kept, and move by line otherwise.
+		// C-n and C-p step matches while a search is kept.
 		if (key === "C-n") {
 			this.step(true);
 			return;
 		}
 		if (key === "C-p") {
 			this.step(false);
-			return;
-		}
-		if (this.gPending) {
-			this.gPending = false;
-			const action = actionFor(this.keymap, "g" + key);
-			if (action !== undefined) this.runMotion(action);
-			return;
-		}
-		if (key === "g" && hasPrefix(this.keymap, "g")) {
-			this.gPending = true;
 			return;
 		}
 		const action = actionFor(this.keymap, key) ?? EXTRA_KEYS[key];
