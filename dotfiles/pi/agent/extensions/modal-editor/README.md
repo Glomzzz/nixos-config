@@ -18,13 +18,15 @@ In this repo the extension is loaded from `~/.pi/agent/extensions/modal-editor/`
 - `M-h` and `M-l`: previous and next word. `M-j` and `M-k`: next and previous paragraph.
 - `C-a` and `C-e`: start and end of the line. The end is past the last character.
 - `M-<` and `M->`: start and end of the text.
-- `C-g`: clears the prompt when it has text.
+- `C-g`: ends a selection. Without one, it clears the prompt when it has text.
 - `C-q`: quits pi when the prompt is empty. With text it does nothing.
-- Everything else goes to pi, so Escape, Enter, `C-c`, `C-x`, `C-v`, `C-z`, and pi's own
-  bindings work as before. While the agent runs, Escape interrupts it.
+- Shift on a motion key selects: `C-S-h`, `C-S-l`, `C-S-a`, `C-S-e`, `M-H`, `M-L`, and so on. A
+  plain motion keeps the selection. `C-c` copies the selection and ends it, and `C-x` cuts it.
+  Text, a paste, Backspace, and Delete replace the selection.
+- Everything else goes to pi, so Escape, Enter, `C-v`, `C-z`, and pi's own bindings work as
+  before. While the agent runs, Escape interrupts it.
 
-Shift on a motion key selects in Emacs and fish. This editor has no selection yet, so Shift
-does nothing here.
+Shift on a motion key selects here too, the same as in Emacs and fish.
 
 ## Keys file
 
@@ -53,7 +55,7 @@ set `PI_MODAL_EDITOR_KEYS` to another path:
 ## Limits
 
 - No Vim modes, operators, counts, or visual mode.
-- No selection: Shift does nothing here, because pi's editor has no selection.
+- The selection has only the keys above: no word or line selection commands.
 - Undo and paste are pi's own.
 
 ## Development
@@ -62,5 +64,5 @@ set `PI_MODAL_EDITOR_KEYS` to another path:
 bun test
 ```
 
-The tests cover key parsing, keymap validation and overrides, the cursor motions, the
-Ctrl+G and Ctrl+Q keys, and a check that the defaults match `dotfiles/motion/keys.json`.
+The tests cover key parsing, keymap validation and overrides, the cursor motions, the selection
+and its highlight, the Ctrl+G and Ctrl+Q keys, and a check that the defaults match `dotfiles/motion/keys.json`.

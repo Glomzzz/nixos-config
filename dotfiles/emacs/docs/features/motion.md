@@ -39,12 +39,11 @@ binds. The fish selection and copy keys were checked in a pseudo-terminal. Nix s
 2. Emacs: the motion keys win over a mode's own key on the same chord (they sit in an
    emulation keymap). They are off in terminal buffers (`vterm`, `term`, `comint`, `eat`),
    which keep their keys for the shell, and in the minibuffer, whose completion keys win.
-3. Shift on a motion key selects, in Emacs and fish: `C-S-h`, `C-S-j`, `C-S-k`, `C-S-l`,
-   `C-S-a`, `C-S-e`, `M-H`, `M-J`, `M-K`, `M-L`. A plain motion key keeps the selection in
-   both. In fish, C-c (copy), C-x (cut), and C-g end it. pi's prompt has no selection yet, so
-   Shift does nothing there.
-4. `C-g` aborts in Emacs (`keyboard-quit`, which also deactivates a selection). In pi `C-g`
-   clears the prompt. In fish `C-g` ends an active selection; without one it clears the line.
+3. Shift on a motion key selects, in Emacs, fish, and pi's prompt: `C-S-h`, `C-S-j`, `C-S-k`,
+   `C-S-l`, `C-S-a`, `C-S-e`, `M-H`, `M-J`, `M-K`, `M-L`. A plain motion key keeps the selection
+   in each. In fish and pi, C-c (copy), C-x (cut), and C-g end it.
+4. `C-g` aborts in Emacs (`keyboard-quit`, which also deactivates a selection). In pi and fish
+   `C-g` ends an active selection; without one it clears the prompt or the line.
 5. `C-q` quits the current thing: it kills the buffer in Emacs, and in pi and fish it quits
    when the line is empty and does nothing when there is text. In the minibuffer `C-q` clears
    the input when it has text and aborts the prompt when it is empty.
@@ -74,8 +73,8 @@ Corfu's keys apply only while its popup is shown.
 - fish: the shared keys replace fish's default bindings on the same keys. `C-h` moves left, so
   a terminal that sends `^H` for Backspace loses that delete. Backspace (DEL) still deletes.
 - pi: Escape goes to pi, so it interrupts a running agent and does nothing else. `C-a` and
-  `C-e` move the cursor. Undo and paste are pi's own. No Shift selection until pi's editor
-  has one.
+  `C-e` move the cursor. Undo and paste are pi's own. Its selection is pi's own code, not the
+  editor's, so it highlights the selection itself.
 - The motion keys are checked in batch Emacs and in a pseudo-terminal for fish. Check each key
   in a live kitty session after a restart, because kitty's Ctrl+Shift keys need the kitty
   keyboard protocol.

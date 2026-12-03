@@ -4,40 +4,43 @@ import { ModalController, type Outcome, walkCursor } from "../controller";
 import { buildKeymap } from "../keymap";
 import { parseKey } from "../keys";
 import type { View } from "../motion";
+import type { Pos } from "../selection";
 
 const keymap = buildKeymap(DEFAULTS);
 const v = (lines: string[], row = 0, col = 0): View => ({ lines, row, col });
-const press = (data: string, view: View, map = keymap): Outcome => new ModalController(() => map).handle(parseKey(data), view);
+const press = (data: string, view: View, anchor: Pos | null = null): Outcome =>
+	new ModalController(() => keymap).handle(parseKey(data), view, anchor);
+const moved = (view: View, anchor: Pos | null = null): Outcome => ({ kind: "view", view, anchor });
 
 describe("shared motion keys", () => {
 	test("C-h and C-l move one character", () => {
-		expect(press("\x08", v(["abc"], 0, 2))).toEqual({ kind: "view", view: v(["abc"], 0, 1) });
-		expect(press("\x0c", v(["abc"], 0, 1))).toEqual({ kind: "view", view: v(["abc"], 0, 2) });
+		expect(press("\x08", v(["abc"], 0, 2))).toEqual(moved(v(["abc"], 0, 1)));
+		expect(press("\x0c", v(["abc"], 0, 1))).toEqual(moved(v(["abc"], 0, 2)));
 	});
 
 	test("C-j and C-k move one line and keep the column", () => {
-		expect(press("\x0a", v(["a", "bc"], 0, 1))).toEqual({ kind: "view", view: v(["a", "bc"], 1, 1) });
-		expect(press("\x0b", v(["a", "bc"], 1, 1))).toEqual({ kind: "view", view: v(["a", "bc"], 0, 1) });
+		expect(press("\x0a", v(["a", "bc"], 0, 1))).toEqual(moved(v(["a", "bc"], 1, 1)));
+		expect(press("\x0b", v(["a", "bc"], 1, 1))).toEqual(moved(v(["a", "bc"], 0, 1)));
 	});
 
 	test("M-h and M-l move by word", () => {
-		expect(press("\x1bl", v(["ab cd"], 0, 0))).toEqual({ kind: "view", view: v(["ab cd"], 0, 3) });
-		expect(press("\x1bh", v(["ab cd"], 0, 3))).toEqual({ kind: "view", view: v(["ab cd"], 0, 0) });
+		expect(press("\x1bl", v(["ab cd"], 0, 0))).toEqual(moved(v(["ab cd"], 0, 3)));
+		expect(press("\x1bh", v(["ab cd"], 0, 3))).toEqual(moved(v(["ab cd"], 0, 0)));
 	});
 
 	test("M-j and M-k move by paragraph", () => {
-		expect(press("\x1bj", v(["a", "", "b"]))).toEqual({ kind: "view", view: v(["a", "", "b"], 1, 0) });
-		expect(press("\x1bk", v(["a", "", "b"], 2, 0))).toEqual({ kind: "view", view: v(["a", "", "b"], 1, 0) });
+		expect(press("\x1bj", v(["a", "", "b"]))).toEqual(moved(v(["a", "", "b"], 1, 0)));
+		expect(press("\x1bk", v(["a", "", "b"], 2, 0))).toEqual(moved(v(["a", "", "b"], 1, 0)));
 	});
 
 	test("C-a goes to the line start, and C-e past the last character", () => {
-		expect(press("\x01", v(["abc"], 0, 2))).toEqual({ kind: "view", view: v(["abc"], 0, 0) });
-		expect(press("\x05", v(["abc"], 0, 1))).toEqual({ kind: "view", view: v(["abc"], 0, 3) });
+		expect(press("\x01", v(["abc"], 0, 2))).toEqual(moved(v(["abc"], 0, 0)));
+		expect(press("\x05", v(["abc"], 0, 1))).toEqual(moved(v(["abc"], 0, 3)));
 	});
 
 	test("M-< and M-> go to the start and end of the text", () => {
-		expect(press("\x1b<", v(["ab", "cd"], 1, 1))).toEqual({ kind: "view", view: v(["ab", "cd"], 0, 0) });
-		expect(press("\x1b>", v(["ab", "cd"], 0, 0))).toEqual({ kind: "view", view: v(["ab", "cd"], 1, 2) });
+		expect(press("\x1b<", v(["ab", "cd"], 1, 1))).toEqual(moved(v(["ab", "cd"], 0, 0)));
+		expect(press("\x1b>", v(["ab", "cd"], 0, 0))).toEqual(moved(v(["ab", "cd"], 1, 2)));
 	});
 
 	test("motions never change the text", () => {
@@ -46,14 +49,57 @@ describe("shared motion keys", () => {
 	});
 });
 
-describe("keys that go to pi", () => {
-	test("Shift keys have no action here, so pi gets them", () => {
-		expect(press("\x1b[104;6u", v(["abc"], 0, 2))).toEqual({ kind: "send" });
-		expect(press("\x1b[108;6u", v(["abc"], 0, 1))).toEqual({ kind: "send" });
+describe("selection with Shift", () => {
+	test("C-S-h moves one character and starts a selection at the old cursor", () => {
+		expect(press("\x1b[104;6u", v(["abc"], 0, 2))).toEqual(moved(v(["abc"], 0, 1), { row: 0, col: 2 }));
 	});
 
+	test("a further Shift motion keeps the first anchor", () => {
+		expect(press("\x1b[104;6u", v(["abc"], 0, 1), { row: 0, col: 2 })).toEqual(moved(v(["abc"], 0, 0), { row: 0, col: 2 }));
+	});
+
+	test("a plain motion keeps the selection", () => {
+		expect(press("\x0c", v(["abc"], 0, 1), { row: 0, col: 0 })).toEqual(moved(v(["abc"], 0, 2), { row: 0, col: 0 }));
+	});
+
+	test("M-H moves by word and selects", () => {
+		expect(press("\x1bH", v(["ab cd"], 0, 3))).toEqual(moved(v(["ab cd"], 0, 0), { row: 0, col: 3 }));
+	});
+
+	test("a Shift key on a non-motion goes to pi", () => {
+		expect(press("\x1b[103;6u", v(["abc"], 0, 1))).toEqual({ kind: "send" });
+	});
+});
+
+describe("selection keys", () => {
+	const anchor = { row: 0, col: 0 };
+
+	test("C-g ends a selection and keeps the text", () => {
+		expect(press("\x07", v(["abc"], 0, 2), anchor)).toEqual({ kind: "deselect" });
+	});
+
+	test("C-g clears the text when nothing is selected", () => {
+		expect(press("\x07", v(["abc"], 0, 2))).toEqual({ kind: "clear" });
+	});
+
+	test("C-c copies and C-x cuts a selection", () => {
+		expect(press("\x03", v(["abc"], 0, 2), anchor)).toEqual({ kind: "copy" });
+		expect(press("\x18", v(["abc"], 0, 2), anchor)).toEqual({ kind: "cut" });
+	});
+
+	test("C-c and C-x go to pi without a selection", () => {
+		expect(press("\x03", v(["abc"], 0, 2))).toEqual({ kind: "send" });
+		expect(press("\x18", v(["abc"], 0, 2))).toEqual({ kind: "send" });
+	});
+
+	test("an anchor at the cursor selects nothing", () => {
+		expect(press("\x03", v(["abc"], 0, 2), { row: 0, col: 2 })).toEqual({ kind: "send" });
+	});
+});
+
+describe("keys that go to pi", () => {
 	test("text, Escape, Enter, and pi's own keys go to pi", () => {
-		for (const key of ["a", "\x1b", "\r", "\x03", "\x18", "\x16", "\x1a", "\x7f", "\x1b\x7f"]) {
+		for (const key of ["a", "\x1b", "\r", "\x16", "\x1a", "\x7f", "\x1b\x7f"]) {
 			expect(press(key, v(["x"]))).toEqual({ kind: "send" });
 		}
 	});
