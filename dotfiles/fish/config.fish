@@ -4,5 +4,6 @@ fish_default_key_bindings
 # Motion keys shared with Emacs and pi: dotfiles/motion/keys.json, generated into motion-keys.fish.
 source $__fish_config_dir/motion-keys.fish
 # Ctrl+C does nothing here.  Clear is Ctrl+G and quit is Ctrl+Q (keys.json).
-bind ctrl-c 'commandline -f repaint'
+bind ctrl-c __motion_copy
 bind ctrl-d delete-char
+bind ctrl-x __motion_cut

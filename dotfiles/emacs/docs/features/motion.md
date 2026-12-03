@@ -39,11 +39,11 @@ pseudo-terminal. Nix sees only git-tracked files, so `git add` a new file before
    emulation keymap). They are off in terminal buffers (`vterm`, `term`, `comint`, `eat`),
    which keep their keys for the shell, and in the minibuffer, whose completion keys win.
 3. Shift on a motion key selects, in Emacs and fish: `C-S-h`, `C-S-j`, `C-S-k`, `C-S-l`,
-   `C-S-a`, `C-S-e`, `M-H`, `M-J`, `M-K`, `M-L`. In fish a plain motion key ends the selection.
-   In Emacs a plain motion key keeps the region (Emacs's default). pi's prompt has no
-   selection yet, so Shift does nothing there.
-4. `C-g` aborts in Emacs (`keyboard-quit`, which also deactivates a selection). In pi and fish
-   `C-g` clears the line.
+   `C-S-a`, `C-S-e`, `M-H`, `M-J`, `M-K`, `M-L`. A plain motion key keeps the selection in
+   both. In fish, C-c (copy), C-x (cut), and C-g end it. pi's prompt has no selection yet, so
+   Shift does nothing there.
+4. `C-g` aborts in Emacs (`keyboard-quit`, which also deactivates a selection). In pi `C-g`
+   clears the prompt. In fish `C-g` ends an active selection; without one it clears the line.
 5. `C-q` quits the current thing: it kills the buffer in Emacs, and in pi and fish it quits
    when the line is empty and does nothing when there is text. In the minibuffer `C-q` clears
    the input when it has text and aborts the prompt when it is empty.
@@ -68,7 +68,8 @@ Corfu's keys apply only while its popup is shown.
 
 - Emacs terminals keep their keys: vterm sends `C-h` and `C-j` to the shell, and the
   motion layer is off in `term`, `comint`, and `eat`.
-- Emacs: a plain motion key keeps the region. fish ends it. Decided in the Inbox thread.
+- Emacs and fish: a plain motion key keeps the selection. In fish, C-c copies the selection
+  and ends it, and C-x cuts it. With no selection, both do nothing.
 - fish: the shared keys replace fish's default bindings on the same keys. `C-h` moves left, so
   a terminal that sends `^H` for Backspace loses that delete. Backspace (DEL) still deletes.
 - pi: Escape goes to pi, so it interrupts a running agent and does nothing else. `C-a` and

@@ -1,7 +1,7 @@
 # Fish bindings generated from the shared motion key file, dotfiles/motion/keys.json.
 # Fish has no vi mode: every shared key goes in its default (Emacs-style) table.
-# Shift on a motion key starts a selection and moves (C-h gives C-S-h, M-h gives M-H);
-# a plain motion key ends the selection first.
+# Shift on a motion key starts a selection and moves (C-h gives C-S-h, M-h gives M-H).
+# A plain motion key keeps the selection; copy, cut, and C-g end it.
 {lib}: let
   keys = (builtins.fromJSON (builtins.readFile ../../../dotfiles/motion/keys.json)).actions;
 
@@ -52,7 +52,7 @@
   in
     if motion then
       [
-        "bind ${lib.escapeShellArg (fishKey key)} end-selection ${command}"
+        "bind ${lib.escapeShellArg (fishKey key)} ${command}"
       ]
       ++ lib.optional (shiftedKey != null)
         "bind ${lib.escapeShellArg (fishKey shiftedKey)} begin-selection ${command}"
