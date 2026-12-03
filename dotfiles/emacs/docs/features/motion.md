@@ -25,8 +25,8 @@ candidate lists).
 Program code: Emacs reads the file in `modules/feat/editing/keys.el`; fish's binds are written to
 `dotfiles/fish/motion-keys.fish` by `dotfiles/fish/gen-motion-binds.ts`, and its helpers are in
 `dotfiles/fish/functions/`; pi generates `shared-actions.ts` with `gen-shared-actions.ts`. After
-editing `keys.json`, run `bun gen-shared-actions.ts` (pi) and `bun gen-motion-binds.ts` (fish), then
-open a new fish shell. Fish needs no rebuild.
+editing `keys.json`, run `keys-reload`. It regenerates the pi and fish files, reloads fish and
+Emacs, and says when pi needs a restart. Fish needs no rebuild.
 
 Checks: `config-test/shared-motion-keys-bind-their-commands` and
 `config-test/completion-keys-match-the-shared-file` (`dotfiles/emacs/tests/`), and
