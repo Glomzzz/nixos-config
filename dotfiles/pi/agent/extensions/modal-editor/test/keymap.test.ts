@@ -1,48 +1,43 @@
 import { describe, expect, test } from "bun:test";
 import { DEFAULTS } from "../defaults";
-import { actionFor, actionsFor, buildKeymap, hasPrefix } from "../keymap";
+import { actionFor, actionsFor, buildKeymap } from "../keymap";
 
 describe("buildKeymap", () => {
-	test("defaults bind the shared motions without issues", () => {
+	test("defaults bind the shared keys without issues", () => {
 		const keymap = buildKeymap(DEFAULTS);
 		expect(keymap.issues).toEqual([]);
-		expect(actionFor(keymap, "normal", "j")).toBe("line-down");
-		expect(actionFor(keymap, "insert", "C-h")).toBe("char-left");
-		expect(actionFor(keymap, "normal", "gg")).toBe("buffer-start");
+		expect(actionFor(keymap, "default", "C-h")).toBe("char-left");
+		expect(actionFor(keymap, "default", "M-<")).toBe("buffer-start");
+		expect(actionFor(keymap, "default", "C-g")).toBe("clear");
+		expect(actionFor(keymap, "default", "C-q")).toBe("quit");
 	});
 
 	test("a user state replaces that action's keys in that state only", () => {
-		const keymap = buildKeymap(DEFAULTS, { actions: { "line-down": { normal: ["J"] } } });
-		expect(actionFor(keymap, "normal", "J")).toBe("line-down");
-		expect(actionFor(keymap, "normal", "j")).toBeUndefined();
-		expect(actionFor(keymap, "insert", "C-j")).toBe("line-down");
+		const keymap = buildKeymap(DEFAULTS, { actions: { "line-down": { default: ["J"] } } });
+		expect(actionFor(keymap, "default", "J")).toBe("line-down");
+		expect(actionFor(keymap, "default", "C-j")).toBeUndefined();
+		expect(actionFor(keymap, "completion", "C-j")).toBe("completion-next");
 	});
 
 	test("an empty list unbinds the action in that state", () => {
-		const keymap = buildKeymap(DEFAULTS, { actions: { "page-down": { normal: [] } } });
-		expect(actionFor(keymap, "normal", "C-f")).toBeUndefined();
+		const keymap = buildKeymap(DEFAULTS, { actions: { quit: { default: [] } } });
+		expect(actionFor(keymap, "default", "C-q")).toBeUndefined();
 	});
 
 	test("reports bad states, keys, and shapes, and keeps the valid entries", () => {
 		const keymap = buildKeymap(DEFAULTS, {
-			actions: { "line-down": { bogus: ["x"], normal: ["<nope>", "J"] }, "word-forward": "w" },
+			actions: { "line-down": { normal: ["x"], default: ["<nope>", "J"] }, "word-forward": "w" },
 		});
-		expect(keymap.issues.some((issue) => issue.includes("unknown state bogus"))).toBe(true);
+		expect(keymap.issues.some((issue) => issue.includes("unknown state normal"))).toBe(true);
 		expect(keymap.issues.some((issue) => issue.includes("invalid key"))).toBe(true);
 		expect(keymap.issues.some((issue) => issue.startsWith("word-forward: expected an object"))).toBe(true);
-		expect(actionFor(keymap, "normal", "J")).toBe("line-down");
+		expect(actionFor(keymap, "default", "J")).toBe("line-down");
 	});
 
 	test("two actions bound to one key are both listed; actionFor takes the later one", () => {
-		const keymap = buildKeymap(DEFAULTS, { actions: { "char-left": { normal: ["j"] } } });
-		expect(actionsFor(keymap, "normal", "j").sort()).toEqual(["char-left", "line-down"]);
-		expect(actionFor(keymap, "normal", "j")).toBeDefined();
-	});
-
-	test("hasPrefix finds multi-key bindings", () => {
-		const keymap = buildKeymap(DEFAULTS);
-		expect(hasPrefix(keymap, "normal", "g")).toBe(true);
-		expect(hasPrefix(keymap, "normal", "j")).toBe(false);
+		const keymap = buildKeymap(DEFAULTS, { actions: { "char-left": { default: ["C-j"] } } });
+		expect(actionsFor(keymap, "default", "C-j").sort()).toEqual(["char-left", "line-down"]);
+		expect(actionFor(keymap, "default", "C-j")).toBeDefined();
 	});
 
 	test("a file that is not an object is reported", () => {

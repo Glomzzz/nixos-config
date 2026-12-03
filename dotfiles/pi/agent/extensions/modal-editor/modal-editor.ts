@@ -1,13 +1,11 @@
 import { CustomEditor } from "@earendil-works/pi-coding-agent";
-import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import { ModalController, walkCursor } from "./controller";
 import { parseKey } from "./keys";
 import type { Keymap } from "./keymap";
-import type { View } from "./vim";
+import type { View } from "./motion";
 
-// State shared by every editor: whether the agent is running, and the keymap.
+// State shared by every editor: the keymap, and the quit hook.
 export interface ModalShared {
-	busy: boolean;
 	keymap: Keymap;
 	/** Quits pi. The extension sets it at session start, for Ctrl+Q on an empty prompt. */
 	quit?: () => void;
@@ -21,8 +19,8 @@ const LEFT = "\x1b[D";
 const RIGHT = "\x1b[C";
 const ARROW = { up: UP, down: DOWN, left: LEFT, right: RIGHT } as const;
 
-// The prompt editor.  pi's base editor has no cursor setter, so the controller's
-// view is written back with setText and the editor's own cursor keys.
+// The prompt editor.  pi's base editor has no cursor setter, so the cursor is moved with the
+// editor's own cursor keys.
 export class ModalEditor extends CustomEditor {
 	private readonly controller: ModalController;
 	private readonly shared: ModalShared;
@@ -36,11 +34,11 @@ export class ModalEditor extends CustomEditor {
 	override handleInput(data: string): void {
 		const cursor = this.getCursor();
 		const view: View = { lines: this.getLines(), row: cursor.line, col: cursor.col };
-		const outcome = this.controller.handle(data, parseKey(data), view, this.shared.busy);
+		const outcome = this.controller.handle(parseKey(data), view);
 		if (outcome.kind === "send") {
 			super.handleInput(data);
 		} else if (outcome.kind === "view") {
-			this.apply(outcome.view, view);
+			this.placeCursor(outcome.view.row, outcome.view.col);
 		} else if (outcome.kind === "clear") {
 			this.setText("");
 		} else if (outcome.kind === "quit") {
@@ -48,14 +46,8 @@ export class ModalEditor extends CustomEditor {
 		}
 	}
 
-	private apply(next: View, prev: View): void {
-		const text = next.lines.join("\n");
-		if (text !== prev.lines.join("\n")) this.setText(text);
-		this.placeCursor(next.row, next.col);
-	}
-
-	// Move the cursor with the editor's own keys.  Up and down stop at the first
-	// and last logical lines, so they never reach prompt history.
+	// Move the cursor with the editor's own keys.  Up and down stop at the first and last logical
+	// lines, so they never reach prompt history.
 	private placeCursor(row: number, col: number): void {
 		walkCursor(
 			{
@@ -66,16 +58,5 @@ export class ModalEditor extends CustomEditor {
 			row,
 			col,
 		);
-	}
-
-	override render(width: number): string[] {
-		const lines = super.render(width);
-		if (lines.length === 0) return lines;
-		const label = this.controller.mode === "normal" ? " NORMAL " : " INSERT ";
-		const last = lines.length - 1;
-		if (visibleWidth(lines[last]!) >= label.length) {
-			lines[last] = truncateToWidth(lines[last]!, width - label.length, "") + label;
-		}
-		return lines;
 	}
 }

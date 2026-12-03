@@ -3,461 +3,83 @@ import type { ActionFile } from "./keymap";
 
 export const SHARED_ACTIONS: ActionFile["actions"] = {
 	"char-left": {
-		"normal": [
-			"h",
-			"C-h"
-		],
-		"visual": [
-			"h",
-			"C-h"
-		],
-		"motion": [
-			"h",
-			"C-h"
-		],
-		"insert": [
+		"default": [
 			"C-h"
 		]
 	},
 	"char-right": {
-		"normal": [
-			"l",
-			"C-l"
-		],
-		"visual": [
-			"l",
-			"C-l"
-		],
-		"motion": [
-			"l",
-			"C-l"
-		],
-		"insert": [
+		"default": [
 			"C-l"
 		]
 	},
 	"line-down": {
-		"normal": [
-			"j",
-			"C-j"
-		],
-		"visual": [
-			"j",
-			"C-j"
-		],
-		"motion": [
-			"j",
-			"C-j"
-		],
-		"insert": [
+		"default": [
 			"C-j"
 		]
 	},
 	"line-up": {
-		"normal": [
-			"k",
+		"default": [
 			"C-k"
-		],
-		"visual": [
-			"k",
-			"C-k"
-		],
-		"motion": [
-			"k",
-			"C-k"
-		],
-		"insert": [
-			"C-k"
-		]
-	},
-	"word-forward": {
-		"normal": [
-			"w",
-			"M-l"
-		],
-		"visual": [
-			"w",
-			"M-l"
-		],
-		"motion": [
-			"w",
-			"M-l"
 		]
 	},
 	"word-backward": {
-		"normal": [
-			"b",
-			"M-h"
-		],
-		"visual": [
-			"b",
-			"M-h"
-		],
-		"motion": [
-			"b",
+		"default": [
 			"M-h"
 		]
 	},
-	"word-end": {
-		"normal": [
-			"e"
-		],
-		"visual": [
-			"e"
-		],
-		"motion": [
-			"e"
-		]
-	},
-	"WORD-forward": {
-		"normal": [
-			"W"
-		],
-		"visual": [
-			"W"
-		],
-		"motion": [
-			"W"
-		]
-	},
-	"WORD-backward": {
-		"normal": [
-			"B"
-		],
-		"visual": [
-			"B"
-		],
-		"motion": [
-			"B"
-		]
-	},
-	"WORD-end": {
-		"normal": [
-			"E"
-		],
-		"visual": [
-			"E"
-		],
-		"motion": [
-			"E"
-		]
-	},
-	"insert-word-forward": {
-		"insert": [
+	"word-forward": {
+		"default": [
 			"M-l"
 		]
 	},
-	"insert-word-backward": {
-		"insert": [
-			"M-h"
-		]
-	},
-	"word-delete-backward": {
-		"insert": [
-			"M-<backspace>"
-		]
-	},
-	"ctrl-word-forward": {
-		"normal": [
-			"C-<right>"
-		],
-		"visual": [
-			"C-<right>"
-		],
-		"motion": [
-			"C-<right>"
-		],
-		"insert": [
-			"C-<right>"
-		]
-	},
-	"ctrl-word-backward": {
-		"normal": [
-			"C-<left>"
-		],
-		"visual": [
-			"C-<left>"
-		],
-		"motion": [
-			"C-<left>"
-		],
-		"insert": [
-			"C-<left>"
-		]
-	},
-	"line-start": {
-		"normal": [
-			"0",
-			"C-S-h"
-		],
-		"visual": [
-			"0",
-			"C-S-h"
-		],
-		"motion": [
-			"0",
-			"C-S-h"
-		],
-		"insert": [
-			"C-S-h"
-		]
-	},
-	"first-non-blank": {
-		"normal": [
-			"^"
-		],
-		"visual": [
-			"^"
-		],
-		"motion": [
-			"^"
-		]
-	},
-	"line-end": {
-		"normal": [
-			"$",
-			"C-S-l"
-		],
-		"visual": [
-			"$",
-			"C-S-l"
-		],
-		"motion": [
-			"$",
-			"C-S-l"
-		],
-		"insert": [
-			"C-S-l"
+	"paragraph-backward": {
+		"default": [
+			"M-k"
 		]
 	},
 	"paragraph-forward": {
-		"normal": [
-			"}",
-			"M-j"
-		],
-		"visual": [
-			"}",
-			"M-j"
-		],
-		"motion": [
-			"}",
-			"M-j"
-		],
-		"insert": [
+		"default": [
 			"M-j"
 		]
 	},
-	"paragraph-backward": {
-		"normal": [
-			"{",
-			"M-k"
-		],
-		"visual": [
-			"{",
-			"M-k"
-		],
-		"motion": [
-			"{",
-			"M-k"
-		],
-		"insert": [
-			"M-k"
+	"line-start": {
+		"default": [
+			"C-a"
+		]
+	},
+	"line-end": {
+		"default": [
+			"C-e"
 		]
 	},
 	"buffer-start": {
-		"normal": [
-			"gg"
-		],
-		"visual": [
-			"gg"
-		],
-		"motion": [
-			"gg"
+		"default": [
+			"M-<"
 		]
 	},
 	"buffer-end": {
-		"normal": [
-			"G"
-		],
-		"visual": [
-			"G"
-		],
-		"motion": [
-			"G"
-		]
-	},
-	"half-page-down": {
-		"normal": [
-			"C-d"
-		],
-		"visual": [
-			"C-d"
-		],
-		"motion": [
-			"C-d"
-		]
-	},
-	"half-page-up": {
-		"normal": [
-			"C-u"
-		],
-		"visual": [
-			"C-u"
-		],
-		"motion": [
-			"C-u"
-		]
-	},
-	"page-down": {
-		"normal": [
-			"C-f"
-		],
-		"visual": [
-			"C-f"
-		],
-		"motion": [
-			"C-f"
-		]
-	},
-	"page-up": {
-		"normal": [
-			"C-b"
-		],
-		"visual": [
-			"C-b"
-		],
-		"motion": [
-			"C-b"
-		]
-	},
-	"line-scroll-down": {
-		"normal": [
-			"C-e"
-		],
-		"visual": [
-			"C-e"
-		],
-		"motion": [
-			"C-e"
-		]
-	},
-	"line-scroll-up": {
-		"normal": [
-			"C-y"
-		],
-		"visual": [
-			"C-y"
-		],
-		"motion": [
-			"C-y"
-		]
-	},
-	"jump-back": {
-		"normal": [
-			"C-o"
-		]
-	},
-	"jump-forward": {
-		"normal": [
-			"C-i"
-		]
-	},
-	"screen-top": {
-		"normal": [
-			"H"
-		],
-		"visual": [
-			"H"
-		],
-		"motion": [
-			"H"
-		]
-	},
-	"screen-middle": {
-		"normal": [
-			"M"
-		],
-		"visual": [
-			"M"
-		],
-		"motion": [
-			"M"
-		]
-	},
-	"screen-bottom": {
-		"normal": [
-			"L"
-		],
-		"visual": [
-			"L"
-		],
-		"motion": [
-			"L"
-		]
-	},
-	"match-bracket": {
-		"normal": [
-			"%"
-		],
-		"visual": [
-			"%"
-		],
-		"motion": [
-			"%"
+		"default": [
+			"M->"
 		]
 	},
 	"clear": {
-		"normal": [
-			"C-q"
-		],
-		"visual": [
-			"C-q"
-		],
-		"motion": [
-			"C-q"
-		],
-		"insert": [
-			"C-q"
-		],
-		"minibuffer": [
-			"C-q"
+		"default": [
+			"C-g"
 		]
 	},
 	"quit": {
-		"normal": [
-			"C-q"
-		],
-		"visual": [
-			"C-q"
-		],
-		"motion": [
-			"C-q"
-		],
-		"insert": [
-			"C-q"
-		],
-		"minibuffer": [
+		"default": [
 			"C-q"
 		]
 	},
 	"completion-next": {
 		"completion": [
-			"C-n"
+			"C-j"
 		]
 	},
 	"completion-previous": {
 		"completion": [
-			"C-p"
-		]
-	},
-	"completion-half-page-down": {
-		"completion": [
-			"C-d"
-		]
-	},
-	"completion-half-page-up": {
-		"completion": [
-			"C-u"
+			"C-k"
 		]
 	}
 };

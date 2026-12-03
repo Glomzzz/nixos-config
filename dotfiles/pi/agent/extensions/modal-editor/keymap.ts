@@ -1,6 +1,8 @@
 import { isValidKey } from "./keys";
 
-export const STATES = ["normal", "visual", "motion", "insert", "completion", "minibuffer"] as const;
+// The states a binding can name.  default is every key the editor handles.  completion is the
+// candidate-list keys in keys.json; this editor does not use them yet.
+export const STATES = ["default", "completion"] as const;
 export type State = (typeof STATES)[number];
 export type Bindings = Partial<Record<State, string[]>>;
 
@@ -58,14 +60,8 @@ export function buildKeymap(defaults: ActionFile, user?: unknown): Keymap {
 		}
 	}
 
-	const tables = {
-		normal: new Map<string, string[]>(),
-		visual: new Map<string, string[]>(),
-		motion: new Map<string, string[]>(),
-		insert: new Map<string, string[]>(),
-		completion: new Map<string, string[]>(),
-		minibuffer: new Map<string, string[]>(),
-	};
+	const tables = {} as Record<State, Map<string, string[]>>;
+	for (const state of STATES) tables[state] = new Map<string, string[]>();
 	for (const [name, bindings] of actions) {
 		for (const state of STATES) {
 			for (const key of bindings[state] ?? []) {
@@ -87,12 +83,4 @@ export function actionsFor(keymap: Keymap, state: State, key: string): string[] 
 export function actionFor(keymap: Keymap, state: State, key: string): string | undefined {
 	const names = keymap.tables[state].get(key);
 	return names?.[names.length - 1];
-}
-
-// True when some binding in state is longer than prefix and starts with it (gg for g).
-export function hasPrefix(keymap: Keymap, state: State, prefix: string): boolean {
-	for (const key of keymap.tables[state].keys()) {
-		if (key.length > prefix.length && key.startsWith(prefix)) return true;
-	}
-	return false;
 }
