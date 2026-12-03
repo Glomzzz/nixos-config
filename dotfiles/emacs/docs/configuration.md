@@ -86,12 +86,11 @@ loads instead of its older `.elc`.  Compiled files are gitignored.
 ### Key menus with Hydra
 
 `modules/core/hydra.el` installs Hydra and its `:hydra` use-package keyword, so
-a feature module can define a repeatable menu next to its other settings.  Put
-Menus live under the `SPC` leader in Normal and Visual states, grouped by topic.
+a feature module can define a repeatable menu next to its other settings.  Menus live under the `C-SPC` leader, grouped by topic.
 Each group is bound in `modules/feat/editing/leader.el`; the group letters and
-their commands are listed in [Evil editing](features/evil.md).  Mode-local
-commands live under `SPC ,` (see the same page).  Menus that have no approved
-group keep their command names and are reached through `SPC SPC`.
+their commands are listed in [Leader keys](features/leader.md).  Mode-local
+commands live under `C-SPC ,`.  Menus that have no approved group keep their
+command names and are reached through `C-SPC SPC`.
 
 
 ### Packages and Cache
@@ -246,8 +245,8 @@ ownership live with the feature; these guides explain the behavior.
 | [Completion and search](features/completion-and-search.md) | Completion, Isearch, Consult, Avy, Corfu timing |
 | [Help and documentation](features/help-and-documentation.md) | Helpful, Eldoc, Eldoc Box |
 | [Debugging](features/debugging.md) | Dape adapters, Hydra controls, breakpoints, watches, and evaluation |
-| [Evil editing](features/evil.md) | Modal editing, the SPC leader, copy and undo keys, and mode-local keys |
-| [Motion rules](features/motion.md) | Cursor motion, scrolling, and jump keys for each Evil state |
+| [Leader keys](features/leader.md) | The C-SPC leader groups, mode-local keys, and what is not bound |
+| [Motion rules](features/motion.md) | Cursor motion and scrolling, shared with pi and fish; there are no modal states |
 | [Editing](features/editing.md) | Project policies, pairing, delimiter colors, resource limits |
 | [Org](features/org.md) | Agenda, capture, org-roam notes, and citar citations |
 | [Codewars](features/codewars.md) | Pulling kata into local projects, running tests, and opening the trainer |

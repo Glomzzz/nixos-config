@@ -176,6 +176,6 @@ to `cnws`'s stdin, and reads one reply line of the form
 `["中文", "分词"]: 2 2` from stdout.  Only the word lengths after `: ` are used.
 Opening the first Chinese file waits briefly while the dictionaries load.
 
-## Evil modal editing
+## Editing keys
 
-Evil is the editing model. Copy, cut, paste, undo, and redo use `C-c`, `C-x`, `C-v`, `C-z`, and `C-S-z` in every state. The `SPC` leader and mode-local `SPC ,` keys are listed in [Evil editing](evil.md).
+Editing is non-modal: there are no Evil states. Copy, cut, paste, undo, and redo use `C-c`, `C-x`, `C-v`, `C-z`, and `C-S-z` in every buffer. The `C-SPC` leader and mode-local `C-SPC ,` keys are listed in [Leader keys](leader.md), and cursor motion in [Motion rules](motion.md).
