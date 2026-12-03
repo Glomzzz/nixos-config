@@ -12,8 +12,8 @@
   (should-not config-test/mu4e-loaded-on-startup)
   (should-not config-test/mail-async-loaded-on-startup)
   (should-not (memq 'mu4e packages/declared))
-  (should (eq (config-test/normal-key "SPC '") #'mu4e))
-  (should (eq (config-test/normal-key "SPC h m") #'consult-man))
+  (should (eq (config-test/normal-key "C-SPC '") #'mu4e))
+  (should (eq (config-test/normal-key "C-SPC h m") #'consult-man))
   (should config-test/mu4e-user-agent-autoload-on-startup))
 
 (ert-deftest config-test/mail-special-folders-reject-unverified-or-missing-paths ()

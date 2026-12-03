@@ -10,14 +10,13 @@
   (vterm-shell (or (getenv "SHELL")
                    (executable-find "fish")
                    "/bin/sh"))
-  (vterm-max-scrollback 10000)
-  )
+  (vterm-max-scrollback 10000))
 
-;;; terminal.el ends here
+;; Inside vterm the shell keys belong to the shell (plan Q1).  C-h, C-j, C-k,
+;; C-l and M-h, M-j, M-k, M-l go to the shell.  C-c copies an active region and
+;; otherwise sends Ctrl+C, so interrupt still works.  C-x and C-z go to the shell;
+;; C-v pastes.
 
-;; The global Emacs-state copy and cut keys would take the keys a shell needs.
-;; Inside vterm, C-c copies an active region and otherwise sends Ctrl+C to the
-;; shell, so interrupt still works; C-x and C-z go to the shell; C-v pastes.
 (defun vterm/copy-or-interrupt ()
   "Copy the active region, or send Ctrl+C to the shell when there is none."
   (interactive)
@@ -30,25 +29,23 @@
   (interactive)
   (vterm-send-key "z" nil nil t))
 
-(defun vterm/evil-keys (&rest _)
-  "Start vterm in Emacs state and bind the shell keys in insert and Emacs states.
-Insert state is where the shell is typed into, so the keys must work there too."
-  (evil-set-initial-state 'vterm-mode 'emacs)
-  (evil-define-key* '(insert emacs) vterm-mode-map
-    (kbd "C-c") #'vterm/copy-or-interrupt
-    (kbd "C-x") #'vterm-send-C-x
-    (kbd "C-v") #'vterm-yank
-    (kbd "C-z") #'vterm/send-ctrl-z))
+(defun vterm/send-key-to-shell (letter modifier)
+  "Return a command that sends LETTER with MODIFIER (ctrl or meta) to the shell."
+  (lambda ()
+    (interactive)
+    (if (eq modifier 'ctrl)
+        (vterm-send-key letter nil nil t)
+      (vterm-send-key letter nil t nil))))
 
-;; evil-collection's vterm setup resets the initial state to insert state, so
-;; re-apply these keys after it runs.  The direct call covers a setup that ran first.
-(advice-add 'evil-collection-vterm-setup :after #'vterm/evil-keys)
 (with-eval-after-load 'vterm
-  (vterm/evil-keys))
+  (define-key vterm-mode-map (kbd "C-c") #'vterm/copy-or-interrupt)
+  (define-key vterm-mode-map (kbd "C-x") #'vterm-send-C-x)
+  (define-key vterm-mode-map (kbd "C-v") #'vterm-yank)
+  (define-key vterm-mode-map (kbd "C-z") #'vterm/send-ctrl-z)
+  (dolist (letter '("h" "j" "k" "l"))
+    (define-key vterm-mode-map (kbd (concat "C-" letter))
+                (vterm/send-key-to-shell letter 'ctrl))
+    (define-key vterm-mode-map (kbd (concat "M-" letter))
+                (vterm/send-key-to-shell letter 'meta))))
 
-;; Emacs state carries the Vim motion keys (evil.el).  vterm's own map keeps the
-;; shell keys: its map outranks the Emacs-state keys.  C-h is not in vterm's map
-;; (vterm-keymap-exceptions), so keep it as help, as it was.
-(with-eval-after-load 'vterm
-  (evil-make-overriding-map vterm-mode-map 'emacs)
-  (define-key vterm-mode-map (kbd "C-h") #'help-command))
+;;; terminal.el ends here

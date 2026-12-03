@@ -1,8 +1,7 @@
 ;;; mod.el --- Editing feature index -*- lexical-binding: t; -*-
 
 (mod/import
- '("evil.el"
-   "funcs.el"
+ '("funcs.el"
    "keys.el"
    "menus.el"
    "undo.el"

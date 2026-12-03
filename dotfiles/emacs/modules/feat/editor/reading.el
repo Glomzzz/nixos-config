@@ -337,14 +337,14 @@ own fonts."
                        ("]" . nov-next-document)))
       (define-key map (kbd (car binding)) (cdr binding))))
 
-  ;; Emacs scroll keys (C-f/C-b, C-d/C-u, C-e/C-y) come from Evil's Normal state;
-  ;; drop nov's own page keys so they do not take C-v (paste) or PageDown.
+  ;; Scrolling uses Emacs' own keys (C-v pastes here), so drop nov's page keys on
+  ;; C-v and M-v and on PageDown, so they do not take those keys.
   (dolist (map (list nov-mode-map nov-button-map))
     (dolist (key '("<next>" "<prior>" "C-v" "M-v"))
       (define-key map (kbd key) nil)))
 
-  ;; Reader commands under SPC , are mode-local; search and highlight lists use
-  ;; SPC s s and SPC g h, and the Vim scroll keys come from evil.el.
+  ;; Reader commands under C-SPC , are mode-local; search and highlight lists use
+  ;; C-SPC s s and C-SPC g h.
   (dolist (map (list nov-mode-map nov-button-map))
     (leader/define-local map
       '(("w" . reading/set-width)

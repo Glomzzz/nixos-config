@@ -1,7 +1,8 @@
-;;; local-keys.el --- Org commands under SPC , -*- lexical-binding: t; -*-
+;;; local-keys.el --- Org commands under C-SPC , -*- lexical-binding: t; -*-
 
-;; Org and Markdown share the document keys under SPC , (see plans/evil-mode.md).
-;; The Org-only keys sit beside them.  Each binding lives in Org's Evil map.
+;; Org and Markdown share the document keys under C-SPC , (see
+;; plans/non-modal-emacs-keys.md).  The Org-only keys sit beside them.  Each
+;; binding lives in Org's own map.
 
 (defun org/emphasize-bold () "Bold the region or word at point." (interactive) (org-emphasize ?*))
 (defun org/emphasize-italic () "Italicize the region or word at point." (interactive) (org-emphasize ?/))

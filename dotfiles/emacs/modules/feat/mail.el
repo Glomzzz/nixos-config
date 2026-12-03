@@ -142,8 +142,5 @@ timer, so a message that has just arrived may not be searchable yet."
 ;; Load it once Emacs has been idle, so that launch only shows the main view.
 (run-with-idle-timer 5 nil #'require 'mu4e nil t)
 
-;; mh-e folder buffers keep their own keys in Normal state (motion standard).
-(with-eval-after-load 'mh-e
-  (evil-make-overriding-map mh-folder-mode-map 'normal))
 
 ;;; mail.el ends here

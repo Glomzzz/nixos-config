@@ -927,19 +927,15 @@ Output buffers are kept so their logs remain available through `C-x b'."
     map)
   "Keymap for `task-dashboard-mode'.")
 
-;; Evil's Normal and Motion auxiliary maps for tabulated lists bind c, x, p, and
-;; RET for other commands (evil-collection), and those win over the map above.
-;; Bind the dashboard keys there too.  Esc closes the dashboard without
-;; cancelling tasks.
-(with-eval-after-load 'evil
-  (evil-define-key* '(normal motion) task-dashboard-mode-map
-    (kbd "g r") #'task-dashboard-refresh
-    (kbd "RET") #'task-dashboard-view-task
-    (kbd "p") #'task-dashboard-toggle-pause
-    (kbd "c") #'task-dashboard-cancel
-    (kbd "x") #'task-dashboard-clear-finished
-    (kbd "q") #'quit-window
-    (kbd "<escape>") #'quit-window))
+;; Dashboard keys.  Esc closes the dashboard without cancelling tasks.
+(dolist (binding '(("g r" . task-dashboard-refresh)
+                   ("RET" . task-dashboard-view-task)
+                   ("p" . task-dashboard-toggle-pause)
+                   ("c" . task-dashboard-cancel)
+                   ("x" . task-dashboard-clear-finished)
+                   ("q" . quit-window)
+                   ("<escape>" . quit-window)))
+  (keymap-set task-dashboard-mode-map (car binding) (cdr binding)))
 
 (define-derived-mode task-dashboard-mode tabulated-list-mode "Task Dashboard"
   "Major mode for viewing and controlling asynchronous tasks."

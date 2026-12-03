@@ -115,8 +115,6 @@ Keyboard macros exercise the actual keymaps and delete-selection behavior."
            ;; Typing tests exercise insertion; Evil starts buffers in Normal
            ;; state, where the same keys are commands.  Tests that need Normal
            ;; state switch to it themselves.
-           (when (bound-and-true-p evil-local-mode)
-             (evil-insert-state))
            ,@body)
        (kill-buffer buffer))))
 
@@ -263,7 +261,6 @@ Keyboard macros exercise the actual keymaps and delete-selection behavior."
     (config-test/with-fingertip
       (insert "(foo)")
       ;; Insert C-u deletes to indentation (plan step 3); the count needs Emacs state.
-      (when (bound-and-true-p evil-local-mode) (evil-emacs-state))
       (execute-kbd-macro (kbd (concat "C-u 2 " key)))
       (should (equal (buffer-string) "(fo")))))
 

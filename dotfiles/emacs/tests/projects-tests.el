@@ -10,8 +10,8 @@
   (should (memq 'counsel-projectile packages/declared))
   (should projectile-mode)
   (should counsel-projectile-mode)
-  (should (eq (config-test/normal-key "SPC p f") #'counsel-projectile-find-file))
-  (should (eq (config-test/normal-key "SPC p p") #'counsel-projectile-switch-project))
+  (should (eq (config-test/normal-key "C-SPC p f") #'counsel-projectile-find-file))
+  (should (eq (config-test/normal-key "C-SPC p p") #'counsel-projectile-switch-project))
   (should vertico-mode)
   (should-not (bound-and-true-p ivy-mode))
   (should-not (bound-and-true-p counsel-mode))
@@ -61,7 +61,7 @@
                          (should (eq (plist-get options :caller) 'counsel-projectile-find-file))
                          (setq prompted t)
                          (counsel-projectile-find-file-action "kept.txt"))))
-              (call-interactively (config-test/normal-key "SPC p f"))
+              (call-interactively (config-test/normal-key "C-SPC p f"))
               (should prompted)
               (should (equal buffer-file-name (expand-file-name "kept.txt" root)))))
         (when-let* ((buffer (get-file-buffer (expand-file-name "kept.txt" root))))
@@ -69,9 +69,9 @@
 
 (ert-deftest config-test/projects-hydra-dispatches-counsel-and-task-commands ()
   ;; Projectile lives under SPC p (plan); its keys resolve from a Normal-state buffer.
-  (should (keymapp (config-test/normal-key "SPC p")))
-  (should (eq (config-test/normal-key "SPC p f") #'counsel-projectile-find-file))
-  (should (eq (config-test/normal-key "SPC p p") #'counsel-projectile-switch-project)))
+  (should (keymapp (config-test/normal-key "C-SPC p")))
+  (should (eq (config-test/normal-key "C-SPC p f") #'counsel-projectile-find-file))
+  (should (eq (config-test/normal-key "C-SPC p p") #'counsel-projectile-switch-project)))
 
 (ert-deftest config-test/projects-state-and-cache-policy ()
   (dolist (file (list projectile-known-projects-file projectile-frecency-file

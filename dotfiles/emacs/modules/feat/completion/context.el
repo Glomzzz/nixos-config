@@ -41,7 +41,7 @@
   :bind
   (("C-." . embark-act)
    ("C-;" . embark-dwim)
-   ("C-h B" . embark-bindings))
+   ("<f1> B" . embark-bindings))
   :init
   ;; Prefix help itself becomes a completion prompt with available actions.
   (setq prefix-help-command #'embark-prefix-help-command)

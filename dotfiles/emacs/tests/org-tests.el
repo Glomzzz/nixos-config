@@ -50,12 +50,12 @@ command, optionally followed by `-and-exit'."
   "Headings covering projects, NEXT tasks, habits, and single tasks.")
 
 (ert-deftest config-test/org-keys-are-bound ()
-  (should (eq (config-test/normal-key "SPC O a" 'org-mode) 'hydra-org-agenda/body))
-  (should (eq (config-test/normal-key "SPC O c" 'org-mode) 'org-capture))
-  (should (eq (config-test/normal-key "SPC , T" 'org-mode) 'org-set-tags-command))
-  (should (eq (config-test/normal-key "SPC O n" 'org-mode) 'org/roam-menu))
-  (should (eq (config-test/normal-key "SPC O b" 'org-mode) 'org/citar-menu))
-  (should (eq (config-test/normal-key "SPC , B" 'org-mode) 'org-cite-insert)))
+  (should (eq (config-test/normal-key "C-SPC O a" 'org-mode) 'hydra-org-agenda/body))
+  (should (eq (config-test/normal-key "C-SPC O c" 'org-mode) 'org-capture))
+  (should (eq (config-test/normal-key "C-SPC , T" 'org-mode) 'org-set-tags-command))
+  (should (eq (config-test/normal-key "C-SPC O n" 'org-mode) 'org/roam-menu))
+  (should (eq (config-test/normal-key "C-SPC O b" 'org-mode) 'org/citar-menu))
+  (should (eq (config-test/normal-key "C-SPC , B" 'org-mode) 'org-cite-insert)))
 
 (ert-deftest config-test/org-state-stays-out-of-the-repository ()
   (let ((repository (expand-file-name user-emacs-directory)))
@@ -171,15 +171,15 @@ command, optionally followed by `-and-exit'."
       (delete-directory directory t))))
 
 (ert-deftest config-test/org-menus-are-bound-under-spc-o ()
-  (should (eq (config-test/normal-key "SPC O a" 'org-mode) 'hydra-org-agenda/body))
-  (should (eq (config-test/normal-key "SPC O n" 'org-mode) 'org/roam-menu))
-  (should (eq (config-test/normal-key "SPC O b" 'org-mode) 'org/citar-menu))
+  (should (eq (config-test/normal-key "C-SPC O a" 'org-mode) 'hydra-org-agenda/body))
+  (should (eq (config-test/normal-key "C-SPC O n" 'org-mode) 'org/roam-menu))
+  (should (eq (config-test/normal-key "C-SPC O b" 'org-mode) 'org/citar-menu))
   ;; Org-only commands are flat under SPC , (plan), not a heading menu.
-  (should (eq (config-test/normal-key "SPC , t" 'org-mode) 'org-todo))
-  (should (eq (config-test/normal-key "SPC , +" 'org-mode) 'org-priority-up))
-  (should (eq (config-test/normal-key "SPC u u" 'org-mode) 'undo-tree-visualize))
-  (should (eq (config-test/normal-key "SPC f f" 'org-mode) 'find-file))
-  (should-not (config-test/normal-key "SPC , t")))
+  (should (eq (config-test/normal-key "C-SPC , t" 'org-mode) 'org-todo))
+  (should (eq (config-test/normal-key "C-SPC , +" 'org-mode) 'org-priority-up))
+  (should (eq (config-test/normal-key "C-SPC u u" 'org-mode) 'undo-tree-visualize))
+  (should (eq (config-test/normal-key "C-SPC f f" 'org-mode) 'find-file))
+  (should-not (config-test/normal-key "C-SPC , t")))
 
 (ert-deftest config-test/org-agenda-menu-covers-views-and-capture ()
   (require 'org-agenda)
@@ -206,7 +206,7 @@ command, optionally followed by `-and-exit'."
 (ert-deftest config-test/org-roam-menu-waits-for-org-roam ()
   ;; The key runs a command that loads org-roam on the first press.
   (should (fboundp 'org/roam-menu))
-  (should (eq (config-test/normal-key "SPC O n" 'org-mode) 'org/roam-menu)))
+  (should (eq (config-test/normal-key "C-SPC O n" 'org-mode) 'org/roam-menu)))
 
 (provide 'org-tests)
 

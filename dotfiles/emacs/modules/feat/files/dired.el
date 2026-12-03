@@ -76,13 +76,17 @@
   ;; `dired-find-alternate-file' is useful for keeping one Dired buffer tidy.
   (put 'dired-find-alternate-file 'disabled nil))
 
-;; In Dired listings, plain and Dirvish: h goes to the parent folder and l
-;; opens the folder or file on the row.  Vim's h and l stay in text buffers.
+;; Dired is read-only, so plain keys are free: h goes to the parent folder and l
+;; opens the folder or file on the row.  i makes the names editable (wdired).
 (with-eval-after-load 'dired
-  (with-eval-after-load 'evil
-    (evil-define-key* 'normal dired-mode-map
-      (kbd "h") #'dired-up-directory
-      (kbd "l") #'dired-find-file)))
+  (keymap-set dired-mode-map "h" #'dired-up-directory)
+  (keymap-set dired-mode-map "l" #'dired-find-file)
+  (keymap-set dired-mode-map "i" #'wdired-change-to-wdired-mode))
+
+;; wdired commits with C-SPC C-c and aborts with C-SPC C-k (plan D7).
+(with-eval-after-load 'wdired
+  (keymap-set wdired-mode-map "C-SPC C-c" #'wdired-finish-edit)
+  (keymap-set wdired-mode-map "C-SPC C-k" #'wdired-abort-changes))
 
 (use-package wdired
   :ensure nil

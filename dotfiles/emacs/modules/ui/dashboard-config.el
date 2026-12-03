@@ -79,7 +79,6 @@ startup files are not split alongside Dashboard."
 
 ;;; dashboard-config.el ends here
 
-;; Evil's Normal and Motion states bind `.' to repeat, which would hide this menu.
-(with-eval-after-load 'evil
-  (with-eval-after-load 'dashboard
-    (evil-define-key* '(normal motion) dashboard-mode-map (kbd ".") #'hydra-dashboard/body)))
+;; `.' opens this menu in the dashboard.
+(with-eval-after-load 'dashboard
+  (define-key dashboard-mode-map (kbd ".") #'hydra-dashboard/body))

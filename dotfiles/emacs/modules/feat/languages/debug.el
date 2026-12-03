@@ -218,11 +218,5 @@ adapter's REPL context expects debugger commands, as GDB does."
   :config
   (debug/apply-language-configs))
 
-;; gdb-mi buffers keep their own keys in Normal state (motion standard).
-(with-eval-after-load 'gdb-mi
-  (dolist (map '(gdb-breakpoints-mode-map gdb-disassembly-mode-map
-                 gdb-frames-mode-map gdb-locals-mode-map gdb-memory-mode-map
-                 gdb-registers-mode-map gdb-threads-mode-map))
-    (evil-make-overriding-map (symbol-value map) 'normal)))
 
 ;;; debug.el ends here

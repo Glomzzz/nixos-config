@@ -1,12 +1,12 @@
-;;; leader.el --- Topic-based SPC leader for Evil -*- lexical-binding: t; -*-
+;;; leader.el --- Topic-based C-SPC leader -*- lexical-binding: t; -*-
 
 (require 'packages)
 
-;; Groups follow plans/evil-mode.md.  Each key is bound to a command or to a
+;; Groups follow plans/non-modal-emacs-keys.md.  Each key is bound to a command or to a
 ;; menu that already exists; sub-keys live in the group that owns them.  Modes
-;; add their own commands under SPC , (see the mode files).
+;; add their own commands under C-SPC , (see the mode files).
 (defvar leader/map (make-sparse-keymap)
-  "Topic groups under SPC in Evil Normal, Visual, and Motion states.")
+  "Topic groups under C-SPC, bound globally.")
 
 (defconst leader/bindings
   '(;; Commands: M-x is removed everywhere, so SPC SPC runs it.
@@ -89,13 +89,12 @@
     ("C r" . compile)
     ("C g" . recompile)
     ("C s" . kill-compilation)
-    ;; Multiple cursors
-    ("M a" . evil-mc-make-all-cursors)
-    ("M i" . evil-mc-make-cursor-in-visual-selection-beg)
-    ("M e" . evil-mc-make-cursor-in-visual-selection-end)
-    ("M s" . evil-mc-pause-cursors)
-    ("M h" . evil-mc-make-cursor-here)
-    ("M r" . evil-mc-resume-cursors)
+    ;; Multiple cursors (multiple-cursors, plan D8)
+    ("M a" . mc/mark-all-like-this)
+    ("M n" . mc/mark-next-like-this)
+    ("M p" . mc/mark-previous-like-this)
+    ("M e" . mc/edit-lines)
+    ("M s" . mc/mark-all-in-region)
     ;; Help
     ("h c" . consult-complex-command)
     ("h m" . consult-man)
@@ -138,14 +137,13 @@
   "Alist of (KEYMAP . SPC-PREFIX) for keys a mode adds under SPC.")
 
 (defun leader/local-spc-map (keymap)
-  "Return KEYMAP's SPC prefix in Evil Normal state, creating it once.
-The prefix replaces SPC in the mode's auxiliary map, so a mode-map binding
-of SPC cannot block SPC prefixes.  Keys missing from the prefix fall through
-to the shared leader in `leader/map'."
+  "Return KEYMAP's C-SPC prefix, creating it once.
+The prefix is bound in KEYMAP itself, so keys missing from it fall through to
+the shared leader in `leader/map'."
   (or (cdr (assq keymap leader/local-spc-maps))
       (let ((spc (make-sparse-keymap)))
         (push (cons keymap spc) leader/local-spc-maps)
-        (evil-define-key* 'normal keymap (kbd "SPC") spc)
+        (define-key keymap (kbd "C-SPC") spc)
         spc)))
 
 (defun leader/define-local (keymap bindings)
@@ -210,9 +208,7 @@ Ctrl form of that key (for example C-- for -), and listed in
 (dolist (binding leader/bindings)
   (define-key leader/map (kbd (car binding)) (cdr binding)))
 
-(with-eval-after-load 'evil
-  (dolist (state '(normal visual motion))
-    (evil-global-set-key state (kbd "SPC") leader/map)))
+(keymap-global-set "C-SPC" leader/map)
 
 (with-eval-after-load 'which-key
   (apply #'which-key-add-keymap-based-replacements leader/map

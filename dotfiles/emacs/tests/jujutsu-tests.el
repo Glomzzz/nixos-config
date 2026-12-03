@@ -15,8 +15,8 @@
     (should (commandp command))))
 
 (ert-deftest config-test/majutsu-owns-vcs-bindings ()
-  (should (eq (config-test/normal-key "SPC j l") 'majutsu-log))
-  (should (eq (config-test/normal-key "SPC j d") 'majutsu-dispatch))
+  (should (eq (config-test/normal-key "C-SPC j l") 'majutsu-log))
+  (should (eq (config-test/normal-key "C-SPC j d") 'majutsu-dispatch))
   (should-not (config-test/normal-key "C-x g"))
   (should-not magit-define-global-key-bindings)
   ;; Magit's after-init callback must not restore the old standalone shortcut.

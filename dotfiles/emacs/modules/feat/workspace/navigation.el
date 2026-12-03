@@ -286,8 +286,6 @@ Other buffers: %s(buffers/number-names buffers/recent-names)
 
 ;;; navigation.el ends here
 
-;; Evil's Normal and Motion states bind `.' to repeat, which would hide this menu.
-(with-eval-after-load 'evil
-  (with-eval-after-load 'ibuffer
-    (define-key ibuffer-mode-map (kbd ".") #'hydra-ibuffer-main/body)
-    (evil-define-key* '(normal motion) ibuffer-mode-map (kbd ".") #'hydra-ibuffer-main/body)))
+;; `.' opens this menu in ibuffer.
+(with-eval-after-load 'ibuffer
+  (define-key ibuffer-mode-map (kbd ".") #'hydra-ibuffer-main/body))

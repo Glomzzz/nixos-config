@@ -108,11 +108,11 @@
       (should-error (consult-eglot-symbols) :type 'user-error))))
 
 (ert-deftest config-test/eglot-ui-keys-are-under-goto-and-code ()
-  (dolist (entry '(("SPC g d" . eglot-ui/peek-definition)
-                   ("SPC g R" . eglot-ui/peek-references)
-                   ("SPC g s" . consult-eglot-symbols)
-                   ("SPC c h" . eldoc-print-current-symbol-info)
-                   ("SPC c H" . eldoc-doc-buffer)))
+  (dolist (entry '(("C-SPC g d" . eglot-ui/peek-definition)
+                   ("C-SPC g R" . eglot-ui/peek-references)
+                   ("C-SPC g s" . consult-eglot-symbols)
+                   ("C-SPC c h" . eldoc-print-current-symbol-info)
+                   ("C-SPC c H" . eldoc-doc-buffer)))
     (should (eq (config-test/normal-key (car entry)) (cdr entry)))))
 
 (provide 'eglot-ui-tests)

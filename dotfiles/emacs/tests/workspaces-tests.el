@@ -49,10 +49,10 @@
   (should-not tabspaces-use-filtered-buffers-as-default)
   (should-not tabspaces-project-fallback-to-tab)
   (should-not tabspaces-project-switch-opens-workspace)
-  (dolist (entry '(("SPC W" . hydra-workspaces/body)
-                   ("SPC w" . hydra-window/body)
-                   ("SPC b b" . consult-buffer)
-                   ("SPC p f" . counsel-projectile-find-file)))
+  (dolist (entry '(("C-SPC W" . hydra-workspaces/body)
+                   ("C-SPC w" . hydra-window/body)
+                   ("C-SPC b b" . consult-buffer)
+                   ("C-SPC p f" . counsel-projectile-find-file)))
     (should (eq (config-test/normal-key (car entry)) (cdr entry)))))
 
 (ert-deftest config-test/workspaces-consult-source-only-filters-workspace-buffers ()
@@ -268,11 +268,9 @@
                    (should-not hydra-curr-map)
                    (setq called t))))
         (with-temp-buffer
-          (evil-local-mode 1)
-          (evil-normal-state)
           (unwind-protect
               (progn
-                (execute-kbd-macro (vconcat (kbd "SPC W") (kbd (car entry))))
+                (execute-kbd-macro (vconcat (kbd "C-SPC W") (kbd (car entry))))
                 (should called)
                 (should-not hydra-curr-map))
             (hydra-keyboard-quit)))))))

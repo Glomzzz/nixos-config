@@ -1033,3 +1033,4 @@ xwidget-webkit-isearch-mode-map	R2	-
 xwidget-webkit-mode-map	R2	-
 xwidget-webkit-tool-bar-map	R2	-
 y-or-n-p-map	R2	-
+keys/motion-map	R4	shared motion layer, emulation keymap (plan D11)

@@ -2,15 +2,16 @@
 
 (require 'packages)
 
-;; Keep inspection lazy and use only Helpful's public commands.  The original
-;; describe commands remain available through SPC SPC for ordinary built-in help.
+;; Keep inspection lazy and use only Helpful's public commands.  Help lives on F1
+;; (C-h moves the cursor left).  The original describe commands remain available
+;; through C-SPC SPC for ordinary built-in help.
 (packages/declare 'helpful)
 (use-package helpful
   :ensure nil
-  :bind (("C-h f" . helpful-callable)
-         ("C-h v" . helpful-variable)
-         ("C-h k" . helpful-key)
-         ("C-h x" . helpful-command)
-         ("C-h C-." . helpful-at-point)))
+  :bind (("<f1> f" . helpful-callable)
+         ("<f1> v" . helpful-variable)
+         ("<f1> k" . helpful-key)
+         ("<f1> x" . helpful-command)
+         ("<f1> ." . helpful-at-point)))
 
 ;;; help.el ends here

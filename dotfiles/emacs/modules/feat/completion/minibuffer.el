@@ -87,26 +87,6 @@
 
 (keymap-set minibuffer-local-map "C-q" #'minibuffer/clear-or-abort)
 
-(defun completion/vertico-shown-p ()
-  "Return non-nil when Vertico is showing candidates."
-  (and (bound-and-true-p vertico-mode)
-       (bound-and-true-p vertico--total)
-       (> vertico--total 0)))
-
-(defun completion/vertico-half-page-down ()
-  "Move down half the candidates, or delete forward when none are shown."
-  (interactive)
-  (if (completion/vertico-shown-p)
-      (vertico-next (max 1 (/ vertico-count 2)))
-    (call-interactively (lookup-key global-map (kbd "C-d")))))
-
-(defun completion/vertico-half-page-up ()
-  "Move up half the candidates, or run the global C-u when none are shown."
-  (interactive)
-  (if (completion/vertico-shown-p)
-      (vertico-previous (max 1 (/ vertico-count 2)))
-    (call-interactively (lookup-key global-map (kbd "C-u")))))
-
 (defun completion/vertico-rename-prompt-p ()
   "Return non-nil when the minibuffer asks for a rename destination."
   (let ((prompt (minibuffer-prompt)))
@@ -134,11 +114,10 @@
   (keymap-set vertico-map "TAB" #'minibuffer-complete)
   (keymap-set vertico-map "DEL" #'vertico-directory-delete-char)
   (keymap-set vertico-map "M-DEL" #'vertico-directory-delete-word)
-  (keymap-set vertico-map "C-l" #'vertico-directory-up)
-  ;; Vim half-page keys for the candidate list (motion standard).  C-n and C-p
-  ;; already select next and previous: Vertico remaps next-line and previous-line.
-  (keymap-set vertico-map "C-d" #'completion/vertico-half-page-down)
-  (keymap-set vertico-map "C-u" #'completion/vertico-half-page-up)
+  ;; C-j and C-k move through the candidates (shared key file, completion state).
+  ;; RET submits, so C-j is not a submit key here.  C-n and C-p keep Vertico's defaults.
+  (keymap-set vertico-map "C-j" #'vertico-next)
+  (keymap-set vertico-map "C-k" #'vertico-previous)
   ;; Run after Vertico installs its per-minibuffer map.
   (add-hook 'minibuffer-setup-hook #'completion/vertico-rename-bindings 90)
   (add-hook 'rfn-eshadow-update-overlay-hook #'vertico-directory-tidy))
@@ -152,9 +131,5 @@
   :bind (("M-R" . vertico-repeat)
          :map vertico-map
          ("C-r" . vertico-repeat-select)))
-
-;; The *Completions* list keeps its own keys in Normal state (motion standard).
-(with-eval-after-load 'simple
-  (evil-make-overriding-map completion-list-mode-map 'normal))
 
 ;;; minibuffer.el ends here

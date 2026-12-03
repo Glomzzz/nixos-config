@@ -35,10 +35,10 @@
       (should-not (memq :diagnosticProvider eglot-ignored-server-capabilities)))))
 
 (ert-deftest config-test/rust-rename-is-local-and-recent-files-stay-global ()
-  (should (eq (config-test/normal-key "SPC f r") #'consult-recent-file))
+  (should (eq (config-test/normal-key "C-SPC f r") #'consult-recent-file))
   (dolist (mode (append '(rust-mode) (when (treesit-ready-p 'rust t) '(rust-ts-mode))))
     ;; Rust rename keeps the Code group key SPC c R (plan).
-    (should (eq (config-test/normal-key "SPC c R" mode) #'eglot-rename))
+    (should (eq (config-test/normal-key "C-SPC c R" mode) #'eglot-rename))
     (should-not (config-test/normal-key "C-c r" mode))))
 
 (ert-deftest config-test/rust-server-contact-negotiates-push-only-for-both-modes ()

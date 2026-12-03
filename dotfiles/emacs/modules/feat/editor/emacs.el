@@ -214,23 +214,5 @@ when a project's format has meaningful trailing spaces."
 
 
 
-;; Built-in games and bookmark annotations keep their own keys in Normal state
-;; (motion standard).  evil-collection has no module for these.
-(with-eval-after-load 'bookmark
-  (evil-make-overriding-map bookmark-edit-annotation-mode-map 'normal))
-(with-eval-after-load 'dunnet
-  (evil-make-overriding-map dun-mode-map 'normal))
-(with-eval-after-load '5x5
-  (evil-make-overriding-map 5x5-mode-map 'normal))
-(with-eval-after-load 'blackbox
-  (evil-make-overriding-map blackbox-mode-map 'normal))
-(with-eval-after-load 'bubbles
-  (evil-make-overriding-map bubbles-mode-map 'normal))
-(with-eval-after-load 'gomoku
-  (evil-make-overriding-map gomoku-mode-map 'normal))
-(with-eval-after-load 'mpuz
-  (evil-make-overriding-map mpuz-mode-map 'normal))
-(with-eval-after-load 'solitaire
-  (evil-make-overriding-map solitaire-mode-map 'normal))
 
 ;;; emacs.el ends here

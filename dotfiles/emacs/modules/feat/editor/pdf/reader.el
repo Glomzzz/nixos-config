@@ -210,22 +210,23 @@ package.  Reader buffers are already loaded, so the guard costs nothing."
 (add-hook 'emureader-mode-hook #'pdf--mode-setup)
 
 ;; Mode-local keys for Reader: C-c copies a selection, Esc clears the search
-;; or selection, and SPC , fits the page.  Search starts from SPC s s.
-(with-eval-after-load 'emureader
-  (evil-define-key* 'normal emureader-mode-map
-    (kbd "C-c") #'pdf/select-copy
-    (kbd "<escape>") #'pdf/clear
-    ;; Vim keys for the selection and history (plan decision 5, Q5).
-    (kbd "w") #'pdf/select-forward-word
-    (kbd "b") #'pdf/select-backward-word
-    (kbd "j") #'pdf/select-next-line
-    (kbd "k") #'pdf/select-previous-line
-    (kbd "y") #'pdf/select-copy
-    (kbd "C-o") #'pdf/history-back
-    (kbd "C-i") #'pdf/history-forward)
+;; or selection, and C-SPC , fits the page.  Search starts from C-SPC s s.  Plain
+;; keys select text; C-o is the electric newline now, so the history keys are gone.
+(defun pdf/bind-reader-keys ()
+  "Bind the Reader keys in `emureader-mode-map'.  The map exists only once the mode runs."
+  (dolist (binding '(("C-c" . pdf/select-copy)
+                     ("<escape>" . pdf/clear)
+                     ("w" . pdf/select-forward-word)
+                     ("b" . pdf/select-backward-word)
+                     ("j" . pdf/select-next-line)
+                     ("k" . pdf/select-previous-line)
+                     ("y" . pdf/select-copy)))
+    (keymap-set emureader-mode-map (car binding) (cdr binding)))
   (leader/define-local emureader-mode-map
     '(("h" . pdf/fit-height)
       ("w" . pdf/fit-width))))
+
+(add-hook 'emureader-mode-hook #'pdf/bind-reader-keys)
 
 (with-eval-after-load 'emureader
   (advice-add 'emureader--process-command-queue :after #'pdf--after-queue)
@@ -236,7 +237,6 @@ package.  Reader buffers are already loaded, so the guard costs nothing."
   :ensure nil
   :commands (emureader-mode emureader-open-doc)
   :bind (:map emureader-mode-map
-              ("C-SPC" . pdf/select-start)
               ("C-g" . pdf/clear)
               ("<down-mouse-1>" . pdf/select-mouse-start)
               ("<drag-mouse-1>" . pdf/select-mouse-extend)

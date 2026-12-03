@@ -116,7 +116,7 @@
       (should (eq (key-binding (kbd "C-.")) #'embark-act))))
   ;; The Code group is global under SPC c (plan); the command reports
   ;; no server outside an Eglot buffer.
-  (should (eq (config-test/normal-key "SPC c a") #'eglot-code-actions)))
+  (should (eq (config-test/normal-key "C-SPC c a") #'eglot-code-actions)))
 
 (ert-deftest config-test/eldoc-code-actions-do-not-replace-documentation ()
   (require 'eglot)
@@ -268,32 +268,11 @@
 
 (ert-deftest config-test/eldoc-scroll-keys-are-local-to-hover-buffers ()
   (require 'eldoc-box)
-  ;; Normal-state C-e and C-y scroll the popup only while it shows (evil.el).
-  (should (eq (config-test/normal-key "C-e") #'evil/scroll-line-down))
-  (should (eq (config-test/normal-key "C-y") #'evil/scroll-line-up))
+  ;; C-y is unset (plan D10); C-e is line end, so the popup has no scroll keys.
+  (should-not (config-test/normal-key "C-y"))
+  (should (eq (config-test/normal-key "C-e") #'move-end-of-line))
   (should-not (eq (config-test/normal-key "M-n") #'completion/eldoc-scroll-forward))
   (should-not (eq (config-test/normal-key "M-p") #'completion/eldoc-scroll-backward)))
-
-(ert-deftest config-test/eldoc-scroll-keys-dispatch-and-preserve-source-point ()
-  (save-window-excursion
-    (with-temp-buffer
-      (emacs-lisp-mode)
-      (insert "source text")
-      (goto-char 4)
-      (switch-to-buffer (current-buffer))
-      (evil-local-mode 1)
-      (evil-normal-state)
-      (let ((eldoc-box--frame (selected-frame))
-            (eldoc-box--inhibit-childframe nil)
-            calls)
-        (cl-letf (((symbol-function 'eldoc-box-scroll-up)
-                   (lambda (lines) (push (cons 'forward lines) calls)))
-                  ((symbol-function 'eldoc-box-scroll-down)
-                   (lambda (lines) (push (cons 'backward lines) calls))))
-          (execute-kbd-macro (kbd "C-e C-y C-e"))
-          (should (equal (reverse calls) '((forward . 3) (backward . 3) (forward . 3))))
-          (should (= (point) 4))
-          (should-not eldoc-box--inhibit-childframe))))))
 
 (ert-deftest config-test/eldoc-scroll-does-not-inhibit-popup-after-command ()
   (require 'eldoc-box)

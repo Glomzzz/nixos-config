@@ -14,8 +14,8 @@
                    "4d00123b738fa6c4493f6e89e3eb916278c910b4"))))
 
 (ert-deftest config-test/fff-owns-search-keys-under-spc-s ()
-  (should (eq (config-test/normal-key "SPC s f") 'fff/grep))
-  (should (eq (config-test/normal-key "SPC s F") 'fff-find-file))
+  (should (eq (config-test/normal-key "C-SPC s f") 'fff/grep))
+  (should (eq (config-test/normal-key "C-SPC s F") 'fff-find-file))
   (should-not (config-test/normal-key "C-c s")))
 
 (ert-deftest config-test/fff-grep-falls-back-to-ripgrep-outside-project ()

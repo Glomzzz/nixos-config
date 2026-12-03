@@ -182,7 +182,6 @@
     (unwind-protect
         (save-window-excursion
           (switch-to-buffer buffer)
-          (when (bound-and-true-p evil-local-mode) (evil-emacs-state))
           (insert "foo foo food\n")
           (goto-char (point-min))
           (define-key isearch-mode-map (kbd "<f12>")
@@ -225,8 +224,6 @@
            (goto-char (point-min))
            ;; Isearch's own keys are tested in Emacs state, where Evil's Normal
            ;; bindings do not take the keys.  Normal-state search starts are retired.
-           (when (bound-and-true-p evil-local-mode)
-             (evil-emacs-state))
            ,@body)
        (when (buffer-live-p buffer)
          (with-current-buffer buffer

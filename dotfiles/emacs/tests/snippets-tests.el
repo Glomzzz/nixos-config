@@ -18,8 +18,6 @@
            (cl-letf (((symbol-function 'eglot-ensure) #'ignore))
              (funcall ,mode))
            ;; Snippet tests type text; in Normal state those keys are commands.
-           (when (bound-and-true-p evil-local-mode)
-             (evil-insert-state))
            ,@body)
        (kill-buffer buffer))))
 

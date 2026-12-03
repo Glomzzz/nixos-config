@@ -96,7 +96,7 @@
   ;; The startup dashboard has no key (plan); its menu opens with . inside it.
   (should-not (config-test/normal-key "C-c D"))
   (should (fboundp 'dashboard/open))
-  (should (eq (config-test/normal-key "SPC f r") #'consult-recent-file)))
+  (should (eq (config-test/normal-key "C-SPC f r") #'consult-recent-file)))
 
 (ert-deftest config-test/dashboard-startup-opens-only-idle-scratch ()
   (save-window-excursion

@@ -248,23 +248,16 @@ redisplay behavior without restricting which window triggers it."
   :commands dirvish-yank-menu
   :bind (:map dirvish-mode-map ("y" . dirvish-yank-menu)))
 
-;; Dirvish keeps its own actions under SPC d and its listing keys in Normal
-;; state.  Vim j and k move rows; SPC g j jumps to a named file.  Search from
-;; SPC s s is file search here, so the old / key is no longer bound.
-(with-eval-after-load 'evil
-  (dolist (binding '(("o" . dirvish-quick-access)
+;; Dirvish's listing keys, and its own actions under C-SPC d (see below).  Search
+;; from C-SPC s s is file search here.  Plain h and l go to the parent and open the row.
+(with-eval-after-load 'dirvish
+  (dolist (binding '(("h" . dired-up-directory)
+                     ("l" . dired-find-file)
+                     ("o" . dirvish-quick-access)
                      ("s" . dirvish-quicksort)
-                     ("y" . dirvish-yank-menu)
-                     ("N" . dirvish-narrow)
                      ("?" . dirvish-dispatch)
-                     ("TAB" . dirvish-subtree-toggle)
-                     ("j" . evil-next-line)
-                     ("k" . evil-previous-line)
-                     ("/" . undefined)
-                     ;; Vim jump keys for history (plan decision 5, Q5): C-o back, C-i forward.
-                     ("C-o" . dirvish-history-go-backward)
-                     ("C-i" . dirvish-history-go-forward)))
-    (evil-define-key* 'normal dirvish-mode-map (kbd (car binding)) (cdr binding)))
+                     ("N" . dirvish-narrow)))
+    (keymap-set dirvish-mode-map (car binding) (cdr binding)))
   (let ((spc (leader/local-spc-map dirvish-mode-map)))
     (define-key spc (kbd "d d") #'dirvish/drag-files)
     (define-key spc (kbd "d f") #'dirvish/open-in-file-manager)
