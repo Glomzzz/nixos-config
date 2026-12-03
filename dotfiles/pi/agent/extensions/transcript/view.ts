@@ -1,7 +1,7 @@
 // The /transcript overlay: a read-only, scrollable view of the active branch.
 import { matchesKey, truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { parseKey } from "../modal-editor/keys";
-import { actionFor, hasPrefix, type Keymap } from "../modal-editor/keymap";
+import { actionFor, hasPrefix, type ViewKeymap } from "./keymap";
 import { applyMotion, clampCursor, type Cursor } from "./motions";
 
 export interface Row {
@@ -150,7 +150,7 @@ export class TranscriptView {
 		private readonly theme: Theme,
 		private readonly entries: SessionEntry[],
 		private readonly close: () => void,
-		private readonly keymap: Keymap,
+		private readonly keymap: ViewKeymap,
 		private readonly renderBody?: BodyRenderer,
 	) {}
 
@@ -205,7 +205,7 @@ export class TranscriptView {
 		this.clamp();
 	}
 
-	/** Run a motion action from the shared key list. */
+	/** Run a motion action from the viewer's key list. */
 	private runMotion(action: string): void {
 		if (action === "line-scroll-down") {
 			this.scroll(1);
@@ -304,15 +304,15 @@ export class TranscriptView {
 		}
 		if (this.gPending) {
 			this.gPending = false;
-			const action = actionFor(this.keymap, "motion", "g" + key);
+			const action = actionFor(this.keymap, "g" + key);
 			if (action !== undefined) this.runMotion(action);
 			return;
 		}
-		if (key === "g" && hasPrefix(this.keymap, "motion", "g")) {
+		if (key === "g" && hasPrefix(this.keymap, "g")) {
 			this.gPending = true;
 			return;
 		}
-		const action = actionFor(this.keymap, "motion", key) ?? EXTRA_KEYS[key];
+		const action = actionFor(this.keymap, key) ?? EXTRA_KEYS[key];
 		if (action !== undefined) this.runMotion(action);
 	}
 

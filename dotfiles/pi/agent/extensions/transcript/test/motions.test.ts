@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULTS } from "../../modal-editor/defaults";
-import { actionFor, buildKeymap } from "../../modal-editor/keymap";
+import { actionFor, buildViewKeymap, VIEW_KEYS } from "../keymap";
 import { applyMotion, clampCursor, MOTION_ACTIONS } from "../motions";
 
 // Row 0 "you", rows 1-2 body, row 3 blank, row 4 "pi", row 5 body.
@@ -93,17 +92,16 @@ describe("actions", () => {
 		expect(applyMotion("jump-back", lines, { row: 0, col: 0 }, screen)).toBeNull();
 	});
 
-	test("every action the view runs has a key in the shared motion list", () => {
-		const shared = DEFAULTS.actions;
+	test("every action the view runs has a key in its own list", () => {
 		for (const name of MOTION_ACTIONS.concat(["line-scroll-down", "line-scroll-up"])) {
-			expect(shared[name]?.motion?.length ?? 0).toBeGreaterThan(0);
+			expect(VIEW_KEYS[name]?.length ?? 0).toBeGreaterThan(0);
 		}
 	});
 
-	test("the shared list binds the screen keys in Motion state", () => {
-		const keymap = buildKeymap(DEFAULTS);
-		expect(actionFor(keymap, "motion", "H")).toBe("screen-top");
-		expect(actionFor(keymap, "motion", "M")).toBe("screen-middle");
-		expect(actionFor(keymap, "motion", "L")).toBe("screen-bottom");
+	test("the view binds the screen keys H, M, and L", () => {
+		const keymap = buildViewKeymap();
+		expect(actionFor(keymap, "H")).toBe("screen-top");
+		expect(actionFor(keymap, "M")).toBe("screen-middle");
+		expect(actionFor(keymap, "L")).toBe("screen-bottom");
 	});
 });

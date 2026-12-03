@@ -1,8 +1,7 @@
 // Cursor motions for the /transcript view.  The view is a list of rows, so the cursor
 // is a row and a column in that row's text.  Word, line, and paragraph motions are the
-// modal editor's Vim motions (../modal-editor/vim.ts).  The action names are the ones in
-// dotfiles/motion/keys.json, so the view and the other programs share one list of keys.
-import * as vim from "../modal-editor/vim";
+// Vim motions in ./vim.ts.  The action names are the ones in the viewer's own keymap.ts.
+import * as vim from "./vim";
 
 export interface Cursor {
 	row: number;

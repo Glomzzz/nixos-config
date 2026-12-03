@@ -14,8 +14,7 @@ mock.module("@earendil-works/pi-tui", () => ({
 }));
 
 const { TranscriptView, transcriptRows } = await import("../view");
-const { DEFAULTS } = await import("../../modal-editor/defaults");
-const { buildKeymap } = await import("../../modal-editor/keymap");
+const { buildViewKeymap } = await import("../keymap");
 
 const entries = [
 	{ type: "message", message: { role: "user", content: "alpha beta\ngamma" } },
@@ -27,7 +26,7 @@ function open(state: { closed: boolean }) {
 	const theme = { fg: (_color: string, text: string) => text };
 	const view = new TranscriptView(tui, theme, entries, () => {
 		state.closed = true;
-	}, buildKeymap(DEFAULTS));
+	}, buildViewKeymap());
 	view.render(80);
 	return view;
 }
@@ -150,7 +149,7 @@ describe("Markdown bodies", () => {
 	function openWith(renderBody?: (text: string, width: number) => string[]) {
 		const tui = { terminal: { rows: 30 }, requestRender() {} };
 		const theme = { fg: (_color: string, text: string) => text };
-		return new TranscriptView(tui, theme, entries, () => {}, buildKeymap(DEFAULTS), renderBody);
+		return new TranscriptView(tui, theme, entries, () => {}, buildViewKeymap(), renderBody);
 	}
 
 	test("bodies render at the body width and keep their styling in the drawn text", () => {

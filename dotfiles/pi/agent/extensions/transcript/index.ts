@@ -2,11 +2,10 @@
 //
 // Opens as an overlay in both regular and fullscreen layouts. Prompt editing is
 // untouched: the overlay only captures keys while it is open. Message bodies render
-// as Markdown with the pi Markdown theme. Keys are listed in view.ts and motions.ts;
-// the motion keys come from dotfiles/motion/keys.json.
+// as Markdown with the pi Markdown theme. The keys are the viewer's own, in keymap.ts.
 import { getMarkdownTheme, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Markdown } from "@earendil-works/pi-tui";
-import { loadKeymap } from "../modal-editor/config";
+import { buildViewKeymap } from "./keymap";
 import { type BodyRenderer, type SessionEntry, TranscriptView, type Theme, type TuiLike } from "./view";
 
 export default function (pi: ExtensionAPI) {
@@ -18,7 +17,7 @@ export default function (pi: ExtensionAPI) {
 				return;
 			}
 			const entries = ctx.sessionManager.getBranch() as unknown as SessionEntry[];
-			const keymap = loadKeymap();
+			const keymap = buildViewKeymap();
 			const mdTheme = getMarkdownTheme();
 			const renderBody: BodyRenderer = (text, width) => [...new Markdown(text, 0, 0, mdTheme).render(width)];
 			await ctx.ui.custom<void>(
