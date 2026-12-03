@@ -1,14 +1,12 @@
 {
   config,
-  lib,
   pkgs,
   ...
 }: let
-  # The settings live in dotfiles/fish (docs/dotfiles.md). This module installs fish,
-  # links those files, and generates the motion keys from dotfiles/motion/keys.json.
+  # The settings, functions, and motion keys live in dotfiles/fish and are read from the repo, so an
+  # edit there takes effect in a new shell without a rebuild. This module installs fish and the
+  # carapace integration.
   repo = "${config.home.homeDirectory}/nixos-config/dotfiles/fish";
-  motion = import ./motion-keys.nix {inherit lib;};
-  functionFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".fish" name) (builtins.readDir ../../../dotfiles/fish/functions);
 in {
   programs.fish = {
     enable = true;
@@ -25,17 +23,6 @@ in {
       '';
     };
   };
-
-  # Each function file is linked, so an edit takes effect without a rebuild.
-  xdg.configFile =
-    lib.mapAttrs' (name: _: lib.nameValuePair "fish/functions/${name}" {
-      source = config.lib.file.mkOutOfStoreSymlink "${repo}/functions/${name}";
-    })
-    functionFiles
-    // {
-      # Generated from dotfiles/motion/keys.json, so a change to the keys needs a rebuild.
-      "fish/motion-keys.fish".text = motion.fishBinds + "\n";
-    };
 
   # Carapace provides structured argument completion for a broad command set;
   # commands outside that set retain Fish's native and generated completions.

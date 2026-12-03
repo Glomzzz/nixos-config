@@ -22,15 +22,16 @@ candidate lists).
 | `quit` | `C-q` | `kill-current-buffer` (asks before losing changes) | `__motion_quit` (exits when the line is empty) | quits when the prompt is empty |
 | `completion-next` / `completion-previous` | `C-j` / `C-k` (completion) | Vertico and Corfu | none | none |
 
-Program code: Emacs reads the file in `modules/feat/editing/keys.el`; fish generates its binds
-in `modules/home/shell/motion-keys.nix`, and the helpers are in `dotfiles/fish/functions/`; pi
-generates `shared-actions.ts` with `gen-shared-actions.ts`. After editing `keys.json`, run
-`bun gen-shared-actions.ts` for pi and rebuild for fish.
+Program code: Emacs reads the file in `modules/feat/editing/keys.el`; fish's binds are written to
+`dotfiles/fish/motion-keys.fish` by `dotfiles/fish/gen-motion-binds.ts`, and its helpers are in
+`dotfiles/fish/functions/`; pi generates `shared-actions.ts` with `gen-shared-actions.ts`. After
+editing `keys.json`, run `bun gen-shared-actions.ts` (pi) and `bun gen-motion-binds.ts` (fish), then
+open a new fish shell. Fish needs no rebuild.
 
 Checks: `config-test/shared-motion-keys-bind-their-commands` and
 `config-test/completion-keys-match-the-shared-file` (`dotfiles/emacs/tests/`), and
-`test/defaults.test.ts` in the pi extension. Fish has no automated check: test it in a
-pseudo-terminal. Nix sees only git-tracked files, so `git add` a new file before a rebuild.
+`test/defaults.test.ts` in the pi extension, and `bun test` in `dotfiles/fish` for fish's generated
+binds. The fish selection and copy keys were checked in a pseudo-terminal. Nix sees only git-tracked files, so `git add` a new file before a rebuild.
 
 ## Rules
 
@@ -84,7 +85,7 @@ Corfu's keys apply only while its popup is shown.
 | Program | Config | Motion keys | Status |
 | --- | --- | --- | --- |
 | Emacs | `dotfiles/emacs/modules/feat/editing/keys.el` | Shared keys above, in an emulation keymap | Follows the standard |
-| fish | `dotfiles/fish/`, `modules/home/shell/motion-keys.nix` | Shared keys above, in fish's default table | Follows the standard, after a rebuild |
+| fish | `dotfiles/fish/` (`gen-motion-binds.ts` writes `motion-keys.fish`) | Shared keys above, in fish's default table | Follows the standard; no rebuild needed |
 | pi prompt | `dotfiles/pi/agent/extensions/modal-editor/` | Shared keys above | Follows the standard; see the gaps above |
 | pi transcript | `dotfiles/pi/agent/extensions/transcript/` | The shared motion keys above; arrow keys and the search keys (`SPC s s`, `C-n`/`C-p` for matches) are the viewer's own | Follows the standard |
 | tmux copy mode | `modules/home/programs/cli/programs.nix` (`keyMode = "vi"`) | Vi copy mode | Not changed; it does not read `keys.json` |
