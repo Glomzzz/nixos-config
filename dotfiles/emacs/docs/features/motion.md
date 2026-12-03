@@ -85,7 +85,7 @@ Corfu's keys apply only while its popup is shown.
 | Emacs | `dotfiles/emacs/modules/feat/editing/keys.el` | Shared keys above, in an emulation keymap | Follows the standard |
 | fish | `dotfiles/fish/`, `modules/home/shell/motion-keys.nix` | Shared keys above, in fish's default table | Follows the standard, after a rebuild |
 | pi prompt | `dotfiles/pi/agent/extensions/modal-editor/` | Shared keys above | Follows the standard; see the gaps above |
-| pi transcript | `dotfiles/pi/agent/extensions/transcript/` | Its own Vim-style motions, not read from `keys.json` | Not changed in this step |
+| pi transcript | `dotfiles/pi/agent/extensions/transcript/` | The shared motion keys above; arrow keys and the search keys (`SPC s s`, `C-n`/`C-p` for matches) are the viewer's own | Follows the standard |
 | tmux copy mode | `modules/home/programs/cli/programs.nix` (`keyMode = "vi"`) | Vi copy mode | Not changed; it does not read `keys.json` |
 | niri | `modules/home/desktop/niri/settings.nix` | Window and column focus | Focus keys, not text motion; not changed |
 | kitty | `dotfiles/kitty/kitty.conf` | Copy and paste only | No motion keys; `kitty_mod+e` normal-state line removed |
