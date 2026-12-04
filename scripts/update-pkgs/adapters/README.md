@@ -1,11 +1,19 @@
 # Adapters
 
-An adapter handles a package that nix-update cannot read, such as a version
-published on a web page or in a manifest. run.sh calls `adapters/<pkg>.sh`
-for packages that need one. None exist yet.
+An adapter reads a version source that nix-update cannot read, such as a web
+page or a vendor manifest. Two directories are searched on every `check`:
 
-Contract for an adapter `adapters/<pkg>.sh REPO`:
+- `scripts/update-pkgs/adapters/` in nixos-config, for packages declared there;
+- `update-pkgs/adapters/` in the target repository (`-C REPO`), for packages
+  declared there. Each repository owns the adapters for its own sources, so
+  nixos-config carries no adapter for another repository's packages.
 
-- print one line `<pkg>: <current> -> <latest>`;
-- exit 0 when nothing is newer, 10 when an update exists, 1 on error;
-- never commit, push, or deploy.
+Every adapter is called as `<adapter> REPO`. It decides by itself whether its
+package is declared in REPO (a missing file means exit 0 and no output).
+
+Contract:
+
+- print one line `<pkg>: <current> -> <latest>` when a newer version exists;
+- exit 0 when nothing is newer or the package is not declared, 10 when an update
+  exists, 1 on error;
+- never write files, commit, push, or deploy.

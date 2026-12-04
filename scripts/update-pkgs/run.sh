@@ -105,7 +105,7 @@ update_one() {
 run_adapters() {
   while read -r a; do
     rc=0
-    out=$("$a" "$repo" 2>&1) || rc=$?
+    out=$("$a" "$repo" 2>&1 </dev/null) || rc=$?
     if [ "$rc" = 0 ]; then
       if [ -n "$out" ]; then echo "$out"; fi
     elif [ "$rc" = 10 ]; then
@@ -115,7 +115,11 @@ run_adapters() {
       echo "$(basename "$a") ERROR: $out"
       rc_error=1
     fi
-  done < <(find "$here/adapters" -maxdepth 1 -name '*.sh' | sort)
+  done < <(
+    {
+      find "$here/adapters" -maxdepth 1 -name '*.sh'
+      if [ -d "$repo/update-pkgs/adapters" ]; then find "$repo/update-pkgs/adapters" -maxdepth 1 -name '*.sh'; fi
+    } | sort)
 }
 
 case "$mode" in
