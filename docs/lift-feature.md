@@ -3,10 +3,10 @@
 `lift` moves one feature from a child configuration to its parent. Afterwards the feature is defined once, in the parent. Every profile that imports the parent gets it, and the child only imports the parent.
 
 - Parent: `nixos-config`, repo `~/nixos-config`, remote `github:Glomzzz/nixos-config`.
-- Child: `nixos-config-geekpro`, repo `/home/glom/nixos-config-geekpro`. Its flake input `nixos-config` pins the parent.
+- Child: any host configuration that imports this repository through its `nixos-config` flake input, at repo `<child-repo>`. The child's input pins the parent.
 - `xxx` below is the feature name: the file basename without `.nix` (for example `python`).
 
-This document lives in both repositories with the same content. The parent is also a jj colocated repo (`.jj/`); the steps use git, and jj sees the same commits.
+Each child keeps its own copy of this document. The parent is also a jj colocated repo (`.jj/`); the steps use git, and jj sees the same commits.
 
 ## What counts as a feature
 
@@ -27,10 +27,10 @@ Never lift:
 
 Before changing anything, check all four points. If any fails, stop and report the reason. Do not lift.
 
-1. No hardware identifiers. Interface names (`wlp4s0`), output names (`HDMI-A-1`, `eDP-1`), device paths, GPU or driver choices, panel scales, and product, PCI or USB IDs are not allowed. Example: `hardware/geekpro-17irr/addition/services/nixos/firewall.nix` (`wlp4s0`) and `hardware/geekpro-17irr/addition/home/desktop/niri/outputs.nix` (`HDMI-A-1`) are not liftable as they are.
-2. Harmless on every profile. The parent's common layer also reaches the zephyrus laptop. The feature must not duplicate what that profile already adds. Example: `hardware/geekpro-17irr/addition/nixos/programs/android.nix` installs `android-studio`, which `hardware/zephyrus/addition/nixos/programs/android.nix` already installs, so it is not liftable as a plain new file.
+1. No hardware identifiers. Interface names (`wlp4s0`), output names (`HDMI-A-1`, `eDP-1`), device paths, GPU or driver choices, panel scales, and product, PCI or USB IDs are not allowed. Example: a child file that sets `wlp4s0` or `HDMI-A-1` is not liftable as it is.
+2. Harmless on every profile. The parent's common layer also reaches the zephyrus laptop. The feature must not duplicate what that profile already adds. Example: a child file that installs `android-studio` is not liftable as a plain new file when `hardware/zephyrus/addition/nixos/programs/android.nix` already installs it.
 3. No unplanned conflict. Grep the parent for every option name the feature sets. If the parent already sets the same option, the lift is a merge (see Placement).
-4. No machine-specific wording. Rewrite header comments that say `desktop only`, `GeekPro`, or `this machine`.
+4. No machine-specific wording. Rewrite header comments that say `desktop only`, a child's name, or `this machine`.
 
 ## Placement in the parent
 
@@ -55,7 +55,7 @@ Do not add a feature to a profile directory. Profile directories hold only what 
 
 ```bash
 git -C ~/nixos-config status --short
-git -C /home/glom/nixos-config-geekpro status --short
+git -C <child-repo> status --short
 git -C ~/nixos-config pull --ff-only
 ```
 
@@ -78,12 +78,12 @@ The parent is not evaluated on this machine. Its `nixosConfigurations` read DMI 
 
 1. Upgrade the parent input only:
    ```bash
-   cd /home/glom/nixos-config-geekpro && just upgrade nixos-config
+   cd <child-repo> && just upgrade nixos-config
    ```
    This runs `nix flake update nixos-config`. Review `git diff flake.lock`. The `nixos-config` node must now point at the pushed commit. Inputs the child makes follow `nixos-config/...` (nixpkgs, home-manager, sops-nix, and others) also move. That is expected. `nixpkgs-gcc11` must not change.
 2. Undo the feature:
    - `git rm` the child file;
-   - remove its import line from the child `default.nix` (for hardware additions, `hardware/geekpro-17irr/default.nix`);
+   - remove its import line from the child `default.nix` (for hardware additions, `hardware/<profile>/default.nix`);
    - remove directories left empty.
 3. Verify:
    ```bash
@@ -100,7 +100,7 @@ The child commit is local. Do not push it unless the user asks.
 Tell the user to deploy. Do not deploy as part of the lift:
 
 ```bash
-cd /home/glom/nixos-config-geekpro && just deploy
+cd <child-repo> && just deploy
 ```
 
 `scripts/deploy.sh --switch` is the proxy-aware alternative. The zephyrus laptop receives the feature on its next pull of the parent; it should run `just build` there before deploying.
@@ -120,7 +120,7 @@ Worked example: plannotator (`pkgs/plannotator.nix` and `modules/home/programs/d
 
 | Repo | Message |
 | --- | --- |
-| parent | `lift(xxx): add xxx from nixos-config-geekpro` |
+| parent | `lift(xxx): add xxx from <child>` |
 | child | `lift(xxx): xxx to nixos-config` |
 
 ## Rollback
@@ -131,18 +131,18 @@ Worked example: plannotator (`pkgs/plannotator.nix` and `modules/home/programs/d
 
 ## Worked example: python
 
-Child: `hardware/geekpro-17irr/addition/nixos/programs/python.nix` installs `pkgs.python3`.
+Child: `hardware/<profile>/addition/nixos/programs/python.nix` installs `pkgs.python3`.
 
 Parent:
 
 - add `modules/nixos/programs/python.nix` with the header comment rewritten for a shared module;
 - add `./python.nix` to `modules/nixos/programs/default.nix`;
-- commit `lift(python): add python from nixos-config-geekpro` and push.
+- commit `lift(python): add python from <child>` and push.
 
 Child:
 
-- `git rm hardware/geekpro-17irr/addition/nixos/programs/python.nix`;
-- remove `./addition/nixos/programs/python.nix` from `hardware/geekpro-17irr/default.nix`;
+- `git rm hardware/<profile>/addition/nixos/programs/python.nix`;
+- remove `./addition/nixos/programs/python.nix` from `hardware/<profile>/default.nix`;
 - `just upgrade nixos-config`, `just build`, commit `lift(python): python to nixos-config`.
 
 After this, the zephyrus laptop also installs `python3` on its next update. That is the intended effect of a lift.

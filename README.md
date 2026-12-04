@@ -97,7 +97,7 @@ Review them before changing them: some run as root and restart system services.
 
 ## Lifting a feature from a child config
 
-Moving a feature from a child configuration (for example nixos-config-geekpro)
+Moving a feature from a child configuration (for example a separate host configuration)
 into this repository (commit, push, child lock upgrade and removal, deploy) is
 described in [docs/lift-feature.md](docs/lift-feature.md).
 
