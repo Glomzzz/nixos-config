@@ -15,4 +15,5 @@ extensions/*
 !extensions/transcript/
 !extensions/transcript/**
 !prompts/
+!npm/
 !themes/
