@@ -31,7 +31,7 @@ Emacs, and says when pi needs a restart. Fish needs no rebuild.
 Checks: `config-test/shared-motion-keys-bind-their-commands` and
 `config-test/completion-keys-match-the-shared-file` (`dotfiles/emacs/tests/`), and
 `test/defaults.test.ts` in the pi extension, and `bun test` in `dotfiles/fish` for fish's generated
-binds. The fish selection and copy keys were checked in a pseudo-terminal. Nix sees only git-tracked files, so `git add` a new file before a rebuild.
+binds. `test/selection.test.ts` runs the fish selection keys in a pseudo-terminal. Nix sees only git-tracked files, so `git add` a new file before a rebuild.
 
 ## Rules
 
@@ -41,7 +41,8 @@ binds. The fish selection and copy keys were checked in a pseudo-terminal. Nix s
    which keep their keys for the shell, and in the minibuffer, whose completion keys win.
 3. Shift on a motion key selects, in Emacs, fish, and pi's prompt: `C-S-h`, `C-S-j`, `C-S-k`,
    `C-S-l`, `C-S-a`, `C-S-e`, `M-H`, `M-J`, `M-K`, `M-L`. A plain motion key keeps the selection
-   in each. In fish and pi, C-c (copy), C-x (cut), and C-g end it.
+   in each. Shift on an active selection extends it. In fish, C-c (copy), C-x (cut), C-v (paste,
+   which replaces it), and C-g end it; in pi, C-c, C-x, and C-g end it.
 4. `C-g` aborts in Emacs (`keyboard-quit`, which also deactivates a selection). In pi and fish
    `C-g` ends an active selection; without one it clears the prompt or the line.
 5. `C-q` quits the current thing: it kills the buffer in Emacs, and in pi and fish it quits
@@ -69,7 +70,8 @@ Corfu's keys apply only while its popup is shown.
 - Emacs terminals keep their keys: vterm sends `C-h` and `C-j` to the shell, and the
   motion layer is off in `term`, `comint`, and `eat`.
 - Emacs and fish: a plain motion key keeps the selection. In fish, C-c copies the selection
-  and ends it, and C-x cuts it. With no selection, both do nothing.
+  and ends it, and C-x cuts it. With no selection, both do nothing. C-v replaces the selection
+  in fish; kitty sends C-v to fish only at its prompt, and pastes everywhere else itself.
 - fish: the shared keys replace fish's default bindings on the same keys. `C-h` moves left, so
   a terminal that sends `^H` for Backspace loses that delete. Backspace (DEL) still deletes.
 - pi: Escape goes to pi, so it interrupts a running agent and does nothing else. `C-a` and
@@ -89,7 +91,7 @@ Corfu's keys apply only while its popup is shown.
 | pi transcript | `dotfiles/pi/agent/extensions/transcript/` | The shared motion keys above; arrow keys and the search keys (`SPC s s`, `C-n`/`C-p` for matches) are the viewer's own | Follows the standard |
 | tmux copy mode | `modules/home/programs/cli/programs.nix` (`keyMode = "vi"`) | Vi copy mode | Not changed; it does not read `keys.json` |
 | niri | `modules/home/desktop/niri/settings.nix` | Window and column focus | Focus keys, not text motion; not changed |
-| kitty | `dotfiles/kitty/kitty.conf` | Copy and paste only | No motion keys; `kitty_mod+e` normal-state line removed |
+| kitty | `dotfiles/kitty/kitty.conf` | Copy and paste only; `C-v` goes to fish at its prompt | No motion keys; `kitty_mod+e` normal-state line removed |
 | foot | `modules/home/shell/foot.nix` | Search and font | No motion keys; no change |
 | less (pager) | `programs.cli` | Vim keys | No change |
 | JetBrains | `modules/home/programs/dev/editor/jetbrains.nix` | None | None |

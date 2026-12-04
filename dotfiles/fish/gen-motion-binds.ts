@@ -55,8 +55,8 @@ function bindsFor(action: string, key: string): string[] {
 	const bind = (k: string, cmd: string) => "bind " + shellArg(fishKey(k)) + " " + cmd;
 	const lines = [bind(key, command)];
 	const shiftedKey = shifted(key);
-	// A plain motion key keeps an active selection. Shift starts one, then moves.
-	if (!EDITING.has(action) && shiftedKey !== null) lines.push(bind(shiftedKey, "begin-selection " + command));
+	// A plain motion key keeps an active selection. Shift starts one when none is active, then moves.
+	if (!EDITING.has(action) && shiftedKey !== null) lines.push(bind(shiftedKey, "__motion_shift " + command));
 	return lines;
 }
 

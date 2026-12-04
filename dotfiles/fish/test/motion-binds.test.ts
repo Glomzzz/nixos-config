@@ -18,8 +18,8 @@ describe("motion-keys.fish", () => {
 		expect(committed).not.toContain("end-selection");
 	});
 
-	test("a shifted motion key starts a selection", () => {
-		expect(committed).toContain("bind ctrl-shift-h begin-selection backward-char\n");
+	test("a shifted motion key starts or extends a selection through __motion_shift", () => {
+		expect(committed).toContain("bind ctrl-shift-h __motion_shift backward-char\n");
 	});
 
 	test("clear and quit take no selection", () => {

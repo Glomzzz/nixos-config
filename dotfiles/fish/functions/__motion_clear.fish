@@ -1,7 +1,7 @@
-# Ctrl+G (keys.json, clear): end the selection when there is one; otherwise clear the command line.
+# Ctrl+G (keys.json, clear): end an active selection and keep its text; without one, clear the command line.
 function __motion_clear --description 'End the selection, or clear the command line (Ctrl+G)'
-    if test -n "$(commandline -s)"
-        commandline -f end-selection
+    if set -q __motion_selecting
+        __motion_end
     else
         commandline -r ""
     end
