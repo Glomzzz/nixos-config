@@ -13,13 +13,13 @@
 }:
 stdenv.mkDerivation rec {
   pname = "phono-fcitx5-addon";
-  version = "0.1.3";
+  version = "0.1.4";
 
   src = fetchFromGitHub {
     owner = "phono-project";
     repo = "phono-fcitx5-addon";
     tag = "v${version}";
-    hash = "sha256-OZfFJ/m8pngs/LNtgu+JHqJVQ1RZ6ZKIgLX8UcEoJy4=";
+    hash = "sha256-wQkm51lONMsXgWuG53fVPBvEl0Z5t9KDtoanr4JHNdE=";
   };
 
   nativeBuildInputs = [cmake gettext pkg-config];
