@@ -9,16 +9,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "jujutsu";
-  version = "0.47.1";
+  version = "0.48.0";
 
   src = fetchFromGitHub {
     owner = "jj-vcs";
     repo = "jj";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-vyV2QpOlCnr8WUijJYYx7oVhMhEy+jRJxXe9rRBlowA=";
+    hash = "sha256-87Q+cDsedihfSwLeRjPeAdVTvgU74BmBrgiZ73NjAKs=";
   };
 
-  cargoHash = "sha256-1lJwKpI1NE3Q7RgEgWkdITHj7nt4WRLk9fC5yWndJKs=";
+  cargoHash = "sha256-jjxp+fV/UfpZ/m8cJQPA4dH+sB8BQDjJJbjmUIq5w6U=";
 
   nativeBuildInputs = [installShellFiles];
 
