@@ -3,6 +3,7 @@
   rustPlatform,
   fetchFromGitHub,
   installShellFiles,
+  nix-update-script,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "mandible";
@@ -41,6 +42,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --fish "$completionDir/mandible.fish" \
       --zsh "$completionDir/_mandible"
   '';
+
+  passthru.updateScript = nix-update-script {};
 
   meta = {
     description = "TUI manual viewer for command-line tools";

@@ -2,6 +2,7 @@
   lib,
   fetchFromGitHub,
   rustPlatform,
+  nix-update-script,
 }:
 rustPlatform.buildRustPackage rec {
   pname = "clipferry";
@@ -17,6 +18,8 @@ rustPlatform.buildRustPackage rec {
   cargoHash = "sha256-Lw7b1c75hXz+tS5Yp6B0CInJIyPyRYJykGQ1yV5eldI=";
 
   doCheck = false;
+
+  passthru.updateScript = nix-update-script {};
 
   meta = {
     description = "Event-driven X11 and Wayland clipboard bridge";

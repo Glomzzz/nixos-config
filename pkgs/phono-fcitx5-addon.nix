@@ -10,6 +10,7 @@
   libime,
   nlohmann_json,
   phono-core,
+  nix-update-script,
 }:
 stdenv.mkDerivation rec {
   pname = "phono-fcitx5-addon";
@@ -23,6 +24,8 @@ stdenv.mkDerivation rec {
   };
 
   nativeBuildInputs = [cmake gettext pkg-config];
+
+  passthru.updateScript = nix-update-script {};
   buildInputs = [boost fcitx5 libime nlohmann_json phono-core];
 
   cmakeFlags = [
