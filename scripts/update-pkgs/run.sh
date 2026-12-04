@@ -23,11 +23,11 @@ if [ ! -f "$repo/pkgs/default.nix" ]; then
 fi
 
 # Packages nix-update can handle directly.
-AUTO="bun ix phono-core mandible jujutsu phono-fcitx5-addon plannotator"
+AUTO="bun ix phono-core mandible jujutsu phono-fcitx5-addon plannotator logisim-evolution"
 # Packages that need an adapter or a passthru before they can be automated.
 # clipferry: nix-update crashes in its own git diff when the version is unchanged.
 # wivrn: monado has its own rev and hash that must move with the version; expose it first.
-MANUAL="cherry-studio clipferry wivrn fff-emacs-helper chinese-word-segmentation zotero logisim-evolution"
+MANUAL="cherry-studio clipferry wivrn fff-emacs-helper chinese-word-segmentation zotero"
 
 rc_updates=0
 rc_error=0
@@ -40,10 +40,20 @@ flags_of() {
   esac
 }
 
+pkg_path() {
+  # Repo-relative declaration of package $1: a single file, or a directory with default.nix.
+  if [ -d "$repo/pkgs/$1" ]; then echo "pkgs/$1"; else echo "pkgs/$1.nix"; fi
+}
+
+pkg_ovr() {
+  # File nix-update edits inside checkout $1 for package $2.
+  if [ -d "$1/pkgs/$2" ]; then echo "$1/pkgs/$2/default.nix"; else echo "$1/pkgs/$2.nix"; fi
+}
+
 nix_update() {
   # $1 checkout to edit, $2 package, $3 extra nix-update flags
   (cd "$1" && UPDATE_REPO="$1" nix shell nixpkgs#nix-update -c nix-update --option pure-eval false \
-    -f "$here/default.nix" "$2" --version stable $3 --override-filename "$1/pkgs/$2.nix")
+    -f "$here/default.nix" "$2" --version stable $3 --override-filename "$(pkg_ovr "$1" "$2")")
 }
 
 check_one() {
@@ -68,7 +78,7 @@ check_one() {
 }
 
 update_one() {
-  file="pkgs/$1.nix"
+  file=$(pkg_path "$1")
   if [ -n "$(git -C "$repo" status --porcelain -- "$file")" ]; then
     echo "$1: $file has uncommitted changes; skipped"
     return 0
@@ -107,7 +117,7 @@ case "$mode" in
   check)
     if [ "$#" -eq 0 ]; then
       for p in $AUTO; do
-        if [ -f "$repo/pkgs/$p.nix" ]; then check_one "$p"; fi
+        if [ -e "$repo/$(pkg_path "$p")" ]; then check_one "$p"; fi
       done
     else
       for p in "$@"; do check_one "$p"; done
