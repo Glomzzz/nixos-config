@@ -55,6 +55,27 @@
   in {
     formatter = forAllSystems (system: (pkgsFor system).alejandra);
 
+    # Package overlay for other flakes: the packages under ./pkgs on top of nixpkgs.
+    overlays.default = import ./pkgs;
+
+    # Check or update the pinned packages declared in this repository, or in another
+    # repository through -C. See scripts/update-pkgs/run.sh.
+    apps = forAllSystems (system: let
+      pkgs = pkgsFor system;
+      update-pkgs = pkgs.writeShellApplication {
+        name = "update-pkgs";
+        runtimeInputs = [pkgs.bash pkgs.coreutils pkgs.curl pkgs.findutils pkgs.gawk pkgs.git pkgs.gnugrep pkgs.gnused pkgs.nix pkgs.python3];
+        text = ''
+          exec ${inputs.self}/scripts/update-pkgs/run.sh "$@"
+        '';
+      };
+    in {
+      update-pkgs = {
+        type = "app";
+        program = "${update-pkgs}/bin/update-pkgs";
+      };
+    });
+
     packages = forAllSystems (system: let
       pkgs = (pkgsFor system).extend (import ./pkgs);
     in {
