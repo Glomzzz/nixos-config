@@ -70,6 +70,10 @@
   # the same way.
   proxyCidrs = ["103.151.151.0/24" "124.238.244.202/32"];
 
+  # Visual Studio / Windows SDK downloads (cargo-xwin). geosite-cn matches this host and sends
+  # it direct, where the mainland CDN node stalls mid-transfer. Sent through the proxy instead.
+  proxyDomainSuffixes = ["download.visualstudio.microsoft.com"];
+
   # Antigravity (Google's agentic IDE) reaches the proxy through its own loopback listener, not
   # by process name, so no process lookup is needed. Apps send traffic here with HTTPS_PROXY
   # (see the agy function in modules/home/shell/fish.nix). Routed to the antigravity group.
@@ -248,6 +252,7 @@ in {
     ++ ["IN-NAME,antigravity,antigravity"]
     ++ localRules "geosite-geolocation-not-cn"
     ++ map (cidr: "IP-CIDR,${cidr},proxy,no-resolve") proxyCidrs
+    ++ map (d: "DOMAIN-SUFFIX,${d},proxy") proxyDomainSuffixes
     ++ [
       "RULE-SET,geosite-cn,DIRECT"
     ]
