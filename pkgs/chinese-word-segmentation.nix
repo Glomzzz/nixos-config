@@ -2,6 +2,7 @@
   lib,
   stdenv,
   fetchFromGitHub,
+  nix-update-script,
 }:
 stdenv.mkDerivation {
   pname = "chinese-word-segmentation";
@@ -28,6 +29,8 @@ stdenv.mkDerivation {
 
     runHook postInstall
   '';
+
+  passthru.updateScript = nix-update-script {};
 
   meta = {
     description = "Jieba-based Chinese word segmentation helper for Emacs word motion";

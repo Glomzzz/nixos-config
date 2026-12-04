@@ -180,6 +180,11 @@ in
 
     npmDepsHash = "sha256-ACSeBh7QpWxznQiUoqTSWeeItLQwaeP5Ji25Cjy4PwQ=";
 
+    # Lets nix-update refresh the npmDepsHash of each subpackage (--subpackage).
+    passthru = {
+      inherit pdf-js epub-js pdf-reader document-worker note-editor;
+    };
+
     nativeBuildInputs = [
       perl
       python3

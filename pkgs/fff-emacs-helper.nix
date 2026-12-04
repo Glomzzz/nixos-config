@@ -2,6 +2,7 @@
   lib,
   rustPlatform,
   fetchFromGitHub,
+  nix-update-script,
   pkg-config,
   libgit2,
   openssl,
@@ -33,6 +34,8 @@ in
     preCheck = ''
       export XDG_CACHE_HOME=$TMPDIR/cache
     '';
+
+    passthru.updateScript = nix-update-script {};
 
     meta = {
       description = "Long-lived fff file search helper for Emacs (JSON Lines over stdio)";
