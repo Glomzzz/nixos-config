@@ -42,8 +42,8 @@ flags_of() {
 
 nix_update() {
   # $1 checkout to edit, $2 package, $3 extra nix-update flags
-  UPDATE_REPO="$1" nix shell nixpkgs#nix-update -c nix-update --option pure-eval false \
-    -f "$here/default.nix" "$2" --version stable $3 --override-filename "$1/pkgs/$2.nix"
+  (cd "$1" && UPDATE_REPO="$1" nix shell nixpkgs#nix-update -c nix-update --option pure-eval false \
+    -f "$here/default.nix" "$2" --version stable $3 --override-filename "$1/pkgs/$2.nix")
 }
 
 check_one() {
@@ -51,7 +51,8 @@ check_one() {
   git clone -q --no-hardlinks "$repo" "$tmp/r"
   if out=$(nix_update "$tmp/r" "$1" "$(flags_of "$1")" 2>&1); then
     line=$(printf '%s\n' "$out" | grep '^Update ' | tail -n 1 || true)
-    if [ -n "$line" ]; then
+    if ! git -C "$tmp/r" diff --quiet; then
+      if [ -z "$line" ]; then line="file changed"; fi
       echo "$1: $line"
       rc_updates=1
     else
@@ -86,11 +87,33 @@ update_one() {
   fi
 }
 
+run_adapters() {
+  while read -r a; do
+    rc=0
+    out=$("$a" "$repo" 2>&1) || rc=$?
+    if [ "$rc" = 0 ]; then
+      if [ -n "$out" ]; then echo "$out"; fi
+    elif [ "$rc" = 10 ]; then
+      echo "$out"
+      rc_updates=1
+    else
+      echo "$(basename "$a") ERROR: $out"
+      rc_error=1
+    fi
+  done < <(find "$here/adapters" -maxdepth 1 -name '*.sh' | sort)
+}
+
 case "$mode" in
   check)
-    if [ "$#" -eq 0 ]; then set -- $AUTO; fi
-    for p in "$@"; do check_one "$p"; done
+    if [ "$#" -eq 0 ]; then
+      for p in $AUTO; do
+        if [ -f "$repo/pkgs/$p.nix" ]; then check_one "$p"; fi
+      done
+    else
+      for p in "$@"; do check_one "$p"; done
+    fi
     echo "not automated (need an adapter or passthru): $MANUAL"
+    run_adapters
     ;;
   update)
     if [ "$#" -eq 0 ]; then
