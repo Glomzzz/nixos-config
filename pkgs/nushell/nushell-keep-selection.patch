@@ -1,0 +1,25 @@
+diff -ruN nu-a/crates/nu-cli/src/reedline_config.rs nu-b/crates/nu-cli/src/reedline_config.rs
+--- nu-a/crates/nu-cli/src/reedline_config.rs	2026-12-05 13:14:09.526369481 +0800
++++ nu-b/crates/nu-cli/src/reedline_config.rs	2026-12-05 13:14:09.543922950 +0800
+@@ -1179,6 +1179,10 @@
+             let char = extract_char(value)?;
+             EditCommand::CutRightBefore(char)
+         }
++        Ok(ECD::MoveLeftKeepSelection) => EditCommand::MoveLeftKeepSelection,
++        Ok(ECD::MoveRightKeepSelection) => EditCommand::MoveRightKeepSelection,
++        Ok(ECD::MoveLineUpKeepSelection) => EditCommand::MoveLineUpKeepSelection,
++        Ok(ECD::MoveLineDownKeepSelection) => EditCommand::MoveLineDownKeepSelection,
+         Ok(ECD::MoveRightUntil) => {
+             let value = extract_value("value", record, span)?;
+             let char = extract_char(value)?;
+@@ -1358,6 +1362,10 @@
+         ECD::MoveWordRightStart => "MoveWordRightStart select?: <bool>",
+         ECD::MoveBigWordRightStart => "MoveBigWordRightStart select?: <bool>",
+         ECD::MoveToPosition => "MoveToPosition value: <int>, select?: <bool>",
++        ECD::MoveLeftKeepSelection => "MoveLeftKeepSelection",
++        ECD::MoveRightKeepSelection => "MoveRightKeepSelection",
++        ECD::MoveLineUpKeepSelection => "MoveLineUpKeepSelection",
++        ECD::MoveLineDownKeepSelection => "MoveLineDownKeepSelection",
+         ECD::MoveLeftUntil => "MoveLeftUntil value: <char>, select?: <bool>",
+         ECD::MoveLeftBefore => "MoveLeftBefore value: <char>, select?: <bool>",
+         ECD::InsertChar => "InsertChar value: <char>",

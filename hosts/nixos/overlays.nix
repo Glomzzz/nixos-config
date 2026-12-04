@@ -1,6 +1,13 @@
-_: {
+{inputs, system, ...}: {
   nixpkgs.overlays = [
     (import ../../pkgs)
+    # Every pkgs.nushell wrapper (NixOS, pkgs/ and Home Manager) gets the interactive build.
+    (final: _prev: {
+      nushell = import ../../modules/nushell-package.nix {
+        pkgs = final;
+        inherit inputs system;
+      };
+    })
     (_: prev: {
       # patchelf 0.19 corrupts this non-PIE binary (linked at 0x400000) when one
       # run both replaces the interpreter and grows RUNPATH: the writable segment

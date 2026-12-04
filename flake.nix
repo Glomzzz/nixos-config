@@ -16,6 +16,9 @@
     # its own nixpkgs pin so its binary cache entries match.
     selector4nix.url = "github:StarryReverie/selector4nix";
     nix-alien-source.url = "github:thiagokokada/nix-alien";
+    # nushell only: the nixpkgs pin above still has nushell 0.116.1. Not following `nixpkgs`
+    # keeps the rest of the system on its pin; nushell is built from this input.
+    nixpkgs-nushell.url = "github:nixos/nixpkgs/nixos-unstable";
     niri = {
       url = "github:sodiboo/niri-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -59,14 +62,20 @@
     overlays.default = import ./pkgs;
 
     # Check or update the pinned packages declared in this repository, or in another
-    # repository through -C. See scripts/update-pkgs/run.sh.
+    # repository through -C. See scripts/update-pkgs/run.nu.
     apps = forAllSystems (system: let
       pkgs = pkgsFor system;
-      update-pkgs = pkgs.writeShellApplication {
+      nu = inputs.nixpkgs-nushell.legacyPackages.${system}.nushell;
+      update-pkgs = pkgs.writeTextFile {
         name = "update-pkgs";
-        runtimeInputs = [pkgs.bash pkgs.coreutils pkgs.curl pkgs.findutils pkgs.gawk pkgs.git pkgs.gnugrep pkgs.gnused pkgs.nix pkgs.python3];
+        executable = true;
+        destination = "/bin/update-pkgs";
         text = ''
-          exec ${inputs.self}/scripts/update-pkgs/run.sh "$@"
+          #!${nu}/bin/nu --no-config-file
+          $env.PATH = ("${pkgs.lib.makeBinPath [nu pkgs.coreutils pkgs.curl pkgs.git pkgs.gnugrep pkgs.nix]}" | split row ":" | append $env.PATH)
+          def --wrapped main [...args: string] {
+              ^${nu}/bin/nu --no-config-file ${inputs.self}/scripts/update-pkgs/run.nu ...$args
+          }
         '';
       };
     in {

@@ -1,0 +1,64 @@
+diff -ruN reedline-a/src/core_editor/editor.rs reedline-b/src/core_editor/editor.rs
+--- reedline-a/src/core_editor/editor.rs	1970-01-01 07:30:01.000000000 +0730
++++ reedline-b/src/core_editor/editor.rs	2026-12-05 13:14:09.542525874 +0800
+@@ -120,9 +120,25 @@
+                 self.move_head_to(*position, *select)
+             }
+             EditCommand::MoveLineUp { select } => self.move_line_up(*select),
++            EditCommand::MoveLineUpKeepSelection => {
++                let select = self.line_buffer.selection_anchor().is_some();
++                self.move_line_up(select)
++            }
+             EditCommand::MoveLineDown { select } => self.move_line_down(*select),
++            EditCommand::MoveLineDownKeepSelection => {
++                let select = self.line_buffer.selection_anchor().is_some();
++                self.move_line_down(select)
++            }
+             EditCommand::MoveLeft { select } => self.move_left(*select),
++            EditCommand::MoveLeftKeepSelection => {
++                let select = self.line_buffer.selection_anchor().is_some();
++                self.move_left(select)
++            }
+             EditCommand::MoveRight { select } => self.move_right(*select),
++            EditCommand::MoveRightKeepSelection => {
++                let select = self.line_buffer.selection_anchor().is_some();
++                self.move_right(select)
++            }
+             EditCommand::MoveWordLeft { select } => self.move_word_left(*select),
+             EditCommand::MoveBigWordLeft { select } => self.move_big_word_left(*select),
+             EditCommand::MoveWordRight { select } => self.move_word_right(*select),
+diff -ruN reedline-a/src/enums.rs reedline-b/src/enums.rs
+--- reedline-a/src/enums.rs	1970-01-01 07:30:01.000000000 +0730
++++ reedline-b/src/enums.rs	2026-12-05 13:14:09.530118433 +0800
+@@ -398,6 +398,20 @@
+         select: bool,
+     },
+ 
++    /// Move one character to the left. With an active selection the move extends it, so the anchor
++    /// stays where the selection started; without one it is a plain move.
++    MoveLeftKeepSelection,
++
++    /// Move one character to the right. With an active selection the move extends it; without one
++    /// it is a plain move.
++    MoveRightKeepSelection,
++
++    /// Move one line up. With an active selection the move extends it; without one it is a plain move.
++    MoveLineUpKeepSelection,
++
++    /// Move one line down. With an active selection the move extends it; without one it is a plain move.
++    MoveLineDownKeepSelection,
++
+     /// Move one word to the left
+     MoveWordLeft {
+         /// Select the text between the current cursor position and destination
+@@ -1015,6 +1029,10 @@
+             EditCommand::Move(_) => EditType::MoveCursor { select: false },
+             EditCommand::Extend(_) => EditType::MoveCursor { select: true },
+             EditCommand::CollapseSelection(_) => EditType::MoveCursor { select: false },
++            EditCommand::MoveLeftKeepSelection
++            | EditCommand::MoveRightKeepSelection
++            | EditCommand::MoveLineUpKeepSelection
++            | EditCommand::MoveLineDownKeepSelection => EditType::MoveCursor { select: true },
+             EditCommand::Select(_) | EditCommand::SelectTextObject(_) => {
+                 EditType::MoveCursor { select: true }
+             }
