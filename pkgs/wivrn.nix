@@ -70,7 +70,8 @@ stdenv.mkDerivation (finalAttrs: {
       domain = "gitlab.freedesktop.org";
       owner = "monado";
       repo = "monado";
-      rev = "f037264d23e2472a444a157370647fcd601ed81b";
+      # WiVRn names the Monado revision it builds against in its monado-rev file.
+      rev = lib.strings.trim (builtins.readFile "${finalAttrs.src}/monado-rev");
       hash = "sha256-exHbecudAy57szL7kut7/fBYCoekEs3riZzhMtFWS/c=";
     };
 
@@ -208,7 +209,11 @@ stdenv.mkDerivation (finalAttrs: {
     })
   ];
 
-  passthru.updateScript = nix-update-script {};
+  passthru = {
+    # Lets nix-update refresh the Monado source hash (--custom-dep monado).
+    inherit (finalAttrs) monado;
+    updateScript = nix-update-script {};
+  };
 
   meta = {
     description = "OpenXR streaming application to a standalone headset";
