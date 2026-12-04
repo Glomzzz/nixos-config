@@ -36,6 +36,10 @@ update:
 upgrade NAME:
   {{gh}} nix flake update {{NAME}}
 
+# Check or update pinned packages: `just update-pkgs check`, `just update-pkgs update plannotator`.
+update-pkgs *ARGS:
+  scripts/update-pkgs/run.sh {{ARGS}}
+
 history:
   sudo nix profile history --profile /nix/var/nix/profiles/system
 

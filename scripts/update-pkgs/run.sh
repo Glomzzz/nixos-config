@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Check or update the pinned packages declared in a repository's pkgs/ overlay.
+#
+#   run.sh [-C REPO] check [PKG...]   report newer versions; REPO is not modified
+#   run.sh [-C REPO] update PKG...    rewrite version and hash in REPO, then build
+#
+# check exits 0 when nothing is newer, 10 when an update exists, 1 on error.
+# Nothing is committed, pushed, or deployed: review the diff and commit by hand.
+set -e
+set -f
+
+here=$(cd "$(dirname "$0")" && pwd)
+repo=$(pwd)
+if [ "$1" = "-C" ]; then
+  repo=$(cd "$2" && pwd)
+  shift 2
+fi
+mode=$1
+if [ -n "$mode" ]; then shift; fi
+if [ ! -f "$repo/pkgs/default.nix" ]; then
+  echo "not a package repository (no pkgs/default.nix): $repo" >&2
+  exit 2
+fi
+
+# Packages nix-update can handle directly.
+AUTO="bun ix phono-core mandible jujutsu phono-fcitx5-addon plannotator wivrn"
+# Packages that need an adapter or a passthru before they can be automated.
+# clipferry: nix-update crashes in its own git diff when the version is unchanged.
+MANUAL="cherry-studio clipferry fff-emacs-helper chinese-word-segmentation zotero logisim-evolution"
+
+rc_updates=0
+rc_error=0
+
+flags_of() {
+  case "$1" in
+    bun) printf '%s\n' "-vr bun-v(.*)" ;;
+    plannotator) printf '%s\n' "--custom-dep pasteSrc" ;;
+    *) printf '\n' ;;
+  esac
+}
+
+nix_update() {
+  # $1 checkout to edit, $2 package, $3 extra nix-update flags
+  UPDATE_REPO="$1" nix shell nixpkgs#nix-update -c nix-update --option pure-eval false \
+    -f "$here/default.nix" "$2" --version stable $3 --override-filename "$1/pkgs/$2.nix"
+}
+
+check_one() {
+  tmp=$(mktemp -d)
+  git clone -q --no-hardlinks "$repo" "$tmp/r"
+  if out=$(nix_update "$tmp/r" "$1" "$(flags_of "$1")" 2>&1); then
+    line=$(printf '%s\n' "$out" | grep '^Update ' | tail -n 1 || true)
+    if [ -n "$line" ]; then
+      echo "$1: $line"
+      rc_updates=1
+    else
+      echo "$1: up to date"
+    fi
+  else
+    msg=$(printf '%s\n' "$out" | grep -E 'UpdateError|rror:' | tail -n 1 || true)
+    if [ -z "$msg" ]; then msg="see nix-update output"; fi
+    echo "$1: ERROR $msg"
+    rc_error=1
+  fi
+  rm -rf "$tmp"
+}
+
+update_one() {
+  file="pkgs/$1.nix"
+  if [ -n "$(git -C "$repo" status --porcelain -- "$file")" ]; then
+    echo "$1: $file has uncommitted changes; skipped"
+    return 0
+  fi
+  if ! nix_update "$repo" "$1" "$(flags_of "$1")" >/dev/null 2>&1; then
+    echo "$1: nix-update failed; $file reverted"
+    git -C "$repo" checkout -- "$file"
+    return 0
+  fi
+  if UPDATE_REPO="$repo" nix build --option pure-eval false --no-link -f "$here/default.nix" "$1" >/dev/null 2>&1; then
+    echo "$1: built"
+    git -C "$repo" --no-pager diff --stat -- "$file"
+  else
+    echo "$1: build failed; $file reverted"
+    git -C "$repo" checkout -- "$file"
+  fi
+}
+
+case "$mode" in
+  check)
+    if [ "$#" -eq 0 ]; then set -- $AUTO; fi
+    for p in "$@"; do check_one "$p"; done
+    echo "not automated (need an adapter or passthru): $MANUAL"
+    ;;
+  update)
+    if [ "$#" -eq 0 ]; then
+      echo "update needs one or more package names" >&2
+      exit 2
+    fi
+    for p in "$@"; do update_one "$p"; done
+    ;;
+  *)
+    echo "usage: run.sh [-C REPO] check|update [PKG...]" >&2
+    exit 2
+    ;;
+esac
+
+if [ "$rc_error" = 1 ]; then exit 1; fi
+if [ "$rc_updates" = 1 ]; then exit 10; fi
+exit 0
