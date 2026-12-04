@@ -1,10 +1,10 @@
 # Shift+motion (keys.json): start a selection when none is active, then move. With an active
 # selection it only moves, so the anchor stays where the selection started.
 function __motion_shift --description 'Start or extend the selection, then move (Shift+motion)'
-    if not set -q __motion_selecting
+    if not __motion_has_selection
         commandline -f begin-selection
-        set -g __motion_selecting 1
     end
+    set -g __motion_selecting 1
     if string match -q '__motion_*' -- $argv[1]
         $argv[1]
     else

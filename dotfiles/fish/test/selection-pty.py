@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FISH_DIR = os.path.dirname(HERE)
 
 CTRL_A = b"\x1b[97;5u"
+CTRL_B = b"\x1b[98;5u"
 CTRL_C = b"\x1b[99;5u"
 CTRL_G = b"\x1b[103;5u"
 CTRL_H = b"\x1b[104;5u"
@@ -28,6 +29,8 @@ bind ctrl-c __motion_copy
 bind ctrl-d delete-char
 bind ctrl-x __motion_cut
 bind ctrl-v __motion_paste
+# A selection that Shift did not start, as with fish's own begin-selection bind.
+bind ctrl-b begin-selection
 function fish_clipboard_copy
     printf 'copy:%s\\n' (commandline -s | string collect) >> $SELECTION_TEST_LOG
 end
@@ -132,6 +135,8 @@ CASES = [
      [typed("abc"), (CTRL_G, "SEL= BUF= ACTIVE=0")], []),
     ("paste replaces the selection",
      [typed("abcdef"), (CTRL_A, None), (CTRL_SHIFT_L, None), (CTRL_V, "SEL= BUF=XYbcdef ACTIVE=0")], []),
+    ("a selection that Shift did not start still ends first",
+     [typed("abc"), (CTRL_A, None), (CTRL_B, None), (CTRL_L, None), (CTRL_G, "SEL= BUF=abc ACTIVE=0")], []),
     ("a new prompt starts with no selection",
      [typed("xyz"), (CTRL_A, None), (CTRL_SHIFT_L, None), (ENTER, None), typed("hello"), (CTRL_G, "SEL= BUF= ACTIVE=0")], []),
 ]
