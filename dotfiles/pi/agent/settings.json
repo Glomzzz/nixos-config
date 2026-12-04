@@ -21,7 +21,7 @@
   "defaultProvider": "sub2api",
   "defaultModel": "claude-haiku-5-5",
   "defaultThinkingLevel": "xhigh",
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.8.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:@howaboua/pi-codex-conversion\",\"scope\":\"user\"}": "5.1.3",
