@@ -19,7 +19,8 @@ describe("motion-keys.fish", () => {
 	});
 
 	test("a shifted motion key starts or extends a selection through __motion_shift", () => {
-		expect(committed).toContain("bind ctrl-shift-h __motion_shift backward-char\n");
+		expect(committed).toContain("bind ctrl-shift-h '__motion_shift backward-char'\n");
+		expect(committed).toContain("bind alt-K '__motion_shift __motion_paragraph_backward'\n");
 	});
 
 	test("clear and quit take no selection", () => {

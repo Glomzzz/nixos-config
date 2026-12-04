@@ -2,24 +2,24 @@
 bind 'alt->' end-of-buffer
 bind 'alt-<' beginning-of-buffer
 bind ctrl-h backward-char
-bind ctrl-shift-h __motion_shift backward-char
+bind ctrl-shift-h '__motion_shift backward-char'
 bind ctrl-l forward-char
-bind ctrl-shift-l __motion_shift forward-char
+bind ctrl-shift-l '__motion_shift forward-char'
 bind ctrl-g __motion_clear
 bind ctrl-j down-line
-bind ctrl-shift-j __motion_shift down-line
+bind ctrl-shift-j '__motion_shift down-line'
 bind ctrl-e end-of-line
-bind ctrl-shift-e __motion_shift end-of-line
+bind ctrl-shift-e '__motion_shift end-of-line'
 bind ctrl-a beginning-of-line
-bind ctrl-shift-a __motion_shift beginning-of-line
+bind ctrl-shift-a '__motion_shift beginning-of-line'
 bind ctrl-k up-line
-bind ctrl-shift-k __motion_shift up-line
+bind ctrl-shift-k '__motion_shift up-line'
 bind alt-k __motion_paragraph_backward
-bind alt-K __motion_shift __motion_paragraph_backward
+bind alt-K '__motion_shift __motion_paragraph_backward'
 bind alt-j __motion_paragraph_forward
-bind alt-J __motion_shift __motion_paragraph_forward
+bind alt-J '__motion_shift __motion_paragraph_forward'
 bind ctrl-q __motion_quit
 bind alt-h backward-word
-bind alt-H __motion_shift backward-word
+bind alt-H '__motion_shift backward-word'
 bind alt-l forward-word
-bind alt-L __motion_shift forward-word
+bind alt-L '__motion_shift forward-word'

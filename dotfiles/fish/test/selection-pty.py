@@ -50,6 +50,9 @@ def answer(fd, chunk):
     if b"\x1b[0c" in chunk or b"\x1b[c" in chunk: os.write(fd, b"\x1b[?62;22c")
     if b"\x1b]11;?" in chunk: os.write(fd, b"\x1b]11;rgb:0000/0000/0000\x1b\\")
 
+# Everything fish printed, so a step can be checked for error output.
+OUT = []
+
 def pump(fd, seconds):
     end = time.time() + seconds
     while time.time() < end:
@@ -59,7 +62,17 @@ def pump(fd, seconds):
                 chunk = os.read(fd, 65536)
             except OSError:
                 return
+            OUT.append(chunk)
             answer(fd, chunk)
+
+ERROR_MARKS = ("commandline:", "in function '")
+
+def error_output(mark):
+    text = b"".join(OUT[mark:]).decode("utf-8", "replace")
+    for m in ERROR_MARKS:
+        if m in text:
+            return text.strip()[:300]
+    return None
 
 def run_case(name, steps, want_log, init_path):
     tmp = tempfile.mkdtemp(prefix="fish-selection-")
@@ -71,8 +84,10 @@ def run_case(name, steps, want_log, init_path):
         os.execvpe("fish", ["fish", "-i", "--no-config", "-C", "source " + shlex.quote(init_path)], env)
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 120, 0, 0))
     failures = []
+    del OUT[:]
     pump(fd, 2.0)
     for data, expect in steps:
+        mark = len(OUT)
         os.write(fd, data)
         pump(fd, 0.6 if data == ENTER else 0.25)
         if expect is not None:
@@ -82,6 +97,9 @@ def run_case(name, steps, want_log, init_path):
             got = open(out_path).read().strip() if os.path.exists(out_path) else "NO DUMP"
             if got != expect:
                 failures.append(f"state: expected [{expect}], got [{got}]")
+        err = error_output(mark)
+        if err is not None:
+            failures.append(f"fish printed an error after {data!r}: {err}")
     got_log = open(log_path).read().splitlines() if os.path.exists(log_path) else []
     if got_log != want_log:
         failures.append(f"copies: expected {want_log}, got {got_log}")

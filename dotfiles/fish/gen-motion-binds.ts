@@ -56,7 +56,8 @@ function bindsFor(action: string, key: string): string[] {
 	const lines = [bind(key, command)];
 	const shiftedKey = shifted(key);
 	// A plain motion key keeps an active selection. Shift starts one when none is active, then moves.
-	if (!EDITING.has(action) && shiftedKey !== null) lines.push(bind(shiftedKey, "__motion_shift " + command));
+	// bind takes every word after the keys as its own command, so the shifted command is quoted as one.
+	if (!EDITING.has(action) && shiftedKey !== null) lines.push(bind(shiftedKey, shellArg("__motion_shift " + command)));
 	return lines;
 }
 
