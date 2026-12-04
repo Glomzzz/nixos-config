@@ -210,8 +210,8 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   passthru = {
-    # Lets nix-update refresh the Monado source hash (--custom-dep monado).
-    inherit (finalAttrs) monado;
+    # The Monado fetcher: nix-update refreshes its hash (--custom-dep monadoSrc).
+    monadoSrc = finalAttrs.monado.src;
     updateScript = nix-update-script {};
   };
 
