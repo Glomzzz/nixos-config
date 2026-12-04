@@ -23,10 +23,11 @@ if [ ! -f "$repo/pkgs/default.nix" ]; then
 fi
 
 # Packages nix-update can handle directly.
-AUTO="bun ix phono-core mandible jujutsu phono-fcitx5-addon plannotator wivrn"
+AUTO="bun ix phono-core mandible jujutsu phono-fcitx5-addon plannotator"
 # Packages that need an adapter or a passthru before they can be automated.
 # clipferry: nix-update crashes in its own git diff when the version is unchanged.
-MANUAL="cherry-studio clipferry fff-emacs-helper chinese-word-segmentation zotero logisim-evolution"
+# wivrn: monado has its own rev and hash that must move with the version; expose it first.
+MANUAL="cherry-studio clipferry wivrn fff-emacs-helper chinese-word-segmentation zotero logisim-evolution"
 
 rc_updates=0
 rc_error=0
