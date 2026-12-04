@@ -27,7 +27,7 @@ AUTO="bun ix phono-core mandible jujutsu phono-fcitx5-addon plannotator logisim-
 # Packages that need an adapter or a passthru before they can be automated.
 # clipferry: nix-update crashes in its own git diff when the version is unchanged.
 # wivrn: monado has its own rev and hash that must move with the version; expose it first.
-MANUAL="cherry-studio clipferry wivrn fff-emacs-helper chinese-word-segmentation zotero"
+MANUAL="cherry-studio cherry-studio-with-desktop clipferry wivrn fff-emacs-helper chinese-word-segmentation zotero"
 
 rc_updates=0
 rc_error=0
@@ -122,6 +122,38 @@ run_adapters() {
     } | sort)
 }
 
+discover_lines() {
+  # "name<TAB>pkgs/file" for each package the target overlay adds under pkgs/.
+  local out
+  if ! out=$(UPDATE_REPO="$repo" nix eval --impure --raw --expr "import $here/discover.nix {}" 2>&1); then
+    printf '%s\n' "$out" | grep -E 'error' | tail -n 1 >&2
+    return 1
+  fi
+  printf '%s\n' "$out" | sed -E 's#\t/nix/store/[^/]+/#\t#; s#:[0-9]+$##' | awk -F'\t' 'NF == 2 && $2 ~ /^pkgs\//'
+}
+
+check_discovered() {
+  # Packages the target overlay adds that the fixed lists do not name. A package with
+  # an adapter is left to it, a GitHub source is checked with nix-update, and the rest
+  # are listed.
+  local lines name file
+  if ! lines=$(discover_lines); then rc_error=1; return 0; fi
+  while IFS=$'\t' read -r name file; do
+    [ -n "$name" ] || continue
+    case " $AUTO $MANUAL " in *" $name "*) continue ;; esac
+    echo "discovered: $name -> $file"
+    if [ -f "$here/adapters/$name.sh" ] || [ -f "$repo/update-pkgs/adapters/$name.sh" ]; then
+      echo "$name: checked by its adapter"
+    elif grep -q 'requireFile' "$repo/$file"; then
+      echo "$name: not automated (requireFile; the file must be added to the store)"
+    elif grep -q 'github.com' "$repo/$file"; then
+      check_one "$name"
+    else
+      echo "$name: not automated (no GitHub source)"
+    fi
+  done <<< "$lines"
+}
+
 case "$mode" in
   check)
     if [ "$#" -eq 0 ]; then
@@ -131,6 +163,7 @@ case "$mode" in
     else
       for p in "$@"; do check_one "$p"; done
     fi
+    if [ "$#" -eq 0 ]; then check_discovered; fi
     echo "not automated (need an adapter or passthru): $MANUAL"
     run_adapters
     ;;
