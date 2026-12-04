@@ -10,13 +10,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "logisim-evolution";
-  version = "5.0.0";
+  version = "5.1.0";
 
   src = fetchFromGitHub {
     owner = "logisim-evolution";
     repo = "logisim-evolution";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-PHcsNcn8quraSFBqial5DyS89cO6NjRRq3r7UcvFm6Y=";
+    hash = "sha256-Nf11sTdGriCTrcnX8fi1p6dLz0dFPO3DyVZP2DFNJbA=";
   };
 
   nativeBuildInputs = [
