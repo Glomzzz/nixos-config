@@ -89,7 +89,12 @@ update_one() {
     return 0
   fi
   if UPDATE_REPO="$repo" nix build --option pure-eval false --no-link -f "$here/default.nix" "$1" >/dev/null 2>&1; then
-    echo "$1: built"
+    if [ -x "$here/gates/$1.sh" ] && ! "$here/gates/$1.sh" "$repo"; then
+      echo "$1: gate failed; $file reverted"
+      git -C "$repo" checkout -- "$file"
+      return 0
+    fi
+    echo "$1: built and gated"
     git -C "$repo" --no-pager diff --stat -- "$file"
   else
     echo "$1: build failed; $file reverted"
