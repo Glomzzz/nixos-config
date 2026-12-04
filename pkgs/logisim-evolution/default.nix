@@ -38,6 +38,10 @@ stdenv.mkDerivation (finalAttrs: {
   # Build the shadow (fat) jar, the same layout as the upstream release asset.
   gradleBuildTask = "shadowJar";
 
+  # Entry point for refreshing the recorded Gradle cache (deps.json). nix-update
+  # already rewrites deps.json on a version bump; this keeps the cache refresh reachable.
+  passthru.updateScript = ["${finalAttrs.mitmCache.updateScript}"];
+
   installPhase = ''
     runHook preInstall
 
