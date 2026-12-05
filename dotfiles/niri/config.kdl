@@ -104,7 +104,7 @@ binds {
     "Mod+Alt+Page_Down" { move-workspace-down; }
     "Mod+Alt+Page_Up" { move-workspace-up; }
     Mod+Alt+Right { move-workspace-to-monitor-right; }
-    Mod+Apostrophe { spawn "fish" "-c" "email"; }
+    Mod+Apostrophe { spawn "nu" "-c" "source ~/nixos-config/dotfiles/nushell/functions/email.nu; email"; }
     Mod+BracketLeft { consume-or-expel-window-left; }
     Mod+BracketRight { consume-or-expel-window-right; }
     Mod+C { center-column; }
@@ -143,7 +143,7 @@ binds {
     Mod+R { switch-preset-column-width; }
     Mod+Return { spawn "/home/glom/.local/bin/emc" "--create-frame" "--no-wait"; }
     Mod+Right { focus-column-right; }
-    Mod+Semicolon { spawn "fish" "-c" "calc"; }
+    Mod+Semicolon { spawn "nu" "-c" "source ~/nixos-config/dotfiles/nushell/functions/calc.nu; calc"; }
     Mod+Shift+1 { move-column-to-workspace 1; }
     Mod+Shift+2 { move-column-to-workspace 2; }
     Mod+Shift+3 { move-column-to-workspace 3; }

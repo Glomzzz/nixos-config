@@ -7,8 +7,8 @@
   :ensure nil
   :commands (vterm vterm-other-window)
   :custom
-  (vterm-shell (or (getenv "SHELL")
-                   (executable-find "fish")
+  (vterm-shell (or (executable-find "nu")
+                   (getenv "SHELL")
                    "/bin/sh"))
   (vterm-max-scrollback 10000))
 
