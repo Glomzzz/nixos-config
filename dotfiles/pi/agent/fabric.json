@@ -1,0 +1,10 @@
+{
+  "approvals": {
+    "actions": {
+      "extensions.exec_command": "deny",
+      "extensions.write_stdin": "deny",
+      "extensions.exec": "deny"
+    }
+  },
+  "configVersion": 4
+}

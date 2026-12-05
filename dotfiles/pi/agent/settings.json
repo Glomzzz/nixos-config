@@ -18,6 +18,7 @@
       "source": "~/.config/nono/packages/nolabs-ai/pi"
     }
   ],
+  "shellPath": "/etc/profiles/per-user/glom/bin/nu",
   "defaultProvider": "sub2api",
   "defaultModel": "claude-haiku-5-5",
   "defaultThinkingLevel": "xhigh",

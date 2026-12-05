@@ -17,3 +17,11 @@ extensions/*
 !prompts/
 !npm/
 !themes/
+
+# Curated pi configs for the nushell migration.
+!fabric.json
+!pi-fff.json
+!extensions/nu-bash/
+!extensions/nu-bash/**
+!extensions/pi-tool-display/
+!extensions/pi-tool-display/config.json
