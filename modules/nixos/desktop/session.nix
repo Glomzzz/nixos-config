@@ -4,14 +4,22 @@
   pkgs,
   ...
 }: let
+  nuApplication = import ../../home/shell/nu-application.nix {
+    inherit pkgs;
+    nushell = pkgs.nushell;
+  };
   niri = lib.getExe config.programs.niri.package;
-  greeterSession = pkgs.writeShellScript "regreet-session" ''
-    ${lib.getExe config.services.displayManager.regreet.package}
-    ${niri} msg action quit --skip-confirmation
-  '';
+  greeterSession = nuApplication {
+    name = "regreet-session";
+    file = ./regreet-session.nu;
+    substitutions = {
+      "@regreet@" = lib.getExe config.services.displayManager.regreet.package;
+      "@niri@" = niri;
+    };
+  };
   greeterConfig = pkgs.writeText "greeter-niri.kdl" ''
     // Run a separate compositor as greeter, never the user's niri-session.
-    spawn-at-startup "${greeterSession}"
+    spawn-at-startup "${greeterSession}/bin/regreet-session"
     hotkey-overlay { skip-at-startup; }
     input {
       keyboard {
