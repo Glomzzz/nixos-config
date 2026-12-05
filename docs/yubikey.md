@@ -441,16 +441,14 @@ are unchanged. Full-disk/swap encryption is still needed; tmpfs is not proof
 that plaintext never reaches disk. This is convenience, not independent PIN
 protection or isolation between processes sharing the UID.
 
-From a local Bash terminal in this repository, enroll with hidden input:
+From a local terminal, enroll with hidden input:
 
 ```bash
-python3 modules/home/programs/dev/yubikey-pin/provision.py \
-  --sops-program "$(command -v sops)" --hostname nixos \
-  --repo "$HOME/nixos-secrets"
+sops-save-yubikey-pin --repo "$HOME/nixos-secrets"
 ```
 
-After installation, `sops-save-yubikey-pin` is the equivalent command; it writes
-into `~/nixos-secrets` by default. Enter the
+`sops-save-yubikey-pin` is the installed command; it writes
+into `~/nixos-secrets` by default. `provision.nu` is a template that Nix fills in, so it cannot run from the repository. Enter the
 current user PIN twice; the command does not change or verify the card PIN. It
 refuses nonterminal input and existing targets unless `--replace` is explicit.
 Only ciphertext is written, atomically; the PIN travels to SOPS via stdin, never

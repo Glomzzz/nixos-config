@@ -81,11 +81,11 @@ just format
 just deploy
 
 # Build through the local proxy (nothing is activated); --switch activates after confirmation
-scripts/deploy.sh
-scripts/deploy.sh --switch
+scripts/deploy.nu
+scripts/deploy.nu --switch
 ```
 
-`scripts/deploy.sh` builds the flake with the local `nixos-secrets` checkout
+`scripts/deploy.nu` builds the flake with the local `nixos-secrets` checkout
 (`NIXOS_SECRETS_DIR`, default `~/nixos-secrets`) and routes both the client and
 `nix-daemon` through the first working proxy.
 

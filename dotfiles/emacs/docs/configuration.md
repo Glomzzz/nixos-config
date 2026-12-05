@@ -134,7 +134,7 @@ installed in one of two bootstrap paths:
 
 The author's managed systemd preflight is external to this repository.
 Neither it nor a service is required; the standalone batch entry point and
-portable `scripts/emc` launcher are shipped here.
+portable `scripts/emc.nu` launcher are shipped here.
 
 For a package distributed from a Git repository rather than an archive, use
 `packages/declare-vc` before the same `use-package ... :ensure nil` form:
@@ -668,8 +668,8 @@ installation prompts, and tests grammar-free fallbacks.  It does not install
 packages, start language servers, or change the running daemon.
 Set `EMACS_TEST_REQUIRE_GRAMMARS=1` to fail rather than skip parser tests when
 the TypeScript, TSX, or Typst grammar is missing.  For an isolated network
-installation plus normal offline startup, run `sh tests/cold-bootstrap.sh`.
-`sh tests/launcher-tests.sh` checks launcher argument forwarding with mocked
+installation plus normal offline startup, run `nu --no-config-file tests/cold-bootstrap.nu`.
+`nu --no-config-file tests/launcher-tests.nu` checks launcher argument forwarding with mocked
 binaries, without starting a real daemon.  Tests cover
 trust boundaries, project roots and Git ignore rules, completion commands
 and resolution caching, formatter ownership, navigation bindings,

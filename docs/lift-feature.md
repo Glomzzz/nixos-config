@@ -103,7 +103,7 @@ Tell the user to deploy. Do not deploy as part of the lift:
 cd <child-repo> && just deploy
 ```
 
-`scripts/deploy.sh --switch` is the proxy-aware alternative. The zephyrus laptop receives the feature on its next pull of the parent; it should run `just build` there before deploying.
+`scripts/deploy.nu --switch` is the proxy-aware alternative. The zephyrus laptop receives the feature on its next pull of the parent; it should run `just build` there before deploying.
 
 ## Dependent package entries
 

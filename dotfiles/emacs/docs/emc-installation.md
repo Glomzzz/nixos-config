@@ -1,7 +1,7 @@
 # Install this configuration and `emc`
 
 This is an opinionated personal configuration, not a hermetic Emacs binary
-bundle.  Nix is optional.  `scripts/emc` is a portable launcher included here;
+bundle.  Nix is optional.  `scripts/emc.nu` is a portable launcher included here;
 it starts a dedicated `emc` daemon on demand and forwards arguments to
 `emacsclient`.  It does **not** require systemd or the author's NixOS dotfiles,
 install packages implicitly, or restart a live daemon behind your back.
@@ -90,7 +90,7 @@ Home Manager, use the absolute path to your writable checkout:
 { config, ... }: {
   home.file.".local/bin/emc" = {
     source = config.lib.file.mkOutOfStoreSymlink
-      "${config.home.homeDirectory}/.config/emacs/scripts/emc";
+      "${config.home.homeDirectory}/.config/emacs/scripts/emc.nu";
   };
   home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
 }
@@ -160,7 +160,7 @@ Non-NixOS users (or NixOS users not managing this file with Home Manager):
 
 ```sh
 mkdir -p "$HOME/.local/bin"
-install -m 755 "$HOME/.config/emacs/scripts/emc" "$HOME/.local/bin/emc"
+install -m 755 "$HOME/.config/emacs/scripts/emc.nu" "$HOME/.local/bin/emc"
 # Add ~/.local/bin to PATH in your shell's startup file.
 ```
 
@@ -240,13 +240,13 @@ cleanup.  Back it up; see [the path table](configuration.md#cache-root).
 Opt-in tests:
 
 ```sh
-sh "$HOME/.config/emacs/tests/launcher-tests.sh"  # mocked client; no real daemon
-sh "$HOME/.config/emacs/tests/cold-bootstrap.sh" # network, isolated HOME/cache
+nu --no-config-file "$HOME/.config/emacs/tests/launcher-tests.nu"  # mocked client; no real daemon
+nu --no-config-file "$HOME/.config/emacs/tests/cold-bootstrap.nu" # network, isolated HOME/cache
 EMACS_TEST_REQUIRE_GRAMMARS=1 emacs --batch -Q \
   -l "$HOME/.config/emacs/tests/run.el"           # requires TS, TSX, Typst grammars
 ```
 
-Set `EMACS_TEST_INSTALL_GRAMMARS=1` when running `tests/cold-bootstrap.sh`
+Set `EMACS_TEST_INSTALL_GRAMMARS=1` when running `tests/cold-bootstrap.nu`
 to also download/build the TypeScript, TSX, and Typst grammars and require
 all parser tests.  This needs C/C++ compilers.  This complete cold path was
 tested locally with no site-package overlay.  The GitHub Actions workflow
