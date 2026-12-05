@@ -31,6 +31,14 @@
       ^just --completions nushell | save --raw -f $env.out
     '';
   };
+  # niri generates its own nushell completions for the installed version; carapace has no niri completer.
+  niriCompletions = mkNuDerivation {
+    name = "niri-completions.nu";
+    path = [pkgs.niri];
+    script = ''
+      ^niri completions nushell | save --raw -f $env.out
+    '';
+  };
 in {
   # Nushell is the interactive shell (kitty). Fish stays the login shell until the phase 6 cutover.
   programs.nushell = {
@@ -46,6 +54,7 @@ in {
     # effect in a new shell without a rebuild. just completions come from the pinned just.
     extraConfig = ''
       source ${justCompletions}
+      source ${niriCompletions}
       source ${sshNu}
       source ${repo}/nushell/config.nu
     '';
