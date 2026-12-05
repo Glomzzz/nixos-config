@@ -18,6 +18,15 @@
     inherit pkgs;
     nushell = config.programs.nushell.package;
   };
+  maildirPrivacy = nuApplication {
+    name = "private-maildir";
+    runtimeInputs = [pkgs.coreutils];
+    file = ./private-maildir.nu;
+    substitutions = {
+      "@maildirBase@" = config.accounts.email.maildirBasePath;
+      "@maildirAbs@" = config.accounts.email.accounts.infomaniak.maildir.absPath;
+    };
+  };
   # Announces new mail after each sync. It only reads headers, and talks to systemd-run, notify-send and emc by absolute path.
   notifier = nuApplication {
     name = "mail-notify";
@@ -44,7 +53,7 @@ in {
     file.".mbsyncrc".source = config.xdg.configFile."isyncrc".source;
     # Maildir and its parent contain private, unencrypted message contents.
     activation.privateMaildir = lib.hm.dag.entryAfter ["createMaildir"] ''
-      run chmod 700 ${lib.escapeShellArg config.accounts.email.maildirBasePath} ${lib.escapeShellArg config.accounts.email.accounts.infomaniak.maildir.absPath}
+      run ${maildirPrivacy}/bin/private-maildir
     '';
   };
   programs = {

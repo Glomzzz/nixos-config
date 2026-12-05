@@ -5,6 +5,15 @@
   ...
 }: let
   identity = import (../../../users + "/${username}/openpgp.nix");
+  nuApplication = import ./nu-application.nix {
+    inherit pkgs;
+    nushell = pkgs.nushell;
+  };
+  installPrivateSshConfig = nuApplication {
+    name = "install-private-ssh-config";
+    runtimeInputs = [pkgs.coreutils];
+    file = ./install-private-ssh-config.nu;
+  };
 in {
   programs.ssh = {
     enable = true;
@@ -31,18 +40,6 @@ in {
   };
 
   home.activation.installPrivateSshConfig = lib.hm.dag.entryAfter ["linkGeneration"] ''
-    config_path="$HOME/.ssh/config"
-
-    run mkdir -p $VERBOSE_ARG "$HOME/.ssh"
-    run chmod 700 "$HOME/.ssh"
-
-    if [[ -L "$config_path" ]]; then
-      # OpenSSH rejects configs owned by the store build user.
-      source_path="$(readlink -f "$config_path")"
-      run rm $VERBOSE_ARG "$config_path"
-      run install -m 600 "$source_path" "$config_path"
-    elif [[ -e "$config_path" ]]; then
-      run chmod 600 "$config_path"
-    fi
+    run ${installPrivateSshConfig}/bin/install-private-ssh-config
   '';
 }

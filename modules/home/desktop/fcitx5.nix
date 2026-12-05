@@ -8,6 +8,14 @@
     nushell = pkgs.nushell;
     system = pkgs.stdenv.hostPlatform.system;
   };
+  nuApplication = import ../shell/nu-application.nix {
+    inherit pkgs;
+    nushell = pkgs.nushell;
+  };
+  removeObsoletePinyin = nuApplication {
+    name = "remove-obsolete-fcitx-pinyin";
+    file = ./remove-obsolete-fcitx-pinyin.nu;
+  };
   # Explicit PNGs avoid procedural-background rendering differences in bundled
   # Qt clients such as WeChat. Keep one solid pixel inside the two-pixel border
   # before the stretchable center starts (Background/Margin=3 below).
@@ -448,9 +456,7 @@ in {
 
     activation = {
       removeObsoleteFcitxPinyinConfig = lib.hm.dag.entryAfter ["linkGeneration"] ''
-        run rm -f \
-          "$HOME/.config/fcitx5/conf/pinyin.conf" \
-          "$HOME/.config/fcitx5/conf/cloudpinyin.conf"
+        run ${removeObsoletePinyin}/bin/remove-obsolete-fcitx-pinyin
       '';
     };
   };

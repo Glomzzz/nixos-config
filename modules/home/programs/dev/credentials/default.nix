@@ -15,6 +15,13 @@
     runtimeInputs = [pkgs.coreutils];
     file = ../../../../../scripts/remove-nix-access-tokens.nu;
   };
+  removeLegacySmbCache = nuApplication {
+    name = "remove-legacy-smb-credential-cache";
+    file = ./remove-legacy-smb-credential-cache.nu;
+    substitutions = {
+      "@smbCredentials@" = "${config.xdg.cacheHome}/rclone/mac-mini/smb-credentials";
+    };
+  };
   credentials = import ./package.nix {
     inherit pkgs;
     secretsFile = secretFiles.users.${username};
@@ -34,7 +41,7 @@ in {
       # Remove only the old recoverable password cache, never the VFS cache:
       # it may contain dirty writes that have not reached the server yet.
       removeLegacySmbCredentialCache = lib.hm.dag.entryAfter ["writeBoundary"] ''
-        run rm -f -- ${lib.escapeShellArg "${config.xdg.cacheHome}/rclone/mac-mini/smb-credentials"}
+        run ${removeLegacySmbCache}/bin/remove-legacy-smb-credential-cache
       '';
     };
   };
