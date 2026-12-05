@@ -3,8 +3,14 @@
   fetchurl,
   appimageTools,
   symlinkJoin,
-  runCommand,
+  coreutils,
+  nushell,
+  stdenv,
 }: let
+  mkNuDerivation = import ../lib/mk-nu-derivation.nix {
+    inherit lib nushell;
+    system = stdenv.hostPlatform.system;
+  };
   pname = "cherry-studio";
   version = "2.2.2";
   src = fetchurl {
@@ -35,10 +41,13 @@
     };
   };
 
-  icon = runCommand "${pname}-${version}-icon" {} ''
-    install -Dm444 ${appimageContents}/CherryStudio.png \
-      $out/share/icons/hicolor/512x512/apps/cherry-studio.png
-  '';
+  icon = mkNuDerivation {
+    name = "${pname}-${version}-icon";
+    path = [coreutils];
+    script = ''
+      ^install -Dm444 "${appimageContents}/CherryStudio.png" ($env.out | path join "share" "icons" "hicolor" "512x512" "apps" "cherry-studio.png")
+    '';
+  };
 in
   symlinkJoin {
     name = "${pname}-${version}";

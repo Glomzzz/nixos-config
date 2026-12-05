@@ -3,19 +3,23 @@
   pkgs,
   ...
 }: let
+  mkNuDerivation = import ../../../lib/mk-nu-derivation.nix {
+    inherit lib;
+    nushell = pkgs.nushell;
+    system = pkgs.stdenv.hostPlatform.system;
+  };
   # Explicit PNGs avoid procedural-background rendering differences in bundled
   # Qt clients such as WeChat. Keep one solid pixel inside the two-pixel border
   # before the stretchable center starts (Background/Margin=3 below).
-  themeBackgrounds =
-    pkgs.runCommand "fcitx5-catppuccin-backgrounds" {
-      nativeBuildInputs = [pkgs.imagemagick];
-    } ''
-      mkdir -p "$out"
-      magick -size 32x32 xc:'#1e1e2e' -bordercolor '#89b4fa' -border 2 \
-        -strip PNG32:"$out/input-panel.png"
-      magick -size 32x32 xc:'#1e1e2e' -bordercolor '#45475a' -border 2 \
-        -strip PNG32:"$out/menu.png"
+  themeBackgrounds = mkNuDerivation {
+    name = "fcitx5-catppuccin-backgrounds";
+    path = [pkgs.imagemagick];
+    script = ''
+      mkdir $env.out
+      ^magick -size 32x32 xc:"#1e1e2e" -bordercolor "#89b4fa" -border 2 -strip $"PNG32:($env.out)/input-panel.png"
+      ^magick -size 32x32 xc:"#1e1e2e" -bordercolor "#45475a" -border 2 -strip $"PNG32:($env.out)/menu.png"
     '';
+  };
 in {
   i18n.inputMethod = {
     enable = true;
@@ -276,10 +280,14 @@ in {
       # mappings and change only the Chinese full stop to U+FF0E.
       "fcitx5/punctuation/punc.mb.zh_CN" = {
         force = true;
-        source = pkgs.runCommand "fcitx5-punctuation-zh_CN" {} ''
-          substitute ${pkgs.qt6Packages.fcitx5-chinese-addons}/share/fcitx5/punctuation/punc.mb.zh_CN "$out" \
-            --replace-fail '. 。' '. ．'
-        '';
+        source = mkNuDerivation {
+          name = "fcitx5-punctuation-zh_CN";
+          script = ''
+            let text = (open --raw "${pkgs.qt6Packages.fcitx5-chinese-addons}/share/fcitx5/punctuation/punc.mb.zh_CN")
+            if not ($text | str contains ". 。") { error make {msg: "substitute: pattern not found in punc.mb.zh_CN"} }
+            $text | str replace -a ". 。" ". ．" | save --raw -f $env.out
+          '';
+        };
       };
 
       # Catppuccin Mocha theme for the candidate window, selected by
