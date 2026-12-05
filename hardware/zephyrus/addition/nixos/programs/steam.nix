@@ -1,129 +1,16 @@
 {pkgs, ...}: let
+  nuApplication = import ../../../../../modules/home/shell/nu-application.nix {
+    inherit pkgs;
+    nushell = pkgs.nushell;
+  };
   # Use `steam-game-laptop %command%` as a game's Steam launch option when it
   # needs a fullscreen surface sized for the laptop panel. Dota 2 runs directly
   # on the desktop Xwayland display for Fcitx; other games use Gamescope.
-  steamGameLaptop = pkgs.writeShellApplication {
+  steamGameLaptop = nuApplication {
     name = "steam-game-laptop";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.gnused
-      pkgs.jq
-    ];
-    text = ''
-      # Older system generations exported an NVIDIA ICD filename that no
-      # longer exists. Drop only that stale override so an already-running
-      # desktop session can still start Gamescope after switching generations.
-      if [[ -n "''${VK_DRIVER_FILES:-}" && ! -e "''${VK_DRIVER_FILES}" ]]; then
-        unset VK_DRIVER_FILES
-      fi
-
-      # 16:9-only titles (Just Go, Overcooked! 2): match the game's render
-      # surface to its highest supported mode so Unity, Gamescope, and
-      # absolute input use the same coordinates; Gamescope letterboxes it on
-      # the 16:10 panel.
-      #
-      # How to Fish (Unity 6) instead reads the satellite's DPI-virtualized
-      # desktop - 3840x2400, i.e. 2560x1600 at the 1.5 base scale - as its
-      # native mode, so its fullscreen surface overflows the logical screen
-      # and the game starts blown up to 1.5x. Pin its render surface to the
-      # panel's native mode instead.
-      case "''${SteamAppId:-''${STEAM_COMPAT_APP_ID:-}}" in
-        570)
-          # Gamescope's private display separates Dota from the desktop IME
-          # and its candidate windows. Use the satellite display where Fcitx
-          # is already connected, not a second daemon inside Gamescope.
-          # Both SDL2's and SDL3's driver hints are scoped to Dota here; SDL3
-          # otherwise prefers Wayland's text-input path over the Fcitx module.
-          export SDL_IM_MODULE=fcitx
-          export XMODIFIERS=@im=fcitx
-          export SDL_VIDEODRIVER=x11
-          export SDL_VIDEO_DRIVER=x11
-
-          # Compositor scaling now exposes 2560x1600 on the satellite too.
-          # Retain the saved native mode rather than restoring the old logical
-          # resolution when removing the nested compositor.
-          dotaUserdata="''${XDG_DATA_HOME:-$HOME/.local/share}/Steam/userdata"
-          for dotaVideo in "$dotaUserdata"/*/570/local/cfg/video.txt; do
-            [[ -f "$dotaVideo" ]] || continue
-            dotaVideoTmp=$(mktemp --tmpdir="$(dirname "$dotaVideo")" .video.txt.XXXXXX)
-            trap 'rm -f "$dotaVideoTmp"' EXIT
-            if sed -E \
-              -e 's/("setting\.defaultres"[[:space:]]+)"[^"]*"/\1"2560"/' \
-              -e 's/("setting\.defaultresheight"[[:space:]]+)"[^"]*"/\1"1600"/' \
-              -e 's/("setting\.fullscreen"[[:space:]]+)"[^"]*"/\1"1"/' \
-              -e 's/("setting\.nowindowborder"[[:space:]]+)"[^"]*"/\1"0"/' \
-              "$dotaVideo" > "$dotaVideoTmp"; then
-              mv "$dotaVideoTmp" "$dotaVideo"
-            else
-              rm -f "$dotaVideoTmp"
-              echo "steam-game-laptop: could not update Dota 2 video.txt; continuing" >&2
-            fi
-            trap - EXIT
-          done
-          # Also cover first launches where video.txt has not been written.
-          exec "$@" -w 2560 -h 1600 -fullscreen
-          ;;
-        379430)
-          # KCD's CryEngine launcher defaults to 1280x720 under Proton even
-          # when Gamescope exposes the panel's native mode.
-          set -- "$@" \
-            -r_width 2560 \
-            -r_height 1600 \
-            -r_fullscreen 1
-          ;;
-        1862520|728880)
-          set -- "$@" \
-            -screen-width 2560 \
-            -screen-height 1440 \
-            -screen-fullscreen 1
-          ;;
-        4001890)
-          set -- "$@" \
-            -screen-width 2560 \
-            -screen-height 1600 \
-            -screen-fullscreen 1
-          ;;
-        105600)
-          # Terraria persists Xwayland's DPI-scaled desktop (3840x2400) in
-          # config.json. Keep the saved mode at the panel's physical 2K mode;
-          # Gamescope supplies the same mode to the game at runtime.
-          terrariaConfig="''${XDG_DATA_HOME:-$HOME/.local/share}/Terraria/config.json"
-          if [[ -f "$terrariaConfig" ]]; then
-            terrariaConfigTmp=$(mktemp --tmpdir="$(dirname "$terrariaConfig")" .config.json.XXXXXX)
-            trap 'rm -f "$terrariaConfigTmp"' EXIT
-            if jq \
-              '.DisplayWidth = 2560 | .DisplayHeight = 1600 | .Fullscreen = true | .WindowBorderless = true' \
-              "$terrariaConfig" > "$terrariaConfigTmp"; then
-              mv "$terrariaConfigTmp" "$terrariaConfig"
-            else
-              rm -f "$terrariaConfigTmp"
-              echo "steam-game-laptop: could not update Terraria config; continuing" >&2
-            fi
-            trap - EXIT
-          fi
-          ;;
-      esac
-
-      # Niri presents eDP-1 as 1707x1066 logical pixels at scale 1.5. Let the
-      # Wayland backend negotiate that outer surface while the nested game
-      # remains at the panel's native 2560x1600 pixels. KCD currently trips a
-      # Gamescope input-thread abort with forced cursor grabbing, so leave that
-      # option off for KCD while retaining it for the other adopted games.
-      gamescopeArgs=(
-        --backend wayland
-        --fullscreen
-        --nested-width 2560
-        --nested-height 1600
-        --nested-refresh 240
-        --nested-unfocused-refresh 60
-        --force-windows-fullscreen
-        --adaptive-sync
-      )
-      if [[ "''${SteamAppId:-''${STEAM_COMPAT_APP_ID:-}}" != 379430 ]]; then
-        gamescopeArgs+=(--force-grab-cursor)
-      fi
-      exec ${pkgs.gamescope}/bin/gamescope "''${gamescopeArgs[@]}" -- "$@"
-    '';
+    runtimeInputs = [pkgs.coreutils];
+    file = ./steam-game-laptop.nu;
+    substitutions = {"@gamescope@" = "${pkgs.gamescope}/bin/gamescope";};
   };
 
   # Steam dropped STEAM_FORCE_DESKTOPUI_SCALING and the -forcedesktopscaling
@@ -135,40 +22,11 @@
   # start; the client reads it once at startup and writes the same value back
   # on exit, so a single successful start keeps it in place.
   steamWithUiScale = steam: let
-    seedSteamUiScale = pkgs.writeShellApplication {
+    seedSteamUiScale = nuApplication {
       name = "steam-ui-scale";
-      runtimeInputs = [
-        pkgs.coreutils
-        pkgs.gnugrep
-        pkgs.gnused
-      ];
-      text = ''
-        uiScale=1.5
-        config="''${XDG_DATA_HOME:-$HOME/.local/share}/Steam/config/config.vdf"
-        configDir="$(dirname "$config")"
-        mkdir -p "$configDir"
-        configTmp=$(mktemp --tmpdir="$configDir" .config.vdf.XXXXXX)
-        trap 'rm -f "$configTmp"' EXIT
-
-        if [[ -s "$config" ]]; then
-          if grep -q '"DesktopUIScale"' "$config"; then
-            sed -E "s/(\"DesktopUIScale\"[[:space:]]+)\"[^\"]*\"/\\1\"$uiScale\"/" "$config" > "$configTmp"
-          else
-            # config.vdf keeps its top-level closing brace on the last line.
-            head -n -1 "$config" > "$configTmp"
-            printf '\t"Accessibility"\n\t{\n\t\t"DesktopUIScale"\t\t"%s"\n\t}\n' "$uiScale" >> "$configTmp"
-            tail -n 1 "$config" >> "$configTmp"
-          fi
-        else
-          # First run: hand Steam a client config whose only setting is the UI
-          # scale; it merges its own defaults in at startup.
-          printf '"Accessibility"\n{\n\t"DesktopUIScale"\t\t"%s"\n}\n' "$uiScale" > "$configTmp"
-        fi
-
-        mv "$configTmp" "$config"
-        trap - EXIT
-        exec ${steam}/bin/steam "$@"
-      '';
+      runtimeInputs = [pkgs.coreutils];
+      file = ./steam-ui-scale.nu;
+      substitutions = {"@steam@" = "${steam}/bin/steam";};
     };
   in
     # programs.steam.package is run through an `apply` that calls `.override`,
