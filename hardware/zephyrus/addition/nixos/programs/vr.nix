@@ -5,6 +5,10 @@
   username,
   ...
 }: let
+  nuApplication = import ../../../../../modules/home/shell/nu-application.nix {
+    inherit pkgs;
+    nushell = pkgs.nushell;
+  };
   # Steam's compositor launcher is user-owned and mutable (Steam updates it
   # in place). A file capability makes the dynamic loader enter secure-exec
   # mode, where it ignores the Nix library path and cannot load libcap.so.2.
@@ -49,18 +53,15 @@
       return 127;
     }
   '';
-  steamVrClearCapability = pkgs.writeShellScript "steamvr-clear-cap-sys-nice" ''
-    set -eu
-
-    launcher="${steamVrLauncher}"
-    current="$(${pkgs.libcap}/bin/getcap "$launcher" 2>/dev/null || true)"
-    case "$current" in
-      *cap_sys_nice*)
-        exec ${pkgs.libcap}/bin/setcap -r "$launcher"
-        ;;
-      *) exit 0 ;;
-    esac
-  '';
+  steamVrClearCapability = nuApplication {
+    name = "steamvr-clear-cap-sys-nice";
+    file = ./steamvr-clear-cap-sys-nice.nu;
+    substitutions = {
+      "@launcher@" = steamVrLauncher;
+      "@getcap@" = "${pkgs.libcap}/bin/getcap";
+      "@setcap@" = "${pkgs.libcap}/bin/setcap";
+    };
+  };
 in {
   # SteamVR and the encoder run in the interactive user session, so GameMode
   # is a better fit than a permanently forced performance governor.
@@ -173,7 +174,7 @@ in {
       wantedBy = ["multi-user.target"];
       serviceConfig = {
         Type = "oneshot";
-        ExecStart = steamVrClearCapability;
+        ExecStart = "${steamVrClearCapability}/bin/steamvr-clear-cap-sys-nice";
       };
     };
 
@@ -194,13 +195,9 @@ in {
   # granting service. Disable those units before the new unit graph is
   # activated; otherwise the old path can repeatedly reapply the capability
   # during the switch and make nixos-rebuild fail with start-limit-hit.
+  # The bash activate wrapper is NixOS's; the migration logic lives in the nushell script.
   system.activationScripts.steamvrCapSysNiceMigration = {
     deps = [];
-    text = ''
-      for unit in steamvr-cap-sys-nice.path steamvr-cap-sys-nice.service steamvr-cap-sys-nice.timer; do
-        ${pkgs.systemd}/bin/systemctl disable --now "$unit" 2>/dev/null || true
-        ${pkgs.systemd}/bin/systemctl reset-failed "$unit" 2>/dev/null || true
-      done
-    '';
+    text = "${lib.getExe pkgs.nushell} --no-config-file ${pkgs.replaceVars ./steamvr-cap-sys-nice-migration.nu {systemctl = "${pkgs.systemd}/bin/systemctl";}}";
   };
 }
