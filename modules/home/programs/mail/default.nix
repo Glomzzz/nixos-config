@@ -7,7 +7,6 @@
   ...
 }: let
   passwordStore = "${config.home.homeDirectory}/.password-store";
-  python = pkgs.python3.withPackages (ps: [ps.secretstorage]);
   account = config.accounts.email.accounts.infomaniak;
   # Folders whose new/ mail is announced. Spam and others stay silent.
   notifiedFolders = [account.folders.inbox "alimail" "gmail" "monash" "qqmail"];
@@ -15,14 +14,27 @@
   notifyArgs = lib.concatMapStringsSep " " notifyFolder notifiedFolders;
   # The launcher behind the email shortcut; a click opens mu4e in a new frame.
   emc = "${config.home.homeDirectory}/.local/bin/emc";
-  credential = pkgs.writeShellApplication {
+  nuApplication = import ../../shell/nu-application.nix {
+    inherit pkgs;
+    nushell = config.programs.nushell.package;
+  };
+  # Announces new mail after each sync. It only reads headers, and talks to systemd-run, notify-send and emc by absolute path.
+  notifier = nuApplication {
+    name = "mail-notify";
+    file = ./notify.nu;
+  };
+  credential = nuApplication {
     name = "infomaniak-password";
-    text = ''
-      exec ${python}/bin/python3 ${./credential.py} \
-        --account ${lib.escapeShellArg email} \
-        --pass-program ${config.programs.password-store.package}/bin/pass \
-        --password-store ${lib.escapeShellArg passwordStore} "$@"
-    '';
+    file = ./credential.nu;
+    runtimeInputs = [pkgs.coreutils];
+    substitutions = {
+      "@secretTool@" = "${pkgs.libsecret}/bin/secret-tool";
+      "@account@" = email;
+      "@passProgram@" = "${config.programs.password-store.package}/bin/pass";
+      "@passwordStore@" = passwordStore;
+      "@gdbus@" = "${pkgs.glib}/bin/gdbus";
+      "@pinentry@" = "${pkgs.pinentry-curses}/bin/pinentry-curses";
+    };
   };
 in {
   home = {
@@ -114,7 +126,7 @@ in {
         Unit.Description = "Notify about new Infomaniak INBOX mail";
         Service = {
           Type = "oneshot";
-          ExecStart = "${pkgs.python3}/bin/python3 ${./notify.py} ${notifyArgs} --notify-send ${pkgs.libnotify}/bin/notify-send --systemd-run ${pkgs.systemd}/bin/systemd-run --emc ${emc}";
+          ExecStart = "${notifier}/bin/mail-notify ${notifyArgs} --notify-send ${pkgs.libnotify}/bin/notify-send --systemd-run ${pkgs.systemd}/bin/systemd-run --emc ${emc}";
           UMask = "0077";
         };
       };
