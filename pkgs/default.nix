@@ -16,4 +16,5 @@ final: _prev: {
   wechat = final.callPackage ./wechat {};
   wivrn = final.callPackage ./wivrn.nix {};
   zotero = final.callPackage ./zotero {};
+  yubikey-pin-relay = final.callPackage ./yubikey-pin-relay.nix {};
 }

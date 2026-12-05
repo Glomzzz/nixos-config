@@ -1,0 +1,622 @@
+[
+  {
+    "name": "save-normal",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "replay-refused",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      },
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "counter-increase-allowed",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      },
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 6\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 6}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "counter-missing-refused",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      },
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "first-write-without-counter",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": null}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      },
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": null}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "device-renumbered-allowed",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      },
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 3], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "secret-replaced-allowed",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      },
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 654321\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "serial-mismatch-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 9999 9999%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "multiple-usb-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "usb-serial-mismatch-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "pin-symlink-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "attempt-symlink-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "{}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 777 l\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "pin-mode-644-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "attempt-mode-644-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "{}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 644 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "runtime-mode-755-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "pin-space-percent-saved",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 12 3%254\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "pin-newline-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "pin-cr-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "pin-short-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "pin-long-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "pin-invalid-utf8-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "pin-utf8-saved",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 密码123\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "pin-missing-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "prompt-admin-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT Admin PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "keyinfo-other-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO n/12345678\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "description-not-card-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Enter%20passphrase\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "allow-external-cache-saved",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "getinfo-pid-saved",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nD <PID>\nOK\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "reset-clears-manual-saved",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETERROR bad\nRESET\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "second-getpin-qt",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD 123456\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "failed-then-saved",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nD QTPIN\nOK\nOK\nOK\nOK\nD 123456\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETDESC Enter%20passphrase\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nBYE\n",
+        "attempt": "{\"serial\": \"12345678\", \"device\": [\"1-2\", 1, 2], \"secret_version\": [<version>], \"counter\": 5}",
+        "tree": "yubikey-pin 700 d\nyubikey-pin/attempt.json 600 f\nyubikey-pin/lock 600 f"
+      }
+    ]
+  },
+  {
+    "name": "inquire-relay",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nINQUIRE PASSPHRASE\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nTESTINQ\nD data\nEND\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "line-4096-accepted",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nOPTION ttytype=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "line-4097-refused",
+    "outs": [
+      {
+        "exit": 1,
+        "stdout": "OK Pleased to meet you\nERR 83886179 PIN entry unavailable\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "eof-mid-line-refused",
+    "outs": [
+      {
+        "exit": 1,
+        "stdout": "OK Pleased to meet you\nERR 83886179 PIN entry unavailable\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "eof-without-bye",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nD <PID>\nOK\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "unknown-command-forwarded",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nFOO bar\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "bye-only",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "early-close-epipe",
+    "outs": [
+      {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "manual-seterror",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETERROR bad\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "manual-setrepeat",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETREPEAT\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "manual-setqualitybar",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETQUALITYBAR\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "manual-setgenpin",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nSETGENPIN\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  },
+  {
+    "name": "manual-option",
+    "outs": [
+      {
+        "exit": 0,
+        "stdout": "OK Pleased to meet you\nOK\nOK\nOK\nOK\nD QTPIN\nOK\nOK closing connection\n",
+        "stderr": "",
+        "log": "ARGV\nPPID <PID>\nOPTION pinentry-user-data=x\nSETDESC Please unlock the card%0A%0ANumber: 1234 5678%0AHolder: Glom%0ACounter: 5\nSETPROMPT PIN\nSETKEYINFO --clear\nGETPIN\nBYE\n",
+        "attempt": "absent",
+        "tree": ""
+      }
+    ]
+  }
+]

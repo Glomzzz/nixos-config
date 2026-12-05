@@ -15,8 +15,11 @@
   lockScreen = nuApplication {
     name = "lock-screen";
     file = ./lock-screen.nu;
+    runtimeInputs = [pkgs.coreutils];
     substitutions = {
       "@swaylock@" = "${config.programs.swaylock.package}/bin/swaylock";
+      "@relay@" = "${pkgs.yubikey-pin-relay}/bin/yubikey-pin-relay";
+      "@systemctl@" = "${pkgs.systemd}/bin/systemctl";
     };
   };
 in {

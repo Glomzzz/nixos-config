@@ -436,7 +436,7 @@ credentials retain their OpenPGP-only recipients. Only the existing OpenPGP
 **Security trade-off:** the laptop can recover this PIN without the YubiKey.
 The host SSH private key and this machine's unencrypted disk/swap do not protect
 it against offline disk access. A process running as this user can also read
-the runtime PIN. Private keys still remain on the card, and its touch policies
+the PIN file. Private keys still remain on the card, and its touch policies
 are unchanged. Full-disk/swap encryption is still needed; tmpfs is not proof
 that plaintext never reaches disk. This is convenience, not independent PIN
 protection or isolation between processes sharing the UID.
@@ -477,6 +477,10 @@ gpgconf --homedir "$HOME/.cache/emacs/elpa/gnupg" --kill scdaemon
 gpgconf --homedir "$HOME/.gnupg" --kill gpg-agent
 ```
 
+The relay service restarts when Home Manager changes its unit. To restart it by hand,
+run `systemctl --user restart yubikey-pin-relay.service`. This disables the saved PIN
+for the session: the next PIN request goes to Qt until a correct manual entry.
+
 Use the disposable two-signature test above, leaving normal pinentry mode
 (`ask`): the first unlock should obtain the saved PIN without a dialog, and
 touch is requested only when the 15 s `sig` cache has expired. `--pinentry-mode error` intentionally
@@ -490,10 +494,29 @@ and explicitly redirected prompts are delegated to Qt. Generic Qt external
 password caching is disabled even if a client requests it. Matching prompt text
 is a scope check, not authentication against a malicious same-UID client.
 
+The PIN is held by the user service `yubikey-pin-relay`, which is socket-activated
+and reads the PIN file for each request. pinentry asks it over a local socket and
+falls back to Qt when it does not answer.
+
+### Lock, restart and rotation
+
+- Locking the session resets the saved PIN. Every lock path runs `lock-screen`:
+  Mod+Escape, swayidle (timeout, before-sleep and lock events), the Waybar lock
+  action and the lid switch. Running `swaylock` directly does not reset it. After
+  unlocking, the first PIN request is answered by Qt.
+- A correct manual entry re-enables the saved PIN until the next lock.
+- Restarting `yubikey-pin-relay.service` in the same session also disables it, so
+  the first request afterwards is manual. A new login reads the file as before.
+- Rotating the PIN with `sops-save-yubikey-pin --replace` needs no service restart.
+  The relay reads the PIN file for every request, so the next request uses the new
+  value, and the new file version is claimed like any other new secret version.
+- If the relay does not answer, pinentry uses Qt. The lock script restarts the relay
+  when its reset fails, and locks the screen in either case.
+
 ### Stale PIN and conservative fallback
 
 Pinentry cannot reliably observe card verification results. Before an automatic
-submission, the helper records **nonsecret** attempt metadata under
+submission, the relay service records **nonsecret** attempt metadata under
 `$XDG_RUNTIME_DIR/yubikey-pin/` (private directory/files). It will not replay the
 same saved PIN unless the signature counter has advanced, the secret was
 replaced, or the USB device was reconnected. No PIN or PIN hash is stored there.

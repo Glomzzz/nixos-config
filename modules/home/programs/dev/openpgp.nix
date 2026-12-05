@@ -10,13 +10,13 @@
   signingReady = identity.signingKey != null && identity.publicKeyFile != null;
   pinentry = import ./yubikey-pin/package.nix {
     inherit pkgs;
-    inherit (identity) cardSerial;
   };
   saveYubikeyPin = import ./yubikey-pin/provision.nix {
     inherit pkgs hostname username;
   };
   gpg = lib.getExe config.programs.gpg.package;
 in {
+  imports = [(import ./yubikey-pin/relay.nix {inherit pkgs; inherit (identity) cardSerial;})];
   home.packages = [saveYubikeyPin];
 
   assertions = [

@@ -1,0 +1,27 @@
+#!/bin/sh
+# Test double for the Qt fallback pinentry (plans/pinentry-service-design.md, section 10).
+# Records its argv, its parent pid and every Assuan line it receives in $FAKE_PINENTRY_LOG,
+# then answers like pinentry: GETPIN returns a fixed fallback PIN, TESTINQ exercises INQUIRE.
+log=${FAKE_PINENTRY_LOG:?FAKE_PINENTRY_LOG must be set}
+{
+  printf 'ARGV'
+  for arg in "$@"; do printf ' [%s]' "$arg"; done
+  printf '\nPPID %s\n' "$PPID"
+} >> "$log"
+printf 'OK Pleased to meet you\n'
+while IFS= read -r line; do
+  printf '%s\n' "$line" >> "$log"
+  case "$line" in
+    GETPIN) printf 'D %s\nOK\n' "${FAKE_QT_PIN:-QTPIN}" ;;
+    TESTINQ)
+      printf 'INQUIRE PASSPHRASE\n'
+      while IFS= read -r data; do
+        printf '%s\n' "$data" >> "$log"
+        [ "$data" = END ] && break
+      done
+      printf 'OK\n' ;;
+    BYE) printf 'OK closing connection\n'; exit 0 ;;
+    *) printf 'OK\n' ;;
+  esac
+done
+exit 0
