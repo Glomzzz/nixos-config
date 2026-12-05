@@ -1,4 +1,7 @@
-#!/usr/bin/env bash
+#!/usr/bin/env nu
 # Block commits that add credentials. Install once with: just hooks
-set -euo pipefail
-exec nix run nixpkgs#gitleaks -- git --redact --no-banner --staged --exit-code 1 .
+# gitleaks scans the staged changes; a non-zero exit blocks the commit.
+let r = (^nix run nixpkgs#gitleaks -- git --redact --no-banner --staged --exit-code 1 . | complete)
+print -n $r.stdout
+print -e -n $r.stderr
+exit $r.exit_code
