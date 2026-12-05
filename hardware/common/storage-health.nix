@@ -8,6 +8,15 @@
   # Match the declared root instead of probing a different mounted device.
   uuid = lib.removePrefix "/dev/disk/by-uuid/" config.fileSystems."/".device;
   uid = toString config.users.users.${username}.uid;
+  nuApplication = import ../../modules/home/shell/nu-application.nix {
+    inherit pkgs;
+    nushell = pkgs.nushell;
+  };
+  btrfsMonitor = nuApplication {
+    name = "btrfs-allocation-monitor";
+    runtimeInputs = [pkgs.coreutils];
+    file = ../../scripts/btrfs-allocation-monitor.nu;
+  };
 in {
   assertions = [
     {
@@ -36,7 +45,7 @@ in {
           User = username;
           StateDirectory = "btrfs-allocation-monitor";
           StateDirectoryMode = "0700";
-          ExecStart = "${pkgs.python3}/bin/python3 ${../../scripts/btrfs-allocation-monitor.py} --uuid ${uuid} --state /var/lib/btrfs-allocation-monitor/notification.json --notify-program ${pkgs.libnotify}/bin/notify-send";
+          ExecStart = "${btrfsMonitor}/bin/btrfs-allocation-monitor --uuid ${uuid} --state /var/lib/btrfs-allocation-monitor/notification.json --notify-program ${pkgs.libnotify}/bin/notify-send";
           NoNewPrivileges = true;
           ProtectSystem = "strict";
           ProtectHome = true;
