@@ -15,6 +15,16 @@ in {
     allowImages = true;
   };
 
+  # Keeps the Wayland clipboard after the program that copied it exits. nushell
+  # copies from an in-process thread (arboard -> wl-clipboard-rs), so without this
+  # the selection vanishes when nushell exits. Regular clipboard only: PRIMARY is
+  # left alone, as with clipferry. Measured: copies from nushell, WeChat, QQ and
+  # Firefox survive a normal exit with this running, and are lost without it.
+  services.wl-clip-persist = {
+    enable = true;
+    clipboardType = "regular";
+  };
+
   # QQ and WeChat mix native Wayland windows with X11 clipboard access. The
   # satellite's wl_data_device bridge only sees offers while an X11 surface
   # has focus, so pasting into those native windows can read a stale selection.
