@@ -4,23 +4,14 @@
   pkgs,
   ...
 }: let
-  prepareSnapshots = pkgs.writeShellApplication {
+  nuApplication = import ../../modules/home/shell/nu-application.nix {
+    inherit pkgs;
+    nushell = pkgs.nushell;
+  };
+  prepareSnapshots = nuApplication {
     name = "prepare-root-snapshots";
     runtimeInputs = [pkgs.btrfs-progs pkgs.coreutils];
-    text = ''
-      # A nested subvolume is not recursively included in root snapshots.
-      # Never replace an existing directory or follow a symlink here.
-      if [ -L /.snapshots ]; then
-        echo "Refusing to use a symlink as /.snapshots" >&2
-        exit 1
-      fi
-      if [ -e /.snapshots ]; then
-        btrfs subvolume show /.snapshots >/dev/null
-      else
-        btrfs subvolume create /.snapshots
-      fi
-      chmod 700 /.snapshots
-    '';
+    file = ./prepare-root-snapshots.nu;
   };
 in {
   assertions = [
