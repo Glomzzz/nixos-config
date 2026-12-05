@@ -6,18 +6,30 @@
 # A nushell upgrade needs these patches regenerated.
 {
   lib,
-  runCommand,
+  coreutils,
   patch,
   nuTool,
   nushell,
 }: let
   reedlineDir = "source-registry-0/reedline-0.53.0";
-  vendor = runCommand "nushell-vendor-patched" {nativeBuildInputs = [patch nuTool];} ''
-    cp -rL ${nushell.cargoDeps} $out
-    chmod -R u+w $out
-    patch -d $out/${reedlineDir} -p1 < ${./nushell/reedline-keep-selection.patch}
-    ${nuTool}/bin/nu --no-config-file ${./nushell/rehash.nu} $out/${reedlineDir}
-  '';
+  # The vendor step is a nushell builder. nuTool is the unpatched nushell from the system nixpkgs
+  # (modules/nushell-package.nix), so this adds no cycle with the overlaid nushell.
+  mkNuDerivation = import ../lib/mk-nu-derivation.nix {
+    inherit lib;
+    nushell = nuTool;
+    system = nuTool.system;
+  };
+  vendor = mkNuDerivation {
+    name = "nushell-vendor-patched";
+    path = [patch coreutils];
+    script = ''
+      ^cp -rL ${nushell.cargoDeps} $env.out
+      ^chmod -R u+w $env.out
+      let reedline = ($env.out | path join "${reedlineDir}")
+      ^patch -d $reedline -p1 -i ${./nushell/reedline-keep-selection.patch}
+      ^${nuTool}/bin/nu --no-config-file ${./nushell/rehash.nu} $reedline
+    '';
+  };
 in
   nushell.overrideAttrs (old: {
     cargoDeps = vendor;
