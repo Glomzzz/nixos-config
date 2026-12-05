@@ -1,0 +1,6 @@
+#!/bin/sh
+# Fake Emacs for the launcher tests: logs its arguments and "starts" a daemon.
+# Plain sh on purpose: nushell scripts receive quoted arguments, which would hide the exact argv.
+echo emacs >> "$EMC_TEST_LOG"
+printf "<%s>\n" "$@" >> "$EMC_TEST_LOG"
+: > "$EMC_TEST_ALIVE"

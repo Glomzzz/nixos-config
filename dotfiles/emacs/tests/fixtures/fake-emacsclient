@@ -1,0 +1,7 @@
+#!/bin/sh
+# Fake emacsclient for the launcher tests: logs its arguments; --eval needs a running daemon.
+echo client >> "$EMC_TEST_LOG"
+printf "<%s>\n" "$@" >> "$EMC_TEST_LOG"
+case " $* " in
+  *" --eval "*) test -e "$EMC_TEST_ALIVE" ;;
+esac

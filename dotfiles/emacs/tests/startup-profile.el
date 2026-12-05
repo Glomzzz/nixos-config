@@ -5,7 +5,7 @@
 ;; The real configuration loads with temporary state and the installed package
 ;; directory is reused, so history, recentf, and Customize data are not written.
 ;; Prints one machine-readable line, `startup-profile-total-ms N', for
-;; `tests/startup-benchmark.sh'.
+;; `tests/startup-benchmark.nu'.
 
 (unless noninteractive
   (user-error "Run this profiler in a separate --batch -Q Emacs"))
