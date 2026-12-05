@@ -6,8 +6,14 @@
   appimageTools,
   kdePackages,
   libsForQt5,
-  writeShellScript,
+  lib,
+  nushell,
+  writeTextFile,
 }: let
+  nuApplication = import ../../modules/home/shell/nu-application.nix {
+    pkgs = {inherit lib writeTextFile;};
+    inherit nushell;
+  };
   appimageContents = appimageTools.extract {
     inherit pname version src;
     postExtract = ''
@@ -15,22 +21,13 @@
     '';
   };
 
-  launcher = writeShellScript "wechat" ''
-    if [[ "$XMODIFIERS" =~ ibus ]]; then
-      export QT_IM_MODULE=ibus
-      export GTK_IM_MODULE=ibus
-      export IBUS_USE_PORTAL=1
-    else
-      export XMODIFIERS=@im=fcitx
-      export QT_IM_MODULE=fcitx
-      export GTK_IM_MODULE=fcitx
-      export SDL_IM_MODULE=fcitx
-      export GLFW_IM_MODULE=ibus
-      export QT_PLUGIN_PATH=${libsForQt5.fcitx5-qt}/${libsForQt5.qtbase.qtPluginPrefix}:${kdePackages.fcitx5-qt}/${kdePackages.qtbase.qtPluginPrefix}''${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}
-    fi
-
-    exec @wrapped@ "$@"
-  '';
+  launcher = nuApplication {
+    name = "wechat";
+    file = ./launcher.nu;
+    substitutions = {
+      "@qtPlugins@" = "${libsForQt5.fcitx5-qt}/${libsForQt5.qtbase.qtPluginPrefix}:${kdePackages.fcitx5-qt}/${kdePackages.qtbase.qtPluginPrefix}";
+    };
+  };
 in
   appimageTools.wrapAppImage {
     inherit pname version meta;
@@ -48,7 +45,7 @@ in
         --replace-fail AppRun wechat
 
       mv $out/bin/wechat $out/bin/.wechat-wrapped
-      install -m755 ${launcher} $out/bin/wechat
+      install -m755 ${launcher}/bin/wechat $out/bin/wechat
 
       substituteInPlace $out/bin/wechat \
         --replace-fail @wrapped@ $out/bin/.wechat-wrapped
