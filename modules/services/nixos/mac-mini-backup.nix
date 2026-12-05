@@ -5,6 +5,10 @@
   username,
   ...
 }: let
+  nuApplication = import ../../home/shell/nu-application.nix {
+    inherit pkgs;
+    nushell = pkgs.nushell;
+  };
   cfg = config.services.mac-mini-backup;
   credentialRoot = "/var/lib/nixos-backup";
   credentials = [
@@ -14,47 +18,35 @@
   ];
   repository = "sftp:${username}@mac-mini:/Users/${username}/Backups/nixos-restic";
   home = config.users.users.${username}.home;
-  ssh = pkgs.writeShellApplication {
+  ssh = nuApplication {
     name = "restic-mac-mini-ssh";
-    text = ''
-      directory="''${CREDENTIALS_DIRECTORY:?systemd credentials are required}"
-      exec ${pkgs.openssh}/bin/ssh -F /dev/null \
-        -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityAgent=none \
-        -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null \
-        -o "UserKnownHostsFile=$directory/known-hosts" \
-        -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
-        -o "ProxyCommand=${pkgs.ssh-proxy-mac-mini} 22 mac-mini" \
-        -i "$directory/ssh-key" -s ${username}@mac-mini sftp
-    '';
+    file = ./mac-mini-backup/ssh.nu;
+    substitutions = {
+      "@ssh@" = "${pkgs.openssh}/bin/ssh";
+      "@proxy@" = "${pkgs.ssh-proxy-mac-mini}/bin/ssh-proxy-mac-mini";
+      "@username@" = username;
+    };
   };
   sftpOption = "sftp.command=${ssh}/bin/restic-mac-mini-ssh";
-  restic = pkgs.writeShellApplication {
+  restic = nuApplication {
     name = "restic-mac-mini";
-    text = ''
-      export RESTIC_PASSWORD_FILE="''${CREDENTIALS_DIRECTORY:?systemd credentials are required}/password"
-      export RESTIC_REPOSITORY=${lib.escapeShellArg repository}
-      exec ${pkgs.restic}/bin/restic --option ${lib.escapeShellArg sftpOption} "$@"
-    '';
+    file = ./mac-mini-backup/restic.nu;
+    substitutions = {
+      "@restic@" = "${pkgs.restic}/bin/restic";
+      "@repository@" = repository;
+      "@sftpOption@" = sftpOption;
+    };
   };
-  maintenance = pkgs.writeShellApplication {
+  maintenance = nuApplication {
     name = "nixos-backup";
     runtimeInputs = [pkgs.coreutils];
-    text = ''
-      if [[ $(id -u) != 0 ]]; then
-        printf '%s\n' 'Run with sudo; private backup credentials are loaded by systemd.' >&2
-        exit 1
-      fi
-      if [[ $# == 0 ]]; then
-        printf '%s\n' 'usage: sudo nixos-backup RESTIC_SUBCOMMAND [ARGS...]' >&2
-        exit 2
-      fi
-      exec ${pkgs.systemd}/bin/systemd-run --wait --pipe --collect \
-        --unit=nixos-backup-maintenance --uid=${username} \
-        ${lib.concatMapStringsSep " \\\n        " (credential: "--property=${lib.escapeShellArg "LoadCredential=${credential}"}") credentials} \
-        --property=CacheDirectory=restic-backups-mac-mini \
-        --property=CacheDirectoryMode=0700 \
-        ${restic}/bin/restic-mac-mini "$@"
-    '';
+    file = ./mac-mini-backup/maintenance.nu;
+    substitutions = {
+      "@systemdRun@" = "${pkgs.systemd}/bin/systemd-run";
+      "@restic@" = "${restic}/bin/restic-mac-mini";
+      "@username@" = username;
+      "@credentialRoot@" = credentialRoot;
+    };
   };
 in {
   options.services.mac-mini-backup.enable = lib.mkEnableOption "daily Mac mini backups after provisioning and restore verification";
