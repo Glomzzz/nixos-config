@@ -11,3 +11,5 @@ __pycache__/
 .env
 .pi/fabric/
 plans/
+# Superseded English plan; plan files are not committed.
+PLAN.md
