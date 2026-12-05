@@ -6,12 +6,14 @@
   emacs = config.programs.emacs.finalPackage;
   emc = "${config.home.homeDirectory}/.local/bin/emc";
   noSpawnEditor = "${pkgs.coreutils}/bin/false";
+  nu = "${config.programs.nushell.package}/bin/nu";
 in {
   home = {
     file = {
       ".local/bin/emc" = {
         executable = true;
-        source = pkgs.replaceVars ./emc.sh {
+        source = pkgs.replaceVars ./emc.nu {
+          inherit nu;
           emacsclient = "${emacs}/bin/emacsclient";
           kitty = "${config.programs.kitty.package}/bin/kitty";
           inherit noSpawnEditor;
@@ -21,7 +23,7 @@ in {
       };
       ".local/bin/majj" = {
         executable = true;
-        source = pkgs.replaceVars ./majj.sh {inherit emc;};
+        source = pkgs.replaceVars ./majj.nu {inherit emc nu;};
       };
     };
 
