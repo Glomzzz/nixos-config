@@ -10,9 +10,9 @@
   # gives Ctrl+C/X/V access to the OS clipboard.
   nushell = import ../../nushell-package.nix {inherit pkgs inputs system;};
   repo = "${config.home.homeDirectory}/nixos-config/dotfiles";
-  # The fish ssh wrapper set SHELL to a POSIX shell for the remote session. Written from Nix because the shell is a store path.
+  # The ssh wrapper sets SHELL to a POSIX shell for the remote session. Written from Nix because the shell is a store path.
   sshNu = pkgs.writeText "ssh.nu" ''
-    # OpenSSH client with a POSIX SHELL for the remote session (the fish ssh wrapper).
+    # OpenSSH client with a POSIX SHELL for the remote session.
     def --wrapped ssh [...rest] {
         with-env {SHELL: "${pkgs.runtimeShell}"} { ^ssh ...$rest }
     }
@@ -40,7 +40,7 @@
     '';
   };
 in {
-  # Nushell is the interactive shell (kitty). Fish stays the login shell until the phase 6 cutover.
+  # Nushell is the interactive and login shell.
   programs.nushell = {
     enable = true;
     package = nushell;

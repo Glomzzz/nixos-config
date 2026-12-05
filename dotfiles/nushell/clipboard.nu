@@ -1,4 +1,4 @@
-# Clipboard keys from the fish motion selection. Ctrl+C, Ctrl+X and Ctrl+V act on the selection
+# Clipboard keys for the motion selection. Ctrl+C, Ctrl+X and Ctrl+V act on the selection
 # through nushell's system-clipboard edits, so nushell must be built with the system-clipboard feature
 # (modules/home/shell/nushell.nix). With no selection they do nothing.
 $env.config.keybindings ++= [

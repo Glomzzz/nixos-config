@@ -1,6 +1,6 @@
 # Prompt editor for pi
 
-The keys for pi's prompt editor, in the same style as Emacs and fish. The keys come from
+The keys for pi's prompt editor, in the same style as Emacs and nushell. The keys come from
 `dotfiles/motion/keys.json`, so they match the motion standard in the nixos-config repo
 (`dotfiles/emacs/docs/features/motion.md`). You can change them. There are no modes.
 
@@ -26,7 +26,7 @@ In this repo the extension is loaded from `~/.pi/agent/extensions/modal-editor/`
 - Everything else goes to pi, so Escape, Enter, `C-v`, `C-z`, and pi's own bindings work as
   before. While the agent runs, Escape interrupts it.
 
-Shift on a motion key selects here too, the same as in Emacs and fish.
+Shift on a motion key selects here too, the same as in Emacs and nushell.
 
 ## Keys file
 

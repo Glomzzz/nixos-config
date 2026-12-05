@@ -72,7 +72,7 @@ mac-mini-disconnect
 ```
 
 - `github`: sets `GH_TOKEN`, `GITHUB_TOKEN`, and the legacy `GITHUB_PAT_TOKEN`
-  only for the child and its descendants, not every Fish shell.
+  only for the child and its descendants, not every shell.
 - `mac-mini-connect`: explicitly decrypts SMB credentials before starting an
   inactive service. Restarting the mount never triggers a background PIN prompt.
   The service uses systemd `LoadCredential` from a private runtime JSON file.

@@ -3,13 +3,13 @@
 # A host command suspends the line editor, and the buffer is only kept if the command puts it back,
 # so each motion restores the text with `commandline edit --replace` before setting the cursor.
 
-# Ctrl+Q leaves the shell only when the command line is empty, as fish's __motion_quit does.
+# Ctrl+Q leaves the shell only when the command line is empty, .
 def __motion_quit [] {
   if (commandline | str trim | is-empty) { exit }
 }
 
-# Cursor offset (0-based, in characters) after a paragraph motion over TEXT from CURSOR, ported from
-# fish's __motion_paragraph_target. A paragraph ends at a blank line, as in Vim: forward goes to the
+# Cursor offset (0-based, in characters) after a paragraph motion over TEXT from CURSOR, with the same rules as
+# the former __motion_paragraph_target helper. A paragraph ends at a blank line, as in Vim: forward goes to the
 # next blank line after the cursor, or to the end; backward goes to the previous blank line before
 # the cursor, or to the start.
 def __motion_paragraph_target [direction: string, text: string, cursor: int] {

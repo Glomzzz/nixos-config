@@ -1,4 +1,4 @@
-# Opens Emacs mu4e in a new GUI frame and returns at once (the fish version, dotfiles/fish/functions/email.fish).
+# Opens Emacs mu4e in a new GUI frame and returns at once.
 # emc/open-mail shows mu4e at once and falls back to the whole window if the frame refuses to split
 # (modules/core/emc.el).
 def email [] {

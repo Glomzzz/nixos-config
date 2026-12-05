@@ -5,7 +5,6 @@ in {
   imports = [
     ./foot.nix
     ./kitty.nix
-    ./fish.nix
     ./nushell.nix
     ./ssh.nix
     ./starship.nix

@@ -107,7 +107,7 @@ covered and key unplugged. Empty/wrong passwords must fail if neither hardware
 method succeeds. No key is enrolled yet, so face/password behavior should remain
 usable. See [authentication.md](authentication.md) for recovery details.
 
-For the following provisioning commands use Bash (`bash`), not Fish syntax.
+For the following provisioning commands use Bash (`bash`), not Nushell syntax.
 
 ## 2. Enroll touch authentication
 

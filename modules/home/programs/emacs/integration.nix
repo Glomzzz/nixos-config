@@ -46,7 +46,6 @@ in {
   # per-language modules under ./langs.
   xdg.mimeApps.defaultApplications = {
     "application/epub+zip" = ["emacsclient.desktop"];
-    "application/x-fishscript" = ["emacsclient.desktop"];
     "application/json" = ["emacsclient.desktop"];
     "application/pdf" = ["emacsclient.desktop"];
     "application/postscript" = ["emacsclient.desktop"];

@@ -104,7 +104,7 @@ func processLabel(proc string, pid int) string {
 		parent, _ := strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, "PPid:")))
 		label := executableName(proc, parent)
 		switch label {
-		case "", "sh", "bash", "dash", "zsh", "fish", "systemd":
+		case "", "sh", "bash", "dash", "zsh", "nu", "systemd":
 			return name
 		}
 		return label

@@ -28,11 +28,6 @@ that negotiate the Kitty keyboard protocol. Terminal Emacs and Pi therefore do
 not receive Ctrl+Shift+C / V. Paste does not prompt for confirmation; dangerous
 control codes are stripped silently.
 
-Fish 4.x enables the keyboard protocol at its prompt. Kitty therefore sets
-`fish_features=no-query-term` for its child processes, so the prompt stays in
-legacy key mode. This also turns off fish's other terminal queries; run
-`fish --features query-term` to restore them.
-
 Terminal actions:
 
 | Chord | Action |
@@ -42,7 +37,7 @@ Terminal actions:
 | Ctrl+Alt+Shift+= / - | Increase / decrease this window's font size |
 | Ctrl+Alt+Shift+0 | Reset font size |
 | Ctrl+Alt+Shift+Enter | New terminal window in the current directory |
-| Ctrl+Alt+Shift+E | At the fish prompt, edit the command line in terminal Emacs (`emc`); `C-x #` returns it to the prompt |
+| Ctrl+Alt+Shift+E | At the nushell prompt, edit the command line in terminal Emacs (`emc`); `C-x #` returns it to the prompt |
 | Ctrl+Alt+Shift+F5 / F6 | Reload / inspect Kitty configuration |
 
 The Ctrl+Alt+Shift chords and compositor shortcuts are still reserved; no
@@ -66,7 +61,7 @@ Editor commands stay terminal-first; desktop and hotkey launches use GUI frames:
 - Desktop and hotkey launches open GUI frames without blocking: niri
   **Mod+Return** (Emacs), **Mod+E** (Dirvish), **Mod+;** (`calc`), and
   **Mod+'** (`email`, mu4e). The Emacs desktop entry and file associations use
-  the same path. The fish functions `calc` and `email` open the last two from a shell.
+  the same path. The nushell functions `calc` and `email` open the last two from a shell.
 - **`emc -c`** explicitly opens a GUI frame; add `-n` to return immediately.
 
 When launched without a TTY, the managed `emc` wrapper opens Kitty and waits

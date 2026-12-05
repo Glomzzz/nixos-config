@@ -6,7 +6,7 @@
 (require 'json)
 
 ;; The shared motion keys come from dotfiles/motion/keys.json, state default.
-;; fish and the pi prompt editor read the same file (plans/non-modal-emacs-keys.md).
+;; nushell and the pi prompt editor read the same file (plans/non-modal-emacs-keys.md).
 (defconst keys/motion-file
   (expand-file-name "../../../../motion/keys.json"
                     (file-name-directory

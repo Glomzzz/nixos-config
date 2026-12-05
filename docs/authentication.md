@@ -7,7 +7,7 @@ user and their session. Autologin and empty login passwords are disabled.
 
 The greeter runs in its own niri compositor as the unprivileged `greeter` user.
 After authentication, it exits and greetd starts the packaged `niri-session`
-desktop entry. There is no Fish tty1 auto-launch hook. Greetd includes the
+desktop entry. There is no tty1 auto-launch hook. Greetd includes the
 `login` PAM stack, which passes the account password to GNOME Keyring. Other VTs
 and SSH remain plain password/key-based recovery shells.
 

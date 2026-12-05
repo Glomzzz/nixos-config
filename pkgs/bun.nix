@@ -38,8 +38,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   postPatchelf = ''
     installShellCompletion --cmd bun \
       --bash <(SHELL="bash" $out/bin/bun completions) \
-      --zsh <(SHELL="zsh" $out/bin/bun completions) \
-      --fish <(SHELL="fish" $out/bin/bun completions)
+      --zsh <(SHELL="zsh" $out/bin/bun completions)
   '';
 
   meta = {

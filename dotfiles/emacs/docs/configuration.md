@@ -246,7 +246,7 @@ ownership live with the feature; these guides explain the behavior.
 | [Help and documentation](features/help-and-documentation.md) | Helpful, Eldoc, Eldoc Box |
 | [Debugging](features/debugging.md) | Dape adapters, Hydra controls, breakpoints, watches, and evaluation |
 | [Leader keys](features/leader.md) | The C-SPC leader groups, mode-local keys, and what is not bound |
-| [Motion rules](features/motion.md) | Cursor motion and scrolling, shared with pi and fish; there are no modal states |
+| [Motion rules](features/motion.md) | Cursor motion and scrolling, shared with pi and nushell; there are no modal states |
 | [Editing](features/editing.md) | Project policies, pairing, delimiter colors, resource limits |
 | [Org](features/org.md) | Agenda, capture, org-roam notes, and citar citations |
 | [Codewars](features/codewars.md) | Pulling kata into local projects, running tests, and opening the trainer |

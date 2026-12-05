@@ -1,10 +1,10 @@
-# Emacs vterm integration: the nushell port of emacs-vterm.fish (elpa vterm, etc/emacs-vterm.fish).
+# Emacs vterm integration (after emacs-libvterm's shell integration).
 # config.nu loads this in every session; it does nothing unless INSIDE_EMACS is vterm.
 #
 # vterm_printf sends an escape sequence that emacs-libvterm reads. vterm_cmd runs an Emacs command listed in
 # vterm-eval-cmds, for example vterm_cmd message "HI". vterm_prompt_end reports the directory and marks the
-# end of the prompt (OSC 51;A). The fish version prints that marker after the prompt; the nushell hook prints it
-# before each prompt, because nushell has no hook after the prompt text.
+# end of the prompt (OSC 51;A). The hook prints that marker before each prompt, because nushell has no hook
+# after the prompt text.
 
 def vterm_printf [payload: string] {
     let esc = (char --unicode "1b")

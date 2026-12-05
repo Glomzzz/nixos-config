@@ -35,11 +35,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     completionDir="$TMPDIR/mandible-completions"
     mkdir -p "$completionDir"
     "$mandibleBin" --completions bash > "$completionDir/mandible.bash"
-    "$mandibleBin" --completions fish > "$completionDir/mandible.fish"
     "$mandibleBin" --completions zsh > "$completionDir/_mandible"
     installShellCompletion --cmd mandible \
       --bash "$completionDir/mandible.bash" \
-      --fish "$completionDir/mandible.fish" \
       --zsh "$completionDir/_mandible"
   '';
 

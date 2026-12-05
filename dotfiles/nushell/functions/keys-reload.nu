@@ -1,5 +1,5 @@
 # Regenerates the shared motion keys, then applies them in Emacs. Emacs restarts only when no file buffer has
-# unsaved changes, unless --force (the fish version, dotfiles/fish/functions/keys-reload.fish). pi reads its
+# unsaved changes, unless --force. pi reads its
 # actions only when it starts.
 #
 # Nushell cannot re-source its keybindings from a function: source takes a literal path at parse time. New
@@ -9,7 +9,7 @@ def keys-reload [--force] {
     let repo = ($env.HOME | path join "nixos-config")
     mut failed = false
 
-    for gen in ["dotfiles/fish/gen-motion-binds.nu", "dotfiles/pi/agent/extensions/modal-editor/gen-shared-actions.ts"] {
+    for gen in ["dotfiles/motion/gen-motion-binds.nu", "dotfiles/pi/agent/extensions/modal-editor/gen-shared-actions.ts"] {
         let script = ($repo | path join $gen)
         let r = if ($gen | str ends-with ".nu") {
             ^nu --no-config-file $script | complete

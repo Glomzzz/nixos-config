@@ -102,7 +102,7 @@ in {
     };
     environment.etc."greetd/niri.kdl".source = greeterConfig;
 
-    # No Fish tty1 auto-launch: ReGreet starts the packaged Niri desktop entry,
+    # No tty1 auto-launch: ReGreet starts the packaged Niri desktop entry,
     # whose niri-session script handles the login shell and session lifecycle.
     # See docs/authentication.md for keyring setup and safe activation.
   };
