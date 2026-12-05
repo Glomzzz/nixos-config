@@ -1,28 +1,33 @@
-{pkgs}: {
+{
+  pkgs,
+  nushell,
+}: let
+  nuApplication = import ../../../shell/nu-application.nix {inherit pkgs nushell;};
+in {
   # asusd owns this host's Quiet/Balanced/Performance profiles, not TLP or PPD.
-  setProfile = pkgs.writeShellApplication {
+  setProfile = nuApplication {
     name = "waybar-set-profile";
     runtimeInputs = [pkgs.asusctl pkgs.coreutils pkgs.libnotify];
-    text = builtins.readFile ./scripts/set-profile.sh;
+    file = ./scripts/set-profile.nu;
   };
 
   # A transient user unit owns the idle inhibitor across bar restarts. It does
   # not inhibit sleep, so the lid still suspends and before-sleep still locks.
-  idleInhibit = pkgs.writeShellApplication {
+  idleInhibit = nuApplication {
     name = "waybar-idle-inhibit";
     runtimeInputs = [pkgs.coreutils pkgs.systemd pkgs.libnotify];
-    text = builtins.readFile ./scripts/idle-inhibit.sh;
+    file = ./scripts/idle-inhibit.nu;
   };
 
-  weatherScript = pkgs.writeShellApplication {
+  weatherScript = nuApplication {
     name = "waybar-weather";
-    runtimeInputs = [pkgs.curl pkgs.jq];
-    text = builtins.readFile ./scripts/weather.sh;
+    runtimeInputs = [pkgs.curl];
+    file = ./scripts/weather.nu;
   };
 
-  netspeed = pkgs.writeShellApplication {
+  netspeed = nuApplication {
     name = "waybar-netspeed";
-    runtimeInputs = [pkgs.coreutils pkgs.gawk pkgs.jq pkgs.networkmanager];
-    text = builtins.readFile ./scripts/netspeed.sh;
+    runtimeInputs = [pkgs.coreutils pkgs.networkmanager];
+    file = ./scripts/netspeed.nu;
   };
 }
