@@ -2,13 +2,18 @@
   pkgs,
   hostname,
   username,
-}:
-pkgs.writeShellApplication {
-  name = "sops-save-yubikey-pin";
-  text = ''
-    exec ${pkgs.python3}/bin/python3 ${./provision.py} \
-      --sops-program ${pkgs.sops}/bin/sops \
-      --hostname ${pkgs.lib.escapeShellArg hostname} \
-      --repo ${pkgs.lib.escapeShellArg "/home/${username}/nixos-secrets"} "$@"
-  '';
-}
+  nushell ? pkgs.nushell,
+}: let
+  nuApplication = import ../../../shell/nu-application.nix {inherit pkgs nushell;};
+in
+  nuApplication {
+    name = "sops-save-yubikey-pin";
+    runtimeInputs = [pkgs.coreutils];
+    file = ./provision.nu;
+    substitutions = {
+      "@sops@" = "${pkgs.sops}/bin/sops";
+      "@pinentry@" = "${pkgs.pinentry-curses}/bin/pinentry-curses";
+      "@hostname@" = hostname;
+      "@repo@" = "/home/${username}/nixos-secrets";
+    };
+  }
