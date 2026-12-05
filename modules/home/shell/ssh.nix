@@ -18,7 +18,7 @@ in {
       "macmini mac-mini" = {
         # YubiKey OpenPGP authentication key: PIN plus touch per connection.
         hostname = "mac-mini";
-        proxyCommand = "${pkgs.ssh-proxy-mac-mini} %p %h";
+        proxyCommand = "${pkgs.ssh-proxy-mac-mini}/bin/ssh-proxy-mac-mini %p %h";
         serverAliveInterval = 30;
         serverAliveCountMax = 3;
       };

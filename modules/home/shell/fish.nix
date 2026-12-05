@@ -29,6 +29,7 @@ in {
   programs.carapace = {
     enable = true;
     enableFishIntegration = true;
+    enableNushellIntegration = true;
     enableBashIntegration = false;
     enableZshIntegration = false;
     environment.CARAPACE_MATCH = true;
