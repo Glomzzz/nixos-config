@@ -1,25 +1,11 @@
-{
-  lib,
-  pkgs,
-  ...
-}: {
-  systemd.user.services.plannotator-inbox = {
-    Unit = {
-      Description = "Plannotator Inbox";
-    };
-    Service = {
-      # Foreground run without a browser tab. A plain `plannotator inbox` run
-      # would also connect agents by editing their config files, which Home
-      # Manager owns, so that step stays off.
-      ExecStart = lib.escapeShellArgs [
-        (lib.getExe pkgs.plannotator)
-        "inbox"
-        "--no-open"
-      ];
-      Environment = ["PLANNOTATOR_INBOX_CONNECT=0"];
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-    Install.WantedBy = ["default.target"];
-  };
+{...}: {
+  # The Inbox writes its own unit file (plannotator-inbox.service, with the data directory and login item),
+  # and rewrites it when it runs. Home Manager therefore does not define the unit. It adds only a drop-in,
+  # which systemd reads on top of that file and which survives the rewrites. CONNECT=0 keeps the Inbox from
+  # connecting agents by editing their configs, which Home Manager owns. A plain `plannotator inbox` run would
+  # do that.
+  xdg.configFile."systemd/user/plannotator-inbox.service.d/connect.conf".text = ''
+    [Service]
+    Environment=PLANNOTATOR_INBOX_CONNECT=0
+  '';
 }
