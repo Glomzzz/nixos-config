@@ -3,7 +3,9 @@
 # Every recipe that evaluates the host uses --impure: hardware/default.nix reads
 # DMI data from /sys to choose the hardware profile.
 
-gh := "./scripts/with-github-token"
+set shell := ["nu", "-c"]
+
+gh := "./scripts/with-github-token --"
 
 # Non-CN fetches (cache.nixos.org, flake inputs, source tarballs) go through the local
 # mihomo listener; CN mirrors and private ranges stay direct. Set DEPLOY_PROXY to use
@@ -38,7 +40,7 @@ upgrade NAME:
 
 # Check or update pinned packages: `just update-pkgs check`, `just update-pkgs update plannotator`.
 update-pkgs *ARGS:
-  scripts/update-pkgs/run.sh {{ARGS}}
+  scripts/update-pkgs/run.nu {{ARGS}}
 
 history:
   sudo nix profile history --profile /nix/var/nix/profiles/system
@@ -66,4 +68,4 @@ hooks:
 
 # Pin only after this running generation has been verified on the hardware.
 pin-known-good:
-  sudo nix-store --add-root /nix/var/nix/gcroots/known-good-nixos --realise "$(readlink -f /run/current-system)"
+  sudo nix-store --add-root /nix/var/nix/gcroots/known-good-nixos --realise (^readlink -f /run/current-system | str trim)

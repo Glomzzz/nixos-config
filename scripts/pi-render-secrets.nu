@@ -1,0 +1,66 @@
+#!/usr/bin/env -S nu --no-config-file
+# Render pi credentials and provider base URLs from nixos-secrets into a runtime directory.
+# Usage: pi-render-secrets [OUT_DIR]   (default: $XDG_RUNTIME_DIR/pi)
+# Decrypts through sops with the YubiKey (PIN via pinentry, touch per decrypt).
+# Writes only to OUT_DIR (tmpfs under XDG_RUNTIME_DIR). Prints counts, never values.
+
+# Decrypts the pi section, writes auth.json and models.json into OUT, then links them when asked.
+def render [out: string, data: string, secrets: string, tmpl: string] {
+    ^sops decrypt --output-type json --extract '["pi"]' $secrets | save -f $data
+    let d = (open --raw $data | from json)
+    let have = ($d | describe | str starts-with "record") and ("keys" in ($d | columns)) and ("base_urls" in ($d | columns))
+    if not $have { error make {msg: "pi section must have keys and base_urls"} }
+
+    # auth.json: the shape pi reads (provider -> {type, key}).
+    let keys = ($d | get keys)
+    let auth = {
+        skillw: {type: "api_key", key: ($keys | get -o skillw)},
+        sub2api: {type: "api_key", key: ($keys | get -o sub2api)},
+        deepseek: {type: "api_key", key: ($keys | get -o deepseek)},
+    }
+    # models.json: the tracked template with the two base URLs filled in (no argv secrets).
+    let urls = ($d | get base_urls)
+    let models = (open --raw $tmpl | from json
+        | upsert providers.skillw.baseUrl ($urls | get -o skillw)
+        | upsert providers.sub2api.baseUrl ($urls | get -o sub2api))
+
+    $auth | to json -i 2 | save -f $"($out)/auth.json.tmp"
+    $models | to json -i 2 | save -f $"($out)/models.json.tmp"
+    ^chmod 600 $"($out)/auth.json.tmp" $"($out)/models.json.tmp"
+    ^mv -f $"($out)/auth.json.tmp" $"($out)/auth.json"
+    ^mv -f $"($out)/models.json.tmp" $"($out)/models.json"
+    print $"rendered 2 files into ($out)"
+}
+
+def main [out_arg?: string] {
+    let out = if $out_arg != null { $out_arg } else {
+        let runtime = ($env | get -o XDG_RUNTIME_DIR | default "")
+        if $runtime == "" {
+            print -e "XDG_RUNTIME_DIR is not set"
+            exit 1
+        }
+        $"($runtime)/pi"
+    }
+    let home = ($env | get -o HOME | default "")
+    let secrets = ($env | get -o PI_SECRETS_FILE | default $"($home)/nixos-secrets/secrets/users/glom.yaml")
+    let tmpl = ($env | get -o PI_MODELS_TEMPLATE | default $"($home)/nixos-config/dotfiles/pi/agent/models.json.tmpl")
+
+    ^mkdir $out
+    ^chmod 700 $out
+    let data = (^mktemp -p $out .render.XXXXXX | str trim)
+    let status = (try { render $out $data $secrets $tmpl; 0 } catch {|e|
+        print -e $e.msg
+        1
+    })
+    ^rm -f $data
+    if $status != 0 { exit $status }
+
+    # Optional: point the agent directory at the fresh copies. A failed render never reaches
+    # this point, so the previous links stay in place.
+    let agent = ($env | get -o PI_AGENT_DIR | default "")
+    if $agent != "" {
+        ^ln -sfn $"($out)/auth.json" $"($agent)/auth.json"
+        ^ln -sfn $"($out)/models.json" $"($agent)/models.json"
+        print $"linked into ($agent)"
+    }
+}

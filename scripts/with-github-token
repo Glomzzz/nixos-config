@@ -1,30 +1,58 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env nu
+# Runs a command with a GitHub read token in NIX_CONFIG, so private flake inputs can be fetched.
+# Usage: with-github-token -- COMMAND [ARGUMENT ...]
+# The "--" is required: without it nushell reads the command's flags (such as --impure) as its own.
+# The token comes from a read-only token file (NIX_GITHUB_TOKEN_FILE, or ~/.config/nixos/github-read-token),
+# or from `gh auth token` as a migration fallback. The token is never printed.
 
-if (($# == 0)); then
-  printf 'usage: %s COMMAND [ARGUMENT ...]\n' "$0" >&2
-  exit 2
-fi
+def main [...command: string] {
+    if ($command | is-empty) {
+        print -e "usage: with-github-token -- COMMAND [ARGUMENT ...]"
+        exit 2
+    }
 
-# Prefer a separate repository-read credential over the general gh account.
-# Provision this private file outside the repository/Nix store; never log it.
-token_file="${NIX_GITHUB_TOKEN_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/nixos/github-read-token}"
-if [[ -e "$token_file" || -n "${NIX_GITHUB_TOKEN_FILE:-}" ]]; then
-  if [[ ! -f "$token_file" || -L "$token_file" || ! -O "$token_file" || $(stat -c %a -- "$token_file") != 600 ]]; then
-    printf '%s\n' 'GitHub read-token file must be an owned regular file with mode 0600.' >&2
-    exit 1
-  fi
-  token=$(< "$token_file")
-else
-  # Migration fallback only. Set up the read-only token before rotating gh's
-  # broad credential; do not lock yourself out of the private flake input.
-  token=$(gh auth token)
-fi
-if [[ -z "$token" || "$token" == *[[:space:]]* ]]; then
-  printf '%s\n' 'Unable to obtain a valid GitHub credential.' >&2
-  exit 1
-fi
-# Preserve unrelated caller settings. The last assignment overrides old tokens.
-export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG$'\n'}access-tokens = github.com=$token"
-unset token
-exec "$@"
+    let configured = ($env | get -o NIX_GITHUB_TOKEN_FILE | default "")
+    let token_file = if $configured != "" {
+        $configured
+    } else {
+        let xdg = ($env | get -o XDG_CONFIG_HOME | default "")
+        let config_home = if $xdg == "" { $env.HOME | path join ".config" } else { $xdg }
+        $config_home | path join "nixos" "github-read-token"
+    }
+
+    if (($token_file | path exists) or ($configured != "")) {
+        # The file must be an owned regular file (not a symlink) with mode 0600.
+        let meta = (^stat -c "%a %u %F" -- $token_file | complete)
+        let owner = (^id -u | str trim)
+        let fields = ($meta.stdout | str trim | split row " ")
+        let ok = (($meta.exit_code == 0) and (($fields | get -o 0 | default "") == "600") and (($fields | get -o 1 | default "") == $owner) and (($meta.stdout | str trim) | str ends-with "regular file"))
+        if not $ok {
+            print -e "GitHub read-token file must be an owned regular file with mode 0600."
+            exit 1
+        }
+        let token = (open --raw $token_file | str replace -r '\n+$' '')
+        finish-with $token $command
+    } else {
+        # Migration fallback only. Set up the read-only token before rotating gh's broad credential.
+        let gh = (^gh auth token | complete)
+        if $gh.exit_code != 0 {
+            print -e "Unable to obtain a valid GitHub credential."
+            exit 1
+        }
+        finish-with ($gh.stdout | str trim) $command
+    }
+}
+
+def finish-with [token: string, command: list<string>] {
+    if (($token | is-empty) or ($token =~ '\s')) {
+        print -e "Unable to obtain a valid GitHub credential."
+        exit 1
+    }
+    # Preserve unrelated caller settings. The last assignment overrides old tokens.
+    let line = $"access-tokens = github.com=($token)"
+    let previous = ($env | get -o NIX_CONFIG | default "")
+    let config = if $previous == "" { $line } else { $"($previous)\n($line)" }
+    with-env {NIX_CONFIG: $config} {
+        run-external ($command | first) ...($command | skip 1)
+    }
+}

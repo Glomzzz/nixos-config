@@ -12,10 +12,14 @@
   ...
 }: let
   repo = "${config.home.homeDirectory}/nixos-config/dotfiles";
-  renderPi = pkgs.writeShellApplication {
+  nuApplication = import ../shell/nu-application.nix {
+    inherit pkgs;
+    nushell = config.programs.nushell.package;
+  };
+  renderPi = nuApplication {
     name = "pi-render-secrets";
-    runtimeInputs = [pkgs.sops pkgs.jq pkgs.coreutils pkgs.gnupg];
-    text = builtins.readFile ../../../scripts/pi-render-secrets;
+    runtimeInputs = [pkgs.sops pkgs.coreutils pkgs.gnupg];
+    file = ../../../scripts/pi-render-secrets.nu;
   };
 in {
   home.file.".pi/agent" = {
