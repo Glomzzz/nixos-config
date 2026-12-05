@@ -11,7 +11,7 @@
     "dark": "plannotator"
   },
   "inboxNotifications": {
-    "allowedOrigin": "http://plannotator.localhost:35539",
+    "allowedOrigin": "http://plannotator.localhost:34801",
     "enabled": true,
     "dismissed": false
   },
@@ -40,5 +40,31 @@
     ],
     "v": 2
   },
-  "inboxSidebarRev": 1
+  "inboxSidebarRev": 1,
+  "inboxRows": [
+    "smallNames"
+  ],
+  "inboxRowsRev": 1,
+  "inboxRowsDefaults": 2,
+  "inboxRowsPrev": [
+    "smallNames"
+  ],
+  "inboxRowsBy": null,
+  "inboxBoard": true,
+  "inboxCapabilityFlips": {
+    "board": {
+      "at": 1796446026641,
+      "by": "ibx_01M90ZVTXR62G06D75BJ4S156V"
+    },
+    "scheduled_threads": {
+      "at": 1796448497131,
+      "by": "ibx_01M90ZVTXR62G06D75BJ4S156V"
+    },
+    "steps": {
+      "at": 1796451395816,
+      "by": "ibx_01M92AWQV8E557VM9XXP1126GM"
+    }
+  },
+  "inboxScheduledThreads": true,
+  "inboxSteps": true
 }
