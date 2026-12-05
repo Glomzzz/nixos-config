@@ -24,7 +24,7 @@ candidate lists).
 
 Program code: Emacs reads the file in `modules/feat/editing/keys.el`; nushell's binds are written to
 `dotfiles/nushell/motion-keys.nu` by `dotfiles/motion/gen-motion-binds.nu`, and its host commands are in
-`dotfiles/nushell/motion.nu`; pi generates `shared-actions.ts` with `gen-shared-actions.ts`. After
+`dotfiles/nushell/motion.nu`; pi generates `shared-actions.ts` with `gen-shared-actions.nu`. After
 editing `keys.json`, run `keys-reload`. It regenerates the pi and nushell files, reloads Emacs, and says
 when pi needs a restart. New nushell shells need no rebuild.
 

@@ -31,7 +31,7 @@ Shift on a motion key selects here too, the same as in Emacs and nushell.
 ## Keys file
 
 The defaults come from `dotfiles/motion/keys.json`, generated into `shared-actions.ts` by
-`gen-shared-actions.ts`. After editing `keys.json`, run `bun gen-shared-actions.ts`. A test
+`gen-shared-actions.nu`. After editing `keys.json`, run `nu gen-shared-actions.nu`. A test
 fails while the generated file is stale.
 
 To change keys, write `modal-editor.json` in the pi agent directory (`~/.pi/agent/`), or
