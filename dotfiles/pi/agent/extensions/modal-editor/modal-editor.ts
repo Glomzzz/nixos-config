@@ -3,6 +3,7 @@ import { ModalController, walkCursor } from "./controller";
 import { parseKey } from "./keys";
 import { actionFor, type Keymap } from "./keymap";
 import type { View } from "./motion";
+import type { WordCache } from "./word-segmentation";
 import {
 	graphemeStarts,
 	hasSelection,
@@ -21,6 +22,7 @@ export interface ModalShared {
 	keymap: Keymap;
 	/** Quits pi. The extension sets it at session start, for Ctrl+Q on an empty prompt. */
 	quit?: () => void;
+	words?: WordCache;
 }
 
 type Base = ConstructorParameters<typeof CustomEditor>;
@@ -64,7 +66,7 @@ export class ModalEditor extends CustomEditor {
 			super.handleInput(completion);
 			return;
 		}
-		const view: View = { lines: this.getLines(), row: this.cursorPos().row, col: this.cursorPos().col };
+		const view: View = { lines: this.getLines(), ...this.cursorPos(), wordCuts: (row, text) => this.shared.words?.get(row, text) };
 		const anchor = this.liveAnchor();
 		const outcome = this.controller.handle(key, view, anchor);
 		switch (outcome.kind) {
@@ -115,6 +117,7 @@ export class ModalEditor extends CustomEditor {
 	// The base editor draws the text; the selected cells are marked afterwards, so the cursor's own
 	// drawing stays as pi-tui makes it.
 	override render(width: number): string[] {
+		this.shared.words?.prefetch(this.getLines(), this.cursorPos().row);
 		const lines = super.render(width);
 		const anchor = this.liveAnchor();
 		if (anchor === null) return lines;

@@ -3,6 +3,8 @@ import { matchesKey, truncateToWidth, wrapTextWithAnsi } from "@earendil-works/p
 import { parseKey } from "../modal-editor/keys";
 import { actionFor, type ViewKeymap } from "./keymap";
 import { applyMotion, clampCursor, type Cursor } from "./motions";
+import { WordCache } from "../modal-editor/word-segmentation";
+import { graphemeStarts } from "../modal-editor/selection";
 
 export interface Row {
 	/** The row as drawn. It may carry ANSI styling from the Markdown renderer. */
@@ -62,15 +64,16 @@ export function highlightColumn(text: string, col: number): string {
 			out += part;
 			return;
 		}
-		for (let k = 0; k < part.length; k++) {
-			const ch = part.charAt(k);
-			if (!placed && visible === col) {
+		const starts = graphemeStarts(part);
+		for (let k = 0; k < starts.length; k++) {
+			const ch = part.slice(starts[k], starts[k + 1]);
+			if (!placed && visible <= col && col < visible + ch.length) {
 				out += "\x1b[7m" + ch + "\x1b[27m";
 				placed = true;
 			} else {
 				out += ch;
 			}
-			visible++;
+			visible += ch.length;
 		}
 	});
 	return placed ? out : out + "\x1b[7m \x1b[27m";
@@ -130,6 +133,7 @@ export function transcriptRows(entries: SessionEntry[], width: number, renderBod
 }
 
 export class TranscriptView {
+	private readonly words = new WordCache();
 	private rows: Row[] = [];
 	private lines: string[] = [];
 	private cachedWidth = -1;
@@ -156,6 +160,10 @@ export class TranscriptView {
 		return { row: this.cur.row, col: this.cur.col };
 	}
 
+	dispose(): void {
+		this.words.clear();
+	}
+
 	invalidate(): void {
 		this.cachedWidth = -1;
 	}
@@ -169,6 +177,7 @@ export class TranscriptView {
 		this.width = width;
 		if (this.cachedWidth === width) return;
 		this.cachedWidth = width;
+		this.words.clear();
 		this.rows = transcriptRows(this.entries, width, this.renderBody);
 		this.lines = this.rows.map((row) => row.plain);
 		this.cur = clampCursor(this.lines, this.cur);
@@ -196,7 +205,7 @@ export class TranscriptView {
 
 	/** Run a motion action from the shared key list. */
 	private runMotion(action: string): void {
-		const next = applyMotion(action, this.lines, this.cur);
+		const next = applyMotion(action, this.lines, this.cur, (row, text) => this.words.get(row, text));
 		if (next !== null) this.cur = next;
 		this.clamp();
 	}
@@ -250,7 +259,10 @@ export class TranscriptView {
 		if (matchesKey(data, "escape")) {
 			this.pending = "";
 			if (this.query || this.matches.length > 0) this.clearSearch();
-			else this.close();
+			else {
+				this.dispose();
+				this.close();
+			}
 			return;
 		}
 		// SPC s s starts a search.
@@ -293,6 +305,7 @@ export class TranscriptView {
 	render(width: number): string[] {
 		this.ensureRows(width);
 		this.clamp();
+		this.words.prefetch(this.lines, this.cur.row);
 		const body = this.bodyRows();
 		const out: string[] = [];
 		for (let i = this.top; i < this.top + body; i++) {

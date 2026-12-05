@@ -1,0 +1,11 @@
+[package]
+name = "scrollback-word-broker"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+libc = "0.2"
+regex = "1"
+socket2 = "0.6"
+tempfile = "3"
+unicode-segmentation = "1"

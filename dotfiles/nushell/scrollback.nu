@@ -10,8 +10,9 @@
 # scrolls, q quits (Ctrl+Q too, since keys.json binds it). Lines longer than the screen scroll sideways with the
 # cursor.
 #
-# A line is a list of code points. Motion and selection index code points. The screen column of each code
-# point comes from cp-width, so wide characters take two columns. Colour escape sequences are parsed into
+# A line is a list of code points. Motion and selection index code points. Chinese word stops come from a private,
+# per-viewer broker. If the helper is not ready or times out, the key uses the existing whitespace rule. The screen
+# column of each code point comes from cp-width, so wide characters take two columns. Colour escape sequences are parsed into
 # per-code-point attributes and drawn again; no escape text reaches the motions or the copy. Drawn rows are
 # cached and only rows whose content changed are drawn again, so a keypress costs a few rows, not the screen.
 
@@ -399,19 +400,65 @@ def move-to [st: record, line: int, col: int, extend: bool, plain: list<string>,
     fit-top ($s0 | upsert line $l | upsert col $c) $height
 }
 
-def word-left [chars: list<string>, col: int] {
+def word-left [chars: list<string>, col: int, cuts: list<int>] {
     mut i = $col
     while $i > 0 and (($chars | get ($i - 1)) =~ '\s') { $i = $i - 1 }
-    while $i > 0 and (($chars | get ($i - 1)) !~ '\s') { $i = $i - 1 }
+    if $i > 0 {
+        $i = $i - 1
+        while $i > 0 and not ($i in $cuts) and (($chars | get ($i - 1)) !~ '\s') { $i = $i - 1 }
+    }
     $i
 }
 
-def word-right [chars: list<string>, col: int] {
+def word-right [chars: list<string>, col: int, cuts: list<int>] {
     let n = ($chars | length)
     mut i = $col
-    while $i < $n and (($chars | get $i) !~ '\s') { $i = $i + 1 }
+    if $i < $n and (($chars | get $i) !~ '\s') {
+        $i = $i + 1
+        while $i < $n and not ($i in $cuts) and (($chars | get $i) !~ '\s') { $i = $i + 1 }
+    }
     while $i < $n and (($chars | get $i) =~ '\s') { $i = $i + 1 }
     $i
+}
+
+# Convert UTF-8 offsets to this viewer's split-chars columns. The broker
+# excludes cuts inside graphemes. Reject malformed offsets without rounding.
+def word-columns [text: string, offsets: list<int>] {
+    if ($offsets | is-empty) { return [] }
+    mut bytes = 0
+    mut column = 0
+    mut next = 0
+    mut cuts = []
+    for cluster in ($text | split chars --grapheme-clusters) {
+        if $next >= ($offsets | length) { break }
+        let wanted = ($offsets | get $next)
+        if $wanted < $bytes or $wanted <= 0 { return null }
+        if $wanted == $bytes {
+            $cuts = ($cuts | append $column)
+            $next = $next + 1
+        }
+        $bytes = $bytes + ($cluster | str length --utf-8-bytes)
+        $column = $column + ($cluster | str length --chars)
+    }
+    if $next == ($offsets | length) { $cuts } else { null }
+}
+
+# The viewer's rows are immutable. Keep up to 64 rows of positions only;
+# failed replies are not cached, so a cold helper can recover.
+def word-cuts [st: record, text: string] {
+    let cache = ($st | get -o word_cache | default [])
+    let hit = ($cache | where row == $st.line | first 1)
+    if ($hit | is-not-empty) { return {cuts: $hit.0.cuts, cache: $cache} }
+    if (($env.MOTION_WORD_SOCKET? | default "") == "") or not ($text =~ '\p{Unified_Ideograph}') {
+        return {cuts: [], cache: $cache}
+    }
+    if ($text | encode utf-8 | bytes length) > 4096 { return {cuts: [], cache: $cache} }
+    let cuts = (try {
+        let reply = ($text | ^scrollback-word-broker cuts | complete)
+        if $reply.exit_code == 0 { word-columns $text ($reply.stdout | from json) } else { null }
+    } catch { null })
+    if $cuts == null { return {cuts: [], cache: $cache} }
+    {cuts: $cuts, cache: ($cache | append {row: $st.line, cuts: $cuts} | last 64)}
 }
 
 # The shifted form of a motion key, or null when Shift makes no new key (M-< and M->). Same rule as
@@ -488,7 +535,7 @@ def paragraph-target [direction: string, plain: list<string>, line: int] {
 
 # The cursor target of a motion action, as {line, col}, or null when the action does not move the cursor here.
 # Character and word motions wrap across lines; arrow keys (key-target) do not.
-def action-target [st: record, action: string, plain: list<string>, page: int] {
+def action-target [st: record, action: string, plain: list<string>, page: int, cuts: list<int> = []] {
     let chars = ($plain | get $st.line | split chars)
     let len = ($chars | length)
     let last_line = (($plain | length) - 1)
@@ -508,9 +555,9 @@ def action-target [st: record, action: string, plain: list<string>, page: int] {
     } else if $action == "char-right" {
         if $st.col < $len { {line: $st.line, col: ($st.col + 1)} } else { $start_of_line_below }
     } else if $action == "word-backward" {
-        if $st.col > 0 { {line: $st.line, col: (word-left $chars $st.col)} } else { $end_of_line_above }
+        if $st.col > 0 { {line: $st.line, col: (word-left $chars $st.col $cuts)} } else { $end_of_line_above }
     } else if $action == "word-forward" {
-        if $st.col < $len { {line: $st.line, col: (word-right $chars $st.col)} } else { $start_of_line_below }
+        if $st.col < $len { {line: $st.line, col: (word-right $chars $st.col $cuts)} } else { $start_of_line_below }
     } else if $action == "line-down" {
         {line: ($st.line + 1), col: $st.col}
     } else if $action == "line-up" {
@@ -601,14 +648,21 @@ def handle [st: record, e: any, plain: list<string>, marked: list<string>, heigh
         $text | ^wl-copy out> /dev/null err> /dev/null
         return ($st | upsert msg ("Copied " + ($text | str length | into string) + " chars"))
     }
+    let words = if $action == "word-forward" or $action == "word-backward" {
+        let text = ($plain | get $st.line)
+        if ($action == "word-forward" and $st.col < ($text | split chars | length)) or ($action == "word-backward" and $st.col > 0) {
+            word-cuts $st $text
+        } else { null }
+    } else { null }
     let t = if ($hits | is-empty) {
         key-target $st $code $plain $page
     } else {
-        action-target $st $action $plain $page
+        action-target $st $action $plain $page (if $words == null { [] } else { $words.cuts })
     }
     if $t == null { return $st }
+    let updated = if $words == null { $st } else { $st | upsert word_cache $words.cache }
     # Shift on a motion key or an arrow starts a selection; with a selection, any motion extends it.
-    move-to $st $t.line $t.col ($shift or $sel_key or $st.sel) $plain $height
+    move-to $updated $t.line $t.col ($shift or $sel_key or $st.sel) $plain $height
 }
 
 # Restores the terminal settings saved by stty -g.
@@ -619,13 +673,18 @@ def restore-tty [saved: string] {
 }
 
 def main [] {
+    # Re-exec before reading scrollback so the viewer gets the original stdin
+    # and TTY. The supervisor sets this marker even on a socket setup failure.
+    if ($env.MOTION_WORD_SOCKET? == null) and (which scrollback-word-broker | is-not-empty) {
+        exec scrollback-word-broker run $nu.current-exe --no-config-file ($env.FILE_PWD | path join "scrollback.nu")
+    }
     let raw = (open --raw /dev/stdin | str replace -r '\n+$' '')
     let marked = if ($raw | is-empty) { [""] } else { $raw | lines | each {|l| mark-sgr $l } }
     let plain = ($marked | each {|m| plain-of $m })
     let table = (motion-table (open --raw ($env.FILE_PWD | path join ".." "motion" "keys.json") | from json | get actions))
     let size0 = (term size)
     let h0 = ($size0.rows - 1)
-    mut st = {line: (($plain | length) - 1), col: 0, sel: false, al: 0, ac: 0, top: ([(($plain | length) - $h0), 0] | math max), left: 0, quit: false, msg: ""}
+    mut st = {line: (($plain | length) - 1), col: 0, sel: false, al: 0, ac: 0, top: ([(($plain | length) - $h0), 0] | math max), left: 0, quit: false, msg: "", word_cache: []}
     # Between input listen calls the tty is in cooked mode, so keys typed while a frame is drawn are echoed
     # onto the screen and scroll it. Echo, line buffering and signals stay off for the whole session; the
     # settings found at start are restored at exit.

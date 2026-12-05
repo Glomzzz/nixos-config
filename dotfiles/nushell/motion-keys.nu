@@ -20,10 +20,10 @@ $env.config.keybindings ++= [
   {name: motion-paragraph-backward, modifier: alt, keycode: char_k, mode: emacs, event: {until: [{edit: CollapseSelection direction: Backward} {send: ExecuteHostCommand cmd: "__motion_paragraph_backward"}]}}
   {name: motion-paragraph-forward, modifier: alt, keycode: char_j, mode: emacs, event: {until: [{edit: CollapseSelection direction: Forward} {send: ExecuteHostCommand cmd: "__motion_paragraph_forward"}]}}
   {name: motion-quit, modifier: control, keycode: char_q, mode: emacs, event: {send: ExecuteHostCommand cmd: "__motion_quit"}}
-  {name: motion-word-backward, modifier: alt, keycode: char_h, mode: emacs, event: {edit: MoveWordLeft}}
-  {name: motion-word-backward-select, modifier: alt_shift, keycode: char_H, mode: emacs, event: {edit: MoveWordLeft select: true}}
-  {name: motion-word-forward, modifier: alt, keycode: char_l, mode: emacs, event: {edit: MoveWordRight}}
-  {name: motion-word-forward-select, modifier: alt_shift, keycode: char_L, mode: emacs, event: {edit: MoveWordRight select: true}}
+  {name: motion-word-backward, modifier: alt, keycode: char_h, mode: emacs, event: (if ($env.NU_HAN_WORD_MOTION? | default "") == "1" { {edit: MoveHanWordLeft} } else { {edit: MoveWordLeft} })}
+  {name: motion-word-backward-select, modifier: alt_shift, keycode: char_H, mode: emacs, event: (if ($env.NU_HAN_WORD_MOTION? | default "") == "1" { {edit: MoveHanWordLeft select: true} } else { {edit: MoveWordLeft select: true} })}
+  {name: motion-word-forward, modifier: alt, keycode: char_l, mode: emacs, event: (if ($env.NU_HAN_WORD_MOTION? | default "") == "1" { {edit: MoveHanWordRight} } else { {edit: MoveWordRight} })}
+  {name: motion-word-forward-select, modifier: alt_shift, keycode: char_L, mode: emacs, event: (if ($env.NU_HAN_WORD_MOTION? | default "") == "1" { {edit: MoveHanWordRight select: true} } else { {edit: MoveWordRight select: true} })}
   {name: motion-completion-accept, modifier: none, keycode: tab, mode: emacs, event: {until: [{send: menuaccept} {send: menu name: completion_menu}]}}
   {name: motion-completion-next, modifier: control, keycode: char_n, mode: emacs, event: {until: [{send: menunext} {send: menu name: completion_menu}]}}
   {name: motion-completion-previous, modifier: control, keycode: char_p, mode: emacs, event: {until: [{send: menuprevious} {send: up}]}}

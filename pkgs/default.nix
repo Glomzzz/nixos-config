@@ -9,9 +9,11 @@ final: _prev: {
   jujutsu = final.callPackage ./jujutsu.nix {};
   logisim-evolution = final.callPackage ./logisim-evolution {};
   mandible = final.callPackage ./mandible.nix {};
+  motion-remap = final.callPackage ./motion-remap.nix {};
   phono-core = final.callPackage ./phono-core.nix {};
   phono-fcitx5-addon = final.callPackage ./phono-fcitx5-addon.nix {};
   plannotator = final.callPackage ./plannotator.nix {};
+  scrollback-word-broker = final.callPackage ./scrollback-word-broker.nix {};
   ssh-proxy-mac-mini = final.callPackage ./ssh-proxy-mac-mini.nix {};
   wechat = final.callPackage ./wechat {};
   wivrn = final.callPackage ./wivrn.nix {};

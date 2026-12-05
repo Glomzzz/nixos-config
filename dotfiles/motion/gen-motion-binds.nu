@@ -19,8 +19,8 @@ const NU_EVENTS = {
     "char-right": {edit: "MoveRight", keep: "MoveRightKeepSelection"},
     "line-down": {edit: "MoveLineDown", keep: "MoveLineDownKeepSelection"},
     "line-up": {edit: "MoveLineUp", keep: "MoveLineUpKeepSelection"},
-    "word-backward": {edit: "MoveWordLeft"},
-    "word-forward": {edit: "MoveWordRight"},
+    "word-backward": {edit: "MoveWordLeft", han: "MoveHanWordLeft"},
+    "word-forward": {edit: "MoveWordRight", han: "MoveHanWordRight"},
     "paragraph-backward": {raw: '{until: [{edit: CollapseSelection direction: Backward} {send: ExecuteHostCommand cmd: "__motion_paragraph_backward"}]}'},
     "paragraph-forward": {raw: '{until: [{edit: CollapseSelection direction: Forward} {send: ExecuteHostCommand cmd: "__motion_paragraph_forward"}]}'},
     "line-start": {edit: "MoveToLineStart"},
@@ -101,6 +101,7 @@ def plain-event [event: record] {
 # One nushell bind line. A raw event is used as written; an edit event becomes {edit: ...}, with select when the
 # event sets it; a host event sends ExecuteHostCommand.
 def nu-bind [name: string, key: string, event: record] {
+    let han = ($event | get -o han)
     let cols = ($event | columns)
     let body = if ("raw" in $cols) {
         $event.raw
@@ -113,7 +114,13 @@ def nu-bind [name: string, key: string, event: record] {
     } else {
         '{send: ExecuteHostCommand cmd: "' + $event.host + '"}'
     }
-    "  {name: " + $name + ", " + (nu-key $key) + ", mode: emacs, event: " + $body + "}"
+    let prefix = "  {name: " + $name + ", " + (nu-key $key) + ", mode: emacs, event: "
+    if $han == null {
+        $prefix + $body + "}"
+    } else {
+        let alternative = ($body | str replace $event.edit $han)
+        $prefix + '(if ($env.NU_HAN_WORD_MOTION? | default "") == "1" { ' + $alternative + ' } else { ' + $body + ' })}'
+    }
 }
 
 # The bind lines for the motion actions (state default).

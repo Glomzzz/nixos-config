@@ -15,7 +15,7 @@ In this repo the extension is loaded from `~/.pi/agent/extensions/modal-editor/`
 ## Keys
 
 - `C-h`, `C-l`: left and right. `C-j`, `C-k`: down and up.
-- `M-h` and `M-l`: previous and next word. `M-j` and `M-k`: next and previous paragraph.
+- `M-h` and `M-l`: previous and next word. CJK runs use Jieba boundaries via the shared local helper; non-Han text keeps the existing word motion, and missing or slow segmentation falls back without blocking the key path. `M-j` and `M-k`: next and previous paragraph.
 - `C-M-h` and `C-M-l`: start and end of the line (Ctrl+Alt+H and Ctrl+Alt+L). The end is past the last character.
 - `C-M-k` and `C-M-j`: start and end of the text (Ctrl+Alt+K and Ctrl+Alt+J).
 - `C-g`: ends a selection. Without one, it clears the prompt when it has text.

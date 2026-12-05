@@ -2,6 +2,7 @@
   lib,
   stdenv,
   fetchFromGitHub,
+  makeWrapper,
   nix-update-script,
 }:
 stdenv.mkDerivation {
@@ -18,6 +19,16 @@ stdenv.mkDerivation {
     hash = "sha256-TnlrAA3KuQsBvmcc7yk0IKLpaSyJg8e1wGKBbF5b9pI=";
   };
 
+  nativeBuildInputs = [makeWrapper];
+  postPatch = ''
+    cp ${./cnws-offsets.hpp} cnws-offsets.hpp
+    substituteInPlace cnws.cpp \
+      --replace-fail 'using namespace std;' '#include "cnws-offsets.hpp"
+    using namespace std;' \
+      --replace-fail '  vector<string> words;' '  if (argc == 7 && string(argv[6]) == "--offsets-v1") return offsets_v1::run(jieba);
+      vector<string> words;'
+  '';
+
   # The Makefile's default target builds only the stdin/stdout `cnws` helper.
   # The Emacs side (cns.el) is loaded from its Git source by ~/.config/emacs.
   installPhase = ''
@@ -26,6 +37,12 @@ stdenv.mkDerivation {
     install -Dm755 cnws "$out/bin/cnws"
     mkdir -p "$out/share/chinese-word-segmentation"
     cp -r cppjieba/dict "$out/share/chinese-word-segmentation/dict"
+
+    dict="$out/share/chinese-word-segmentation/dict"
+    makeWrapper "$out/bin/cnws" "$out/bin/cnws-offsets" \
+      --add-flag "$dict/jieba.dict.utf8" --add-flag "$dict/hmm_model.utf8" \
+      --add-flag "$dict/user.dict.utf8" --add-flag "$dict/idf.utf8" \
+      --add-flag "$dict/stop_words.utf8" --add-flag --offsets-v1
 
     runHook postInstall
   '';

@@ -1,0 +1,154 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -176,6 +176,13 @@
+ version = "0.29.0"
+ features = ["serde"]
+ 
++[dependencies.jieba-rs]
++version = "=0.10.4"
++default-features = false
++
++[dependencies.regex]
++version = "1"
++
+ [dependencies.nu-ansi-term]
+ version = "0.50.0"
+ 
+--- a/src/enums.rs
++++ b/src/enums.rs
+@@ -412,6 +412,17 @@
+     /// Move one line down. With an active selection the move extends it; without one it is a plain move.
+     MoveLineDownKeepSelection,
+ 
++    /// Move to the start of the previous word, using Jieba for Han text.
++    MoveHanWordLeft {
++        /// Start a selection even when there is no existing anchor.
++        select: bool,
++    },
++    /// Move to the end of the next word, using Jieba for Han text.
++    MoveHanWordRight {
++        /// Start a selection even when there is no existing anchor.
++        select: bool,
++    },
++
+     /// Move one word to the left
+     MoveWordLeft {
+         /// Select the text between the current cursor position and destination
+@@ -1032,7 +1043,9 @@
+             EditCommand::MoveLeftKeepSelection
+             | EditCommand::MoveRightKeepSelection
+             | EditCommand::MoveLineUpKeepSelection
+-            | EditCommand::MoveLineDownKeepSelection => EditType::MoveCursor { select: true },
++            | EditCommand::MoveLineDownKeepSelection
++            | EditCommand::MoveHanWordLeft { .. }
++            | EditCommand::MoveHanWordRight { .. } => EditType::MoveCursor { select: true },
+             EditCommand::Select(_) | EditCommand::SelectTextObject(_) => {
+                 EditType::MoveCursor { select: true }
+             }
+--- a/src/core_editor/mod.rs
++++ b/src/core_editor/mod.rs
+@@ -3,6 +3,7 @@
+ mod edit_stack;
+ mod editor;
+ mod graphemes;
++mod han_word;
+ mod line;
+ mod line_buffer;
+ mod resolve;
+--- a/src/core_editor/editor.rs
++++ b/src/core_editor/editor.rs
+@@ -139,6 +139,12 @@
+                 let select = self.line_buffer.selection_anchor().is_some();
+                 self.move_right(select)
+             }
++            EditCommand::MoveHanWordLeft { select } => {
++                self.move_han_word(Direction::Backward, *select)
++            }
++            EditCommand::MoveHanWordRight { select } => {
++                self.move_han_word(Direction::Forward, *select)
++            }
+             EditCommand::MoveWordLeft { select } => self.move_word_left(*select),
+             EditCommand::MoveBigWordLeft { select } => self.move_big_word_left(*select),
+             EditCommand::MoveWordRight { select } => self.move_word_right(*select),
+@@ -1489,6 +1495,22 @@
+         }
+     }
+ 
++    fn move_han_word(&mut self, direction: Direction, select: bool) {
++        let edge = match direction {
++            Direction::Forward => WordEdge::End,
++            Direction::Backward => WordEdge::Start,
++        };
++        let native = self.resolve_head(word_target(WordKind::Unicode, edge, direction));
++        let emacs = self.edit_mode == PromptEditMode::Emacs;
++        let head = if emacs {
++            super::han_word::target(self.get_buffer(), self.insertion_point(), native, direction)
++                .unwrap_or(native)
++        } else {
++            native
++        };
++        self.move_head_to(head, select || (emacs && self.line_buffer.selection_anchor().is_some()));
++    }
++
+     fn move_word_left(&mut self, select: bool) {
+         self.apply_move(
+             word_target(WordKind::Unicode, WordEdge::Start, Direction::Backward),
+@@ -2145,6 +2167,58 @@
+         editor
+     }
+ 
++    #[test]
++    fn han_word_reedline_commands_keep_the_anchor_across_reversal() {
++        let mut editor = editor_with("中文分词 𠮷中文");
++        editor.set_edit_mode(PromptEditMode::Emacs);
++        let right = |select| EditCommand::MoveHanWordRight { select };
++        let left = |select| EditCommand::MoveHanWordLeft { select };
++        editor.run_edit_command(&EditCommand::MoveToPosition { position: 6, select: false });
++        editor.run_edit_command(&right(true));
++        assert_eq!(editor.insertion_point(), 12);
++        assert_eq!(editor.get_selection(), Some((6, 12)));
++        editor.run_edit_command(&right(false));
++        assert_eq!(editor.insertion_point(), 17);
++        assert_eq!(editor.line_buffer.selection_anchor(), Some(6));
++        editor.run_edit_command(&left(false));
++        assert_eq!(editor.get_selection(), Some((6, 13)));
++        editor.run_edit_command(&left(true));
++        assert_eq!(editor.insertion_point(), 6);
++        // Reedline represents a zero-width range as a point. Shift can
++        // continue selecting from that same point in the opposite direction.
++        assert_eq!(editor.get_selection(), None);
++        editor.run_edit_command(&left(true));
++        assert_eq!(editor.get_selection(), Some((0, 6)));
++
++        editor.run_edit_command(&EditCommand::MoveToPosition { position: 3, select: false });
++        editor.run_edit_command(&right(true));
++        assert_eq!(editor.get_selection(), Some((3, 6)));
++        editor.run_edit_command(&left(false));
++        assert_eq!(editor.insertion_point(), 0);
++        assert_eq!(editor.line_buffer.selection_anchor(), Some(3));
++        assert_eq!(editor.get_selection(), Some((0, 3)));
++    }
++
++    #[test]
++    fn han_word_commands_keep_stock_non_han_and_vi_motion() {
++        for (text, mode) in [("a.b e\u{301}👩‍💻", PromptEditMode::Emacs), ("中文分词", PromptEditMode::Vi(PromptViMode::Normal))] {
++            let mut stock = editor_with(text);
++            let mut opt_in = editor_with(text);
++            stock.set_edit_mode(mode.clone());
++            opt_in.set_edit_mode(mode);
++            for command in [false, true] {
++                stock.run_edit_command(&EditCommand::MoveToStart { select: false });
++                opt_in.run_edit_command(&EditCommand::MoveToStart { select: false });
++                for _ in 0..4 {
++                    stock.run_edit_command(&EditCommand::MoveWordRight { select: command });
++                    opt_in.run_edit_command(&EditCommand::MoveHanWordRight { select: command });
++                    assert_eq!(stock.insertion_point(), opt_in.insertion_point());
++                    assert_eq!(stock.get_selection(), opt_in.get_selection());
++                }
++            }
++        }
++    }
++
+     fn vi_editor(buffer: &str, vi_mode: PromptViMode) -> Editor {
+         let mut editor = editor_with(buffer);
+         editor.set_edit_mode(PromptEditMode::Vi(vi_mode));

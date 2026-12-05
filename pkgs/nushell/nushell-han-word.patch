@@ -1,0 +1,28 @@
+--- a/crates/nu-cli/src/reedline_config.rs
++++ b/crates/nu-cli/src/reedline_config.rs
+@@ -1050,6 +1050,16 @@
+                 .and_then(|value| value.as_bool())
+                 .unwrap_or(false),
+         },
++        Ok(ECD::MoveHanWordLeft) => EditCommand::MoveHanWordLeft {
++            select: extract_value("select", record, span)
++                .and_then(|value| value.as_bool())
++                .unwrap_or(false),
++        },
++        Ok(ECD::MoveHanWordRight) => EditCommand::MoveHanWordRight {
++            select: extract_value("select", record, span)
++                .and_then(|value| value.as_bool())
++                .unwrap_or(false),
++        },
+         Ok(ECD::MoveWordLeft) => EditCommand::MoveWordLeft {
+             select: extract_value("select", record, span)
+                 .and_then(|value| value.as_bool())
+@@ -1354,6 +1364,8 @@
+         ECD::MoveLineDown => "MoveLineDown select?: <bool>",
+         ECD::MoveLeft => "MoveLeft select?: <bool>",
+         ECD::MoveRight => "MoveRight select?: <bool>",
++        ECD::MoveHanWordLeft => "MoveHanWordLeft select?: <bool>",
++        ECD::MoveHanWordRight => "MoveHanWordRight select?: <bool>",
+         ECD::MoveWordLeft => "MoveWordLeft select?: <bool>",
+         ECD::MoveBigWordLeft => "MoveBigWordLeft select?: <bool>",
+         ECD::MoveWordRight => "MoveWordRight select?: <bool>",

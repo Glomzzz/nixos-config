@@ -16,6 +16,10 @@ mock.module("@earendil-works/pi-tui", () => ({
 const { TranscriptView, transcriptRows, highlightColumn, stripAnsi } = await import("../view");
 const { buildViewKeymap } = await import("../keymap");
 
+test("the reverse-video cursor keeps a supplementary Han grapheme whole", () => {
+	expect(highlightColumn("中文𠮷︀", 2)).toBe("中文\x1b[7m𠮷︀\x1b[27m");
+});
+
 const entries = [
 	{ type: "message", message: { role: "user", content: "alpha beta\ngamma" } },
 	{ type: "message", message: { role: "assistant", content: [{ type: "text", text: "delta epsilon" }] } },

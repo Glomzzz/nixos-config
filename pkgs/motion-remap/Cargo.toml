@@ -1,0 +1,32 @@
+[package]
+name = "motion-remap"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+worker = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1.2"
+libc = "0.2"
+evdev = { version = "=0.13.2", default-features = false }
+
+[lib]
+name = "motion_remap"
+path = "src/lib.rs"
+
+[[bin]]
+name = "motion-remap"
+path = "src/main.rs"
+
+[[bin]]
+name = "motion-focus-probe"
+path = "src/focus_probe.rs"
+
+[[bin]]
+name = "motion-input-worker"
+path = "src/input_worker.rs"
+required-features = ["worker"]

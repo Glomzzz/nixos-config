@@ -1,10 +1,13 @@
 // Cursor motions for the shared keys in dotfiles/motion/keys.json.  Columns are UTF-16
 // offsets within a line, which matches pi's editor for ASCII text.
 
+import { graphemeStarts } from "./selection";
+
 export interface View {
 	lines: string[];
 	row: number;
 	col: number;
+	wordCuts?: (row: number, text: string) => readonly number[] | undefined;
 }
 
 // Where a motion puts the cursor.  A column can equal the line length (the end of the line).
@@ -43,31 +46,53 @@ function classOf(ch: string | undefined): number {
 	return WORD_CHAR.test(ch) ? 2 : 1;
 }
 
-// Start of the next word, or the end of the text when there is none.
-function nextWordStart(text: string, offset: number): number {
-	const n = text.length;
-	let i = offset;
-	const start = classOf(text[i]);
-	if (start !== 0) while (i < n && classOf(text[i]) === start) i++;
-	while (i < n && classOf(text[i]) === 0) i++;
-	return i;
-}
-
-function prevWordStart(text: string, offset: number): number {
-	if (offset <= 0) return 0;
-	let i = offset - 1;
-	while (i > 0 && classOf(text[i]) === 0) i--;
-	const cls = classOf(text[i]);
-	if (cls !== 0) while (i > 0 && classOf(text[i - 1]) === cls) i--;
-	return i;
-}
-
-const wordMotion =
-	(step: (text: string, offset: number) => number): Motion =>
-	(view) => {
-		const text = view.lines.join("\n");
-		return positionOf(view.lines, step(text, offsetOf(view.lines, view.row, view.col)));
+// Retain the letter/number, punctuation, and whitespace runs. A cached Jieba
+// cut subdivides a run; it cannot put the cursor inside a grapheme.
+function wordLine(view: View, row: number) {
+	const text = lineAt(view, row);
+	const starts = /^[\x20-\x7e]*$/.test(text) ? undefined : graphemeStarts(text);
+	const at = (i: number) => (starts ? starts[i] ?? text.length : i);
+	const end = starts?.length ?? text.length;
+	const cls = (i: number) => {
+		const cp = text.codePointAt(at(i));
+		return classOf(cp === undefined ? undefined : String.fromCodePoint(cp));
 	};
+	const cuts = new Set(view.wordCuts?.(row, text));
+	return { at, end, cls, split: (i: number) => cuts.has(at(i)) };
+}
+
+// Start of the next word (the end of this word when Han tokens abut).
+export const wordForward: Motion = (view) => {
+	for (let row = view.row; row <= lastRow(view); row++) {
+		const { at, end, cls, split } = wordLine(view, row);
+		let i = 0;
+		if (row === view.row) {
+			while (i < end && at(i + 1) <= view.col) i++;
+			const start = cls(i);
+			if (start !== 0 && i < end) {
+				i++;
+				while (i < end && cls(i) === start && !split(i)) i++;
+			}
+		}
+		while (i < end && cls(i) === 0) i++;
+		if (i < end || row === lastRow(view)) return { row, col: at(i) };
+	}
+	return { row: view.row, col: view.col };
+};
+
+export const wordBackward: Motion = (view) => {
+	for (let row = view.row; row >= 0; row--) {
+		const { at, end, cls, split } = wordLine(view, row);
+		let i = end - 1;
+		if (row === view.row) while (i >= 0 && at(i) >= view.col) i--;
+		while (i >= 0 && cls(i) === 0) i--;
+		if (i < 0) continue;
+		const start = cls(i);
+		while (i > 0 && cls(i - 1) === start && !split(i)) i--;
+		return { row, col: at(i) };
+	}
+	return { row: 0, col: 0 };
+};
 
 export const left: Motion = (view) => ({ row: view.row, col: Math.max(0, view.col - 1) });
 export const right: Motion = (view) => ({ row: view.row, col: Math.min(lineAt(view, view.row).length, view.col + 1) });
@@ -75,8 +100,6 @@ export const down: Motion = (view) => ({ row: clampRow(view, view.row + 1), col:
 export const up: Motion = (view) => ({ row: clampRow(view, view.row - 1), col: view.col });
 export const lineStart: Motion = (view) => ({ row: view.row, col: 0 });
 export const lineEnd: Motion = (view) => ({ row: view.row, col: lineAt(view, view.row).length });
-export const wordForward = wordMotion(nextWordStart);
-export const wordBackward = wordMotion(prevWordStart);
 
 // A paragraph ends at a blank line, as in Vim.  At the last line it stops at its end.
 export const paragraphForward: Motion = (view) => {

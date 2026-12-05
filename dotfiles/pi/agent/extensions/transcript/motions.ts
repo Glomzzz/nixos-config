@@ -2,7 +2,8 @@
 // and a column in that row's text.  The motions are the shared ones in dotfiles/motion/keys.json,
 // run by the non-modal motion module (../modal-editor/motion.ts).
 import * as motion from "../modal-editor/motion";
-import type { Motion } from "../modal-editor/motion";
+import type { Motion, View } from "../modal-editor/motion";
+import { graphemeStarts } from "../modal-editor/selection";
 
 export interface Cursor {
 	row: number;
@@ -36,10 +37,15 @@ export function clampCursor(lines: readonly string[], cursor: Cursor): Cursor {
 }
 
 /** The cursor after one motion, or null when the action is not a motion here. */
-export function applyMotion(action: string, lines: readonly string[], cursor: Cursor): Cursor | null {
+export function applyMotion(action: string, lines: readonly string[], cursor: Cursor, wordCuts?: View["wordCuts"]): Cursor | null {
 	const move = SHARED_MOTIONS[action];
 	if (move === undefined) return null;
 	const cur = clampCursor(lines, cursor);
-	const target = move({ lines: lines as string[], row: cur.row, col: cur.col });
-	return clampCursor(lines, target);
+	const target = move({ lines: lines as string[], row: cur.row, col: cur.col, wordCuts });
+	const clipped = clampCursor(lines, target);
+	// If a word motion reaches past the row, clip to the last whole grapheme.
+	if (action.startsWith("word-") && target.col !== clipped.col) {
+		clipped.col = graphemeStarts(lines[clipped.row] ?? "").at(-1) ?? 0;
+	}
+	return clipped;
 }

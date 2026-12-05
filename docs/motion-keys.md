@@ -76,7 +76,11 @@ After editing `keys.json`, run `keys-reload`. It regenerates the nushell and pi 
 
 ## Scrollback viewer
 
-The viewer (kitty overlay, `dotfiles/nushell/scrollback.nu`) follows the default keys above, with the same selection, clear, and paragraph motions as the prompt. Its own keys: the arrow keys (they stay within the line), Home, End, Page Up, Page Down, Esc (clears a selection), `q` (quits), `C-c` and `y` (copy the selection with wl-copy), and the mouse (a left drag selects, the wheel scrolls).
+The viewer (kitty overlay, `dotfiles/nushell/scrollback.nu`) follows the default keys above, with the same selection, clear, and paragraph motions as the prompt. Chinese word boundaries come from the Emacs-pinned Jieba helper through the offsets-only `cnws-offsets` protocol; the legacy Emacs `cnws` protocol is unchanged. The viewer converts UTF-8 byte offsets to code-point positions and rejects cuts inside grapheme clusters. Word motion falls back to the existing whitespace motion if the private helper is unavailable. Its own keys: the arrow keys (they stay within the line), Home, End, Page Up, Page Down, Esc (clears a selection), `q` (quits), `C-c` and `y` (copy the selection with wl-copy), and the mouse (a left drag selects, the wheel scrolls).
+
+The pi prompt and `/transcript` share one local Jieba helper. They prefetch the current and neighboring lines, keep only positions and revision identifiers in their caches, and use the existing motion on a miss. A late reply never moves the cursor. These native motions do not depend on the input remapper.
+
+The patched Nushell prompt offers Chinese word motion in Emacs mode. Start a new patched shell with `with-env {NU_HAN_WORD_MOTION: "1"} { nu }` to try it for one session. The usual `Alt+h` and `Alt+l` chords go to the previous word start and next word end, respectively. Shift starts a selection; plain motion extends an existing selection. The dictionary loads on the first eligible Han move, inside the editor, without a helper process. Non-Han stops and fallback use reedline’s normal word boundaries. Vi, word deletion and cut are unchanged. Without the flag, a new prompt uses the original bindings.
 
 ## Gaps
 
@@ -115,6 +119,7 @@ In nushell, C-n is no longer history Next: it opens the menu when the menu is cl
 ## Checks
 
 - Emacs (`dotfiles/emacs/tests/`, run with `emacs --batch -Q -l tests/run.el` in `dotfiles/emacs`): `config-test/shared-motion-keys-bind-their-commands`, `config-test/completion-keys-match-the-shared-file`, `config-test/completion-next-and-previous-are-c-n-and-c-p`, `config-test/minibuffer-tab-accepts-a-shown-candidate-and-completes-otherwise`, and `config-test/corfu-tab-accepts-and-ctrl-keys-keep-corfu-bindings`.
-- pi (`bun test` in `modal-editor` and `transcript`): key parsing, keymap validation, the controller, and a check that `shared-actions.ts` matches `keys.json`.
-- nushell and viewer: `nu tests/scrollback/run.nu` (key notation, the table built from `keys.json`, paragraph and line motions, and key events).
+- pi (`bun test dotfiles/pi/agent/extensions/modal-editor/test dotfiles/pi/agent/extensions/transcript/test`): key parsing, keymap validation, selection, and the shared synthetic Jieba fixture with fallback, cache invalidation, failure, and process-reaping checks. With `TEST_CNWS_OFFSETS` set to the packaged `cnws-offsets` path, the same fixture checks byte offsets and forward/backward cursor destinations against the real dictionary.
+- nushell and viewer: `nu tests/scrollback/run.nu` (key notation, the table built from `keys.json`, paragraph and line motions, and key events); `nu tests/scrollback/check-word-segmentation.nu` with the packaged broker on `PATH` exercises the same fixtures in the real viewer handler, including stdin, selection, grapheme stops, fallback, helper reuse, and cleanup.
+- Patched reedline: the unit tests added by `pkgs/nushell/reedline-han-word.patch` and `pkgs/nushell/reedline-han-word.rs` cover both word directions, selection reversal, stock non-Han and Vi movement, and byte offsets from the shared Jieba fixtures.
 - Generators: `nu dotfiles/motion/gen-motion-binds.nu` and `nu dotfiles/pi/agent/extensions/modal-editor/gen-shared-actions.nu`. Run them again and check that the files do not change.
