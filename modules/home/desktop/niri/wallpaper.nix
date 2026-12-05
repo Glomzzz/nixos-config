@@ -1,5 +1,13 @@
-{pkgs, ...}: let
+{
+  config,
+  pkgs,
+  ...
+}: let
   wallpaper = ../../../../assets/e022.jpg;
+  nuApplication = import ../../shell/nu-application.nix {
+    inherit pkgs;
+    nushell = config.programs.nushell.package;
+  };
 in {
   # `swww` was renamed to `awww` in nixpkgs (alias added 2026-03-22), and the
   # Home Manager module followed: services.swww is now services.awww. The old
@@ -33,21 +41,12 @@ in {
       RemainAfterExit = true;
       ExecStart = let
         awww = "${pkgs.awww}/bin/awww";
-        setWallpaper = pkgs.writeShellScript "awww-set-wallpaper" ''
-          for _ in $(seq 1 50); do
-            if ${awww} query >/dev/null 2>&1; then
-              exec ${awww} img ${wallpaper} \
-                --transition-type fade \
-                --transition-duration 1 \
-                --resize crop \
-                --filter Lanczos3
-            fi
-            sleep 0.1
-          done
-          echo "awww-daemon did not become ready in time" >&2
-          exit 1
-        '';
-      in "${setWallpaper}";
+        setWallpaper = nuApplication {
+          name = "awww-set-wallpaper";
+          runtimeInputs = [pkgs.coreutils];
+          text = builtins.replaceStrings ["@awww@" "@wallpaper@"] [awww "${wallpaper}"] (builtins.readFile ./scripts/awww-set-wallpaper.nu);
+        };
+      in "${setWallpaper}/bin/awww-set-wallpaper";
     };
 
     Install = {

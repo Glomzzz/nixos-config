@@ -3,9 +3,10 @@
   pkgs,
   ...
 }: let
-  cliphist = "${pkgs.cliphist}/bin/cliphist";
-  fuzzel = "${pkgs.fuzzel}/bin/fuzzel";
-  wlCopy = "${pkgs.wl-clipboard}/bin/wl-copy";
+  nuApplication = import ../../shell/nu-application.nix {
+    inherit pkgs;
+    nushell = config.programs.nushell.package;
+  };
 in {
   # Plasma's clipboard applet kept history for us; cliphist does that here. The
   # module runs two wl-paste watchers (text and images) against a small store.
@@ -46,12 +47,10 @@ in {
   # Bound in dotfiles/niri/config.kdl via this script rather than a long inline command.
   home.packages = [
     pkgs.clipferry
-    (pkgs.writeShellScriptBin "clipboard-history" ''
-      set -euo pipefail
-      ${cliphist} list \
-        | ${fuzzel} --dmenu --prompt '  ' --width 60 \
-        | ${cliphist} decode \
-        | ${wlCopy}
-    '')
+    (nuApplication {
+      name = "clipboard-history";
+      runtimeInputs = [pkgs.cliphist pkgs.fuzzel pkgs.wl-clipboard];
+      file = ./scripts/clipboard-history.nu;
+    })
   ];
 }
