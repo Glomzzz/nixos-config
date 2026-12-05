@@ -44,6 +44,8 @@ Corfu installs timer hooks; preserve explicit buffer-local opt-outs."
   ;; The public mode must see this policy before choosing its timer hooks.
   ;; Checking only on activation avoids extra work on every keystroke.
   (advice-add 'corfu-mode :before #'completion/limit-auto)
+  ;; TAB accepts the selected candidate while the popup is live. C-n, C-p and C-g keep their Corfu bindings.
+  (keymap-set corfu-map "TAB" #'corfu-insert)
   (global-corfu-mode 1)
   (require 'corfu-popupinfo)
   (corfu-popupinfo-mode 1))

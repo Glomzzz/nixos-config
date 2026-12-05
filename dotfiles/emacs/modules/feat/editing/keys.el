@@ -14,29 +14,11 @@
                                         default-directory))))
   "The shared key file, dotfiles/motion/keys.json.")
 
-;; The motion layer outranks Corfu's popup map, so C-j and C-k check whether a
-;; candidate list is live and move through it when one is (plan Q2).
-(defun keys/line-down ()
-  "Move down one line, or to the next Corfu candidate while its list is live."
-  (interactive)
-  (if (and (bound-and-true-p completion-in-region-mode)
-           (bound-and-true-p corfu--candidates))
-      (call-interactively #'corfu-next)
-    (call-interactively #'next-line)))
-
-(defun keys/line-up ()
-  "Move up one line, or to the previous Corfu candidate while its list is live."
-  (interactive)
-  (if (and (bound-and-true-p completion-in-region-mode)
-           (bound-and-true-p corfu--candidates))
-      (call-interactively #'corfu-previous)
-    (call-interactively #'previous-line)))
-
 (defconst keys/motion-commands
   '((char-left . backward-char)
     (char-right . forward-char)
-    (line-down . keys/line-down)
-    (line-up . keys/line-up)
+    (line-down . next-line)
+    (line-up . previous-line)
     (word-backward . backward-word)
     (word-forward . forward-word)
     (paragraph-backward . backward-paragraph)
@@ -72,8 +54,10 @@ key strings for KEYS."
 
 (defun keys/shifted-key (key)
   "Return KEY with Shift added, or nil when it has no shifted form.
-C-h becomes C-S-h and M-h becomes M-H; M-< has none."
-  (cond ((string-match "\\`C-\\([a-z]\\)\\'" key)
+C-h becomes C-S-h, C-M-h becomes C-M-S-h, and M-h becomes M-H; M-< has none."
+  (cond ((string-match "\\`C-M-\\([a-z]\\)\\'" key)
+         (format "C-M-S-%s" (match-string 1 key)))
+        ((string-match "\\`C-\\([a-z]\\)\\'" key)
          (format "C-S-%s" (match-string 1 key)))
         ((string-match "\\`M-\\([a-z]\\)\\'" key)
          (format "M-%s" (upcase (match-string 1 key))))))
@@ -107,7 +91,7 @@ C-h becomes C-S-h and M-h becomes M-H; M-< has none."
 
 ;; Keys the shared file does not name (plan decisions D10 and newline keys).
 ;; RET makes a line with indent, C-RET one without, and C-o an electric newline.
-;; C-y is unset; C-e is line end (keys.json).  C-S-q quits Emacs (asks before
+;; C-y is unset.  C-S-q quits Emacs (asks before
 ;; losing changes).  C-g stays keyboard-quit, which aborts prompts and selections.
 (global-set-key (kbd "RET") #'newline-and-indent)
 (global-set-key (kbd "C-RET") #'newline)

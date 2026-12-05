@@ -32,9 +32,11 @@ const MOTIONS: Record<string, Motion> = {
 	"buffer-end": motion.bufferEnd,
 };
 
-// A Shift key on a motion: C-S-h is C-h with Shift, and M-H is M-h with Shift.  The base key is the
+// A Shift key on a motion: C-S-h is C-h with Shift, M-H is M-h with Shift, and C-M-S-h is C-M-h with Shift.  The base key is the
 // notation keys.json lists.
 function unshift(key: string): { base: string; shift: boolean } {
+	const ctrlAlt = /^C-M-S-([a-z])$/.exec(key);
+	if (ctrlAlt) return { base: "C-M-" + ctrlAlt[1]!, shift: true };
 	const ctrl = /^C-S-([a-z])$/.exec(key);
 	if (ctrl) return { base: "C-" + ctrl[1], shift: true };
 	const meta = /^M-([A-Z])$/.exec(key);

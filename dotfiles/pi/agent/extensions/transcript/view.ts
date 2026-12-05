@@ -39,7 +39,7 @@ const EXTRA_KEYS: Record<string, string> = {
 };
 
 const HINT =
-	"C-h C-j C-k C-l  M-h M-l words  M-j M-k paragraphs  C-a C-e line  M-< M-> text  C-n C-p match  SPC s s search  esc close";
+	"C-h C-j C-k C-l  M-h M-l words  M-j M-k paragraphs  C-M-h C-M-l line  C-M-k C-M-j text  C-n C-p match  SPC s s search  esc close";
 
 // Splits text on SGR styling (ESC [ ... m). The separators land at odd indices.
 const SGR = /(\x1b\[[0-9;]*m)/;

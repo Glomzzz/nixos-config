@@ -10,8 +10,10 @@ const EDITING = ["clear", "quit"]
 # keep is the plain form of a character or line move: with a selection it extends it, without one it moves
 # (reedline KeepSelection edits, patched in pkgs/nushell.nix). Shift forms still use edit with select: true.
 # paragraph-*: with a selection, collapse it toward the motion and stop; without one, move by paragraph. A host
-# command in a list breaks reedline input, so this uses until. clear (Ctrl+G) ends a selection, or clears the
-# line when there is none (tested on nushell 0.117.0).
+# command in a list breaks reedline input, so this uses until. clear (Ctrl+G) is an until chain: Esc first, which
+# closes an open completion menu and otherwise reports whether it had a selection to clear; then a selection
+# collapses; then the line clears. Esc reports Inapplicable when there is no menu and no selection, so the chain
+# falls through (reedline engine.rs, ReedlineEvent::Esc).
 const NU_EVENTS = {
     "char-left": {edit: "MoveLeft", keep: "MoveLeftKeepSelection"},
     "char-right": {edit: "MoveRight", keep: "MoveRightKeepSelection"},
@@ -25,13 +27,30 @@ const NU_EVENTS = {
     "line-end": {edit: "MoveToLineEnd"},
     "buffer-start": {edit: "MoveToStart"},
     "buffer-end": {edit: "MoveToEnd"},
-    "clear": {raw: '{until: [{edit: CollapseSelection direction: Backward} {edit: Clear}]}'},
+    "clear": {raw: '{until: [{send: esc} {edit: CollapseSelection direction: Backward} {edit: Clear}]}'},
     "quit": {host: "__motion_quit"},
+}
+
+# Completion-list keys (keys.json, state completion). Each is an until chain: the menu event runs when a menu is
+# open, and with no menu the chain falls through to the next event. Config names are case-insensitive (reedline
+# strum discriminants): menuaccept, menunext, menuprevious, menu, up, esc.
+# completion-accept (Tab): menuaccept inserts the selected candidate without submitting (reedline MenuAccept, and
+# Enter does the same when a menu is open); with no menu open, the menu opens.
+# completion-next (Ctrl+N): menunext moves to the next candidate; with no menu open, the menu opens.
+# completion-previous (Ctrl+P): menuprevious moves up; with no menu open, Up moves through history.
+# completion-cancel (Ctrl+G) has no entry of its own: it is the clear chain above, whose Esc closes an open menu.
+const NU_COMPLETION_EVENTS = {
+    "completion-next": {raw: '{until: [{send: menunext} {send: menu name: completion_menu}]}'},
+    "completion-previous": {raw: '{until: [{send: menuprevious} {send: up}]}'},
+    "completion-accept": {raw: '{until: [{send: menuaccept} {send: menu name: completion_menu}]}'},
 }
 
 # The shifted form of a motion key, or null when Shift makes no new key (M-< and M->).
 def shifted-key [key: string] {
-    if ($key =~ '^C-[a-z]$') {
+    if ($key =~ '^C-M-[a-z]$') {
+        let rest = ($key | str substring 4..)
+        "C-M-S-" + $rest
+    } else if ($key =~ '^C-[a-z]$') {
         let rest = ($key | str substring 2..)
         "C-S-" + $rest
     } else if ($key =~ '^M-[a-z]$') {
@@ -42,9 +61,18 @@ def shifted-key [key: string] {
     }
 }
 
-# Nushell key for an Emacs key: C-S-<key> and C-<key> are control, M-<key> is alt, and M-<Key> adds shift.
+# Nushell key for an Emacs key: <tab> is Tab, C-M-<key> is control and alt, C-M-S-<key> adds shift, C-S-<key>
+# and C-<key> are control, M-<key> is alt, and M-<Key> adds shift.
 def nu-key [key: string] {
-    if ($key =~ '^C-S-.$') {
+    if ($key == '<tab>') {
+        "modifier: none, keycode: tab"
+    } else if ($key =~ '^C-M-S-[a-z]$') {
+        let ch = ($key | str substring 6..)
+        "modifier: control_alt_shift, keycode: char_" + $ch
+    } else if ($key =~ '^C-M-[a-z]$') {
+        let ch = ($key | str substring 4..)
+        "modifier: control_alt, keycode: char_" + $ch
+    } else if ($key =~ '^C-S-.$') {
         let ch = ($key | str substring 4..)
         "modifier: control_shift, keycode: char_" + $ch
     } else if ($key =~ '^C-.$') {
@@ -88,8 +116,9 @@ def nu-bind [name: string, key: string, event: record] {
     "  {name: " + $name + ", " + (nu-key $key) + ", mode: emacs, event: " + $body + "}"
 }
 
-def render-nu [actions: record] {
-    let lines = ($actions | columns | sort | each {|action|
+# The bind lines for the motion actions (state default).
+def render-motions [actions: record] {
+    $actions | columns | sort | each {|action|
         let event = ($NU_EVENTS | get -o $action)
         if $event == null {
             []
@@ -106,7 +135,25 @@ def render-nu [actions: record] {
                 }
             } | flatten
         }
-    } | flatten)
+    } | flatten
+}
+
+# The bind lines for the completion-list actions (state completion). Actions with no entry in
+# NU_COMPLETION_EVENTS get no line.
+def render-completion [actions: record] {
+    $actions | columns | sort | each {|action|
+        let event = ($NU_COMPLETION_EVENTS | get -o $action)
+        if $event == null {
+            []
+        } else {
+            let keys = ($actions | get $action | get -o completion | default [])
+            $keys | each {|key| [(nu-bind ("motion-" + $action) $key $event)] } | flatten
+        }
+    } | flatten
+}
+
+def render-nu [actions: record] {
+    let lines = ((render-motions $actions) ++ (render-completion $actions))
     (["# Generated by gen-motion-binds.nu from dotfiles/motion/keys.json. Do not edit by hand.", "$env.config.keybindings ++= ["] ++ $lines ++ ["]", ""]) | str join (char nl)
 }
 

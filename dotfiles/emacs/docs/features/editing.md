@@ -178,4 +178,4 @@ Opening the first Chinese file waits briefly while the dictionaries load.
 
 ## Editing keys
 
-Editing is non-modal: there are no Evil states. Copy, cut, paste, undo, and redo use `C-c`, `C-x`, `C-v`, `C-z`, and `C-S-z` in every buffer. The `C-SPC` leader and mode-local `C-SPC ,` keys are listed in [Leader keys](leader.md), and cursor motion in [Motion rules](motion.md).
+Editing is non-modal: there are no Evil states. Copy, cut, paste, undo, and redo use `C-c`, `C-x`, `C-v`, `C-z`, and `C-S-z` in every buffer. The `C-SPC` leader and mode-local `C-SPC ,` keys are listed in [Leader keys](leader.md), and cursor motion in `docs/motion-keys.md` in the nixos-config repository.

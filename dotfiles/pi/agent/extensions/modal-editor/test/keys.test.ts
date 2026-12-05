@@ -43,6 +43,23 @@ describe("parseKey", () => {
 		expect(isValidKey("C-S-h")).toBe(true);
 	});
 
+	test("Ctrl+Alt letters are C-M- keys, with S- after M- for Shift", () => {
+		expect(parseKey("\x1b[104;7u")).toBe("C-M-h");
+		expect(parseKey("\x1b[108;7u")).toBe("C-M-l");
+		expect(parseKey("\x1b[104;8u")).toBe("C-M-S-h");
+		expect(parseKey("\x1b[121;7u")).toBe("C-M-y");
+	});
+
+	test("Alt+Shift letters are uppercase M- keys", () => {
+		expect(parseKey("\x1b[104;4u")).toBe("M-H");
+	});
+
+	test("named keys keep their Ctrl and Alt prefixes", () => {
+		expect(parseKey("\x1b[9;5u")).toBe("C-<tab>");
+		expect(parseKey("\x1b[13;3u")).toBe("M-<enter>");
+		expect(parseKey("\t")).toBe("<tab>");
+	});
+
 	test("kitty CSI u sequences", () => {
 		expect(parseKey("\x1b[99;5u")).toBe("C-c");
 		expect(parseKey("\x1b[106;3u")).toBe("M-j");
@@ -57,6 +74,12 @@ describe("parseKey", () => {
 describe("isValidKey", () => {
 	test("accepts the shared notation", () => {
 		for (const key of ["h", "C-h", "M-j", "C-<right>", "<escape>", "gg", "M-<", "M-<backspace>", "$"]) {
+			expect(isValidKey(key)).toBe(true);
+		}
+	});
+
+	test("accepts the Ctrl+Alt and tab notation", () => {
+		for (const key of ["C-M-h", "C-M-S-h", "<tab>", "C-<tab>"]) {
 			expect(isValidKey(key)).toBe(true);
 		}
 	});

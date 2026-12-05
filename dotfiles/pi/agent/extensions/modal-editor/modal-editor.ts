@@ -1,7 +1,7 @@
 import { copyToClipboard, CustomEditor } from "@earendil-works/pi-coding-agent";
 import { ModalController, walkCursor } from "./controller";
 import { parseKey } from "./keys";
-import type { Keymap } from "./keymap";
+import { actionFor, type Keymap } from "./keymap";
 import type { View } from "./motion";
 import {
 	graphemeStarts,
@@ -30,6 +30,8 @@ const DOWN = "\x1b[B";
 const LEFT = "\x1b[D";
 const RIGHT = "\x1b[C";
 const ARROW = { up: UP, down: DOWN, left: LEFT, right: RIGHT } as const;
+const TAB = "\t";
+const ESC = "\x1b";
 
 // Fields and methods of pi-tui's editor that the selection highlight reads.  pi-tui does not declare
 // them public, so they are typed here.
@@ -56,9 +58,15 @@ export class ModalEditor extends CustomEditor {
 	}
 
 	override handleInput(data: string): void {
+		const key = parseKey(data);
+		const completion = this.completionInput(key);
+		if (completion !== null) {
+			super.handleInput(completion);
+			return;
+		}
 		const view: View = { lines: this.getLines(), row: this.cursorPos().row, col: this.cursorPos().col };
 		const anchor = this.liveAnchor();
-		const outcome = this.controller.handle(parseKey(data), view, anchor);
+		const outcome = this.controller.handle(key, view, anchor);
 		switch (outcome.kind) {
 			case "none":
 				return;
@@ -130,6 +138,27 @@ export class ModalEditor extends CustomEditor {
 			if (selected.includes(true)) lines[1 + i] = highlightRendered(lines[1 + i] ?? "", paddingX, selected);
 		}
 		return lines;
+	}
+
+	// Keys for the candidate list, from the completion state of keys.json. With the list open, Ctrl+N and
+	// Ctrl+P move through it, Tab applies the selection, and Ctrl+G closes it. With the list closed, Ctrl+N
+	// opens it (sent as Tab, which pi-tui turns into completion), and Ctrl+P moves up as the arrow key does.
+	// Returns the input to hand to pi-tui, or null when the key is not a completion key here.
+	private completionInput(key: string | null): string | null {
+		if (key === null) return null;
+		const open = this.isShowingAutocomplete();
+		switch (actionFor(this.shared.keymap, "completion", key)) {
+			case "completion-next":
+				return open ? DOWN : TAB;
+			case "completion-previous":
+				return UP;
+			case "completion-accept":
+				return open ? TAB : null;
+			case "completion-cancel":
+				return open ? ESC : null;
+			default:
+				return null;
+		}
 	}
 
 	private cursorPos(): Pos {

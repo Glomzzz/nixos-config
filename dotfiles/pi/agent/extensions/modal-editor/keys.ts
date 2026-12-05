@@ -1,7 +1,9 @@
 // Key notation shared with dotfiles/motion/keys.json:
 //   h, W, $            a printable character
 //   C-d, M-h           Ctrl or Alt with a character
+//   C-M-h              Ctrl and Alt with a character
 //   C-S-h              Ctrl and Shift with a letter
+//   C-M-S-h            Ctrl, Alt and Shift with a letter
 //   <left>, C-<left>   a special key, with an optional Ctrl or Alt prefix
 //   gg                 a sequence of printable characters
 
@@ -53,15 +55,17 @@ export function parseKey(data: string): string | null {
 	if (!csi) return null;
 	const code = Number(csi[1]);
 	const mods = csi[2] ? Number(csi[2]) - 1 : 0;
+	const ctrl = (mods & 4) !== 0;
+	const alt = (mods & 2) !== 0;
+	const shift = (mods & 1) !== 0;
+	if (code === 127 && alt) return "M-<backspace>";
+	// Emacs order: C- before M-, and S- only for a shifted letter with Ctrl.
+	const prefix = (ctrl ? "C-" : "") + (alt ? "M-" : "");
 	const named = NAMED[code];
-	if (code === 127 && mods & 2) return "M-<backspace>";
-	if (named !== undefined) return named;
-	let key = String.fromCodePoint(code);
-	if ((mods & 4) && (mods & 1) && /^[a-z]$/i.test(key)) return "C-S-" + key.toLowerCase();
-	if (mods & 1) key = key.toUpperCase();
-	if (mods & 4) key = "C-" + key.toLowerCase();
-	if (mods & 2) key = "M-" + key;
-	return key;
+	if (named !== undefined) return prefix + named;
+	const char = String.fromCodePoint(code);
+	if (ctrl) return prefix + (shift && /^[a-z]$/i.test(char) ? "S-" : "") + char.toLowerCase();
+	return prefix + (shift ? char.toUpperCase() : char);
 }
 
 const SPECIAL = new RegExp("^(?:[CM]-)?<(?:" + SPECIAL_KEYS.join("|") + ")>$");
@@ -69,11 +73,13 @@ const CHAR_WITH_PREFIX = /^[CM]-[\x21-\x7e]$/;
 const PRINTABLE = /^[\x21-\x7e]$/;
 const SEQUENCE = /^[A-Za-z]{2,}$/;
 const CTRL_SHIFT = /^C-S-[a-z]$/;
+const CTRL_ALT = /^C-M-[\x21-\x7e]$/;
+const CTRL_ALT_SHIFT = /^C-M-S-[a-z]$/;
 
 // True for notation a user may write in modal-editor.json.
 export function isValidKey(key: string): boolean {
 	if (SPECIAL.test(key)) return true;
-	if (CTRL_SHIFT.test(key)) return true;
+	if (CTRL_SHIFT.test(key) || CTRL_ALT.test(key) || CTRL_ALT_SHIFT.test(key)) return true;
 	if (CHAR_WITH_PREFIX.test(key) || PRINTABLE.test(key)) return true;
 	return SEQUENCE.test(key);
 }

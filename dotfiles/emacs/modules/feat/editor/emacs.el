@@ -99,7 +99,7 @@ and on an unreachable FUSE mount that call blocks the Emacs thread."
 
 ;; Edit
 (setq-default indent-tabs-mode nil
-              tab-always-indent 'complete
+              tab-always-indent t
               tab-width 2
               standard-indent 2
               c-basic-offset 2

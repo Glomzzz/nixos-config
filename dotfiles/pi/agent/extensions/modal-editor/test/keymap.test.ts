@@ -7,16 +7,19 @@ describe("buildKeymap", () => {
 		const keymap = buildKeymap(DEFAULTS);
 		expect(keymap.issues).toEqual([]);
 		expect(actionFor(keymap, "default", "C-h")).toBe("char-left");
-		expect(actionFor(keymap, "default", "M-<")).toBe("buffer-start");
+		expect(actionFor(keymap, "default", "C-M-k")).toBe("buffer-start");
 		expect(actionFor(keymap, "default", "C-g")).toBe("clear");
 		expect(actionFor(keymap, "default", "C-q")).toBe("quit");
+		expect(actionFor(keymap, "completion", "C-p")).toBe("completion-previous");
+		expect(actionFor(keymap, "completion", "<tab>")).toBe("completion-accept");
+		expect(actionFor(keymap, "completion", "C-g")).toBe("completion-cancel");
 	});
 
 	test("a user state replaces that action's keys in that state only", () => {
 		const keymap = buildKeymap(DEFAULTS, { actions: { "line-down": { default: ["J"] } } });
 		expect(actionFor(keymap, "default", "J")).toBe("line-down");
 		expect(actionFor(keymap, "default", "C-j")).toBeUndefined();
-		expect(actionFor(keymap, "completion", "C-j")).toBe("completion-next");
+		expect(actionFor(keymap, "completion", "C-n")).toBe("completion-next");
 	});
 
 	test("an empty list unbinds the action in that state", () => {

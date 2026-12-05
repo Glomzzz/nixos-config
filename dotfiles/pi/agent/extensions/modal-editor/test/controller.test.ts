@@ -33,14 +33,14 @@ describe("shared motion keys", () => {
 		expect(press("\x1bk", v(["a", "", "b"], 2, 0))).toEqual(moved(v(["a", "", "b"], 1, 0)));
 	});
 
-	test("C-a goes to the line start, and C-e past the last character", () => {
-		expect(press("\x01", v(["abc"], 0, 2))).toEqual(moved(v(["abc"], 0, 0)));
-		expect(press("\x05", v(["abc"], 0, 1))).toEqual(moved(v(["abc"], 0, 3)));
+	test("C-M-h goes to the line start, and C-M-l past the last character", () => {
+		expect(press("\x1b[104;7u", v(["abc"], 0, 2))).toEqual(moved(v(["abc"], 0, 0)));
+		expect(press("\x1b[108;7u", v(["abc"], 0, 1))).toEqual(moved(v(["abc"], 0, 3)));
 	});
 
-	test("M-< and M-> go to the start and end of the text", () => {
-		expect(press("\x1b<", v(["ab", "cd"], 1, 1))).toEqual(moved(v(["ab", "cd"], 0, 0)));
-		expect(press("\x1b>", v(["ab", "cd"], 0, 0))).toEqual(moved(v(["ab", "cd"], 1, 2)));
+	test("C-M-k and C-M-j go to the start and end of the text", () => {
+		expect(press("\x1b[107;7u", v(["ab", "cd"], 1, 1))).toEqual(moved(v(["ab", "cd"], 0, 0)));
+		expect(press("\x1b[106;7u", v(["ab", "cd"], 0, 0))).toEqual(moved(v(["ab", "cd"], 1, 2)));
 	});
 
 	test("motions never change the text", () => {
@@ -64,6 +64,10 @@ describe("selection with Shift", () => {
 
 	test("M-H moves by word and selects", () => {
 		expect(press("\x1bH", v(["ab cd"], 0, 3))).toEqual(moved(v(["ab cd"], 0, 0), { row: 0, col: 3 }));
+	});
+
+	test("C-M-S-h selects to the line start", () => {
+		expect(press("\x1b[104;8u", v(["abc"], 0, 2))).toEqual(moved(v(["abc"], 0, 0), { row: 0, col: 2 }));
 	});
 
 	test("a Shift key on a non-motion goes to pi", () => {

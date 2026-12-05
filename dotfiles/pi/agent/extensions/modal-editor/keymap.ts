@@ -1,7 +1,7 @@
 import { isValidKey } from "./keys";
 
 // The states a binding can name.  default is every key the editor handles.  completion is the
-// candidate-list keys in keys.json; this editor does not use them yet.
+// candidate-list keys in keys.json; ModalEditor uses them while pi's autocomplete list is open or about to open.
 export const STATES = ["default", "completion"] as const;
 export type State = (typeof STATES)[number];
 export type Bindings = Partial<Record<State, string[]>>;

@@ -135,16 +135,32 @@ using the extension's real buffer-local command and exit hooks."
   "Return the completion keys ACTION lists in dotfiles/motion/keys.json."
   (cdr (assq 'completion (cdr (assq action (keys/read-motion-file))))))
 
-(ert-deftest config-test/completion-next-and-previous-are-c-j-and-c-k ()
-  "C-j and C-k move through Vertico's candidates; RET submits (plan Q2)."
-  (should (eq (lookup-key vertico-map (kbd "C-j")) #'vertico-next))
-  (should (eq (lookup-key vertico-map (kbd "C-k")) #'vertico-previous))
-  (should (eq (lookup-key vertico-map (kbd "RET")) #'vertico-directory-enter))
+(ert-deftest config-test/completion-next-and-previous-are-c-n-and-c-p ()
+  "C-n and C-p move through Vertico's candidates; TAB accepts one; RET submits (keys.json, state completion)."
   (should (eq (command-remapping 'next-line nil (list vertico-map)) 'vertico-next))
-  (should (eq (command-remapping 'previous-line nil (list vertico-map)) 'vertico-previous)))
+  (should (eq (command-remapping 'previous-line nil (list vertico-map)) 'vertico-previous))
+  (should (eq (lookup-key vertico-map (kbd "TAB")) #'completion/minibuffer-tab))
+  (should-not (eq (lookup-key vertico-map (kbd "C-j")) #'vertico-next))
+  (should (eq (lookup-key vertico-map (kbd "RET")) #'vertico-directory-enter)))
+
+(ert-deftest config-test/minibuffer-tab-accepts-a-shown-candidate-and-completes-otherwise ()
+  (let (inserted completed)
+    (cl-letf (((symbol-function 'vertico-insert) (lambda () (interactive) (setq inserted t)))
+              ((symbol-function 'minibuffer-complete) (lambda () (interactive) (setq completed t))))
+      (let ((vertico--total 2))
+        (completion/minibuffer-tab))
+      (should inserted)
+      (should-not completed)
+      (setq inserted nil)
+      (let ((vertico--total 0))
+        (completion/minibuffer-tab))
+      (should-not inserted)
+      (should completed))))
 
 (ert-deftest config-test/completion-keys-match-the-shared-file ()
   "The completion keys in dotfiles/motion/keys.json are the keys the lists bind."
-  (should (equal (config-test/completion-keys 'completion-next) '("C-j")))
-  (should (equal (config-test/completion-keys 'completion-previous) '("C-k")))
-  (should (eq (lookup-key vertico-map (kbd "C-j")) #'vertico-next)))
+  (should (equal (config-test/completion-keys 'completion-next) '("C-n")))
+  (should (equal (config-test/completion-keys 'completion-previous) '("C-p")))
+  (should (equal (config-test/completion-keys 'completion-accept) '("<tab>")))
+  (should (equal (config-test/completion-keys 'completion-cancel) '("C-g")))
+  (should (eq (lookup-key vertico-map (kbd "TAB")) #'completion/minibuffer-tab)))

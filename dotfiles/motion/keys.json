@@ -1,5 +1,5 @@
 {
-  "description": "Motion keys shared by Emacs, nushell, and the pi prompt editor. Each action names one motion or command; each program maps the action to its own command. Keys are per state: default (every program) and completion (Vertico and Corfu candidate lists). In Emacs and nushell, Shift on a motion key selects.",
+  "description": "Motion keys shared by Emacs, nushell, the pi prompt editor, and the scrollback viewer. Each action names one motion or command; each program maps the action to its own command. Keys are per state: default (every program) and completion (candidate lists in Emacs, pi, and nushell). In Emacs, nushell, and the pi prompt, Shift on a motion key selects.",
   "actions": {
     "char-left": {"default": ["C-h"]},
     "char-right": {"default": ["C-l"]},
@@ -9,13 +9,15 @@
     "word-forward": {"default": ["M-l"]},
     "paragraph-backward": {"default": ["M-k"]},
     "paragraph-forward": {"default": ["M-j"]},
-    "line-start": {"default": ["C-a"]},
-    "line-end": {"default": ["C-e"]},
-    "buffer-start": {"default": ["M-<"]},
-    "buffer-end": {"default": ["M->"]},
+    "line-start": {"default": ["C-M-h"]},
+    "line-end": {"default": ["C-M-l"]},
+    "buffer-start": {"default": ["C-M-k"]},
+    "buffer-end": {"default": ["C-M-j"]},
     "clear": {"default": ["C-g"]},
     "quit": {"default": ["C-q"]},
-    "completion-next": {"completion": ["C-j"]},
-    "completion-previous": {"completion": ["C-k"]}
+    "completion-next": {"completion": ["C-n"]},
+    "completion-previous": {"completion": ["C-p"]},
+    "completion-accept": {"completion": ["<tab>"]},
+    "completion-cancel": {"completion": ["C-g"]}
   }
 }

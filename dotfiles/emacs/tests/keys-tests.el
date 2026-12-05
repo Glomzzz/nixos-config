@@ -40,8 +40,8 @@ not the length of the prefix that matched."
   "C-h, C-j, C-k and C-l move one character or line; C-h is no longer help."
   (should (eq (config-test/global-key "C-h") #'backward-char))
   (should (eq (config-test/global-key "C-l") #'forward-char))
-  (should (eq (config-test/global-key "C-j") #'keys/line-down))
-  (should (eq (config-test/global-key "C-k") #'keys/line-up)))
+  (should (eq (config-test/global-key "C-j") #'next-line))
+  (should (eq (config-test/global-key "C-k") #'previous-line)))
 
 (ert-deftest config-test/word-paragraph-and-buffer-motion-keys ()
   "M-h and M-l move by word, M-j and M-k by paragraph, M-< and M-> to the buffer ends."
@@ -122,23 +122,14 @@ not the length of the prefix that matched."
     (define-key mode-map (kbd "C-j") #'ignore)
     (with-temp-buffer
       (use-local-map mode-map)
-      (should (eq (key-binding (kbd "C-j")) #'keys/line-down)))))
+      (should (eq (key-binding (kbd "C-j")) #'next-line)))))
 
-(ert-deftest config-test/motion-keys-move-candidates-only-while-corfu-is-live ()
-  "C-j is next-line in plain text and corfu-next while a candidate list is live."
-  (defvar corfu--candidates)
-  (let (moved)
-    (cl-letf (((symbol-function 'corfu-next)
-               (lambda () (interactive) (setq moved t))))
-      (with-temp-buffer
-        (insert "a\nb\n")
-        (goto-char (point-min))
-        (let ((completion-in-region-mode nil) (corfu--candidates nil))
-          (keys/line-down))
-        (should-not moved)
-        (let ((completion-in-region-mode t) (corfu--candidates '("a" "b")))
-          (keys/line-down))
-        (should moved)))))
+(ert-deftest config-test/corfu-tab-accepts-and-ctrl-keys-keep-corfu-bindings ()
+  "TAB inserts the Corfu candidate; C-g quits the popup; C-j is next-line even while a list is live."
+  (skip-unless (featurep 'corfu))
+  (should (eq (lookup-key corfu-map (kbd "TAB")) #'corfu-insert))
+  (should (eq (lookup-key corfu-map (kbd "C-g")) #'corfu-quit))
+  (should (eq (config-test/global-key "C-j") #'next-line)))
 
 (ert-deftest config-test/motion-keys-are-off-in-terminal-buffers ()
   "Terminal buffers keep C-j and friends for the shell (Q1)."
@@ -169,10 +160,10 @@ not the length of the prefix that matched."
   (should-not (eq (lookup-key vterm-mode-map (kbd "M-h")) #'backward-word)))
 
 (ert-deftest config-test/completion-candidate-keys ()
-  "C-j and C-k move through Vertico's candidates; RET submits."
+  "TAB accepts a Vertico candidate; C-n and C-p move through them; RET submits."
   (skip-unless (featurep 'vertico))
-  (should (eq (lookup-key vertico-map (kbd "C-j")) #'vertico-next))
-  (should (eq (lookup-key vertico-map (kbd "C-k")) #'vertico-previous))
+  (should (eq (lookup-key vertico-map (kbd "TAB")) #'completion/minibuffer-tab))
+  (should (eq (command-remapping 'previous-line nil (list vertico-map)) 'vertico-previous))
   (should (eq (lookup-key vertico-map (kbd "RET")) #'vertico-directory-enter)))
 
 (provide 'keys-tests)

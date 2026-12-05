@@ -44,22 +44,22 @@ export const SHARED_ACTIONS: ActionFile["actions"] = {
 	},
 	"line-start": {
 		"default": [
-			"C-a"
+			"C-M-h"
 		]
 	},
 	"line-end": {
 		"default": [
-			"C-e"
+			"C-M-l"
 		]
 	},
 	"buffer-start": {
 		"default": [
-			"M-<"
+			"C-M-k"
 		]
 	},
 	"buffer-end": {
 		"default": [
-			"M->"
+			"C-M-j"
 		]
 	},
 	"clear": {
@@ -74,12 +74,22 @@ export const SHARED_ACTIONS: ActionFile["actions"] = {
 	},
 	"completion-next": {
 		"completion": [
-			"C-j"
+			"C-n"
 		]
 	},
 	"completion-previous": {
 		"completion": [
-			"C-k"
+			"C-p"
+		]
+	},
+	"completion-accept": {
+		"completion": [
+			"<tab>"
+		]
+	},
+	"completion-cancel": {
+		"completion": [
+			"C-g"
 		]
 	}
 };

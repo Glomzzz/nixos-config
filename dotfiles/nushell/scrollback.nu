@@ -1,11 +1,14 @@
-# Scrollback viewer. kitty opens it as an overlay (dotfiles/kitty/kitty.conf, kitty_mod+h) and passes the
+# Scrollback viewer. kitty opens it as an overlay (dotfiles/kitty/kitty.conf, Ctrl+Alt+Y) and passes the
 # screen and scrollback on stdin, with colour formatting (--stdin-add-formatting).
 #
-# Keys: arrows and Ctrl+H/J/K/L move. Ctrl+H and Ctrl+L wrap across lines: from the start of a line Ctrl+H
-# goes to the end of the line above, and from the end Ctrl+L goes to the start of the line below. With a
-# selection, any motion extends it; Shift starts one. Esc or Ctrl+G clears it. Ctrl+C or y copies it with
-# wl-copy. A left drag selects, the wheel scrolls, q quits. Lines longer than the screen scroll sideways
-# with the cursor.
+# Keys come from dotfiles/motion/keys.json (state default), the file the other prompts read. Ctrl+H, Ctrl+L,
+# Alt+H and Alt+L move by character and word, and wrap across lines: from the start of a line Ctrl+H goes to the
+# end of the line above, and from the end Ctrl+L goes to the start of the line below. Ctrl+Alt+H and Ctrl+Alt+L go
+# to the start and end of the line; Ctrl+Alt+K and Ctrl+Alt+J go to the start and end of the text; Alt+K and Alt+J
+# move by paragraph. Arrow keys stay within the line. Shift on a motion key starts a selection, and with a selection
+# any motion extends it. Esc or Ctrl+G clears it. Ctrl+C or y copies it with wl-copy. A left drag selects, the wheel
+# scrolls, q quits (Ctrl+Q too, since keys.json binds it). Lines longer than the screen scroll sideways with the
+# cursor.
 #
 # A line is a list of code points. Motion and selection index code points. The screen column of each code
 # point comes from cp-width, so wide characters take two columns. Colour escape sequences are parsed into
@@ -349,7 +352,7 @@ def render-row [cells: list, li: int, cur: int, sel, left: int, cols: int] {
 def frame [st: record, marked: list<string>, size: record, body: list<string>] {
     let w = $size.columns
     let total = ($marked | length)
-    let status = $"Line ($st.line + 1)/($total)  ($st.msg)  |  q quit  Shift+arrows select  Ctrl+C copy  Ctrl+G clear  wheel scroll"
+    let status = $"Line ($st.line + 1)/($total)  ($st.msg)  |  q quit  Ctrl+Alt+H/L line  Ctrl+Alt+K/J text  Shift selects  Ctrl+C copy  Ctrl+G clear  wheel scroll"
     let bar = (($status + (spaces $w)) | str substring 0..($w - 1))
     "\u{1b}[H" + ($body | str join "\r\n") + "\r\n\u{1b}[2K\u{1b}[7m" + $bar + "\u{1b}[0m"
 }
@@ -411,49 +414,146 @@ def word-right [chars: list<string>, col: int] {
     $i
 }
 
-# The motion a key asks for, as {line, col}, or null when the key is not a motion.
-def target [st: record, code: string, ctrl: bool, alt: bool, plain: list<string>, page: int] {
+# The shifted form of a motion key, or null when Shift makes no new key (M-< and M->). Same rule as
+# dotfiles/motion/gen-motion-binds.nu.
+def shifted-key [key: string] {
+    if ($key =~ '^C-M-[a-z]$') {
+        "C-M-S-" + ($key | str substring 4..)
+    } else if ($key =~ '^C-[a-z]$') {
+        "C-S-" + ($key | str substring 2..)
+    } else if ($key =~ '^M-[a-z]$') {
+        "M-" + ($key | str substring 2.. | str uppercase)
+    } else {
+        null
+    }
+}
+
+# The viewer's keys: one row per key in keys.json (state default), with its action and whether it selects. The
+# Shift form of a motion selects; clear and quit have none.
+def motion-table [actions: record] {
+    $actions | columns | each {|action|
+        let keys = ($actions | get $action | get -o default | default [])
+        let shifts = not ($action in ["clear", "quit"])
+        $keys | each {|key|
+            let sh = (shifted-key $key)
+            if $shifts and ($sh != null) {
+                [{key: $key, name: $action, select: false}, {key: $sh, name: $action, select: true}]
+            } else {
+                [{key: $key, name: $action, select: false}]
+            }
+        } | flatten
+    } | flatten
+}
+
+# The keys.json notation for a key event: C-h, C-S-h, C-M-h, C-M-S-h, M-h, and M-H (Alt with Shift on a letter).
+def notation [code: string, ctrl: bool, alt: bool, shift: bool] {
+    let letter = ($code =~ '^[A-Za-z]$')
+    let upper = ($code =~ '^[A-Z]$')
+    let base = if $letter { $code | str lowercase } else { $code }
+    let sh = ($shift or $upper)
+    if $ctrl and $alt {
+        "C-M-" + (if $sh { "S-" } else { "" }) + $base
+    } else if $ctrl {
+        "C-" + (if $sh { "S-" } else { "" }) + $base
+    } else if $alt {
+        "M-" + (if ($sh and $letter) { $code | str uppercase } else { $base })
+    } else {
+        $code
+    }
+}
+
+# Paragraph motion over the viewer's lines, with the prompt's rule (dotfiles/nushell/motion.nu): a paragraph ends at
+# a blank line. Forward goes to the next blank line after the cursor line, or to the end of the text; backward goes
+# to the previous blank line, or to the start.
+def paragraph-target [direction: string, plain: list<string>, line: int] {
+    let last = (($plain | length) - 1)
+    if $direction == "forward" {
+        mut i = $line + 1
+        while ($i <= $last) and (($plain | get $i) != "") { $i = $i + 1 }
+        if $i > $last {
+            {line: $last, col: (($plain | get $last) | split chars | length)}
+        } else {
+            {line: $i, col: 0}
+        }
+    } else {
+        mut i = $line - 1
+        while ($i >= 0) and (($plain | get $i) != "") { $i = $i - 1 }
+        if $i < 0 {
+            {line: 0, col: 0}
+        } else {
+            {line: $i, col: 0}
+        }
+    }
+}
+
+# The cursor target of a motion action, as {line, col}, or null when the action does not move the cursor here.
+# Character and word motions wrap across lines; arrow keys (key-target) do not.
+def action-target [st: record, action: string, plain: list<string>, page: int] {
     let chars = ($plain | get $st.line | split chars)
     let len = ($chars | length)
     let last_line = (($plain | length) - 1)
-    # Alt+H and Alt+L wrap like Ctrl+H and Ctrl+L: at a line edge they go to the previous line end or the next line start.
-    if $alt and $code == "h" {
-        if $st.col > 0 { return {line: $st.line, col: (word-left $chars $st.col)} }
-        if $st.line > 0 {
-            let up = ($st.line - 1)
-            return {line: $up, col: (($plain | get $up) | split chars | length)}
-        }
-        return {line: $st.line, col: 0}
+    let end_of_line_above = if $st.line > 0 {
+        let up = ($st.line - 1)
+        {line: $up, col: (($plain | get $up) | split chars | length)}
+    } else {
+        {line: $st.line, col: 0}
     }
-    if $alt and $code == "l" {
-        if $st.col < $len { return {line: $st.line, col: (word-right $chars $st.col)} }
-        if $st.line < $last_line { return {line: ($st.line + 1), col: 0} }
-        return {line: $st.line, col: $len}
+    let start_of_line_below = if $st.line < $last_line {
+        {line: ($st.line + 1), col: 0}
+    } else {
+        {line: $st.line, col: $len}
     }
-    # Ctrl+H and Ctrl+L wrap: from the start of a line Ctrl+H goes to the end of the line above, and from the
-    # end Ctrl+L goes to the start of the line below.
-    if $ctrl and $code == "h" {
-        if $st.col > 0 { return {line: $st.line, col: ($st.col - 1)} }
-        if $st.line > 0 {
-            let up = ($st.line - 1)
-            return {line: $up, col: (($plain | get $up) | split chars | length)}
-        }
-        return {line: $st.line, col: 0}
+    if $action == "char-left" {
+        if $st.col > 0 { {line: $st.line, col: ($st.col - 1)} } else { $end_of_line_above }
+    } else if $action == "char-right" {
+        if $st.col < $len { {line: $st.line, col: ($st.col + 1)} } else { $start_of_line_below }
+    } else if $action == "word-backward" {
+        if $st.col > 0 { {line: $st.line, col: (word-left $chars $st.col)} } else { $end_of_line_above }
+    } else if $action == "word-forward" {
+        if $st.col < $len { {line: $st.line, col: (word-right $chars $st.col)} } else { $start_of_line_below }
+    } else if $action == "line-down" {
+        {line: ($st.line + 1), col: $st.col}
+    } else if $action == "line-up" {
+        {line: ($st.line - 1), col: $st.col}
+    } else if $action == "paragraph-backward" {
+        paragraph-target "backward" $plain $st.line
+    } else if $action == "paragraph-forward" {
+        paragraph-target "forward" $plain $st.line
+    } else if $action == "line-start" {
+        {line: $st.line, col: 0}
+    } else if $action == "line-end" {
+        {line: $st.line, col: $len}
+    } else if $action == "buffer-start" {
+        {line: 0, col: 0}
+    } else if $action == "buffer-end" {
+        {line: $last_line, col: (($plain | get $last_line) | split chars | length)}
+    } else {
+        null
     }
-    if $ctrl and $code == "l" {
-        if $st.col < $len { return {line: $st.line, col: ($st.col + 1)} }
-        if $st.line < $last_line { return {line: ($st.line + 1), col: 0} }
-        return {line: $st.line, col: $len}
+}
+
+# The cursor target of an arrow, Home, End, or paging key, or null for any other key.
+def key-target [st: record, code: string, plain: list<string>, page: int] {
+    let len = (($plain | get $st.line) | split chars | length)
+    if $code == "left" {
+        {line: $st.line, col: ($st.col - 1)}
+    } else if $code == "right" {
+        {line: $st.line, col: ($st.col + 1)}
+    } else if $code == "up" {
+        {line: ($st.line - 1), col: $st.col}
+    } else if $code == "down" {
+        {line: ($st.line + 1), col: $st.col}
+    } else if $code == "home" {
+        {line: $st.line, col: 0}
+    } else if $code == "end" {
+        {line: $st.line, col: $len}
+    } else if ($code == "pageup" or $code == "page_up") {
+        {line: ($st.line - $page), col: $st.col}
+    } else if ($code == "pagedown" or $code == "page_down") {
+        {line: ($st.line + $page), col: $st.col}
+    } else {
+        null
     }
-    if $code == "left" { return {line: $st.line, col: ($st.col - 1)} }
-    if $code == "right" { return {line: $st.line, col: ($st.col + 1)} }
-    if ($code == "up" or ($ctrl and $code == "k")) { return {line: ($st.line - 1), col: $st.col} }
-    if ($code == "down" or ($ctrl and $code == "j")) { return {line: ($st.line + 1), col: $st.col} }
-    if ($code == "home" or ($ctrl and $code == "a")) { return {line: $st.line, col: 0} }
-    if ($code == "end" or ($ctrl and $code == "e")) { return {line: $st.line, col: $len} }
-    if ($code == "pageup" or $code == "page_up") { return {line: ($st.line - $page), col: $st.col} }
-    if ($code == "pagedown" or $code == "page_down") { return {line: ($st.line + $page), col: $st.col} }
-    null
 }
 
 def handle-mouse [st: record, e: any, plain: list<string>, marked: list<string>, height: int] {
@@ -475,7 +575,7 @@ def handle-mouse [st: record, e: any, plain: list<string>, marked: list<string>,
     $st
 }
 
-def handle [st: record, e: any, plain: list<string>, marked: list<string>, height: int] {
+def handle [st: record, e: any, plain: list<string>, marked: list<string>, height: int, table: list] {
     if $e.type == "mouse" {
         return (handle-mouse $st $e $plain $marked $height)
     }
@@ -486,7 +586,13 @@ def handle [st: record, e: any, plain: list<string>, marked: list<string>, heigh
     let alt = ("keymodifiers(alt)" in $mods)
     let page = ([($height - 1), 1] | math max)
     if $code == "q" { return ($st | upsert quit true) }
-    if $code == "esc" or ($ctrl and $code == "g") { return ($st | upsert sel false | upsert msg "") }
+    if $code == "esc" { return ($st | upsert sel false | upsert msg "") }
+    let note = (notation $code $ctrl $alt $shift)
+    let hits = ($table | where key == $note)
+    let action = if ($hits | is-empty) { "" } else { ($hits | first).name }
+    let sel_key = if ($hits | is-empty) { false } else { ($hits | first).select }
+    if $action == "clear" { return ($st | upsert sel false | upsert msg "") }
+    if $action == "quit" { return ($st | upsert quit true) }
     if (($ctrl and $code == "c") or (($code == "y") and ($mods | is-empty))) {
         let text = (selection-text $st $plain)
         if ($text | is-empty) { return ($st | upsert msg "No selection") }
@@ -495,10 +601,14 @@ def handle [st: record, e: any, plain: list<string>, marked: list<string>, heigh
         $text | ^wl-copy out> /dev/null err> /dev/null
         return ($st | upsert msg ("Copied " + ($text | str length | into string) + " chars"))
     }
-    let t = (target $st $code $ctrl $alt $plain $page)
+    let t = if ($hits | is-empty) {
+        key-target $st $code $plain $page
+    } else {
+        action-target $st $action $plain $page
+    }
     if $t == null { return $st }
-    # With a selection, any motion extends it; Shift starts one.
-    move-to $st $t.line $t.col ($shift or $st.sel) $plain $height
+    # Shift on a motion key or an arrow starts a selection; with a selection, any motion extends it.
+    move-to $st $t.line $t.col ($shift or $sel_key or $st.sel) $plain $height
 }
 
 # Restores the terminal settings saved by stty -g.
@@ -512,6 +622,7 @@ def main [] {
     let raw = (open --raw /dev/stdin | str replace -r '\n+$' '')
     let marked = if ($raw | is-empty) { [""] } else { $raw | lines | each {|l| mark-sgr $l } }
     let plain = ($marked | each {|m| plain-of $m })
+    let table = (motion-table (open --raw ($env.FILE_PWD | path join ".." "motion" "keys.json") | from json | get actions))
     let size0 = (term size)
     let h0 = ($size0.rows - 1)
     mut st = {line: (($plain | length) - 1), col: 0, sel: false, al: 0, ac: 0, top: ([(($plain | length) - $h0), 0] | math max), left: 0, quit: false, msg: ""}
@@ -553,7 +664,7 @@ def main [] {
             print -n (frame $v $marked $size ($rows | get s))
             $cache = ($rows | where k >= 0)
             $drawn = {left: $v.left, cols: $size.columns, rows: $size.rows, cur: $v.line, lo: $sl.lo, hi: $sl.hi}
-            $st = (handle $st (input listen --types [key mouse]) $plain $marked $height)
+            $st = (handle $st (input listen --types [key mouse]) $plain $marked $height $table)
             if $st.quit { break }
         }
     } catch {|err|
@@ -563,3 +674,6 @@ def main [] {
     restore-tty $saved
     print -n "\u{1b}[<1u\u{1b}[?25h\u{1b}[0m\u{1b}[H\u{1b}[2J"
 }
+
+
+

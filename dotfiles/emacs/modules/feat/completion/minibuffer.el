@@ -22,8 +22,8 @@
   ;; Prevent accidental edits to the prompt while keeping it visually distinct.
   (minibuffer-prompt-properties
    '(read-only t cursor-intangible t face minibuffer-prompt))
-  ;; TAB first indents and then offers completion when indentation is complete.
-  (tab-always-indent 'complete)
+  ;; TAB indents the line; a completion list takes TAB for its candidate (Corfu, Vertico).
+  (tab-always-indent t)
   :init
   ;; Show recursive prompt depth and hide defaults once they no longer apply.
   (minibuffer-depth-indicate-mode 1)
@@ -87,6 +87,14 @@
 
 (keymap-set minibuffer-local-map "C-q" #'minibuffer/clear-or-abort)
 
+;; TAB accepts the selected Vertico candidate, and completes the input when no candidate is shown.
+(defun completion/minibuffer-tab ()
+  "Insert the selected Vertico candidate, or complete the input when no candidate is shown."
+  (interactive)
+  (if (and (bound-and-true-p vertico--total) (> vertico--total 0))
+      (call-interactively #'vertico-insert)
+    (call-interactively #'minibuffer-complete)))
+
 (defun completion/vertico-rename-prompt-p ()
   "Return non-nil when the minibuffer asks for a rename destination."
   (let ((prompt (minibuffer-prompt)))
@@ -110,14 +118,11 @@
   (require 'vertico-directory)
   ;; RET enters directories or accepts the selected file candidate.
   (keymap-set vertico-map "RET" #'vertico-directory-enter)
-  ;; TAB performs ordinary prefix completion without submitting the prompt.
-  (keymap-set vertico-map "TAB" #'minibuffer-complete)
+  ;; TAB runs completion/minibuffer-tab, defined above.
+  (keymap-set vertico-map "TAB" #'completion/minibuffer-tab)
   (keymap-set vertico-map "DEL" #'vertico-directory-delete-char)
   (keymap-set vertico-map "M-DEL" #'vertico-directory-delete-word)
-  ;; C-j and C-k move through the candidates (shared key file, completion state).
-  ;; RET submits, so C-j is not a submit key here.  C-n and C-p keep Vertico's defaults.
-  (keymap-set vertico-map "C-j" #'vertico-next)
-  (keymap-set vertico-map "C-k" #'vertico-previous)
+  ;; C-n and C-p keep Vertico's own keys: next-line and previous-line are remapped to vertico-next and vertico-previous.(keymap-set vertico-map "C-k" #'vertico-previous)
   ;; Run after Vertico installs its per-minibuffer map.
   (add-hook 'minibuffer-setup-hook #'completion/vertico-rename-bindings 90)
   (add-hook 'rfn-eshadow-update-overlay-hook #'vertico-directory-tidy))

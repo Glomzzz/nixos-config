@@ -72,19 +72,19 @@ describe("TranscriptView motions", () => {
 		expect(view.position).toEqual({ row: 0, col: 2 });
 	});
 
-	test("C-a and C-e move within the row", () => {
+	test("C-M-h and C-M-l move within the row", () => {
 		const view = open({ closed: false });
-		press(view, "\n", "\x05");
+		press(view, "\n", "\x1b[108;7u");
 		expect(view.position).toEqual({ row: 1, col: 11 });
-		press(view, "\x01");
+		press(view, "\x1b[104;7u");
 		expect(view.position).toEqual({ row: 1, col: 0 });
 	});
 
-	test("M-< and M-> go to the first and last rows", () => {
+	test("C-M-k and C-M-j go to the first and last rows", () => {
 		const view = open({ closed: false });
-		press(view, "\x1b>");
+		press(view, "\x1b[106;7u");
 		expect(view.position).toEqual({ row: 6, col: 0 });
-		press(view, "\x1b<");
+		press(view, "\x1b[107;7u");
 		expect(view.position).toEqual({ row: 0, col: 0 });
 	});
 

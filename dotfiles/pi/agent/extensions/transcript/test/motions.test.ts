@@ -23,7 +23,7 @@ describe("character and line motions", () => {
 		expect(applyMotion("char-left", lines, { row: 0, col: 0 })).toEqual({ row: 0, col: 0 });
 	});
 
-	test("C-a and C-e go to the start and end of the row", () => {
+	test("C-M-h and C-M-l go to the start and end of the row", () => {
 		expect(applyMotion("line-start", lines, { row: 0, col: 7 })).toEqual({ row: 0, col: 0 });
 		expect(applyMotion("line-end", lines, { row: 0, col: 0 })).toEqual({ row: 0, col: 11 });
 	});
@@ -33,7 +33,7 @@ describe("character and line motions", () => {
 		expect(applyMotion("line-up", lines, { row: 4, col: 14 })).toEqual({ row: 3, col: 1 });
 	});
 
-	test("M-< and M-> go to the first and last rows", () => {
+	test("C-M-k and C-M-j go to the first and last rows", () => {
 		expect(applyMotion("buffer-start", lines, { row: 4, col: 3 })).toEqual({ row: 0, col: 0 });
 		expect(applyMotion("buffer-end", lines, { row: 0, col: 0 })).toEqual({ row: 4, col: 16 });
 	});
@@ -66,9 +66,9 @@ describe("actions", () => {
 		}
 	});
 
-	test("M-< and C-a are bound to their actions", () => {
+	test("C-M-k and C-M-h are bound to their actions", () => {
 		const keymap = buildViewKeymap();
-		expect(actionFor(keymap, "M-<")).toBe("buffer-start");
-		expect(actionFor(keymap, "C-a")).toBe("line-start");
+		expect(actionFor(keymap, "C-M-k")).toBe("buffer-start");
+		expect(actionFor(keymap, "C-M-h")).toBe("line-start");
 	});
 });
