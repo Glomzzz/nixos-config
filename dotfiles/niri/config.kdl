@@ -126,7 +126,7 @@ binds {
     Mod+E { spawn "/home/glom/.local/bin/emc" "--create-frame" "--no-wait" "/home/glom"; }
     Mod+End { focus-column-last; }
     Mod+Equal { set-column-width "+10%"; }
-    Mod+Escape { spawn "swaylock"; }
+    Mod+Escape { spawn "lock-screen"; }
     Mod+F { maximize-column; }
     Mod+Grave { focus-window-previous; }
     Mod+H { focus-column-left; }
