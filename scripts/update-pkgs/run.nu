@@ -1,0 +1,222 @@
+#!/usr/bin/env -S nu --no-config-file
+# Check or update the pinned packages declared in a repository's pkgs/ overlay.
+#
+#   run.nu [-C REPO] check [PKG...]   report newer versions; REPO is not modified
+#   run.nu [-C REPO] update PKG...    rewrite version and hash in REPO, then build
+#
+# check exits 0 when nothing is newer, 10 when an update exists, 1 on error.
+# Nothing is committed, pushed, or deployed: review the diff and commit by hand.
+
+# Packages nix-update can handle directly.
+const AUTO = ["bun", "ix", "phono-core", "mandible", "jujutsu", "phono-fcitx5-addon", "plannotator", "logisim-evolution", "wivrn"]
+# Packages that need an adapter or a passthru before they can be automated.
+# clipferry: nix-update crashes in its own git diff when the version is unchanged.
+const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "fff-emacs-helper", "chinese-word-segmentation", "zotero"]
+
+def is-dir [path: string]: nothing -> bool {
+    ($path | path exists) and (($path | path type) == "dir")
+}
+
+def last-or [items: list<string>, fallback: string]: nothing -> string {
+    if ($items | is-empty) { $fallback } else { $items | last }
+}
+
+# Repo-relative declaration of a package: a single file, or a directory with default.nix.
+def pkg-path [repo: string, pkg: string]: nothing -> string {
+    if (is-dir $"($repo)/pkgs/($pkg)") { $"pkgs/($pkg)" } else { $"pkgs/($pkg).nix" }
+}
+
+# The file nix-update edits inside a checkout for a package.
+def pkg-ovr [checkout: string, pkg: string]: nothing -> string {
+    if (is-dir $"($checkout)/pkgs/($pkg)") { $"($checkout)/pkgs/($pkg)/default.nix" } else { $"($checkout)/pkgs/($pkg).nix" }
+}
+
+def flags-of [pkg: string]: nothing -> list<string> {
+    match $pkg {
+        "bun" => ["-vr", "bun-v(.*)"],
+        "plannotator" => ["--custom-dep", "pasteSrc"],
+        "wivrn" => ["--custom-dep", "monadoSrc"],
+        _ => [],
+    }
+}
+
+# Runs nix-update inside a checkout. The complete record carries the status and both output streams.
+def nix-update [checkout: string, pkg: string, here: string]: nothing -> record {
+    let ovr = (pkg-ovr $checkout $pkg)
+    let flags = (flags-of $pkg)
+    let nix_file = $"($here)/default.nix"
+    with-env {UPDATE_REPO: $checkout} {
+        cd $checkout
+        ^nix shell nixpkgs#nix-update -c nix-update --option pure-eval false -f $nix_file $pkg --version stable ...$flags --override-filename $ovr | complete
+    }
+}
+
+# Checks one package in a clone, so the repository itself is not changed. Returns 0, 10 or 1.
+def check-one [repo: string, pkg: string, here: string]: nothing -> int {
+    let tmp = (^mktemp -d | str trim)
+    let clone = $"($tmp)/r"
+    ^git clone -q --no-hardlinks $repo $clone
+    let res = (nix-update $clone $pkg $here)
+    let code = if $res.exit_code == 0 {
+        let line = (last-or ($res.stdout | lines | where {|l| $l starts-with "Update " }) "")
+        let changed = ((^git -C $clone diff --quiet | complete | get exit_code) != 0)
+        if $changed {
+            let text = (if $line == "" { "file changed" } else { $line })
+            print $"($pkg): ($text)"
+            10
+        } else {
+            print $"($pkg): up to date"
+            0
+        }
+    } else {
+        let combined = ($res.stdout + $res.stderr | lines)
+        let msg = (last-or ($combined | where {|l| $l =~ 'UpdateError|rror:' }) "see nix-update output")
+        print $"($pkg): ERROR ($msg)"
+        1
+    }
+    ^rm -rf $tmp
+    $code
+}
+
+# Rewrites one package in the repository, then builds it and runs its gate. Reverts the file on failure.
+def update-one [repo: string, pkg: string, here: string] {
+    let file = (pkg-path $repo $pkg)
+    let dirty = (^git -C $repo status --porcelain -- $file | complete | get stdout | str trim)
+    if $dirty != "" {
+        print $"($pkg): ($file) has uncommitted changes; skipped"
+        return
+    }
+    let upd = (nix-update $repo $pkg $here)
+    if $upd.exit_code != 0 {
+        print $"($pkg): nix-update failed; ($file) reverted"
+        ^git -C $repo checkout -- $file
+        return
+    }
+    let built = (with-env {UPDATE_REPO: $repo} { ^nix build --option pure-eval false --no-link -f $"($here)/default.nix" $pkg | complete })
+    if $built.exit_code != 0 {
+        print $"($pkg): build failed; ($file) reverted"
+        ^git -C $repo checkout -- $file
+        return
+    }
+    let gate = $"($here)/gates/($pkg).nu"
+    if ($gate | path exists) {
+        let passed = (try { ^$gate $repo; true } catch { false })
+        if not $passed {
+            print $"($pkg): gate failed; ($file) reverted"
+            ^git -C $repo checkout -- $file
+            return
+        }
+    }
+    print $"($pkg): built and gated"
+    ^git -C $repo --no-pager diff --stat -- $file
+}
+
+# Lists packages the target overlay adds that the fixed lists do not name, and checks them.
+def check-discovered [repo: string, here: string]: nothing -> list<int> {
+    let res = (with-env {UPDATE_REPO: $repo} { ^nix eval --impure --raw --expr $"import ($here)/discover.nix {}" | complete })
+    if $res.exit_code != 0 {
+        let err = (last-or (($res.stdout + $res.stderr) | lines | where {|l| $l =~ 'error' }) "")
+        print -e $err
+        return [1]
+    }
+    # name<TAB>pkgs/file, with the store prefix and the :line suffix removed from the position.
+    let rows = ($res.stdout | lines | each {|l|
+        let cols = ($l | split row "\t")
+        if ($cols | length) == 2 {
+            [($cols | get 0), (($cols | get 1) | str replace -r '^/nix/store/[^/]+/' '' | str replace -r ':[0-9]+$' '')]
+        } else {
+            []
+        }
+    } | where {|r| (($r | length) == 2) and (($r | get 1) | str starts-with "pkgs/") })
+    let fixed = ($AUTO | append $MANUAL)
+    mut statuses = []
+    for r in $rows {
+        let name = ($r | get 0)
+        let file = ($r | get 1)
+        if $name == "" { continue }
+        if ($fixed | any {|p| $p == $name }) { continue }
+        print $"discovered: ($name) -> ($file)"
+        let target_adapters = [$"($repo)/update-pkgs/adapters/($name).nu", $"($repo)/update-pkgs/adapters/($name).sh"]
+        let has_adapter = ((($"($here)/adapters/($name).nu" | path exists)) or ($target_adapters | any {|a| $a | path exists }))
+        let body = (try { open --raw $"($repo)/($file)" } catch { "" })
+        if $has_adapter {
+            print $"($name): checked by its adapter"
+        } else if ($body | str contains "requireFile") {
+            print ($name + ": not automated (requireFile; the file must be added to the store)")
+        } else if ($body | str contains "github.com") {
+            $statuses = ($statuses | append (check-one $repo $name $here))
+        } else {
+            print ($name + ": not automated (no GitHub source)")
+        }
+    }
+    $statuses
+}
+
+# Runs every adapter in nixos-config, then the target repository's own, with the repository as argument.
+def run-adapters [repo: string, here: string]: nothing -> list<int> {
+    let target = $"($repo)/update-pkgs/adapters"
+    let target_adapters = if (is-dir $target) { (glob $"($target)/*.nu") ++ (glob $"($target)/*.sh") } else { [] }
+    let found = ((glob $"($here)/adapters/*.nu") ++ $target_adapters | sort)
+    mut statuses = []
+    for a in $found {
+        let r = (^$a $repo | complete)
+        let out = (($r.stdout + $r.stderr) | str trim --right)
+        if $r.exit_code == 0 {
+            if $out != "" { print $out }
+        } else if $r.exit_code == 10 {
+            print $out
+            $statuses = ($statuses | append 10)
+        } else {
+            print $"(($a | path basename)) ERROR: ($out)"
+            $statuses = ($statuses | append 1)
+        }
+    }
+    $statuses
+}
+
+def exit-with [statuses: list<int>] {
+    if ($statuses | any {|s| $s == 1 }) { exit 1 }
+    if ($statuses | any {|s| $s == 10 }) { exit 10 }
+    exit 0
+}
+
+def main [--repo (-C): string = "", mode?: string, ...pkgs: string] {
+    let repo_dir = (if $repo == "" { $env.PWD } else { $repo | path expand })
+    let here = ($env.CURRENT_FILE | path dirname)
+    if not ($"($repo_dir)/pkgs/default.nix" | path exists) {
+        print -e ("not a package repository (no pkgs/default.nix): " + $repo_dir)
+        exit 2
+    }
+    match $mode {
+        "check" => {
+            mut statuses = []
+            if ($pkgs | is-empty) {
+                for p in $AUTO {
+                    if ($"($repo_dir)/(pkg-path $repo_dir $p)" | path exists) {
+                        $statuses = ($statuses | append (check-one $repo_dir $p $here))
+                    }
+                }
+                $statuses = ($statuses | append (check-discovered $repo_dir $here))
+            } else {
+                for p in $pkgs {
+                    $statuses = ($statuses | append (check-one $repo_dir $p $here))
+                }
+            }
+            print ("not automated (need an adapter or passthru): " + ($MANUAL | str join " "))
+            $statuses = ($statuses | append (run-adapters $repo_dir $here))
+            exit-with $statuses
+        }
+        "update" => {
+            if ($pkgs | is-empty) {
+                print -e "update needs one or more package names"
+                exit 2
+            }
+            for p in $pkgs { update-one $repo_dir $p $here }
+            exit 0
+        }
+        _ => {
+            print -e "usage: run.nu [-C REPO] check|update [PKG...]"
+            exit 2
+        }
+    }
+}

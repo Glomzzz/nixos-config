@@ -8,7 +8,7 @@ page or a vendor manifest. Two directories are searched on every `check`:
   declared there. Each repository owns the adapters for its own sources, so
   nixos-config carries no adapter for another repository's packages.
 
-Every adapter is called as `<adapter> REPO`. It decides by itself whether its
+Adapters are nushell scripts (`*.nu`); a target repository may also use `*.sh`. Every adapter is called as `<adapter> REPO`. It decides by itself whether its
 package is declared in REPO (a missing file means exit 0 and no output).
 
 Contract:
