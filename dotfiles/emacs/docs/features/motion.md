@@ -23,7 +23,7 @@ candidate lists).
 | `completion-next` / `completion-previous` | `C-j` / `C-k` (completion) | Vertico and Corfu | none | none |
 
 Program code: Emacs reads the file in `modules/feat/editing/keys.el`; fish's binds are written to
-`dotfiles/fish/motion-keys.fish` by `dotfiles/fish/gen-motion-binds.ts`, and its helpers are in
+`dotfiles/fish/motion-keys.fish` by `dotfiles/fish/gen-motion-binds.nu`, and its helpers are in
 `dotfiles/fish/functions/`; pi generates `shared-actions.ts` with `gen-shared-actions.ts`. After
 editing `keys.json`, run `keys-reload`. It regenerates the pi and fish files, reloads fish and
 Emacs, and says when pi needs a restart. Fish needs no rebuild.
@@ -86,7 +86,7 @@ Corfu's keys apply only while its popup is shown.
 | Program | Config | Motion keys | Status |
 | --- | --- | --- | --- |
 | Emacs | `dotfiles/emacs/modules/feat/editing/keys.el` | Shared keys above, in an emulation keymap | Follows the standard |
-| fish | `dotfiles/fish/` (`gen-motion-binds.ts` writes `motion-keys.fish`) | Shared keys above, in fish's default table | Follows the standard; no rebuild needed |
+| fish | `dotfiles/fish/` (`gen-motion-binds.nu` writes `motion-keys.fish`) | Shared keys above, in fish's default table | Follows the standard; no rebuild needed |
 | pi prompt | `dotfiles/pi/agent/extensions/modal-editor/` | Shared keys above | Follows the standard; see the gaps above |
 | pi transcript | `dotfiles/pi/agent/extensions/transcript/` | The shared motion keys above; arrow keys and the search keys (`SPC s s`, `C-n`/`C-p` for matches) are the viewer's own | Follows the standard |
 | tmux copy mode | `modules/home/programs/cli/programs.nix` (`keyMode = "vi"`) | Vi copy mode | Not changed; it does not read `keys.json` |

@@ -6,7 +6,7 @@ if not contains ~/nixos-config/dotfiles/fish/functions $fish_function_path
 end
 fish_default_key_bindings
 # Motion keys shared with Emacs and pi: dotfiles/motion/keys.json, generated into
-# dotfiles/fish/motion-keys.fish by gen-motion-binds.ts.
+# dotfiles/fish/motion-keys.fish by gen-motion-binds.nu.
 source ~/nixos-config/dotfiles/fish/motion-keys.fish
 source ~/nixos-config/dotfiles/fish/motion-selection.fish
 # Ctrl+C, Ctrl+X and Ctrl+V act on the selection (motion-selection.fish). Clear is Ctrl+G and quit is Ctrl+Q (keys.json).
