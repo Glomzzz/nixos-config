@@ -6,6 +6,15 @@
   username,
   ...
 }: let
+  nuApplication = import ../../../shell/nu-application.nix {
+    inherit pkgs;
+    nushell = pkgs.nushell;
+  };
+  removeNixTokens = nuApplication {
+    name = "remove-nix-access-tokens";
+    runtimeInputs = [pkgs.coreutils];
+    file = ../../../../../scripts/remove-nix-access-tokens.nu;
+  };
   credentials = import ./package.nix {
     inherit pkgs;
     secretsFile = secretFiles.users.${username};
@@ -18,7 +27,7 @@ in {
       # One-time migration of unmanaged Nix settings. Never copy the token into
       # the store or an activation backup; provisioning a read-only token is manual.
       removePersistentNixTokens = lib.hm.dag.entryAfter ["writeBoundary"] ''
-        run ${pkgs.python3}/bin/python3 ${../../../../../scripts/remove-nix-access-tokens.py} \
+        run ${removeNixTokens}/bin/remove-nix-access-tokens \
           ${lib.escapeShellArg "${config.xdg.configHome}/nix/nix.conf"}
       '';
 
