@@ -6,11 +6,20 @@
   username,
   ...
 }: let
+  nuApplication = import ../../home/shell/nu-application.nix {
+    inherit pkgs;
+    nushell = pkgs.nushell;
+  };
   stateDir = "/var/lib/mihomo";
   runDir = "/run/mihomo";
   base = import ./mihomo/base.nix {dashboard = pkgs.metacubexd;};
   baseFile = pkgs.writeText "mihomo-base.json" (builtins.toJSON base);
-  renderer = ./mihomo/render.py;
+  # Needs coreutils on PATH: the systemd unit's PATH is minimal, and the script calls mktemp, install and mv.
+  renderer = nuApplication {
+    name = "mihomo-render";
+    runtimeInputs = [pkgs.coreutils];
+    file = ./mihomo/render.nu;
+  };
   seeds = import ./mihomo/rulesets.nix {inherit pkgs;};
   # Public encryption subkey of the YubiKey. Encrypting needs only this file;
   # decrypting needs the card (PIN and touch), see mihomo-unlock below.
@@ -41,31 +50,28 @@
   vlessEntries;
   # Decrypts the node cache with the YubiKey into tmpfs, so the next start can use it
   # while the subscription is unreachable. Plaintext never touches the disk.
-  unlockCache = pkgs.writeShellApplication {
+  unlockCache = nuApplication {
     name = "mihomo-unlock";
     runtimeInputs = [pkgs.gnupg pkgs.coreutils];
-    text = ''
-      sudo install -d -m 0700 -o mihomo -g mihomo ${runDir}
-      sudo cat ${stateDir}/nodes.gpg | gpg --decrypt \
-        | sudo install -m 0600 -o mihomo -g mihomo /dev/stdin ${runDir}/unlocked-nodes.json
-      echo "unlocked: run 'systemctl restart mihomo' to start from the cache"
-    '';
+    file = ./mihomo/unlock-cache.nu;
+    substitutions = {
+      "@stateDir@" = stateDir;
+      "@runDir@" = runDir;
+    };
   };
   # systemd-resolved sticks to whichever link answered last, so names could drift
   # to the LAN router, which returns no records for AI domains. While mihomo runs,
   # make the TUN DNS preferred for every name. The link and this setting both vanish
   # when the TUN goes away, so DNS returns to the LAN. Failures are ignored, so they
   # never stop mihomo.
-  tunDns = pkgs.writeShellScript "mihomo-tun-dns" ''
-    for _ in $(seq 100); do
-      ${pkgs.iproute2}/bin/ip link show mihomo0 >/dev/null 2>&1 && break
-      sleep 0.1
-    done
-    # mihomo always uses 198.18.0.1/30 for the TUN (its address is derived from the DNS
-    # range), so the resolver sits in that subnet. dns-hijack answers any port-53 query.
-    ${pkgs.systemd}/bin/resolvectl dns mihomo0 198.18.0.2 || true
-    ${pkgs.systemd}/bin/resolvectl domain mihomo0 '~.' || true
-  '';
+  tunDns = nuApplication {
+    name = "mihomo-tun-dns";
+    file = ./mihomo/tun-dns.nu;
+    substitutions = {
+      "@ip@" = "${pkgs.iproute2}/bin/ip";
+      "@resolvectl@" = "${pkgs.systemd}/bin/resolvectl";
+    };
+  };
 in {
   environment.systemPackages = [unlockCache];
   # mihomo runs as its own system user, not root. The UID is pinned for the kill
@@ -130,12 +136,12 @@ in {
       Group = "mihomo";
       LoadCredential = ["subscription:${path "v2raya/subscription"}"] ++ vlessLoadCredential;
       ExecStartPre = [
-        "${pkgs.python3}/bin/python3 ${renderer} --base ${baseFile} --subscription-file %d/subscription ${vlessArgs} --clash-secret-file ${stateDir}/clash-secret --cache-file ${stateDir}/nodes.gpg --unlocked-file ${runDir}/unlocked-nodes.json --gpg ${pkgs.gnupg}/bin/gpg --gpg-home ${runDir}/gnupg --gpg-keyring ${yubikeyPub} --gpg-recipient 33563CF7FB3FA0495B923B61267A09581BF0FA83 --output ${runDir}/config.json"
+        "${renderer}/bin/mihomo-render --base ${baseFile} --subscription-file %d/subscription ${vlessArgs} --clash-secret-file ${stateDir}/clash-secret --cache-file ${stateDir}/nodes.gpg --unlocked-file ${runDir}/unlocked-nodes.json --gpg ${pkgs.gnupg}/bin/gpg --gpg-home ${runDir}/gnupg --gpg-keyring ${yubikeyPub} --gpg-recipient 33563CF7FB3FA0495B923B61267A09581BF0FA83 --output ${runDir}/config.json"
         "${lib.getExe pkgs.mihomo} -t -d ${stateDir} -f ${runDir}/config.json"
       ];
       ExecStart = "${lib.getExe pkgs.mihomo} -d ${stateDir} -f ${runDir}/config.json";
       # Runs as root ("+") after start, once the TUN exists.
-      ExecStartPost = ["+${tunDns}"];
+      ExecStartPost = ["+${tunDns}/bin/mihomo-tun-dns"];
       StateDirectory = "mihomo";
       StateDirectoryMode = "0700";
       # Keep the last rendered configuration across restarts (tmpfs, cleared at reboot).

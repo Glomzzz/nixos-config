@@ -1,0 +1,568 @@
+#!/usr/bin/env -S nu --no-config-file
+# mihomo-render: renders mihomo's proxy and group configuration on top of a base file.
+#
+# Proxy sources:
+# - vless-hk and vless-sg: REALITY nodes from secrets (vless.<region>.*). They do not depend on the subscription.
+#   General traffic uses the vless-pool group (both nodes; the faster one wins). The ai and antigravity groups use
+#   vless-sg only, with no fallback. Singapore nodes (vless-sg and subscription nodes named SG, Singapore or 新加坡)
+#   dial through vless-hk as a mid-point hop.
+# - subscription nodes: fetched from the private subscription URL (VLESS, Trojan, AnyTLS). They are the fallback
+#   behind vless-pool, used only while both VLESS nodes fail.
+#
+# Secret values are passed as file paths, never as arguments, and only counts are printed. Error messages never
+# contain the subscription URL, which is itself a secret. The rendered configuration is written with mode 0600.
+#
+# After each successful fetch the node list is encrypted to the YubiKey's public encryption subkey. When the
+# subscription is unreachable, subscription nodes come from, in order: the last rendered configuration (this
+# boot), then the cache unlocked by the unlock command. With neither, the proxy runs on the VLESS nodes alone.
+
+# Names that subscription nodes must not take: our groups, our VLESS nodes, and mihomo's built-in names.
+const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "antigravity" "vless-hk" "vless-sg" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
+const PROXY_TYPES = ["vless" "trojan" "anytls"]
+# Fingerprints accepted by mihomo's client-fingerprint option.
+const CLIENT_FINGERPRINTS = {chrome: "chrome", firefox: "firefox", safari: "safari", ios: "iOS", android: "android", edge: "edge", "360": "360", qq: "qq", random: "random"}
+const REALITY_FINGERPRINT = "chrome"
+# Sent with the subscription request. Not yet tested against the provider with another value.
+const USER_AGENT = "v2rayA"
+const TEST_URL = "https://www.gstatic.com/generate_204"
+# Subscription info entries are not servers ("剩余 13.21GB 流量", "将在 11-12 恢复", ...).
+const INFO_NODE = '剩余|将在|订阅更新'
+# Automatic selection tests only these exit regions; the manual selector keeps all.
+const AUTO_REGION = '(?i)\b(HK|TW|JP|SG|KR|US|UK|AU|MY|PH|VN)\b|Hong Kong|Taiwan|Japan|California|新加坡|香港|台湾|日本|韩国|美国|英国|澳大利亚|马来西亚|菲律宾|越南'
+# Turkey exits, and nodes the subscription marks as failing, stay manual-only.
+const AUTO_EXCLUDE = '土耳其|故障'
+# Singapore nodes dial through vless-hk (dialer-proxy). A direct connection to Singapore is slow.
+const SG_REGION = '(?i)\bSG\b|Singapore|新加坡'
+const RELAY = "vless-hk"
+const UUID_RE = '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+const HOST_RE = '^[A-Za-z0-9._:-]+$'
+# A bare hostname: no port, no path, no whitespace.
+const SNI_RE = '^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*$'
+const HEX_RE = '^[0-9a-fA-F]*$'
+
+# n "=" signs: base64 padding.
+def equals [n: int]: nothing -> string {
+    if $n <= 0 { "" } else { 1..$n | each {|_| "=" } | str join }
+}
+
+# describe reports a list of records as "table", so both names count as lists.
+def is-list [value: any]: nothing -> bool {
+    let kind = ($value | describe)
+    ($kind | str starts-with "list") or ($kind | str starts-with "table")
+}
+
+def fail [message: string] {
+    error make {msg: $message}
+}
+
+def unsupported [] {
+    error make {msg: "unsupported link"}
+}
+
+# The value of a secret file: trimmed, non-empty, a single line.
+def read-value [path: string]: nothing -> string {
+    let value = (open --raw $path | str trim)
+    if ($value == "") or ($value | str contains "\r") or ($value | str contains "\n") or ($value | str contains (char nul)) {
+        fail $"invalid value in ($path | path basename)"
+    }
+    $value
+}
+
+# The controller API secret: generated once, kept in a 0600 file in the state directory.
+def read-or-create-secret [path: string]: nothing -> string {
+    if not ($path | path exists) {
+        # install creates the file with mode 0600 before any secret is written into it.
+        ^install -m 600 /dev/null $path
+        random chars --length 32 | save -f --raw $path
+    }
+    read-value $path
+}
+
+def fetch-text [url: string, timeout: duration]: nothing -> string {
+    let body = (http get --raw --max-time $timeout --headers {User-Agent: $USER_AGENT} $url)
+    if ($body | describe) == "binary" { $body | decode utf-8 } else { $body }
+}
+
+# Share links from the subscription: plain text, or base64 (standard or URL-safe) of plain text.
+def share-links [text: string]: nothing -> list<string> {
+    let body = if ($text | str contains "://") {
+        $text
+    } else {
+        let compact = ($text | str replace -a -r '\s' '')
+        let padded = ($compact + (equals ((4 - (($compact | str length) mod 4)) mod 4)))
+        try {
+            $padded | decode base64 | decode utf-8
+        } catch {
+            $padded | decode base64 --url | decode utf-8
+        }
+    }
+    $body | lines | each {|line| $line | str trim } | where {|line| $line | str contains "://" }
+}
+
+# host and port of a host:port string. IPv6 literals are bracketed. An empty port is null.
+def parse-hostport [hostport: string]: nothing -> record {
+    let bracketed = ($hostport | str starts-with "[")
+    let host = (if $bracketed { $hostport | split row "]" | first | str replace "[" "" } else { $hostport | split row ":" | first })
+    let after = (if $bracketed { $hostport | split row "]" | skip 1 | str join "]" } else { $hostport | split row ":" | skip 1 | str join ":" })
+    let port_text = ($after | str replace -r '^:' '')
+    let port = (if $port_text == "" {
+        null
+    } else {
+        let value = ($port_text | into int)
+        if ($value < 0) or ($value > 65535) { fail "port out of range" }
+        $value
+    })
+    {host: ($host | str lowercase), port: $port}
+}
+
+# The parts of a link that the parsers use: username, host, port, raw query and raw fragment.
+def url-parts [link: string]: nothing -> record {
+    let rest = ($link | split row "://" | skip 1 | str join "://")
+    let before_fragment = ($rest | split row "#" | first)
+    let fragment = ($rest | split row "#" | skip 1 | str join "#")
+    let before_query = ($before_fragment | split row "?" | first)
+    let query = ($before_fragment | split row "?" | skip 1 | str join "?")
+    let netloc = ($before_query | split row "/" | first)
+    let at = ($netloc | split row "@")
+    let userinfo = (if ($at | length) > 1 { $at | drop 1 | str join "@" } else { "" })
+    let endpoint = (parse-hostport ($at | last))
+    {
+        username: ($userinfo | split row ":" | first),
+        host: $endpoint.host,
+        port: $endpoint.port,
+        query: $query,
+        fragment: $fragment,
+    }
+}
+
+# Query parameters: the last value of a repeated name wins, and a name without a value is blank.
+def query-of [query: string]: nothing -> record {
+    mut out = {}
+    for pair in ($query | split row "&") {
+        if $pair == "" { continue }
+        let parts = ($pair | str replace -a "+" " " | split row "=")
+        let key = ($parts | first | url decode)
+        let value = ($parts | skip 1 | str join "=" | url decode)
+        $out = ($out | upsert $key $value)
+    }
+    $out
+}
+
+def qget [query: record, key: string, fallback: string]: nothing -> string {
+    let value = ($query | get -o $key)
+    if $value == null { $fallback } else { $value }
+}
+
+def need-endpoint [parts: record] {
+    if ($parts.host == "") or ($parts.port == null) { unsupported }
+}
+
+def display-name [parts: record, scheme: string]: nothing -> string {
+    let name = ($parts.fragment | url decode | str trim)
+    if $name == "" { $"($scheme)-($parts.host):($parts.port)" } else { $name }
+}
+
+def fingerprint-of [query: record]: nothing -> string {
+    let raw = (qget $query "fp" "")
+    let key = (if $raw == "" { "chrome" } else { $raw | str lowercase })
+    $CLIENT_FINGERPRINTS | get -o $key | default "chrome"
+}
+
+def parse-vless [link: string]: nothing -> record {
+    let parts = (url-parts $link)
+    let query = (query-of $parts.query)
+    need-endpoint $parts
+    if ((qget $query "type" "tcp") not-in ["" "tcp"]) or ((qget $query "headerType" "none") not-in ["" "none"]) { unsupported }
+    let uuid = ($parts.username | url decode)
+    if not ($uuid =~ $UUID_RE) { unsupported }
+    let name = (display-name $parts "vless")
+    let sni = (qget $query "sni" "")
+    mut proxy = {
+        name: $name,
+        type: "vless",
+        server: $parts.host,
+        port: $parts.port,
+        uuid: $uuid,
+        network: "tcp",
+        tls: true,
+        udp: true,
+        servername: (if $sni == "" { $parts.host } else { $sni }),
+        "client-fingerprint": (fingerprint-of $query),
+    }
+    let security = (qget $query "security" "")
+    if $security == "reality" {
+        let public_key = (qget $query "pbk" "")
+        if $public_key == "" { unsupported }
+        mut reality = {"public-key": $public_key, "short-id": (qget $query "sid" "")}
+        # Share links from servers that require X25519MLKEM768 carry this hint.
+        if (qget $query "support-x25519mlkem768" "") in ["1" "true"] {
+            $reality = ($reality | upsert "support-x25519mlkem768" true)
+        }
+        $proxy = ($proxy | upsert "reality-opts" $reality)
+    } else if $security != "tls" {
+        unsupported
+    }
+    let flow = (qget $query "flow" "")
+    if $flow != "" { $proxy = ($proxy | upsert flow $flow) }
+    {proxy: $proxy, name: $name}
+}
+
+def parse-trojan [link: string]: nothing -> record {
+    let parts = (url-parts $link)
+    let query = (query-of $parts.query)
+    need-endpoint $parts
+    let password = ($parts.username | url decode)
+    if $password == "" { unsupported }
+    let name = (display-name $parts "trojan")
+    let sni = (qget $query "sni" "")
+    mut proxy = {
+        name: $name,
+        type: "trojan",
+        server: $parts.host,
+        port: $parts.port,
+        password: $password,
+        sni: (if $sni == "" { $parts.host } else { $sni }),
+        "skip-cert-verify": ((qget $query "allowInsecure" "0") in ["1" "true"]),
+        udp: true,
+    }
+    let kind = (qget $query "type" "tcp")
+    if $kind == "grpc" {
+        let grpc = {"grpc-service-name": (qget $query "serviceName" "")}
+        $proxy = ($proxy | upsert network "grpc" | upsert "grpc-opts" $grpc)
+    } else if $kind not-in ["" "tcp"] {
+        unsupported
+    }
+    {proxy: $proxy, name: $name}
+}
+
+def parse-anytls [link: string]: nothing -> record {
+    let parts = (url-parts $link)
+    let query = (query-of $parts.query)
+    need-endpoint $parts
+    let password = ($parts.username | url decode)
+    if ($password == "") or ((qget $query "type" "tcp") not-in ["" "tcp"]) { unsupported }
+    let name = (display-name $parts "anytls")
+    let insecure = (if ("insecure" in ($query | columns)) { $query.insecure } else { qget $query "allowInsecure" "0" })
+    let sni = (qget $query "sni" "")
+    {
+        proxy: {
+            name: $name,
+            type: "anytls",
+            server: $parts.host,
+            port: $parts.port,
+            password: $password,
+            sni: (if $sni == "" { $parts.host } else { $sni }),
+            "skip-cert-verify": ($insecure in ["1" "true"]),
+            udp: true,
+        },
+        name: $name,
+    }
+}
+
+# A link's parsed proxy, or ok: false when the link is unsupported or malformed.
+def parse-link [link: string]: nothing -> record {
+    let scheme = ($link | split row "://" | first | str lowercase)
+    try {
+        let parsed = (match $scheme {
+            "vless" => { parse-vless $link }
+            "trojan" | "trojan-go" => { parse-trojan $link }
+            "anytls" => { parse-anytls $link }
+            _ => { unsupported }
+        })
+        {ok: true, proxy: $parsed.proxy, name: $parsed.name}
+    } catch {
+        {ok: false, proxy: {}, name: ""}
+    }
+}
+
+def build-nodes [links: list<string>]: nothing -> record {
+    mut nodes = []
+    mut skipped = 0
+    mut used = $RESERVED
+    for link in $links {
+        let parsed = (parse-link $link)
+        if not $parsed.ok {
+            $skipped = $skipped + 1
+            continue
+        }
+        mut unique = $parsed.name
+        mut index = 2
+        while $unique in $used {
+            $unique = $"($parsed.name) \(($index)\)"
+            $index = $index + 1
+        }
+        $used = ($used | append $unique)
+        $nodes = ($nodes | append ($parsed.proxy | upsert name $unique))
+    }
+    if ($nodes | is-empty) { fail "subscription has no supported nodes" }
+    {nodes: $nodes, skipped: $skipped}
+}
+
+def drop-info-entries [nodes: list]: nothing -> list {
+    let kept = ($nodes | where {|node| not ($node.name =~ $INFO_NODE) })
+    if ($kept | is-empty) { fail "no servers left after dropping subscription info entries" }
+    $kept
+}
+
+# The REALITY node built from the secret fields. Errors name the field, never its value.
+def vless-proxy [values: record, name: string]: nothing -> record {
+    if not ($values.host =~ $HOST_RE) { fail $"($name) host is malformed" }
+    let port = (try { $values.port | into int } catch { fail $"($name) port is not a number" })
+    if ($port < 1) or ($port > 65535) { fail $"($name) port is out of range" }
+    if not ($values.uuid =~ $UUID_RE) { fail $"($name) uuid is malformed" }
+    let public_key = ($values | get "public-key")
+    let pad = ((4 - (($public_key | str length) mod 4)) mod 4)
+    let raw = (try { ($public_key + (equals $pad)) | decode base64 --url } catch { fail $"($name) public key is not base64" })
+    if ($raw | bytes length) != 32 { fail $"($name) public key must decode to 32 bytes" }
+    let short_id = ($values | get "short-id")
+    if ((($short_id | str length) mod 2) != 0) or (($short_id | str length) > 16) or (not ($short_id =~ $HEX_RE)) {
+        fail $"($name) short id must be hex, even length, at most 16"
+    }
+    let sni = ($values | get sni)
+    if not ($sni =~ $SNI_RE) { fail $"($name) sni must be a bare hostname \(no port, no path\)" }
+    {
+        name: $name,
+        type: "vless",
+        server: $values.host,
+        port: $port,
+        uuid: $values.uuid,
+        network: "tcp",
+        tls: true,
+        udp: true,
+        flow: "xtls-rprx-vision",
+        servername: $sni,
+        "client-fingerprint": $REALITY_FINGERPRINT,
+        "reality-opts": {"public-key": $public_key, "short-id": $short_id, "support-x25519mlkem768": true},
+    }
+}
+
+# Subscription-style proxies with unique, non-reserved names. Other entries are ignored.
+def usable-proxies [candidates: list]: nothing -> list {
+    mut kept = []
+    mut used = $RESERVED
+    for proxy in $candidates {
+        if not (($proxy | describe) | str starts-with "record") { continue }
+        if not ((($proxy | get -o type)) in $PROXY_TYPES) { continue }
+        let name = ($proxy | get -o name)
+        if ((($name | describe)) != "string") or ($name == "") or ($name in $used) { continue }
+        $used = ($used | append $name)
+        $kept = ($kept | append $proxy)
+    }
+    $kept
+}
+
+def read-nodes-file [path: string]: nothing -> list {
+    try {
+        let data = (open --raw $path | from json)
+        if (is-list $data) { usable-proxies $data } else { [] }
+    } catch {
+        []
+    }
+}
+
+# Only subscription proxies from the last rendered configuration; VLESS nodes and groups come from the inputs.
+def previous-nodes [path: string]: nothing -> list {
+    try {
+        let previous = (open --raw $path | from json)
+        let proxies = ($previous | get -o proxies)
+        if (($previous | describe) | str starts-with "record") and (is-list $proxies) {
+            usable-proxies $proxies
+        } else {
+            []
+        }
+    } catch {
+        []
+    }
+}
+
+# Fetches and parses the subscription. The error text is never reported, because it can contain the URL.
+def fetch-nodes [url: string, timeout: duration]: nothing -> record {
+    try {
+        let found = (build-nodes (share-links (fetch-text $url $timeout)))
+        let kept = (drop-info-entries $found.nodes)
+        {ok: true, nodes: $kept, skipped: $found.skipped}
+    } catch {
+        {ok: false, nodes: [], skipped: 0}
+    }
+}
+
+def render-config [base: record, nodes: list, vless: record, clash_secret: string]: nothing -> record {
+    let names = ($nodes | each {|node| $node.name })
+    let auto_candidates = ($names | where {|name| ($name =~ $AUTO_REGION) and not ($name =~ $AUTO_EXCLUDE) })
+    let auto_names = (if ($auto_candidates | is-empty) { $names } else { $auto_candidates })
+    let vless_hk = ($vless | get "vless-hk")
+    let vless_sg = ($vless | get "vless-sg")
+    let proxies = (
+        ([$vless_hk $vless_sg] ++ $nodes)
+        | each {|proxy|
+            if ($proxy.name == "vless-sg") or ($proxy.name =~ $SG_REGION) {
+                $proxy | upsert "dialer-proxy" $RELAY
+            } else {
+                $proxy
+            }
+        }
+    )
+    # The subscription pool exists only with subscription nodes. An empty group fails mihomo -t, and a failed
+    # test stops mihomo, which leaves the kill switch blocking egress.
+    let pool = (["vless-pool"] ++ (if ($nodes | is-empty) { [] } else { ["auto"] }))
+    mut groups = [
+        # No DIRECT here: a manual pick must never send general traffic out of the real address.
+        {name: "proxy", "type": "select", proxies: (["default"] ++ $pool ++ $names ++ ["vless-hk" "vless-sg"])},
+        # General traffic: VLESS nodes first, the subscription pool only while both fail.
+        {name: "default", "type": "fallback", proxies: $pool, url: $TEST_URL, interval: 60},
+        # Both VLESS nodes; the faster one is used. vless-sg dials through vless-hk.
+        {name: "vless-pool", "type": "url-test", proxies: ["vless-hk" "vless-sg"], url: $TEST_URL, interval: 120, tolerance: 50, lazy: true},
+    ]
+    if not ($nodes | is-empty) {
+        # Automatic choice tests only the allowed regions. Re-tests every 120s.
+        $groups = ($groups | append {name: "auto", "type": "url-test", proxies: $auto_names, url: $TEST_URL, interval: 120, tolerance: 50, lazy: true})
+    }
+    $groups = ($groups ++ [
+        # DNS follows the same order as traffic: VLESS first, the subscription pool as fallback.
+        {name: "dns-auto", "type": "fallback", proxies: $pool, url: $TEST_URL, interval: 60},
+        # AI services and the Antigravity listener: vless-sg only, no fallback.
+        {name: "ai", "type": "select", proxies: ["vless-sg"]},
+        {name: "antigravity", "type": "select", proxies: ["vless-sg"]},
+    ])
+    $base | upsert secret $clash_secret | upsert proxies $proxies | upsert "proxy-groups" $groups
+}
+
+def write-atomic [path: string, config: record]: nothing -> nothing {
+    let dir = ($path | path dirname)
+    let tmp = (^mktemp $"($dir)/.mihomo.XXXXXXXX" | str trim)
+    try {
+        $config | to json -r | save -f --raw $tmp
+        ^chmod 600 $tmp
+        ^mv -f $tmp $path
+    } catch {|error|
+        ^rm -f $tmp
+        error make {msg: $error.msg}
+    }
+}
+
+# Encrypts the node list to the YubiKey's public subkey, importing the keyring into a private homedir first.
+def write-cache [opts: record, nodes: list]: nothing -> nothing {
+    ^mkdir -p -m 700 $opts.gpg_home
+    let imported = (^$opts.gpg --homedir $opts.gpg_home --batch --yes --import $opts.gpg_keyring | complete)
+    if $imported.exit_code != 0 { fail "gpg import failed" }
+    let dir = ($opts.cache_file | path dirname)
+    let tmp = (^mktemp $"($dir)/.nodes.XXXXXXXX" | str trim)
+    try {
+        let encrypted = ($nodes | to json -r | ^$opts.gpg --homedir $opts.gpg_home --batch --yes --trust-model always --recipient $opts.gpg_recipient --encrypt --output $tmp | complete)
+        if $encrypted.exit_code != 0 { fail "gpg encryption failed" }
+        ^chmod 600 $tmp
+        ^mv -f $tmp $opts.cache_file
+    } catch {|error|
+        ^rm -f $tmp
+        error make {msg: $error.msg}
+    }
+}
+
+def region-values [opts: record, region: string]: nothing -> record {
+    {
+        host: (read-value ($opts | get $"vless_($region)_host_file")),
+        port: (read-value ($opts | get $"vless_($region)_port_file")),
+        uuid: (read-value ($opts | get $"vless_($region)_uuid_file")),
+        "public-key": (read-value ($opts | get $"vless_($region)_public_key_file")),
+        "short-id": (read-value ($opts | get $"vless_($region)_short_id_file")),
+        sni: (read-value ($opts | get $"vless_($region)_sni_file")),
+    }
+}
+
+# The base file, the two REALITY nodes, the subscription URL and the controller secret.
+def prepare-inputs [opts: record]: nothing -> record {
+    let base = (open --raw $opts.base | from json)
+    if ((($base | describe) | str starts-with "record") == false) or ("proxies" in ($base | columns)) or ("proxy-groups" in ($base | columns)) {
+        fail "base must not define proxies or proxy-groups"
+    }
+    mut vless = {}
+    for region in ["hk" "sg"] {
+        let name = $"vless-($region)"
+        let node = (vless-proxy (region-values $opts $region) $name)
+        $vless = ($vless | upsert $name $node)
+    }
+    let url = (read-value $opts.subscription_file)
+    let clash = (read-or-create-secret $opts.clash_secret_file)
+    {base: $base, vless: $vless, url: $url, clash: $clash}
+}
+
+def main [
+    --base: string
+    --subscription-file: string
+    --vless-hk-host-file: string
+    --vless-hk-port-file: string
+    --vless-hk-uuid-file: string
+    --vless-hk-public-key-file: string
+    --vless-hk-short-id-file: string
+    --vless-hk-sni-file: string
+    --vless-sg-host-file: string
+    --vless-sg-port-file: string
+    --vless-sg-uuid-file: string
+    --vless-sg-public-key-file: string
+    --vless-sg-short-id-file: string
+    --vless-sg-sni-file: string
+    --clash-secret-file: string
+    --cache-file: string
+    --unlocked-file: string
+    --gpg: string
+    --gpg-home: string
+    --gpg-keyring: string
+    --gpg-recipient: string
+    --output: string
+    --timeout: float = 30.0
+] {
+    let opts = {
+        base: $base,
+        subscription_file: $subscription_file,
+        vless_hk_host_file: $vless_hk_host_file,
+        vless_hk_port_file: $vless_hk_port_file,
+        vless_hk_uuid_file: $vless_hk_uuid_file,
+        vless_hk_public_key_file: $vless_hk_public_key_file,
+        vless_hk_short_id_file: $vless_hk_short_id_file,
+        vless_hk_sni_file: $vless_hk_sni_file,
+        vless_sg_host_file: $vless_sg_host_file,
+        vless_sg_port_file: $vless_sg_port_file,
+        vless_sg_uuid_file: $vless_sg_uuid_file,
+        vless_sg_public_key_file: $vless_sg_public_key_file,
+        vless_sg_short_id_file: $vless_sg_short_id_file,
+        vless_sg_sni_file: $vless_sg_sni_file,
+        clash_secret_file: $clash_secret_file,
+        cache_file: $cache_file,
+        unlocked_file: $unlocked_file,
+        gpg: $gpg,
+        gpg_home: $gpg_home,
+        gpg_keyring: $gpg_keyring,
+        gpg_recipient: $gpg_recipient,
+        output: $output,
+    }
+    if ($opts | values | any {|value| $value == null }) {
+        print -e "mihomo-render: every path option is required"
+        exit 2
+    }
+    let inputs = (try { prepare-inputs $opts } catch {|error|
+        print -e $"mihomo-render: ($error.msg)"
+        exit 1
+    })
+    let fetched = (fetch-nodes $inputs.url ($timeout * 1sec))
+    mut nodes = []
+    mut skipped = 0
+    if $fetched.ok {
+        $nodes = $fetched.nodes
+        $skipped = $fetched.skipped
+        try { write-cache $opts $nodes } catch { print -e "mihomo-render: cache not written" }
+    } else {
+        $nodes = (previous-nodes $opts.output)
+        let source = (if ($nodes | is-empty) { "the YubiKey-unlocked cache" } else { "the last rendered configuration" })
+        if ($nodes | is-empty) {
+            $nodes = (read-nodes-file $opts.unlocked_file)
+        }
+        if ($nodes | is-empty) {
+            print -e "mihomo-render: subscription unavailable and no cache; running on the VLESS nodes only"
+        } else {
+            print -e $"mihomo-render: subscription unavailable; reusing ($nodes | length) nodes from ($source)"
+        }
+    }
+    let config = (render-config $inputs.base $nodes $inputs.vless $inputs.clash)
+    write-atomic $opts.output $config
+    print -e $"mihomo-render: ($nodes | length) subscription nodes, skipped ($skipped) unsupported; VLESS nodes: vless-hk, vless-sg"
+}

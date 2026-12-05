@@ -1,5 +1,5 @@
-# mihomo base configuration. render.py adds the proxies, the proxy groups and the API
-# secret at start. The rules and DNS policy below refer to the groups render.py
+# mihomo base configuration. render.nu adds the proxies, the proxy groups and the API
+# secret at start. The rules and DNS policy below refer to the groups render.nu
 # defines (proxy, default, dns-auto, ai, antigravity).
 {dashboard}: let
   # Local explicit-proxy listener (sing-box mixed-in). Only the listener-specific
