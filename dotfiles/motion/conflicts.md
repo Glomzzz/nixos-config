@@ -47,6 +47,14 @@ Found by checking what keyd sends for each chord against what each program binds
 
 | Program | Binding | Conflict | Action | Status |
 | --- | --- | --- | --- | --- |
-| Emacs `dotfiles/emacs/modules/feat/editing/keys.el` 125-128 | windmove on C-S-Left, C-S-Right, C-S-Up, C-S-Down | keyd sends these for Alt+Shift+h, l, k, j (word and paragraph select), so windmove runs instead of the selection. Visible with two or more windows only | move windmove to a leader key (C-SPC w) or drop it | pending decision |
-| nushell prompt `dotfiles/motion/gen-motion-binds.nu` and pi prompt `dotfiles/pi/agent/extensions/modal-editor` | paragraph on Alt+K/J, text start and end on Ctrl+Alt+K/J, and their Shift forms | keyd sends C-Up, C-Down, C-Home, C-End and their Shift forms. None is bound: nushell has no Ctrl+Up, Ctrl+Down, Ctrl+Home or Ctrl+End binding, and pi maps no C-<up> or C-<home> key | bind the keyd keys to the same actions, from keys.json | pending decision |
-| scrollback viewer `dotfiles/nushell/scrollback.nu` (notation and key-target) | same chords as the nushell prompt | the notation for C-up and C-home has no entry, so key-target runs plain up or home: paragraph moves one line, and text start moves to line start | handle C-up, C-down, C-home and C-end as paragraph and text motions | pending decision |
+| Emacs `dotfiles/emacs/modules/feat/editing/keys.el` 125-128 | windmove on C-S-Left, C-S-Right, C-S-Up, C-S-Down | keyd sends these for Alt+Shift+h, l, k, j (word and paragraph select), so windmove runs instead of the selection. Visible with two or more windows only | windmove moved to the C-SPC w window hydra (arrow heads added) and the global C-S-arrow bindings removed | done |
+| nushell prompt `dotfiles/motion/gen-motion-binds.nu` and pi prompt `dotfiles/pi/agent/extensions/modal-editor` | paragraph on Alt+K/J, text start and end on Ctrl+Alt+K/J, and their Shift forms | keyd sends C-Up, C-Down, C-Home, C-End and their Shift forms. None is bound: nushell has no Ctrl+Up, Ctrl+Down, Ctrl+Home or Ctrl+End binding, and pi maps no C-<up> or C-<home> key | not added (decision). Kitty is exempt from keyd (motion-focus.nu), so these programs keep their own keys | accepted (decision) |
+| scrollback viewer `dotfiles/nushell/scrollback.nu` (notation and key-target) | same chords as the nushell prompt | the notation for C-up and C-home has no entry, so key-target runs plain up or home: paragraph moves one line, and text start moves to line start | not changed (decision). Inside kitty the keys are native, so the gap does not reach the viewer | accepted (decision) |
+
+## Exemptions (motion-focus.nu)
+
+| Program | Binding | Conflict | Action | Status |
+| --- | --- | --- | --- | --- |
+| kitty (nushell prompt, pi, scrollback viewer) and emacs | every navigation chord | keyd sends translated keys to apps that bind the chords themselves | `motion-focus` applies `keyd bind reset` with the pass-through lines while kitty or emacs has focus | done (code written; to test with keyd running) |
+
+The per-app matrix above ran before the exemption existed. Repeat it with the exemption active.

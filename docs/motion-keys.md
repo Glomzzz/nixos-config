@@ -51,7 +51,7 @@ Outside the standard: Ctrl+Alt+Y opens the scrollback viewer from any kitty wind
 | nushell prompt | `dotfiles/motion/keys.json` through `gen-motion-binds.nu` | `dotfiles/nushell/motion-keys.nu` | New shells read it. An open shell runs `source ~/nixos-config/dotfiles/nushell/motion-keys.nu`. |
 | pi prompt and transcript | `keys.json` through `gen-shared-actions.nu` | `modal-editor/shared-actions.ts` | pi reads them when it starts, so restart pi. |
 | scrollback viewer | `dotfiles/motion/keys.json`, each time it opens | none | No rebuild needed. |
-| Every other program (keyd, all keyboards) | `dotfiles/motion/keys.json` through `gen-keyd-config.nu` | `dotfiles/motion/keyd.conf` | Read by the NixOS module `modules/nixos/desktop/motion-keyd.nix`, so a `nixos-rebuild` applies it. Collisions and their fixes: `dotfiles/motion/conflicts.md`. |
+| Every other program (keyd, all keyboards) | `dotfiles/motion/keys.json` through `gen-keyd-config.nu` | `dotfiles/motion/keyd.conf`, `dotfiles/motion/keyd-passthrough.txt` | Read by the NixOS module `modules/nixos/desktop/motion-keyd.nix`, so a `nixos-rebuild` applies it. `motion-focus.nu` (a user service) turns the layer off while kitty or emacs has focus: it runs `keyd bind reset` with the pass-through lines, so those apps keep their own keys. Kitty covers the nushell prompt, pi and the scrollback viewer. Collisions and their fixes: `dotfiles/motion/conflicts.md`. |
 
 After editing `keys.json`, run `keys-reload`. It also regenerates `dotfiles/motion/keyd.conf`, which takes effect after a `nixos-rebuild`. It regenerates the nushell and pi files, applies the keys in Emacs, and says what to restart. Nix sees only git-tracked files, so `git add` a new file before a rebuild.
 
