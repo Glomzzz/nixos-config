@@ -115,12 +115,21 @@ def render-conf [actions: record] {
     ($header ++ (render-layers $rows) ++ [""]) | str join (char nl)
 }
 
+# keyd bind lines that switch the motion layer off: each navigation binding sends its own chord, with the modifiers its
+# layer has. motion-focus applies them while an exempt app (kitty, emacs) has focus.
+def passthrough-text [actions: record] {
+    let nav = (nav-rows $actions)
+    (($nav | each {|r| $"($r.layer).($r.key) = (keyd-expr $r.letters $r.key)" } | str join (char nl)) + (char nl))
+}
+
 def main [] {
     let dir = $env.FILE_PWD
     let actions = (open --raw ($dir | path join "keys.json") | from json | get actions)
     let out_path = ($dir | path join "keyd.conf")
+    let pass_path = ($dir | path join "keyd-passthrough.txt")
     render-conf $actions | save -f --raw $out_path
-    print ("wrote " + $out_path)
+    passthrough-text $actions | save -f --raw $pass_path
+    print ("wrote " + $out_path + " and " + $pass_path)
 }
 
 main
