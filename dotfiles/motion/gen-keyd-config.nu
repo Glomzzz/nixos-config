@@ -109,6 +109,8 @@ def render-conf [actions: record] {
         "",
         "# Caps Lock holds the control layer: Control for every chord. A tap emits nothing.",
         "capslock = layer(control)",
+        "# Right Shift is still Shift when held, and a lone tap still sends Shift_R, so input methods that toggle on it keep working.",
+        "rightshift = overload(shift, rightshift)",
     ]
     ($header ++ (render-layers $rows) ++ [""]) | str join (char nl)
 }
