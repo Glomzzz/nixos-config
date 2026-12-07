@@ -9,7 +9,7 @@ def keys-reload [--force] {
     let repo = ($env.HOME | path join "nixos-config")
     mut failed = false
 
-    for gen in ["dotfiles/motion/gen-motion-binds.nu" "dotfiles/pi/agent/extensions/modal-editor/gen-shared-actions.nu"] {
+    for gen in ["dotfiles/motion/gen-motion-binds.nu" "dotfiles/motion/gen-keyd-config.nu" "dotfiles/pi/agent/extensions/modal-editor/gen-shared-actions.nu"] {
         let script = ($repo | path join $gen)
         let r = (^nu --no-config-file $script | complete)
         if $r.exit_code != 0 {
@@ -22,6 +22,7 @@ def keys-reload [--force] {
         error make {msg: "keys-reload: generation failed"}
     }
     print "keys-reload: motion keys regenerated"
+    print "keys-reload: keyd config regenerated; a nixos-rebuild applies it to every keyboard"
     print "keys-reload: an already open nushell needs: source ~/nixos-config/dotfiles/nushell/motion-keys.nu"
 
     let alive = ((^emacsclient --eval t | complete).exit_code == 0)
