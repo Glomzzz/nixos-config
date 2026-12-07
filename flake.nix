@@ -88,7 +88,7 @@
     packages = forAllSystems (system: let
       pkgs = (pkgsFor system).extend (import ./pkgs);
     in {
-      inherit (pkgs) motion-remap phono-core phono-fcitx5-addon;
+      inherit (pkgs) phono-core phono-fcitx5-addon;
     });
 
     # Shared host modules for other flakes that bring their own hardware. `shared` is
