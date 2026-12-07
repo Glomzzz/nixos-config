@@ -39,6 +39,7 @@
     ("p" . projectile-command-map)
     ;; Kill: the whole line, with its newline (the non-modal key plan, leader k l).
     ("k l" . kill-whole-line)
+    ("k k" . fingertip-kill)
     ;; Yank history and registers (were M-y, M-#, M-', C-M-#).
     ("y" . consult-yank-pop)
     ("r l" . consult-register-load)

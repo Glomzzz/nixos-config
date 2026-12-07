@@ -89,8 +89,7 @@ Run this again after manually creating a parser in an existing buffer."
               ("RET" . fingertip-newline)
               ("DEL" . backward-delete-char-untabify)
               ("<backspace>" . backward-delete-char-untabify)
-              ("<deletechar>" . fingertip-forward-delete)
-              ("C-k" . fingertip-kill))
+              ("<deletechar>" . fingertip-forward-delete))
   :hydra (hydra-fingertip (:hint nil)
                           "
  _n_: next _p_: previous _a_: up _m_: match paren  _q_: quit"
