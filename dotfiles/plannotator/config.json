@@ -11,7 +11,7 @@
     "dark": "plannotator"
   },
   "inboxNotifications": {
-    "allowedOrigin": "http://plannotator.localhost:34801",
+    "allowedOrigin": "http://plannotator.localhost:35539",
     "enabled": true,
     "dismissed": false
   },
