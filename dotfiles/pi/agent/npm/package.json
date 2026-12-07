@@ -2,7 +2,7 @@
   "name": "pi-extensions",
   "private": true,
   "dependencies": {
-    "@cortexkit/pi-magic-context": "^0.49.119",
+    "@cortexkit/pi-magic-context": "^0.49.122",
     "@ff-labs/pi-fff": "^0.11.0",
     "@howaboua/pi-codex-conversion": "^5.2.0",
     "@narumitw/pi-btw": "^0.65.0",
