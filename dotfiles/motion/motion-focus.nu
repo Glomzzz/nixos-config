@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
-# Turns keyd's motion layer off while an exempt app has focus. kitty and emacs bind the motion keys themselves;
-# kitty also hosts the nushell prompt, pi and the scrollback viewer. Watches niri's event stream and, when the
+# Turns keyd's motion layer off while Kitty has focus, so the Nushell prompt, pi and the scrollback viewer
+# receive their native chords. Watches niri's event stream and, when the
 # focused window changes, runs `keyd bind reset` with the pass-through lines from keyd-passthrough.txt (exempt
 # app) or with none (the layer is back). keyd applies a bind to every keyboard, and keyd-application-mapper uses
 # the same `bind reset` call.
@@ -8,8 +8,8 @@
 # Run by the motion-focus user service (modules/nixos/desktop/motion-keyd.nix).
 # Test without touching keyd: nu motion-focus.nu --dry-run dotfiles/motion/keyd-passthrough.txt
 
-# Applications whose own keys stay native.
-const EXEMPT = ["kitty", "emacs"]
+# Match Kitty's niri app ID, not the programs running inside it.
+const EXEMPT_APP_ID = "kitty"
 
 # niri events that can change which window has focus.
 const FOCUS_EVENTS = ["WindowFocusChanged", "WindowOpenedOrChanged", "WindowClosed", "WindowsChanged", "WorkspaceActivated", "WorkspaceActiveWindowChanged"]
@@ -27,7 +27,7 @@ def focused-app [niri: string] {
 # Applies the state for app: the pass-through lines when app is exempt, otherwise none (the config alone).
 # Returns true when keyd accepted it.
 def apply-state [keyd: string, passthrough: list<string>, app: string, dry_run: bool] {
-    let exempt = ($app in $EXEMPT)
+    let exempt = ($app == $EXEMPT_APP_ID)
     let lines = if $exempt { $passthrough } else { [] }
     if $dry_run {
         print $"apply: app='($app)' exempt=($exempt) bindings=($lines | length)"
@@ -48,11 +48,11 @@ def main [
     --dry-run,
 ] {
     let passthrough = (open --raw $passthrough_file | lines | where {|l| $l != "" })
-    # Only the exempt state matters to keyd, so keyd is called when that state flips (kitty to emacs needs no call).
+    # Only the exempt state matters to keyd, so keyd is called when that state flips.
     # `applied` stays "unset" until keyd accepts a state, so a failed call is retried on the next focus event.
     mut applied = "unset"
     let first = (focused-app $niri)
-    let first_state = (if ($first in $EXEMPT) { "exempt" } else { "normal" })
+    let first_state = (if ($first == $EXEMPT_APP_ID) { "exempt" } else { "normal" })
     if (apply-state $keyd $passthrough $first $dry_run) {
         $applied = $first_state
     }
@@ -60,7 +60,7 @@ def main [
         let event = ($line | from json)
         if (($event | columns | first) in $FOCUS_EVENTS) {
             let app = (focused-app $niri)
-            let state = (if ($app in $EXEMPT) { "exempt" } else { "normal" })
+            let state = (if ($app == $EXEMPT_APP_ID) { "exempt" } else { "normal" })
             if $state != $applied {
                 if (apply-state $keyd $passthrough $app $dry_run) {
                     $applied = $state

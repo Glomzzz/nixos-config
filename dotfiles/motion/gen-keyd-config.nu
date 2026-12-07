@@ -116,7 +116,7 @@ def render-conf [actions: record] {
 }
 
 # keyd bind lines that switch the motion layer off: each navigation binding sends its own chord, with the modifiers its
-# layer has. motion-focus applies them while an exempt app (kitty, emacs) has focus.
+# layer has. motion-focus applies them while Kitty has focus.
 def passthrough-text [actions: record] {
     let nav = (nav-rows $actions)
     (($nav | each {|r| $"($r.layer).($r.key) = (keyd-expr $r.letters $r.key)" } | str join (char nl)) + (char nl))
