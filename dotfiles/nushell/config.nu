@@ -4,6 +4,8 @@ $env.config.show_banner = false
 
 # Kitty keyboard protocol: Ctrl+Shift, Ctrl+H and Ctrl+J are sent as distinct codes, so the Ctrl+Shift
 # selection keys in motion-keys.nu work. Remove this line to go back to legacy key codes.
+# With keyd's motion layer (dotfiles/motion/keyd.conf, once enabled), Ctrl+H/J/K/L reach the shell as arrow
+# keys, so the Ctrl+H and Ctrl+J bindings in motion-keys.nu stay idle. Shift+arrow selects through the defaults.
 $env.config.use_kitty_protocol = true
 
 # kitty.conf sends Ctrl+V to the shell only while the shell_state user variable is "prompt". Otherwise kitty
