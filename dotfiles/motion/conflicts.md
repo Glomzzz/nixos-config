@@ -40,3 +40,13 @@ Upstream defaults were checked for fuzzel, mpv (celluloid), swaync, waybar and p
 
 - Run: keyd in the foreground, from the store build of `dotfiles/motion/keyd.conf`, with the 12 chords plain and with Shift, in Firefox, Kitty with nushell, Emacs, the pi prompt and a GTK text view; plus the address-bar keys, C-g and C-q, Caps Lock, Right Shift tap, and the Super binds.
 - Result (user report, 2026-12-07 13:25): "works" for the matrix run. No failing case was named, and no per-chord or per-app results were given, so none are recorded beyond this line.
+
+## Gaps found after the matrix
+
+Found by checking what keyd sends for each chord against what each program binds. The matrix line above did not cover these.
+
+| Program | Binding | Conflict | Action | Status |
+| --- | --- | --- | --- | --- |
+| Emacs `dotfiles/emacs/modules/feat/editing/keys.el` 125-128 | windmove on C-S-Left, C-S-Right, C-S-Up, C-S-Down | keyd sends these for Alt+Shift+h, l, k, j (word and paragraph select), so windmove runs instead of the selection. Visible with two or more windows only | move windmove to a leader key (C-SPC w) or drop it | pending decision |
+| nushell prompt `dotfiles/motion/gen-motion-binds.nu` and pi prompt `dotfiles/pi/agent/extensions/modal-editor` | paragraph on Alt+K/J, text start and end on Ctrl+Alt+K/J, and their Shift forms | keyd sends C-Up, C-Down, C-Home, C-End and their Shift forms. None is bound: nushell has no Ctrl+Up, Ctrl+Down, Ctrl+Home or Ctrl+End binding, and pi maps no C-<up> or C-<home> key | bind the keyd keys to the same actions, from keys.json | pending decision |
+| scrollback viewer `dotfiles/nushell/scrollback.nu` (notation and key-target) | same chords as the nushell prompt | the notation for C-up and C-home has no entry, so key-target runs plain up or home: paragraph moves one line, and text start moves to line start | handle C-up, C-down, C-home and C-end as paragraph and text motions | pending decision |

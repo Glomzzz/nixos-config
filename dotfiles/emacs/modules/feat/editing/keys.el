@@ -122,10 +122,6 @@ C-h becomes C-S-h, C-M-h becomes C-M-S-h, and M-h becomes M-H; M-< has none."
 (global-set-key (kbd "C-,") #'funcs/duplicate-line)
 (global-set-key (kbd "C-M-z") 'rectangle-mark-mode)
 
-(global-set-key (kbd "C-S-<left>")  'windmove-left)
-(global-set-key (kbd "C-S-<down>")  'windmove-down)
-(global-set-key (kbd "C-S-<up>")    'windmove-up)
-(global-set-key (kbd "C-S-<right>") 'windmove-right)
 
 (with-eval-after-load 'compile
   (define-key compilation-mode-map (kbd "r") #'compile)

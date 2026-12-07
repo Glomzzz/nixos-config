@@ -532,7 +532,11 @@ Return `not-sent' when the guard refuses to call Eglot's sender."
   (should (eq (config-test/normal-key "C-SPC w") #'hydra-window/body))
   (should (bound-and-true-p winner-mode))
   (should (lookup-key hydra-window/keymap (kbd "h")))
-  (should (lookup-key hydra-window/keymap (kbd "dw"))))
+  (should (lookup-key hydra-window/keymap (kbd "dw")))
+  ;; Arrows move between windows inside the window menu; C-S-arrows stay free for selection.
+  (should (lookup-key hydra-window/keymap (kbd "<left>")))
+  (should (lookup-key hydra-window/keymap (kbd "<right>")))
+  (should-not (eq (config-test/global-key "C-S-<left>") 'windmove-left)))
 
 (ert-deftest config-test/ibuffer-menus-nest-and-bind-dot ()
   (should (eq (config-test/normal-key "C-SPC b i") 'ibuffer))
