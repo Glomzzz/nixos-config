@@ -96,10 +96,6 @@ binds {
     Mod+7 { focus-workspace 7; }
     Mod+8 { focus-workspace 8; }
     Mod+9 { focus-workspace 9; }
-    Mod+Alt+H { move-workspace-to-monitor-left; }
-    Mod+Alt+J { move-workspace-down; }
-    Mod+Alt+K { move-workspace-up; }
-    Mod+Alt+L { move-workspace-to-monitor-right; }
     Mod+Alt+Left { move-workspace-to-monitor-left; }
     "Mod+Alt+Page_Down" { move-workspace-down; }
     "Mod+Alt+Page_Up" { move-workspace-up; }
@@ -111,10 +107,6 @@ binds {
     Mod+Comma { consume-window-into-column; }
     Mod+Ctrl+Down { focus-workspace-down; }
     Mod+Ctrl+F { expand-column-to-available-width; }
-    Mod+Ctrl+H { focus-monitor-left; }
-    Mod+Ctrl+J { focus-workspace-down; }
-    Mod+Ctrl+K { focus-workspace-up; }
-    Mod+Ctrl+L { focus-monitor-right; }
     Mod+Ctrl+Left { focus-monitor-left; }
     Mod+Ctrl+R { reset-window-height; }
     Mod+Ctrl+Right { focus-monitor-right; }
@@ -153,14 +145,10 @@ binds {
     Mod+Shift+7 { move-column-to-workspace 7; }
     Mod+Shift+8 { move-column-to-workspace 8; }
     Mod+Shift+9 { move-column-to-workspace 9; }
-    Mod+Shift+Alt+H { swap-window-left; }
-    Mod+Shift+Alt+L { swap-window-right; }
+    Mod+Shift+Alt+Left { swap-window-left; }
+    Mod+Shift+Alt+Right { swap-window-right; }
     Mod+Shift+C { spawn "clipboard-history"; }
     Mod+Shift+Ctrl+Down { move-column-to-workspace-down; }
-    Mod+Shift+Ctrl+H { move-column-to-monitor-left; }
-    Mod+Shift+Ctrl+J { move-column-to-workspace-down; }
-    Mod+Shift+Ctrl+K { move-column-to-workspace-up; }
-    Mod+Shift+Ctrl+L { move-column-to-monitor-right; }
     Mod+Shift+Ctrl+Left { move-column-to-monitor-left; }
     Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
     Mod+Shift+Ctrl+Up { move-column-to-workspace-up; }
