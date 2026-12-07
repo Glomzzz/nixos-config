@@ -5,6 +5,7 @@ final: _prev: {
   clipferry = final.callPackage ./clipferry.nix {};
   bun = final.callPackage ./bun.nix {};
   fff-emacs-helper = final.callPackage ./fff-emacs-helper.nix {};
+  fresh = final.callPackage ./fresh.nix {};
   ix = final.callPackage ./ix.nix {};
   jujutsu = final.callPackage ./jujutsu.nix {};
   logisim-evolution = final.callPackage ./logisim-evolution {};
