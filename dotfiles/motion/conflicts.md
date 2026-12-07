@@ -35,3 +35,8 @@ Upstream defaults were checked for fuzzel, mpv (celluloid), swaync, waybar and p
 | keyd on every keyboard | Right Shift tap (pinyin toggle in fcitx5) | layer(shift) swallowed a lone tap, so the toggle never saw Shift_R | `rightshift = overload(shift, rightshift)`: held is Shift, a lone tap sends Shift_R | done (right Shift tap fix) |
 | keyd on every keyboard | Left Shift tap | same swallowed tap as right Shift had | not changed; you chose Right Shift only | done (decision: Right Shift only) |
 | Firefox, Chromium, Electron, GTK | Ctrl+L, Ctrl+K, Ctrl+H, Ctrl+J; Alt+H/J/K/L menu mnemonics | keyd sends Left, Up, Right, Down | address bar on F6 or Alt+D | accepted (decision 2) |
+
+## Per-app matrix (step 11)
+
+- Run: keyd in the foreground, from the store build of `dotfiles/motion/keyd.conf`, with the 12 chords plain and with Shift, in Firefox, Kitty with nushell, Emacs, the pi prompt and a GTK text view; plus the address-bar keys, C-g and C-q, Caps Lock, Right Shift tap, and the Super binds.
+- Result (user report, 2026-12-07 13:25): "works" for the matrix run. No failing case was named, and no per-chord or per-app results were given, so none are recorded beyond this line.
