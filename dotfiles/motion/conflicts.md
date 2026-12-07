@@ -33,5 +33,5 @@ Upstream defaults were checked for fuzzel, mpv (celluloid), swaync, waybar and p
 | plannotator (upstream docs) | Mod+B, Mod+Enter, Mod+S, Mod+F, Mod+., Mod+Z, Mod+P | none of the layer keys | none | no change |
 | plannotator (upstream docs) | plain h, j, k, l in Vim mode (off by default) | keyd does not translate plain letters | none | no change |
 | keyd on every keyboard | Right Shift tap (pinyin toggle in fcitx5) | layer(shift) swallowed a lone tap, so the toggle never saw Shift_R | `rightshift = overload(shift, rightshift)`: held is Shift, a lone tap sends Shift_R | done (right Shift tap fix) |
-| keyd on every keyboard | Left Shift tap | same swallowed tap as right Shift had | not changed yet; left Shift has the same toggle problem if it is used for input methods | pending decision |
+| keyd on every keyboard | Left Shift tap | same swallowed tap as right Shift had | not changed; you chose Right Shift only | done (decision: Right Shift only) |
 | Firefox, Chromium, Electron, GTK | Ctrl+L, Ctrl+K, Ctrl+H, Ctrl+J; Alt+H/J/K/L menu mnemonics | keyd sends Left, Up, Right, Down | address bar on F6 or Alt+D | accepted (decision 2) |
