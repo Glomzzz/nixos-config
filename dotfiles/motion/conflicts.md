@@ -6,12 +6,12 @@ Upstream defaults were checked for fuzzel, mpv (celluloid), swaync, waybar and p
 
 | Program | Binding | Conflict | Action | Status |
 | --- | --- | --- | --- | --- |
-| niri | Mod+Ctrl+H, Mod+Ctrl+J, Mod+Ctrl+K, Mod+Ctrl+L | duplicate of Mod+Ctrl+Left, Down, Up, Right | delete | pending (step 3) |
-| niri | Mod+Shift+Ctrl+H, J, K, L | duplicate of Mod+Shift+Ctrl+Left, Down, Up, Right | delete | pending (step 3) |
-| niri | Mod+Alt+H, J, K, L | duplicate of Mod+Alt+Left, Page_Down, Page_Up, Right | delete | pending (step 3) |
-| niri | Mod+Shift+Alt+H, Mod+Shift+Alt+L (swap-window-left, -right) | no arrow twin | move to Mod+Shift+Alt+Left and Mod+Shift+Alt+Right | pending (step 3) |
-| niri | Super+Ctrl+H/J/K/L, Super+Alt+H/J/K/L and Super+Shift+Ctrl+H/J/K/L after keyd | keyd would turn them into Super+arrow | pass through unchanged (keyd composite layers) | pending (step 7) |
-| Emacs `feat/editing/pairs.el` | C-k fingertip-kill (pairs.el:93) | motion map shadows C-k | move to a free key | pending (step 4) |
+| niri | Mod+Ctrl+H, Mod+Ctrl+J, Mod+Ctrl+K, Mod+Ctrl+L | duplicate of Mod+Ctrl+Left, Down, Up, Right | delete | done (step 3) |
+| niri | Mod+Shift+Ctrl+H, J, K, L | duplicate of Mod+Shift+Ctrl+Left, Down, Up, Right | delete | done (step 3) |
+| niri | Mod+Alt+H, J, K, L | duplicate of Mod+Alt+Left, Page_Down, Page_Up, Right | delete | done (step 3) |
+| niri | Mod+Shift+Alt+H, Mod+Shift+Alt+L (swap-window-left, -right) | no arrow twin | move to Mod+Shift+Alt+Left and Mod+Shift+Alt+Right | done (step 3) |
+| niri | Super+Ctrl+H/J/K/L, Super+Alt+H/J/K/L and Super+Shift+Ctrl+H/J/K/L after keyd | keyd would turn them into Super+arrow | pass through unchanged (keyd composite layers, all seven Super combinations) | done (step 7); verify in step 11 |
+| Emacs `feat/editing/pairs.el` | C-k fingertip-kill (pairs.el:93) | motion map shadows C-k | move to C-SPC k k (leader.el) | done (step 4) |
 | Emacs minibuffer `feat/completion/minibuffer.el` | C-k vertico-previous | motion is off in the minibuffer | none | no change |
 | Emacs vterm, term, comint, eat | C-h, C-j, C-k, C-l, M-h, M-j, M-k, M-l reach the shell as arrows | motion layer is off in these buffers; keyd translates the keys | keep | accepted (decision 2) |
 | nushell `dotfiles/nushell/config.nu` 5-10 | comment said Ctrl+H and Ctrl+J arrive distinct from Backspace and Enter | keyd sends arrows for them; motion-keys.nu is generated from keys.json and still needed without keyd | comment updated; no binding removed | done (step 5) |
