@@ -1,0 +1,35 @@
+# Motion key conflicts
+
+One row per binding that collides with the navigation layer in `keys.json` (C-h, C-j, C-k, C-l, M-h, M-l, M-j, M-k, C-M-h, C-M-l, C-M-k, C-M-j). Status values: `done`, `pending` (with the plan step), `no change` (checked, no collision), `accepted` (collision kept by decision).
+
+Upstream defaults were checked for fuzzel, mpv (celluloid), swaync, waybar and plannotator. The layer sends Left, Right, Up, Down, Home, End, Ctrl+Left, Ctrl+Right, Ctrl+Up and Ctrl+Down, so a binding on the original chord stops firing.
+
+| Program | Binding | Conflict | Action | Status |
+| --- | --- | --- | --- | --- |
+| niri | Mod+Ctrl+H, Mod+Ctrl+J, Mod+Ctrl+K, Mod+Ctrl+L | duplicate of Mod+Ctrl+Left, Down, Up, Right | delete | pending (step 3) |
+| niri | Mod+Shift+Ctrl+H, J, K, L | duplicate of Mod+Shift+Ctrl+Left, Down, Up, Right | delete | pending (step 3) |
+| niri | Mod+Alt+H, J, K, L | duplicate of Mod+Alt+Left, Page_Down, Page_Up, Right | delete | pending (step 3) |
+| niri | Mod+Shift+Alt+H, Mod+Shift+Alt+L (swap-window-left, -right) | no arrow twin | move to Mod+Shift+Alt+Left and Mod+Shift+Alt+Right | pending (step 3) |
+| niri | Super+Ctrl+H/J/K/L, Super+Alt+H/J/K/L and Super+Shift+Ctrl+H/J/K/L after keyd | keyd would turn them into Super+arrow | pass through unchanged (keyd composite layers) | pending (step 7) |
+| Emacs `feat/editing/pairs.el` | C-k fingertip-kill (pairs.el:93) | motion map shadows C-k | move to a free key | pending (step 4) |
+| Emacs minibuffer `feat/completion/minibuffer.el` | C-k vertico-previous | motion is off in the minibuffer | none | no change |
+| Emacs vterm, term, comint, eat | C-h, C-j, C-k, C-l, M-h, M-j, M-k, M-l reach the shell as arrows | motion layer is off in these buffers; keyd translates the keys | keep | accepted (decision 2) |
+| nushell `dotfiles/nushell/config.nu` 5-10 | comment said Ctrl+H and Ctrl+J arrive distinct from Backspace and Enter | keyd sends arrows for them; motion-keys.nu is generated from keys.json and still needed without keyd | comment updated; no binding removed | done (step 5) |
+| scrollback viewer `dotfiles/nushell/scrollback.nu` | Ctrl+H/L, Alt+H/L, Ctrl+Alt+H/L/K/J | keyd sends Left, Right, Home, End, Ctrl+Home and Ctrl+End; the viewer reads keys.json | verify each chord in the matrix | pending (step 11) |
+| pi transcript `dotfiles/pi/agent/extensions/transcript` | same chords as the viewer | same as the viewer | verify in the matrix | pending (step 11) |
+| pi prompt `dotfiles/pi/agent/keybindings.json` | ctrl+p, ctrl+n, alt+p, alt+n, alt+v, ctrl+alt+x, n, f, v | none of the layer keys | none | no change |
+| kitty `dotfiles/kitty/kitty.conf` | ctrl+c, ctrl+v, ctrl+alt+y, kitty_mod+* | none of the layer keys | none | no change |
+| tmux `dotfiles/tmux/tmux.conf` | copy-mode-vi C-n, C-p | none of the layer keys | none | no change |
+| fuzzel (upstream default) | C-h delete-prev; C-k delete-line-forward | keyd sends Left and Up | delete-prev is BackSpace, delete-line-forward is Delete | accepted (decision 2) |
+| fuzzel (upstream default) | M-h, M-l | unbound upstream; keyd sends Ctrl+Left and Ctrl+Right = cursor-left-word and cursor-right-word | none | no change (gain) |
+| fuzzel (upstream default) | C-M-h, C-M-l | keyd sends Home and End = cursor-home and cursor-end | none | no change (gain) |
+| swaync notification list (upstream default) | Up, Down, Return, Delete, BackSpace, C, D | none use Ctrl | none; C-j and C-k now move the list | no change |
+| swaync control center (keyboard_shortcuts default true) | Escape, Caps_Lock close | Caps_Lock keysym is already Control_L under ctrl:nocaps | none | no change |
+| waybar (upstream) | no key bindings; keyboard-state reads lock state only | none | none | no change |
+| mpv in celluloid (upstream default) | ctrl+h toggles hwdec | keyd sends Left, which seeks back 5 seconds | the hwdec toggle is unreachable by Ctrl+H | accepted (decision 2) |
+| mpv in celluloid (upstream default) | Home (seek to start) | keyd sends Home from C-M-h | none | no change (gain) |
+| mpv in celluloid (upstream default) | Ctrl+Left and Ctrl+Right (sub-seek -1 and +1) | keyd sends them from M-h and M-l | previous and next subtitle | accepted (decision 2) |
+| mpv in celluloid (upstream default) | ctrl+p select/menu | C-p is not translated | none | no change |
+| plannotator (upstream docs) | Mod+B, Mod+Enter, Mod+S, Mod+F, Mod+., Mod+Z, Mod+P | none of the layer keys | none | no change |
+| plannotator (upstream docs) | plain h, j, k, l in Vim mode (off by default) | keyd does not translate plain letters | none | no change |
+| Firefox, Chromium, Electron, GTK | Ctrl+L, Ctrl+K, Ctrl+H, Ctrl+J; Alt+H/J/K/L menu mnemonics | keyd sends Left, Up, Right, Down | address bar on F6 or Alt+D | accepted (decision 2) |
