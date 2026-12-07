@@ -2,8 +2,10 @@
   lib,
   rustPlatform,
   fetchFromGitHub,
+  makeWrapper,
   pkg-config,
   oniguruma,
+  scrollback-word-broker,
 }: let
   # Release v0.5.10, pinned by the commit that the tag points to.
   src = fetchFromGitHub {
@@ -24,8 +26,18 @@ in
     cargoBuildFlags = ["--package" "fresh-editor"];
 
     # onig_sys links the system oniguruma (syntax highlighting regexes) through pkg-config.
-    nativeBuildInputs = [pkg-config];
+    nativeBuildInputs = [makeWrapper pkg-config];
     buildInputs = [oniguruma];
+
+    # Run the editor under scrollback-word-broker. The broker keeps one cnws segmenter running and
+    # sets MOTION_WORD_SOCKET for the Chinese word motion plugin; without the broker, the plugin
+    # falls back to the built-in word motion.
+    postInstall = ''
+      mkdir -p $out/libexec
+      mv $out/bin/fresh $out/libexec/fresh
+      makeWrapper ${lib.getExe scrollback-word-broker} $out/bin/fresh \
+        --add-flags "run $out/libexec/fresh"
+    '';
 
     # The upstream test suite has not been run in the Nix sandbox yet.
     doCheck = false;

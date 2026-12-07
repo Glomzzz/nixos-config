@@ -85,7 +85,7 @@
           "modifiers": [
             "alt"
           ],
-          "action": "move_word_left",
+          "action": "cnws_word_backward",
           "args": {},
           "when": "normal"
         },
@@ -104,7 +104,7 @@
           "modifiers": [
             "alt"
           ],
-          "action": "move_word_right",
+          "action": "cnws_word_forward",
           "args": {},
           "when": "normal"
         },
