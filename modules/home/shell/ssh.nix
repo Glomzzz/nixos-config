@@ -21,6 +21,7 @@ in {
     settings = {
       "*" = {
         IdentitiesOnly = true;
+        IdentityFile = "~/.ssh/yubikey-openpgp.pub";
       };
       # A public IdentityFile selects the matching private key in gpg-agent.
       # Avoid silently falling back to unrelated software keys in the agent.
