@@ -4,7 +4,8 @@
  * The tool keeps the name `bash`, so pi-fabric's write policy, tool allowlists and
  * extensions.bash keep working. Commands run through `nu -c`. The same nushell path is
  * set as the Fabric bash middleware (options.shellPath), so pi.bash keeps background jobs,
- * monitors, timeouts and cancellation on the local shell path.
+ * monitors, timeouts and cancellation on the local shell path. The middleware translates
+ * Fabric's POSIX PID prelude into Nushell before delegating the command.
  *
  * Bash-only forms (2>, &&, export, VAR=value prefixes, $(...)) are rejected before they run.
  * Nushell would otherwise run some of them with a different meaning, or drop them silently.
@@ -22,6 +23,7 @@ import {
 	createBashToolDefinition,
 	createLocalBashOperations,
 } from "@earendil-works/pi-coding-agent";
+import { guardOperations } from "./operations";
 
 const NU_CANDIDATES = [
 	`/etc/profiles/per-user/${userInfo().username}/bin/nu`,
@@ -46,58 +48,6 @@ const PROMPT_GUIDELINES = [
 	"Use bash ^bash -c '...' only for a POSIX-only construct, and say so in the reply.",
 ];
 
-// Bash forms that nushell rejects with a confusing parser error, or runs with a different meaning.
-const BASH_ONLY_FORMS: { pattern: RegExp; problem: string; fix: string }[] = [
-	{
-		pattern: /(^|\s)(&|[12])>/m,
-		problem: "2>, 1> and &> are bash redirections",
-		fix: "Use err> and out> instead, for example ^cmd err> /dev/null",
-	},
-	{
-		pattern: />&/,
-		problem: ">& is bash file descriptor duplication",
-		fix: "Use o+e>| to combine stdout and stderr",
-	},
-	{
-		pattern: /&&|\|\|/,
-		problem: "&& and || are bash chaining",
-		fix: "Use ; to sequence commands, and and or for conditions",
-	},
-	{
-		pattern: /^\s*export\s/m,
-		problem: "export is bash",
-		fix: "Use $env.NAME = value, or with-env {NAME: value} { ... }",
-	},
-	{
-		pattern: /^\s*[A-Za-z_][A-Za-z0-9_]*=\S/m,
-		problem: "a VAR=value prefix is bash, and nushell ignores it silently",
-		fix: "Use with-env {NAME: value} { ... }",
-	},
-	{
-		pattern: /\$\(/,
-		problem: "$(...) is bash command substitution",
-		fix: "Use (...) instead",
-	},
-];
-
-/** The bash-only problem in a command, or undefined. Quoted text is ignored, so grep "2>&1" still works. */
-export function bashOnlyProblem(command: string): string | undefined {
-	const code = command.replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, '""');
-	const hit = BASH_ONLY_FORMS.find(({ pattern }) => pattern.test(code));
-	return hit ? `Bash syntax is not nushell: ${hit.problem}. ${hit.fix}.` : undefined;
-}
-
-/** Rejects bash-only commands before they reach nushell. Both the tool and pi.bash use these operations. */
-export function guardOperations(operations: BashOperations): BashOperations {
-	return {
-		exec: (command, cwd, options) => {
-			const problem = bashOnlyProblem(command);
-			if (problem) return Promise.reject(new Error(problem));
-			return operations.exec(command, cwd, options);
-		},
-	};
-}
-
 function findNushell(): string | undefined {
 	const override = process.env.PI_NU_PATH;
 	if (override) return override;
@@ -118,12 +68,11 @@ export default function nuBash(pi: ExtensionAPI) {
 		promptSnippet: "Execute nushell commands (nu) in the working directory",
 		promptGuidelines: PROMPT_GUIDELINES,
 	};
-	// pi-fabric reads this symbol, so pi.bash runs through options.shellPath with the same guard.
 	Object.assign(definition, {
 		[FABRIC_BASH_MIDDLEWARE]: {
 			version: 1,
 			options: { shellPath: nu },
-			wrapOperations: (local: unknown) => guardOperations(local as BashOperations),
+			wrapOperations: (local: BashOperations) => guardOperations(local, true),
 		},
 	});
 	pi.registerTool(definition);
