@@ -16,6 +16,12 @@
     # its own nixpkgs pin so its binary cache entries match.
     selector4nix.url = "github:StarryReverie/selector4nix";
     nix-alien-source.url = "github:thiagokokada/nix-alien";
+    # Current stable Rust toolchains. nixpkgs' rustc lags stable, and some crates (jj-bond's
+    # ratzgo) need a newer one. Used by pkgs/jj-bond.nix through the overlay below.
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # nushell only: the nixpkgs pin above still has nushell 0.116.1. Not following `nixpkgs`
     # keeps the rest of the system on its pin; nushell is built from this input.
     nixpkgs-nushell.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -59,7 +65,10 @@
     formatter = forAllSystems (system: (pkgsFor system).alejandra);
 
     # Package overlay for other flakes: the packages under ./pkgs on top of nixpkgs.
-    overlays.default = import ./pkgs;
+    overlays.default = nixpkgs.lib.composeManyExtensions [
+      inputs.rust-overlay.overlays.default
+      (import ./pkgs)
+    ];
 
     # Check or update the pinned packages declared in this repository, or in another
     # repository through -C. See scripts/update-pkgs/run.nu.

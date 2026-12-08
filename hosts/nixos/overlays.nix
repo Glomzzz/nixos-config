@@ -1,5 +1,11 @@
-{inputs, system, ...}: {
+{
+  inputs,
+  system,
+  ...
+}: {
   nixpkgs.overlays = [
+    # Provides rust-bin, used by pkgs/jj-bond.nix for a current stable rustc.
+    inputs.rust-overlay.overlays.default
     (import ../../pkgs)
     # Every pkgs.nushell wrapper (NixOS, pkgs/ and Home Manager) gets the interactive build.
     (final: _prev: {
