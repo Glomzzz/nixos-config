@@ -100,8 +100,6 @@ binds {
     Mod+Alt+J { move-workspace-down; }
     Mod+Alt+K { move-workspace-up; }
     Mod+Alt+L { move-workspace-to-monitor-right; }
-    "Mod+Alt+Page_Down" { move-workspace-down; }
-    "Mod+Alt+Page_Up" { move-workspace-up; }
     Mod+Apostrophe { spawn "nu" "-c" "source ~/nixos-config/dotfiles/nushell/functions/email.nu; email"; }
     Mod+BracketLeft { consume-or-expel-window-left; }
     Mod+BracketRight { consume-or-expel-window-right; }
@@ -128,8 +126,6 @@ binds {
     Mod+K { focus-window-up; }
     Mod+L { focus-column-right; }
     Mod+Minus { set-column-width "-10%"; }
-    "Mod+Page_Down" { focus-workspace-down; }
-    "Mod+Page_Up" { focus-workspace-up; }
     Mod+Period { expel-window-from-column; }
     Mod+Q { close-window; }
     Mod+R { switch-preset-column-width; }
@@ -163,8 +159,6 @@ binds {
     Mod+Shift+L { move-column-right; }
     Mod+Shift+Minus { set-window-height "-10%"; }
     Mod+Shift+P { power-off-monitors; }
-    "Mod+Shift+Page_Down" { move-column-to-workspace-down; }
-    "Mod+Shift+Page_Up" { move-column-to-workspace-up; }
     Mod+Shift+R { switch-preset-window-height; }
     Mod+Shift+S { spawn "screenshot-annotate"; }
     Mod+Shift+Slash { show-hotkey-overlay; }
