@@ -83,6 +83,19 @@ The checkout and generated autoloads live in the normal package cache."
   (setf (alist-get package packages/vc-sources) specification)
   (packages/declare package))
 
+;; package-vc runs a recipe's :shell-command with `shell-file-name', which follows $SHELL.
+;; Recipes in this configuration are POSIX shell, so their builds run under this shell.
+(defconst packages/build-shell "/bin/sh"
+  "The POSIX shell that VC build commands in this configuration run under.")
+
+(defun packages/build-under-posix-shell (orig &rest args)
+  "Call ORIG with `shell-file-name' bound to `packages/build-shell'."
+  (let ((shell-file-name packages/build-shell))
+    (apply orig args)))
+
+(with-eval-after-load 'package-vc
+  (advice-add 'package-vc--make :around #'packages/build-under-posix-shell))
+
 (defun packages/save-selection ()
   "Persist declared packages in `package-selected-packages'."
   (let* ((selection
