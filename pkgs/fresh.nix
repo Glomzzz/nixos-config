@@ -30,12 +30,13 @@ in
     buildInputs = [oniguruma];
 
     # Run the editor under scrollback-word-broker. The broker keeps one cnws segmenter running and
-    # sets MOTION_WORD_SOCKET for the Chinese word motion plugin; without the broker, the plugin
-    # falls back to the built-in word motion.
+    # sets MOTION_WORD_SOCKET for Chinese segmentation. The plugin also calls the same broker
+    # binary to calculate Unicode word spans.
     postInstall = ''
       mkdir -p $out/libexec
       mv $out/bin/fresh $out/libexec/fresh
       makeWrapper ${lib.getExe scrollback-word-broker} $out/bin/fresh \
+        --set FRESH_WORD_BROKER ${lib.getExe scrollback-word-broker} \
         --add-flags "run $out/libexec/fresh"
     '';
 

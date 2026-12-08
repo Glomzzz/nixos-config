@@ -312,18 +312,11 @@ fn run_viewer(program: &OsStr, args: &[std::ffi::OsString]) -> io::Result<u8> {
     Ok(1)
 }
 
-fn request(path: &Path) -> io::Result<()> {
-    let mut input = Vec::new();
-    io::stdin()
-        .take((MAX_BYTES + 1) as u64)
-        .read_to_end(&mut input)?;
-    if input.is_empty()
-        || input.len() > MAX_BYTES
-        || input.contains(&b'\n')
-        || std::str::from_utf8(&input).is_err()
-    {
+fn request_cuts(path: &Path, text: &str) -> io::Result<String> {
+    if text.is_empty() || text.len() > MAX_BYTES || text.contains('\n') {
         return Err(invalid());
     }
+    let mut input = text.as_bytes().to_vec();
     input.push(b'\n');
     let deadline = Instant::now() + REQUEST;
     // A full AF_UNIX accept queue must not stall a viewer keypress.
@@ -345,7 +338,68 @@ fn request(path: &Path) -> io::Result<()> {
     {
         return Err(invalid());
     }
-    writeln!(io::stdout().lock(), "{reply}")
+    Ok(reply)
+}
+
+fn request(path: &Path) -> io::Result<()> {
+    let mut text = String::new();
+    io::stdin()
+        .take((MAX_BYTES + 1) as u64)
+        .read_to_string(&mut text)?;
+    writeln!(io::stdout().lock(), "{}", request_cuts(path, &text)?)
+}
+
+// A stop must lie on a grapheme boundary, even when a Han ideograph has a
+// variation selector or a word ends in a decomposed letter.
+fn word_spans(text: &str, cuts: &BTreeSet<usize>) -> Vec<(usize, usize, usize)> {
+    let mut spans = Vec::new();
+    let mut word = None;
+    for (at, grapheme) in text.grapheme_indices(true) {
+        let is_word = grapheme.chars().any(char::is_alphanumeric);
+        let is_han = is_word && HAN.is_match(grapheme);
+        if let Some((start, last, was_han)) = word {
+            if !is_word || cuts.contains(&at) || was_han != is_han {
+                spans.push((start, last, at));
+                word = None;
+            }
+        }
+        if is_word {
+            let start = word.map_or(at, |(start, _, _)| start);
+            word = Some((start, at, is_han));
+        }
+    }
+    if let Some((start, last, _)) = word {
+        spans.push((start, last, text.len()));
+    }
+    spans
+}
+
+fn print_word_spans(text: &str) -> io::Result<()> {
+    if text.len() > MAX_BYTES || text.contains('\n') {
+        return Err(invalid());
+    }
+    let mut cuts = BTreeSet::new();
+    if HAN.is_match(text) {
+        if let Some(reply) =
+            env::var_os(SOCKET).and_then(|path| request_cuts(Path::new(&path), text).ok())
+        {
+            cuts = reply[1..reply.len() - 1]
+                .split_terminator(',')
+                .map(str::parse)
+                .collect::<Result<_, _>>()
+                .map_err(|_| invalid())?;
+        }
+    }
+    let out = io::stdout();
+    let mut out = out.lock();
+    write!(out, "[")?;
+    for (index, (start, last, end)) in word_spans(text, &cuts).into_iter().enumerate() {
+        if index > 0 {
+            write!(out, ",")?;
+        }
+        write!(out, "[{start},{last},{end}]")?;
+    }
+    writeln!(out, "]")
 }
 
 fn main() -> ExitCode {
@@ -355,6 +409,11 @@ fn main() -> ExitCode {
         [cmd] if cmd == "cuts" => env::var_os(SOCKET)
             .ok_or_else(invalid)
             .and_then(|path| request(Path::new(&path)))
+            .map(|()| 0),
+        [cmd, text] if cmd == "word-spans" => text
+            .to_str()
+            .ok_or_else(invalid)
+            .and_then(print_word_spans)
             .map(|()| 0),
         _ => Err(invalid()),
     };
@@ -373,6 +432,13 @@ mod tests {
         for bad in ["0 3 7", "0 4 4 7", "0 7 4", "0 4", "0 4 7 x", "0 4 8"] {
             assert!(token_offsets(bad, word).is_err());
         }
+    }
+
+    #[test]
+    fn spans_skip_punctuation_and_preserve_final_graphemes() {
+        let text = "cafe\u{301},中文𠮷\u{fe00}👩‍💻dog";
+        let spans = word_spans(text, &BTreeSet::from([13]));
+        assert_eq!(spans, [(0, 3, 6), (7, 10, 13), (13, 13, 20), (31, 33, 34)]);
     }
 
     #[test]
