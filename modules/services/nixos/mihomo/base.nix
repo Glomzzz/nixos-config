@@ -91,11 +91,15 @@
     proxy = "default";
   };
 
-  # OpenAI, Anthropic and Gemini exit through vless-sg (the Singapore server). Their
-  # names resolve through vless-sg as well, so no domestic resolver answers for them.
+  # Claude (geosite-anthropic) exits through vless-sg (the Singapore server). Its names resolve
+  # through vless-sg as well, so no domestic resolver answers for them.
   # vless-sg dials through vless-hk, so when either is down, these connections fail.
-  aiSets = ["geosite-openai" "geosite-anthropic" "geosite-google-gemini"];
+  aiSets = ["geosite-anthropic"];
   aiNameserver = ["https://1.1.1.1/dns-query#vless-sg"];
+  # ChatGPT, Gemini and all Google exit through vless-us (dialed via vless-hk). Their names
+  # resolve through vless-us too. With no fallback, they fail when vless-us or vless-hk is down.
+  usSets = ["geosite-openai" "geosite-google-gemini" "geosite-google"];
+  usNameserver = ["https://1.1.1.1/dns-query#vless-us"];
 
   privateCidrs = [
     "0.0.0.0/8"
@@ -192,11 +196,16 @@ in {
     proxy-server-nameserver = ["https://223.5.5.5/dns-query#DIRECT"];
     direct-nameserver = ["https://223.5.5.5/dns-query#DIRECT"];
     nameserver-policy =
-      builtins.listToAttrs (map (set: {
+      builtins.listToAttrs ((map (set: {
           name = "rule-set:${set}";
           value = aiNameserver;
         })
         aiSets)
+        ++ (map (set: {
+          name = "rule-set:${set}";
+          value = usNameserver;
+        })
+        usSets))
       // {
         # Two resolvers, queried in parallel with the first answer used. AliDNS goes direct; the
         # proxy resolver answers while a DIRECT dial fails during a default-interface change
@@ -218,6 +227,7 @@ in {
     geosite-openai = ruleSet "geosite-openai" "domain" "geosite/openai";
     geosite-anthropic = ruleSet "geosite-anthropic" "domain" "geosite/anthropic";
     geosite-google-gemini = ruleSet "geosite-google-gemini" "domain" "geosite/google-gemini";
+    geosite-google = ruleSet "geosite-google" "domain" "geosite/google";
     geosite-geolocation-not-cn = ruleSet "geosite-geolocation-not-cn" "domain" "geosite/geolocation-!cn";
     geosite-cn = ruleSet "geosite-cn" "domain" "geosite/cn";
     geosite-steam = ruleSet "geosite-steam" "domain" "geosite/steam";
@@ -237,6 +247,7 @@ in {
     ++ steamProxyRules
     ++ map (name: "PROCESS-NAME,${name},DIRECT") directProcesses
     ++ map (set: "RULE-SET,${set},ai") aiSets
+    ++ map (set: "RULE-SET,${set},us-routes") usSets
     ++ map (cidr: "IP-CIDR,${cidr},DIRECT,no-resolve") privateCidrs
     ++ map (cidr: "IP-CIDR6,${cidr},DIRECT,no-resolve") privateCidrs6
     ++ [

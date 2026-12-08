@@ -4,8 +4,8 @@
 # Proxy sources:
 # - vless-hk, vless-sg and vless-us: REALITY nodes from secrets (vless.<region>.*). They do not depend on the subscription.
 #   vless-us dials through vless-hk, like vless-sg.
-#   General traffic uses the vless-pool group (both nodes; the faster one wins). The ai and antigravity groups use
-#   vless-sg only, with no fallback. Singapore nodes (vless-sg and subscription nodes named SG, Singapore or 新加坡)
+#   General traffic uses the vless-pool group (both nodes; the faster one wins). The ai group (Claude) uses
+#   vless-sg only, with no fallback. The us-routes and antigravity groups use vless-us only, with no fallback. Singapore nodes (vless-sg and subscription nodes named SG, Singapore or 新加坡)
 #   dial through vless-hk as a mid-point hop.
 # - subscription nodes: fetched from the private subscription URL (VLESS, Trojan, AnyTLS). They are the fallback
 #   behind vless-pool, used only while both VLESS nodes fail.
@@ -18,7 +18,7 @@
 # boot), then the cache unlocked by the unlock command. With neither, the proxy runs on the VLESS nodes alone.
 
 # Names that subscription nodes must not take: our groups, our VLESS nodes, and mihomo's built-in names.
-const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "antigravity" "vless-hk" "vless-sg" "vless-us" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
+const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "us-routes" "antigravity" "vless-hk" "vless-sg" "vless-us" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
 const PROXY_TYPES = ["vless" "trojan" "anytls"]
 # Fingerprints accepted by mihomo's client-fingerprint option.
 const CLIENT_FINGERPRINTS = {chrome: "chrome", firefox: "firefox", safari: "safari", ios: "iOS", android: "android", edge: "edge", "360": "360", qq: "qq", random: "random"}
@@ -422,9 +422,11 @@ def render-config [base: record, nodes: list, vless: record, clash_secret: strin
     $groups = ($groups ++ [
         # DNS follows the same order as traffic: VLESS first, the subscription pool as fallback.
         {name: "dns-auto", "type": "fallback", proxies: $pool, url: $TEST_URL, interval: 60},
-        # AI services and the Antigravity listener: vless-sg only, no fallback.
+        # Claude (geosite-anthropic): vless-sg only, no fallback.
         {name: "ai", "type": "select", proxies: ["vless-sg"]},
-        {name: "antigravity", "type": "select", proxies: ["vless-sg"]},
+        {name: "us-routes", "type": "select", proxies: ["vless-us"]},
+        # ChatGPT, Gemini, all Google and the Antigravity listener: vless-us only, no fallback.
+        {name: "antigravity", "type": "select", proxies: ["vless-us"]},
     ])
     $base | upsert secret $clash_secret | upsert proxies $proxies | upsert "proxy-groups" $groups
 }
