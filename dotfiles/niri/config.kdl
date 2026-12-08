@@ -100,29 +100,22 @@ binds {
     Mod+Alt+J { move-workspace-down; }
     Mod+Alt+K { move-workspace-up; }
     Mod+Alt+L { move-workspace-to-monitor-right; }
-    Mod+Alt+Left { move-workspace-to-monitor-left; }
     "Mod+Alt+Page_Down" { move-workspace-down; }
     "Mod+Alt+Page_Up" { move-workspace-up; }
-    Mod+Alt+Right { move-workspace-to-monitor-right; }
     Mod+Apostrophe { spawn "nu" "-c" "source ~/nixos-config/dotfiles/nushell/functions/email.nu; email"; }
     Mod+BracketLeft { consume-or-expel-window-left; }
     Mod+BracketRight { consume-or-expel-window-right; }
     Mod+C { center-column; }
     Mod+Comma { consume-window-into-column; }
-    Mod+Ctrl+Down { focus-workspace-down; }
     Mod+Ctrl+F { expand-column-to-available-width; }
     Mod+Ctrl+H { focus-monitor-left; }
     Mod+Ctrl+J { focus-workspace-down; }
     Mod+Ctrl+K { focus-workspace-up; }
     Mod+Ctrl+L { focus-monitor-right; }
-    Mod+Ctrl+Left { focus-monitor-left; }
     Mod+Ctrl+R { reset-window-height; }
-    Mod+Ctrl+Right { focus-monitor-right; }
     Mod+Ctrl+Shift+Tab { focus-monitor-previous; }
     Mod+Ctrl+Tab { focus-monitor-next; }
-    Mod+Ctrl+Up { focus-workspace-up; }
     Mod+D { spawn "app-launcher"; }
-    Mod+Down { focus-window-down; }
     Mod+E { spawn "/home/glom/.local/bin/emc" "--create-frame" "--no-wait" "/home/glom"; }
     Mod+End { focus-column-last; }
     Mod+Equal { set-column-width "+10%"; }
@@ -134,7 +127,6 @@ binds {
     Mod+J { focus-window-down; }
     Mod+K { focus-window-up; }
     Mod+L { focus-column-right; }
-    Mod+Left { focus-column-left; }
     Mod+Minus { set-column-width "-10%"; }
     "Mod+Page_Down" { focus-workspace-down; }
     "Mod+Page_Up" { focus-workspace-up; }
@@ -142,7 +134,6 @@ binds {
     Mod+Q { close-window; }
     Mod+R { switch-preset-column-width; }
     Mod+Return { spawn "/home/glom/.local/bin/emc" "--create-frame" "--no-wait"; }
-    Mod+Right { focus-column-right; }
     Mod+Semicolon { spawn "nu" "-c" "source ~/nixos-config/dotfiles/nushell/functions/calc.nu; calc"; }
     Mod+Shift+1 { move-column-to-workspace 1; }
     Mod+Shift+2 { move-column-to-workspace 2; }
@@ -155,18 +146,11 @@ binds {
     Mod+Shift+9 { move-column-to-workspace 9; }
     Mod+Shift+Alt+H { swap-window-left; }
     Mod+Shift+Alt+L { swap-window-right; }
-    Mod+Shift+Alt+Left { swap-window-left; }
-    Mod+Shift+Alt+Right { swap-window-right; }
     Mod+Shift+C { spawn "clipboard-history"; }
-    Mod+Shift+Ctrl+Down { move-column-to-workspace-down; }
     Mod+Shift+Ctrl+H { move-column-to-monitor-left; }
     Mod+Shift+Ctrl+J { move-column-to-workspace-down; }
     Mod+Shift+Ctrl+K { move-column-to-workspace-up; }
     Mod+Shift+Ctrl+L { move-column-to-monitor-right; }
-    Mod+Shift+Ctrl+Left { move-column-to-monitor-left; }
-    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
-    Mod+Shift+Ctrl+Up { move-column-to-workspace-up; }
-    Mod+Shift+Down { move-window-down; }
     Mod+Shift+E { quit; }
     Mod+Shift+End { move-column-to-last; }
     Mod+Shift+Equal { set-window-height "+10%"; }
@@ -177,20 +161,16 @@ binds {
     Mod+Shift+J { move-window-down; }
     Mod+Shift+K { move-window-up; }
     Mod+Shift+L { move-column-right; }
-    Mod+Shift+Left { move-column-left; }
     Mod+Shift+Minus { set-window-height "-10%"; }
     Mod+Shift+P { power-off-monitors; }
     "Mod+Shift+Page_Down" { move-column-to-workspace-down; }
     "Mod+Shift+Page_Up" { move-column-to-workspace-up; }
     Mod+Shift+R { switch-preset-window-height; }
-    Mod+Shift+Right { move-column-right; }
     Mod+Shift+S { spawn "screenshot-annotate"; }
     Mod+Shift+Slash { show-hotkey-overlay; }
-    Mod+Shift+Up { move-window-up; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
     Mod+Slash { spawn "kitty"; }
     Mod+Tab { toggle-overview; }
-    Mod+Up { focus-window-up; }
     Mod+V { toggle-window-floating; }
     Mod+W { toggle-column-tabbed-display; }
     Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
