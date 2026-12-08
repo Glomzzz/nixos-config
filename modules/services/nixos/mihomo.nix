@@ -32,7 +32,7 @@
   };
   path = name: config.sops.secrets.${name}.path;
   # VLESS+REALITY inputs: one sops secret per field, vless.<region>.<field> in nixos-secrets.
-  vlessRegions = ["hk" "sg"];
+  vlessRegions = ["hk" "sg" "us"];
   vlessFields = ["host" "port" "uuid" "public_key" "short_id" "sni"];
   vlessEntries = lib.concatMap (region: map (field: {inherit region field;}) vlessFields) vlessRegions;
   vlessSecretName = region: field: "vless/${region}/${field}";

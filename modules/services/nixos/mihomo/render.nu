@@ -2,7 +2,8 @@
 # mihomo-render: renders mihomo's proxy and group configuration on top of a base file.
 #
 # Proxy sources:
-# - vless-hk and vless-sg: REALITY nodes from secrets (vless.<region>.*). They do not depend on the subscription.
+# - vless-hk, vless-sg and vless-us: REALITY nodes from secrets (vless.<region>.*). They do not depend on the subscription.
+#   vless-us dials through vless-hk, like vless-sg.
 #   General traffic uses the vless-pool group (both nodes; the faster one wins). The ai and antigravity groups use
 #   vless-sg only, with no fallback. Singapore nodes (vless-sg and subscription nodes named SG, Singapore or 新加坡)
 #   dial through vless-hk as a mid-point hop.
@@ -17,7 +18,7 @@
 # boot), then the cache unlocked by the unlock command. With neither, the proxy runs on the VLESS nodes alone.
 
 # Names that subscription nodes must not take: our groups, our VLESS nodes, and mihomo's built-in names.
-const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "antigravity" "vless-hk" "vless-sg" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
+const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "antigravity" "vless-hk" "vless-sg" "vless-us" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
 const PROXY_TYPES = ["vless" "trojan" "anytls"]
 # Fingerprints accepted by mihomo's client-fingerprint option.
 const CLIENT_FINGERPRINTS = {chrome: "chrome", firefox: "firefox", safari: "safari", ios: "iOS", android: "android", edge: "edge", "360": "360", qq: "qq", random: "random"}
@@ -31,7 +32,7 @@ const INFO_NODE = '剩余|将在|订阅更新'
 const AUTO_REGION = '(?i)\b(HK|TW|JP|SG|KR|US|UK|AU|MY|PH|VN)\b|Hong Kong|Taiwan|Japan|California|新加坡|香港|台湾|日本|韩国|美国|英国|澳大利亚|马来西亚|菲律宾|越南'
 # Turkey exits, and nodes the subscription marks as failing, stay manual-only.
 const AUTO_EXCLUDE = '土耳其|故障'
-# Singapore nodes dial through vless-hk (dialer-proxy). A direct connection to Singapore is slow.
+# vless-us and Singapore nodes dial through vless-hk (dialer-proxy). Singapore is slow direct; vless-us is relayed by choice.
 const SG_REGION = '(?i)\bSG\b|Singapore|新加坡'
 const RELAY = "vless-hk"
 const UUID_RE = '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
@@ -392,10 +393,11 @@ def render-config [base: record, nodes: list, vless: record, clash_secret: strin
     let auto_names = (if ($auto_candidates | is-empty) { $names } else { $auto_candidates })
     let vless_hk = ($vless | get "vless-hk")
     let vless_sg = ($vless | get "vless-sg")
+    let vless_us = ($vless | get "vless-us")
     let proxies = (
-        ([$vless_hk $vless_sg] ++ $nodes)
+        ([$vless_hk $vless_sg $vless_us] ++ $nodes)
         | each {|proxy|
-            if ($proxy.name == "vless-sg") or ($proxy.name =~ $SG_REGION) {
+            if ($proxy.name == "vless-sg") or ($proxy.name == "vless-us") or ($proxy.name =~ $SG_REGION) {
                 $proxy | upsert "dialer-proxy" $RELAY
             } else {
                 $proxy
@@ -407,7 +409,7 @@ def render-config [base: record, nodes: list, vless: record, clash_secret: strin
     let pool = (["vless-pool"] ++ (if ($nodes | is-empty) { [] } else { ["auto"] }))
     mut groups = [
         # No DIRECT here: a manual pick must never send general traffic out of the real address.
-        {name: "proxy", "type": "select", proxies: (["default"] ++ $pool ++ $names ++ ["vless-hk" "vless-sg"])},
+        {name: "proxy", "type": "select", proxies: (["default"] ++ $pool ++ $names ++ ["vless-hk" "vless-sg" "vless-us"])},
         # General traffic: VLESS nodes first, the subscription pool only while both fail.
         {name: "default", "type": "fallback", proxies: $pool, url: $TEST_URL, interval: 60},
         # Both VLESS nodes; the faster one is used. vless-sg dials through vless-hk.
@@ -476,7 +478,7 @@ def prepare-inputs [opts: record]: nothing -> record {
         fail "base must not define proxies or proxy-groups"
     }
     mut vless = {}
-    for region in ["hk" "sg"] {
+    for region in ["hk" "sg" "us"] {
         let name = $"vless-($region)"
         let node = (vless-proxy (region-values $opts $region) $name)
         $vless = ($vless | upsert $name $node)
@@ -501,6 +503,12 @@ def main [
     --vless-sg-public-key-file: string
     --vless-sg-short-id-file: string
     --vless-sg-sni-file: string
+    --vless-us-host-file: string
+    --vless-us-port-file: string
+    --vless-us-uuid-file: string
+    --vless-us-public-key-file: string
+    --vless-us-short-id-file: string
+    --vless-us-sni-file: string
     --clash-secret-file: string
     --cache-file: string
     --unlocked-file: string
@@ -526,6 +534,12 @@ def main [
         vless_sg_public_key_file: $vless_sg_public_key_file,
         vless_sg_short_id_file: $vless_sg_short_id_file,
         vless_sg_sni_file: $vless_sg_sni_file,
+        vless_us_host_file: $vless_us_host_file,
+        vless_us_port_file: $vless_us_port_file,
+        vless_us_uuid_file: $vless_us_uuid_file,
+        vless_us_public_key_file: $vless_us_public_key_file,
+        vless_us_short_id_file: $vless_us_short_id_file,
+        vless_us_sni_file: $vless_us_sni_file,
         clash_secret_file: $clash_secret_file,
         cache_file: $cache_file,
         unlocked_file: $unlocked_file,
@@ -564,5 +578,5 @@ def main [
     }
     let config = (render-config $inputs.base $nodes $inputs.vless $inputs.clash)
     write-atomic $opts.output $config
-    print -e $"mihomo-render: ($nodes | length) subscription nodes, skipped ($skipped) unsupported; VLESS nodes: vless-hk, vless-sg"
+    print -e $"mihomo-render: ($nodes | length) subscription nodes, skipped ($skipped) unsupported; VLESS nodes: vless-hk, vless-sg, vless-us"
 }
