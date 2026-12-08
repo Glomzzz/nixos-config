@@ -7,6 +7,7 @@ final: _prev: {
   fff-emacs-helper = final.callPackage ./fff-emacs-helper.nix {};
   fresh = final.callPackage ./fresh.nix {};
   ix = final.callPackage ./ix.nix {};
+  jj-bond = final.callPackage ./jj-bond.nix {};
   jujutsu = final.callPackage ./jujutsu.nix {};
   logisim-evolution = final.callPackage ./logisim-evolution {};
   mandible = final.callPackage ./mandible.nix {};
