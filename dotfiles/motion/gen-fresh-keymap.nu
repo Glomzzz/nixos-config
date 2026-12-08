@@ -17,6 +17,7 @@ const FRESH_ACTIONS = {
     "buffer-start": ["move_document_start", "select_document_start"],
     "buffer-end": ["move_document_end", "select_document_end"],
     "quit": ["quit"],
+    "remove-word-backward": ["delete_word_backward"],
     "completion-next": ["popup_select_next"],
     "completion-previous": ["popup_select_prev"],
     "completion-accept": ["popup_confirm"],

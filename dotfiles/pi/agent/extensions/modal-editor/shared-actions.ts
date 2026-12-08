@@ -72,6 +72,11 @@ export const SHARED_ACTIONS: ActionFile["actions"] = {
 			"C-q"
 		]
 	},
+	"remove-word-backward": {
+		"default": [
+			"M-<backspace>"
+		]
+	},
 	"completion-next": {
 		"completion": [
 			"C-n"

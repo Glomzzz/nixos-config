@@ -250,6 +250,15 @@
           "when": "normal"
         },
         {
+          "key": "backspace",
+          "modifiers": [
+            "alt"
+          ],
+          "action": "delete_word_backward",
+          "args": {},
+          "when": "normal"
+        },
+        {
           "key": "n",
           "modifiers": [
             "ctrl"

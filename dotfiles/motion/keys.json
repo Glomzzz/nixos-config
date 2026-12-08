@@ -15,6 +15,7 @@
     "buffer-end": {"default": ["C-M-j"]},
     "clear": {"default": ["C-g"]},
     "quit": {"default": ["C-q"]},
+    "remove-word-backward": {"default": ["M-<backspace>"]},
     "completion-next": {"completion": ["C-n"]},
     "completion-previous": {"completion": ["C-p"]},
     "completion-accept": {"completion": ["<tab>"]},
