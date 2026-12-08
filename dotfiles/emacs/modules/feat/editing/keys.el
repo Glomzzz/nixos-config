@@ -105,8 +105,10 @@ C-h becomes C-S-h, C-M-h becomes C-M-S-h, and M-h becomes M-H; M-< has none."
 (global-set-key (kbd "M-{") #'snippets/previous-field-or-undefined)
 (global-set-key (kbd "M-}") #'snippets/next-field-or-undefined)
 
-;; Copy, cut, paste, undo, and redo use the same keys everywhere.  The former
-;; C-x and C-c prefixes are gone; their commands live under C-SPC (leader.el).
+;; Copy, cut, paste, undo, and redo use the same keys everywhere.  A mode or minor
+;; mode map that binds C-c or C-x as a prefix hides these keys in its buffers, so the
+;; prefixes are unset here: winner's C-c undo and redo, undo-tree's C-x keys, and
+;; colorful's C-x keys.  Winner and undo-tree keep their commands under C-SPC (leader.el).
 (global-set-key (kbd "C-c") #'kill-ring-save)
 (global-set-key (kbd "C-x") #'kill-region)
 (global-set-key (kbd "C-v") #'yank)
@@ -117,7 +119,14 @@ C-h becomes C-S-h, C-M-h becomes C-M-S-h, and M-h becomes M-H; M-< has none."
 (with-eval-after-load 'undo-tree
   (keymap-unset undo-tree-map "C-/" t)
   (keymap-unset undo-tree-map "C-_" t)
-  (keymap-unset undo-tree-map "C-?" t))
+  (keymap-unset undo-tree-map "C-?" t)
+  (keymap-unset undo-tree-map "C-x" t))
+
+(with-eval-after-load 'winner
+  (keymap-unset winner-mode-map "C-c" t))
+
+(with-eval-after-load 'colorful-mode
+  (keymap-unset colorful-mode-map "C-x" t))
 
 (global-set-key (kbd "C-,") #'funcs/duplicate-line)
 (global-set-key (kbd "C-M-z") 'rectangle-mark-mode)
@@ -127,5 +136,11 @@ C-h becomes C-S-h, C-M-h becomes C-M-S-h, and M-h becomes M-H; M-< has none."
   (define-key compilation-mode-map (kbd "r") #'compile)
   (with-eval-after-load 'leader
     (leader/move-c-prefix compilation-mode-map)))
+
+;; Lisp buffers copy with C-c; their C-c commands move under C-SPC , as in org and markdown.
+(with-eval-after-load 'leader
+  (with-eval-after-load 'elisp-mode
+    (dolist (map (list emacs-lisp-mode-map lisp-interaction-mode-map lisp-mode-map))
+      (leader/move-c-prefix map))))
 
 ;;; keys.el ends here

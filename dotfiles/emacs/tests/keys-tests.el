@@ -166,5 +166,38 @@ not the length of the prefix that matched."
   (should (eq (command-remapping 'previous-line nil (list vertico-map)) 'vertico-previous))
   (should (eq (lookup-key vertico-map (kbd "RET")) #'vertico-directory-enter)))
 
+(ert-deftest config-test/copy-cut-keys-win-over-minor-mode-prefixes ()
+  "Winner, undo-tree, and colorful bind no C-c or C-x prefix that hides copy or cut."
+  (with-temp-buffer
+    (text-mode)
+    (should (eq (key-binding (kbd "C-c")) #'kill-ring-save))
+    (should (eq (key-binding (kbd "C-x")) #'kill-region))))
+
+(ert-deftest config-test/copy-cut-keys-in-lisp-buffers ()
+  "Lisp buffers copy and cut with C-c and C-x; their C-c commands sit under C-SPC ,."
+  (with-temp-buffer
+    (emacs-lisp-mode)
+    (should (eq (key-binding (kbd "C-c")) #'kill-ring-save))
+    (should (eq (key-binding (kbd "C-x")) #'kill-region))
+    (should (eq (key-binding (kbd "C-SPC , C-b")) #'elisp-byte-compile-buffer))))
+
+(ert-deftest config-test/paste-replaces-the-selection ()
+  "C-v pastes over the active region, as delete-selection-mode does."
+  (let ((transient-mark-mode t)
+        (kill-ring nil))
+    (with-temp-buffer
+      (insert "abc")
+      (kill-new "X")
+      (goto-char (point-min))
+      (forward-char 1)
+      (push-mark (point) t t)
+      (forward-char 1)
+      (should (region-active-p))
+      ;; The command loop runs pre-command-hook (delete-selection) before the bound command.
+      (let ((this-command (key-binding (kbd "C-v"))))
+        (run-hooks 'pre-command-hook)
+        (command-execute this-command))
+      (should (equal (buffer-string) "aXc")))))
+
 (provide 'keys-tests)
 ;;; keys-tests.el ends here
