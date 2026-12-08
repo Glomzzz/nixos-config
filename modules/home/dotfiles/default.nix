@@ -48,16 +48,6 @@ in {
     force = true;
   };
 
-  xdg.configFile."fresh/config.json" = {
-    source = config.lib.file.mkOutOfStoreSymlink "${repo}/fresh/config.json";
-    force = true;
-  };
-
-  xdg.configFile."fresh/plugins/cnws-motion.ts" = {
-    source = config.lib.file.mkOutOfStoreSymlink "${repo}/fresh/plugins/cnws-motion.ts";
-    force = true;
-  };
-
   xdg.configFile."foot/foot.ini" = {
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/foot/foot.ini";
     force = true;

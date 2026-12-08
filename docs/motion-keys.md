@@ -84,15 +84,10 @@ The pi prompt and `/transcript` share one local Jieba helper. They prefetch the 
 
 The patched Nushell prompt offers Chinese word motion in Emacs mode. Start a new patched shell with `with-env {NU_HAN_WORD_MOTION: "1"} { nu }` to try it for one session. The usual `Alt+h` and `Alt+l` chords go to the previous word start and next word end, respectively. Shift starts a selection; plain motion extends an existing selection. The dictionary loads on the first eligible Han move, inside the editor, without a helper process. Non-Han stops and fallback use reedline’s normal word boundaries. Vi, word deletion and cut are unchanged. Without the flag, a new prompt uses the original bindings.
 
-## Fresh editor
-
-`dotfiles/fresh/plugins/cnws-motion.ts` implements the word motions, which the generated Fresh keymap binds (`dotfiles/motion/gen-fresh-keymap.nu`). `M-l` visits two stops per word: its last character, then the position just after it. `M-h` goes to the start of the word the caret is in, or to the previous word start when the caret is already at one. Printable ASCII is split in the plugin. Other text uses `word-spans` from `scrollback-word-broker`, which splits by grapheme cluster and, under Fresh’s wrapper, splits Han runs with cnws. The wrapper sets `FRESH_WORD_BROKER` (`pkgs/fresh.nix`). Lines over 4096 bytes that contain non-ASCII text, and any text when the broker is missing, use Fresh’s built-in `move_word_end` or `move_word_left`, which give one stop per word. Each move waits for the editor to apply its cursor, so a burst of keys lands on each stop in turn.
-
 ## Gaps
 
 1. tmux copy mode uses vi keys (`mode-keys vi` in `dotfiles/tmux/tmux.conf`) and does not read `keys.json`.
 2. The Ctrl+Alt keys need the kitty keyboard protocol. nushell sets `use_kitty_protocol`, and Emacs and pi negotiate it.
-3. Fresh word motion has no committed test. It was checked by starting the packaged `fresh` in tmux and comparing the `SetBufferCursor` entries in its log.
 
 In nushell, C-n is no longer history Next: it opens the menu when the menu is closed. The Down arrow still moves forward in history. This is a deliberate change, not a gap.
 
@@ -108,7 +103,6 @@ In nushell, C-n is no longer history Next: it opens the menu when the menu is cl
 | pi prompt editor | Follows (see Rules), unless a local `modal-editor.json` overrides keys |
 | pi transcript | Follows for motions. Its search keys are its own: `SPC s s`, and `C-n` and `C-p` step through matches |
 | scrollback viewer | Follows (see above) |
-| Fresh editor | Follows for word motion (see Fresh editor); other keys from `keys.json` |
 | tmux copy mode | Gap 1 |
 | kitty (`dotfiles/kitty/kitty.conf`) | Launch key Ctrl+Alt+Y; kitty_mod (Ctrl+Alt+Shift) shortcuts; no motion keys |
 | foot (`dotfiles/foot/foot.ini`) | Copy and paste on Ctrl+Shift+C and V; no motion keys |
