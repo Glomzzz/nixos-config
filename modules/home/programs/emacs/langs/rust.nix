@@ -2,7 +2,19 @@
   lib,
   pkgs,
   ...
-}: {
+}: let
+  # Dev outputs whose .pc files Rust crates need: openssl, and the WebKitGTK 4.1 stack that
+  # Tauri apps link (javascriptcoregtk-4.1 and webkit2gtk-4.1) with their Requires.
+  # closePropagation adds the propagated dependencies, as a nixpkgs dev shell's pkg-config hook would.
+  pkgConfigRoots = [
+    pkgs.openssl.dev
+    pkgs.webkitgtk_4_1.dev
+    pkgs.glib.dev
+    pkgs.gtk3.dev
+    pkgs.libsoup_3.dev
+  ];
+  pkgConfigDirs = lib.concatMap (p: ["${p}/lib/pkgconfig" "${p}/share/pkgconfig"]) (lib.closePropagation pkgConfigRoots);
+in {
   home.packages = with pkgs; [
     (lib.hiPrio rust-analyzer)
     rustup
@@ -19,6 +31,6 @@
     OPENSSL_DIR = "${pkgs.openssl.dev}";
     OPENSSL_LIB_DIR = "${pkgs.openssl.out}/lib";
     OPENSSL_INCLUDE_DIR = "${pkgs.openssl.dev}/include";
-    PKG_CONFIG_PATH = "${pkgs.openssl.dev}/lib/pkgconfig";
+    PKG_CONFIG_PATH = lib.concatStringsSep ":" pkgConfigDirs;
   };
 }
