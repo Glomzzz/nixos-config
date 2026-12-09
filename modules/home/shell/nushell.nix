@@ -31,7 +31,21 @@
     "# commands: ${lib.concatStringsSep " " commandNames}\n"
     + lib.concatStrings (lib.mapAttrsToList completionLine cfg.commandCompletions)
   );
+  nuScriptsModuleLine = path: let
+    file = "${inputs.nu-scripts}/${path}";
+  in
+    assert lib.assertMsg (builtins.pathExists file) "nushell: nu_scripts has no module ${path}"; "use ${file} *\n";
+  # nu_scripts modules other than completions, declared next to the command they belong to.
+  # tests/nushell-completions/run.nu loads this file with --extras.
+  extrasFile = pkgs.writeText "nu-scripts-extras.nu" (lib.concatMapStrings nuScriptsModuleLine (lib.unique cfg.nuScriptsModules));
 in {
+  options.programs.nushell.nuScriptsModules = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [];
+    example = ["modules/nix/nix.nu"];
+    description = "Paths under the nu_scripts flake input, loaded with use … * before dotfiles/nushell/config.nu.";
+  };
+
   options.programs.nushell.commandCompletions = lib.mkOption {
     type = lib.types.attrsOf (lib.types.submodule {
       options = {
@@ -80,6 +94,7 @@ in {
         # The completer calls carapace and fish, which the packages below install.
         source ${repo}/nushell/completions.nu
         source ${commandCompletionsFile}
+        source ${extrasFile}
         source ${repo}/nushell/config.nu
       '';
     };
