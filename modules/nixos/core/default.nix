@@ -8,7 +8,7 @@
     nano.nuScripts = "use";
     tar.nuScripts = "use";
     man.nuScripts = "use";
-    less.nuScripts = "use";
+    less.nuScripts = "source";
   };
 
   # Keep the normal account out of the root-equivalent trusted-user set.

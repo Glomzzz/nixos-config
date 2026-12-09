@@ -25,7 +25,7 @@ in {
   programs.nushell.commandCompletions = {
     just.file = justCompletions;
     rg.nuScripts = "use";
-    curl.nuScripts = "use";
+    curl.nuScripts = "source";
   };
 
   home.packages = with pkgs; [

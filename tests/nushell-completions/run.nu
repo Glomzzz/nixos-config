@@ -20,15 +20,35 @@ def run-nu [files: list<string>, expr: string] {
     $r.stdout | str trim | from json
 }
 
+# Commands on PATH that a nu_scripts completion module covers but the generated file does not declare. The nu_scripts
+# root comes from the module paths in the generated file; its "# commands:" header lists the declared commands. Each
+# module is sourced on its own, since some do not export their externs.
+def undeclared [generated: string] {
+    let lines = (open --raw $generated | lines)
+    let declared = ($lines | first | str replace '# commands: ' '' | split row ' ')
+    let root = ($lines | parse --regex '(?<root>/nix/store/[^ ]+)/custom-completions/' | get root | first)
+    ls ($root | path join custom-completions) | where type == dir | get name
+    | each {|d| $d | path join $"($d | path basename)-completions.nu" }
+    | where {|f| $f | path exists }
+    | par-each {|f| run-nu [$f] "scope commands | where type == external | get name | each {|n| $n | split row ' ' | first } | uniq" }
+    | flatten
+    | uniq
+    | where {|c| ($c not-in $declared) and (which -a $c | where type == external | is-not-empty) }
+    | sort
+}
+
 def main [generated: string, completions: string = "", wrapper: string = ""] {
     let completions = (if $completions == "" { $env.FILE_PWD | path join ".." ".." "dotfiles" "nushell" "completions.nu" } else { $completions })
     let wrapper = (if $wrapper == "" { $env.FILE_PWD | path join ".." ".." "dotfiles" "nushell" "functions" "jj.nu" } else { $wrapper })
     for tool in [carapace fish] {
         if (which $tool | is-empty) { error make {msg: $"($tool) is not on PATH"} }
     }
+    let missing = (undeclared $generated)
     let cases = [
         {name: "nu_scripts defines the nix build extern", ok: (run-nu [$completions $generated] "scope commands | where name == 'nix build' | is-not-empty")}
         {name: "nu_scripts defines the git extern (its completer handles the subcommands)", ok: (run-nu [$completions $generated] "scope commands | where name == 'git' | is-not-empty")}
+        {name: "nu_scripts defines the gh, adb, fastboot, as, curl and less externs", ok: (run-nu [$completions $generated] "[gh adb fastboot as curl less] | all {|c| scope commands | where name == $c and type == 'external' | is-not-empty }")}
+        {name: ("every command on PATH with a nu_scripts completion module is declared" + (if ($missing | is-empty) { "" } else { $" \(missing: ($missing | str join ' ')\)" })), ok: ($missing | is-empty)}
         {name: "just's generated extern is loaded", ok: (run-nu [$completions $generated] "scope commands | where name == 'just' and type == 'external' | is-not-empty")}
         {name: "niri's generated extern is loaded", ok: (run-nu [$completions $generated] "scope commands | where name == 'niri msg' and type == 'external' | is-not-empty")}
         {name: "ssh is the SHELL wrapper", ok: (run-nu [$completions $generated] "view source ssh | str contains 'SHELL'")}

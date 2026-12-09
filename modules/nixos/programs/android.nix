@@ -15,6 +15,11 @@
     ANDROID_EMULATOR_USE_SYSTEM_LIBS = "1";
   };
 
+  home-manager.users.${username}.programs.nushell.commandCompletions = {
+    adb.nuScripts = "use";
+    fastboot.nuScripts = "use";
+  };
+
   environment.systemPackages = with pkgs; [
     android-tools
     mesa-demos

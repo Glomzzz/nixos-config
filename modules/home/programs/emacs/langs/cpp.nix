@@ -3,7 +3,11 @@
   pkgs,
   ...
 }: {
-  programs.nushell.commandCompletions.make.nuScripts = "use";
+  # as is GNU as from the binutils of the gcc and clang wrappers.
+  programs.nushell.commandCompletions = {
+    make.nuScripts = "use";
+    as.nuScripts = "use";
+  };
 
   home.packages = with pkgs; [
     gnumake
