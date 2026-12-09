@@ -54,7 +54,14 @@ in {
   # during deploy. Drop these two lines to build from source instead.
   nix.settings = {
     substituters = ["https://selector4nix.cachix.org/"];
-    trusted-public-keys = ["selector4nix.cachix.org-1:wovVlT07In5JCVz2tFgxPQTLpnN8hZT6P/RwfFcz3KE="];
+    trusted-public-keys = [
+      "selector4nix.cachix.org-1:wovVlT07In5JCVz2tFgxPQTLpnN8hZT6P/RwfFcz3KE="
+      # selector4nix.cachix.org re-serves nix-community's cache entries without
+      # re-signing them (its README: it depends on nix-community.cachix.org to
+      # avoid duplicating store paths), so those narinfos need nix-community's
+      # key trusted here as well.
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+    ];
   };
 
   systemd.services = {
