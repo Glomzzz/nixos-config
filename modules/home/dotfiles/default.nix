@@ -7,6 +7,7 @@
 # the root-owned skills directory are not declared here.
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -32,6 +33,10 @@ in {
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/nushell/overlay";
     force = true;
   };
+
+  # The nushell skill from nu_scripts, for pi and pi-fabric (both read ~/.agents/skills). The nu-bash extension
+  # (dotfiles/pi/agent/extensions/nu-bash) adds the rules specific to this host.
+  home.file.".agents/skills/nushell".source = "${inputs.nu-scripts}/skills/nushell";
 
   xdg.configFile."cortexkit" = {
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/cortexkit";

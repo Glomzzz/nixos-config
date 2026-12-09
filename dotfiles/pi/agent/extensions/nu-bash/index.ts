@@ -37,14 +37,15 @@ const FABRIC_BASH_MIDDLEWARE = Symbol.for("pi-fabric:bash-middleware:v1");
 const DESCRIPTION =
 	"Execute a nushell command (nu) in the current working directory. Returns combined stdout and stderr. Output is truncated to the last 2000 lines or 50KB; full output is saved to a temp file when truncated. Optionally provide a timeout in seconds. The command is nushell, not bash.";
 
+// The nushell skill from nu_scripts (~/.agents/skills/nushell) covers general nushell. These rules are the ones it
+// leaves out or gets wrong for this tool: the code runs directly in nu, the guard in operations.ts rejects bash forms,
+// and nushell 0.117 ignores VAR=value prefixes.
 const PROMPT_GUIDELINES = [
-	"Use bash for nushell syntax: the command runs in nu, not bash. Example: ls | where size > 1mb | sort-by size.",
+	"Use bash for nushell, not bash: read the nushell skill before writing nushell, write the code directly without wrapping it in nu -c, and ignore the skill's MCP notes (mcp__nushell__*, the print rule).",
 	"Use bash with ^ before an external program whose name matches a nushell command, for example ^ls or ^ps.",
 	"Use bash out> and err> for redirection, for example ^cmd err> /dev/null; 2>/dev/null and & are not nushell.",
 	"Use bash ^cmd | complete to read exit_code, stdout and stderr of an external command; a failing external command otherwise stops the script with an error.",
-	"Use bash $env.NAME = value to set a variable and with-env {NAME: value} { ... } for one block; export is not nushell, and a prefix such as VAR=value cmd is silently ignored: use with-env.",
-	"Use bash (...) for command substitution, try { ... } catch { ... } for errors, for x in $list { ... } for loops, and ; or and/or to combine commands; && and || are not nushell.",
-	"Use bash path exists, glob, and open (json, toml, yaml, csv become tables) instead of test, shell globs and cat for structured files.",
+	"Use bash $env.NAME = value to set a variable and with-env {NAME: value} { ... } for one block; a VAR=value cmd prefix is silently ignored, and the skill's let does not reach the command either: use with-env.",
 	"Use bash ^bash -c '...' only for a POSIX-only construct, and say so in the reply.",
 ];
 
