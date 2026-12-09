@@ -15,14 +15,16 @@ def render [out: string, data: string, secrets: string, tmpl: string] {
     let keys = ($d | get keys)
     let auth = {
         skillw: {type: "api_key", key: ($keys | get -o skillw)},
-        sub2api: {type: "api_key", key: ($keys | get -o sub2api)},
+        "s2a-cld": {type: "api_key", key: ($keys | get -o "s2a-cld")},
         deepseek: {type: "api_key", key: ($keys | get -o deepseek)},
     }
     # models.json: the tracked template with the two base URLs filled in (no argv secrets).
     let urls = ($d | get base_urls)
+    # pi's Anthropic client appends /v1/messages itself; the Google client uses its base as given.
+    let s2a = ($urls | get sub2api | str trim --right --char '/')
     let models = (open --raw $tmpl | from json
         | upsert providers.skillw.baseUrl ($urls | get -o skillw)
-        | upsert providers.sub2api.baseUrl ($urls | get -o sub2api))
+        | upsert providers."s2a-cld".baseUrl $s2a)
 
     $auth | to json -i 2 | save -f $"($out)/auth.json.tmp"
     $models | to json -i 2 | save -f $"($out)/models.json.tmp"

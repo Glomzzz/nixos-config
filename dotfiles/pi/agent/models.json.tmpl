@@ -1,9 +1,9 @@
 {
   "providers": {
-    "sub2api": {
-      "name": "SkillW Sub2API",
+    "s2a-cld": {
+      "name": "SkillW Sub2API Claude",
       "baseUrl": "@SUB2API_BASE_URL@",
-      "api": "openai-completions",
+      "api": "anthropic-messages",
       "models": [
         {
           "id": "claude-fable-5-1",
@@ -48,7 +48,6 @@
         {
           "id": "claude-haiku-5-5",
           "name": "Claude Haiku 5.5",
-          "api": "anthropic-messages",
           "compat": {
             "forceAdaptiveThinking": true
           },

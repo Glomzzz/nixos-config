@@ -19,7 +19,7 @@
         }
     ],
     "shellPath": "/run/current-system/sw/bin/bash",
-    "defaultProvider": "sub2api",
+    "defaultProvider": "s2a-cld",
     "defaultModel": "claude-haiku-5-5",
     "defaultThinkingLevel": "max",
     "lastChangelogVersion": "1.8.0",
