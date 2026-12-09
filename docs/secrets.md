@@ -191,4 +191,4 @@ SSH identity against offline disk access.
 
 ## Pi and cortexkit configuration
 
-Pi provider keys and base URLs live under `pi` in `secrets/users/glom.yaml`. The keys are `skillw`, `sub2api`, and `deepseek`; the base URLs are `skillw` and `sub2api`. Only one `sub2api` key is stored. The configuration files in `dotfiles/` contain no credentials: `models.json` is a template with placeholders. Rendering into `$XDG_RUNTIME_DIR` is planned, not implemented. See `docs/dotfiles.md`.
+Pi provider keys and base URLs live under `pi` in `secrets/users/glom.yaml`. The keys are `skillw`, `s2a-cld`, `s2a-agy`, and `deepseek`; the base URLs are `skillw` and `sub2api`. `s2a-cld` (Claude) is a separate sub2api key. `s2a-agy` is the sub2api key for the Antigravity provider `s2a-agy-cld` (Anthropic API). The configuration files in `dotfiles/` contain no credentials: `models.json` is a template with placeholders. Rendering into `$XDG_RUNTIME_DIR` is planned, not implemented. See `docs/dotfiles.md`.
