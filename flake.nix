@@ -25,6 +25,12 @@
     # nushell only: the nixpkgs pin above still has nushell 0.116.1. Not following `nixpkgs`
     # keeps the rest of the system on its pin; nushell is built from this input.
     nixpkgs-nushell.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Official nushell completion modules (custom-completions/<command>), read by
+    # modules/home/shell/nushell.nix. nu_scripts has no flake.nix, so it is a plain source input.
+    nu-scripts = {
+      url = "github:nushell/nu_scripts";
+      flake = false;
+    };
     niri = {
       url = "github:sodiboo/niri-flake";
       inputs.nixpkgs.follows = "nixpkgs";
