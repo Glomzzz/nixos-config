@@ -44,6 +44,7 @@ def main [generated: string, completions: string = "", wrapper: string = "", --e
     for tool in [carapace fish] {
         if (which $tool | is-empty) { error make {msg: $"($tool) is not on PATH"} }
     }
+    let config = ($env.FILE_PWD | path join ".." ".." "dotfiles" "nushell" "config.nu")
     let missing = (undeclared $generated)
     let cases = [
         {name: "nu_scripts defines the nix build extern", ok: (run-nu [$completions $generated] "scope commands | where name == 'nix build' | is-not-empty")}
@@ -57,6 +58,9 @@ def main [generated: string, completions: string = "", wrapper: string = "", --e
         {name: "ns is defined", ok: (run-nu [$extras] "scope commands | where name == 'ns' | is-not-empty")}
         {name: "history timing and history top are defined", ok: (run-nu [$extras] "['history timing' 'history top'] | all {|c| scope commands | where name == $c | is-not-empty }")}
         {name: "xl expands to eza --long", ok: ((run-nu [$extras] "scope aliases | where name == 'xl' | get expansion | first") == 'eza --long')}
+        {name: "cd runs the nuenv and dynamic-load hooks", ok: (run-nu [$extras $config] "let codes = ($env.config.hooks.env_change.PWD | get code); ($codes | any {|c| $c | str contains '.env.nu' }) and ($codes | any {|c| $c | str contains 'overlay use ~/.nu' })")}
+        {name: "an unknown command runs the did-you-mean hook", ok: ((run-nu [$extras $config] '$env.config.hooks.command_not_found | describe') == 'closure')}
+        {name: "the kitty and vterm pre_prompt hooks are kept", ok: (run-nu [$extras $config] "let hooks = ($env.config.hooks.pre_prompt | each {|c| view source $c } | str join ' '); ($hooks | str contains '__kitty_state') and ($hooks | str contains '__vterm_pre_prompt')")}
         {name: "external completer is installed", ok: ((run-nu [$completions] '$env.config.completions.external.completer | describe') == 'closure')}
         {name: "carapace answers restic", ok: ((run-nu [$completions] 'complete-external-spans ["restic" ""]') | is-not-empty)}
         {name: "fish answers loginctl", ok: ((run-nu [$completions] 'complete-external-spans ["loginctl" ""]') | get value | any {|v| $v == 'activate'})}

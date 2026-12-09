@@ -27,6 +27,12 @@ in {
     force = true;
   };
 
+  # Loaded by the nu_scripts dynamic-load hook as the overlay ".nu" (modules/home/shell/nushell.nix).
+  home.file.".nu" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${repo}/nushell/overlay";
+    force = true;
+  };
+
   xdg.configFile."cortexkit" = {
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/cortexkit";
     force = true;
