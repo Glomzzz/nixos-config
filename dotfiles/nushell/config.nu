@@ -32,6 +32,8 @@ source ~/nixos-config/dotfiles/nushell/functions/calc.nu
 source ~/nixos-config/dotfiles/nushell/functions/email.nu
 source ~/nixos-config/dotfiles/nushell/functions/agy.nu
 source ~/nixos-config/dotfiles/nushell/functions/keys-reload.nu
+source ~/nixos-config/dotfiles/nushell/functions/jjsp.nu
+source ~/nixos-config/dotfiles/nushell/functions/jj.nu
 
 # Emacs vterm integration (INSIDE_EMACS=vterm only).
 source ~/nixos-config/dotfiles/nushell/vterm.nu
