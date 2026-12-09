@@ -1,4 +1,9 @@
 {pkgs, ...}: {
+  programs.nushell.commandCompletions = {
+    npm.nuScripts = "use";
+    pnpm.nuScripts = "use";
+  };
+
   home.packages = with pkgs; [
     nodejs
     pnpm

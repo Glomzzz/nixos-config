@@ -1,5 +1,10 @@
 _: {
   programs = {
+    nushell.commandCompletions = {
+      bat.nuScripts = "use";
+      eza.nuScripts = "use";
+    };
+
     # The tmux config is dotfiles/tmux/tmux.conf, linked from the repo in
     # modules/home/dotfiles/default.nix. Nix only installs tmux.
     tmux.enable = true;

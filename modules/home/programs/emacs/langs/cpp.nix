@@ -3,6 +3,8 @@
   pkgs,
   ...
 }: {
+  programs.nushell.commandCompletions.make.nuScripts = "use";
+
   home.packages = with pkgs; [
     gnumake
     clang-tools

@@ -60,6 +60,7 @@ in {
     mbsync.enable = true;
     msmtp.enable = true;
     mu.enable = true;
+    nushell.commandCompletions.pass.nuScripts = "use";
     password-store = {
       enable = true;
       settings.PASSWORD_STORE_DIR = passwordStore;

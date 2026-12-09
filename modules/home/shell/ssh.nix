@@ -9,6 +9,14 @@
     inherit pkgs;
     nushell = pkgs.nushell;
   };
+  # The OpenSSH client with a POSIX SHELL for the remote session, as nushell's ssh. Written from Nix because the
+  # shell is a store path. The rest argument names the completer in dotfiles/nushell/completions.nu: a def hides its
+  # command from nushell's completers, so the wrapper has to name one.
+  sshNu = pkgs.writeText "ssh.nu" ''
+    def --wrapped ssh [...rest: string@nu-complete-external] {
+        with-env {SHELL: "${pkgs.runtimeShell}"} { ^ssh ...$rest }
+    }
+  '';
   installPrivateSshConfig = nuApplication {
     name = "install-private-ssh-config";
     runtimeInputs = [pkgs.coreutils];
@@ -34,6 +42,9 @@ in {
       };
     };
   };
+
+  # nu_scripts has an ssh module; the wrapper takes the name instead.
+  programs.nushell.commandCompletions.ssh.file = sshNu;
 
   home.file = {
     ".ssh/config".force = true;

@@ -6,6 +6,8 @@
     setSocketVariable = true;
   };
 
+  home-manager.users.${username}.programs.nushell.commandCompletions.docker.nuScripts = "use";
+
   users.users.${username} = {
     autoSubUidGidRange = true;
     linger = true;

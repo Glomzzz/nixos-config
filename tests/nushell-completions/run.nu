@@ -1,12 +1,14 @@
 #!/usr/bin/env -S nu --no-config-file
-# Checks the completion routes of dotfiles/nushell/completions.nu and the nu_scripts modules of a build. Prints each
+# Checks the completion routes of dotfiles/nushell/completions.nu and the command completions of a build. Prints each
 # case with a boolean and exits 1 when one fails. carapace and fish must be on PATH.
 #
-#   nu tests/nushell-completions/run.nu <nu-scripts-completions.nu> [<completions.nu> [<wrapper.nu>]]
+#   nu tests/nushell-completions/run.nu <nushell-command-completions.nu> [<completions.nu> [<wrapper.nu>]]
 #
-# The first argument is the generated nu_scripts file of the build under test; its store path is in the source lines of
-# the generated config.nu. The second defaults to this checkout's dotfiles/nushell/completions.nu, the third to
-# dotfiles/nushell/functions/jj.nu, which must load after the generated file.
+# The first argument is the generated file of the build under test (programs.nushell.commandCompletions in
+# modules/home/shell/nushell.nix); its store path is in the source lines of the generated config.nu. It loads after
+# completions.nu, as in the real config, because the ssh wrapper names its completer. The second argument defaults to
+# this checkout's dotfiles/nushell/completions.nu, the third to dotfiles/nushell/functions/jj.nu, which must load after
+# the generated file.
 
 # Runs EXPR in a fresh nushell, after sourcing FILES in order, in an empty working directory. Returns the JSON value.
 def run-nu [files: list<string>, expr: string] {
@@ -25,9 +27,12 @@ def main [generated: string, completions: string = "", wrapper: string = ""] {
         if (which $tool | is-empty) { error make {msg: $"($tool) is not on PATH"} }
     }
     let cases = [
-        {name: "nu_scripts defines the nix build extern", ok: (run-nu [$generated] "scope commands | where name == 'nix build' | is-not-empty")}
-        {name: "nu_scripts defines the git extern (its completer handles the subcommands)", ok: (run-nu [$generated] "scope commands | where name == 'git' | is-not-empty")}
-        {name: "jj git push is the wrapper's def, so the signing step runs", ok: (try { run-nu [$generated $wrapper] "view source 'jj git push' | str contains 'jj-presign'" } catch { false })}
+        {name: "nu_scripts defines the nix build extern", ok: (run-nu [$completions $generated] "scope commands | where name == 'nix build' | is-not-empty")}
+        {name: "nu_scripts defines the git extern (its completer handles the subcommands)", ok: (run-nu [$completions $generated] "scope commands | where name == 'git' | is-not-empty")}
+        {name: "just's generated extern is loaded", ok: (run-nu [$completions $generated] "scope commands | where name == 'just' and type == 'external' | is-not-empty")}
+        {name: "niri's generated extern is loaded", ok: (run-nu [$completions $generated] "scope commands | where name == 'niri msg' and type == 'external' | is-not-empty")}
+        {name: "ssh is the SHELL wrapper", ok: (run-nu [$completions $generated] "view source ssh | str contains 'SHELL'")}
+        {name: "jj git push is the wrapper's def, so the signing step runs", ok: (try { run-nu [$completions $generated $wrapper] "view source 'jj git push' | str contains 'jj-presign'" } catch { false })}
         {name: "external completer is installed", ok: ((run-nu [$completions] '$env.config.completions.external.completer | describe') == 'closure')}
         {name: "carapace answers restic", ok: ((run-nu [$completions] 'complete-external-spans ["restic" ""]') | is-not-empty)}
         {name: "fish answers loginctl", ok: ((run-nu [$completions] 'complete-external-spans ["loginctl" ""]') | get value | any {|v| $v == 'activate'})}

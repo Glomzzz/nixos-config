@@ -1,4 +1,6 @@
-_: {
+{username, ...}: {
+  home-manager.users.${username}.programs.nushell.commandCompletions.nix.nuScripts = "use";
+
   # Keep recent rollback generations instead of deleting everything but the
   # current system. Explicit known-good GC roots survive age-based pruning.
   nix.gc = {

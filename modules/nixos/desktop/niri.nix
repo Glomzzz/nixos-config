@@ -1,8 +1,24 @@
 {
   inputs,
+  lib,
   pkgs,
+  username,
   ...
-}: {
+}: let
+  mkNuDerivation = import ../../../lib/mk-nu-derivation.nix {
+    inherit lib;
+    nushell = pkgs.nushell;
+    system = pkgs.stdenv.hostPlatform.system;
+  };
+  # niri generates its own nushell completions for the installed version; carapace and nu_scripts have no niri completer.
+  niriCompletions = mkNuDerivation {
+    name = "niri-completions.nu";
+    path = [pkgs.niri];
+    script = ''
+      ^niri completions nushell | save --raw -f $env.out
+    '';
+  };
+in {
   imports = [
     inputs.niri.nixosModules.niri
   ];
@@ -21,6 +37,7 @@
     enable = true;
     package = pkgs.niri;
   };
+  home-manager.users.${username}.programs.nushell.commandCompletions.niri.file = niriCompletions;
 
   # Register Blueman's system D-Bus service and privileged mechanism. Home
   # Manager owns its session applet; Waybar opens the device manager.

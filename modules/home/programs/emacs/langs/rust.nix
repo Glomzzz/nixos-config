@@ -15,6 +15,12 @@
   ];
   pkgConfigDirs = lib.concatMap (p: ["${p}/lib/pkgconfig" "${p}/share/pkgconfig"]) (lib.closePropagation pkgConfigRoots);
 in {
+  # cargo is the rustup proxy.
+  programs.nushell.commandCompletions = {
+    cargo.nuScripts = "use";
+    rustup.nuScripts = "use";
+  };
+
   home.packages = with pkgs; [
     (lib.hiPrio rust-analyzer)
     rustup

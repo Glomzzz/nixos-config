@@ -10,6 +10,13 @@
     jj-bond
   ];
 
+  # nu_scripts completion modules. The "jj git push" extern from the jj module is replaced by the def in
+  # dotfiles/nushell/functions/jj.nu, which signs before it pushes; config.nu loads that file after the completions.
+  programs.nushell.commandCompletions = {
+    git.nuScripts = "use";
+    jj.nuScripts = "use";
+  };
+
   programs.jujutsu = {
     enable = true;
     ediff = false;
