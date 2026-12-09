@@ -4,6 +4,8 @@ _: {
       bat.nuScripts = "use";
       eza.nuScripts = "use";
     };
+    # x, xa, xl, xla, xt and xta: eza listings and trees.
+    nushell.nuScriptsModules = ["aliases/eza/eza-aliases.nu"];
 
     # The tmux config is dotfiles/tmux/tmux.conf, linked from the repo in
     # modules/home/dotfiles/default.nix. Nix only installs tmux.
