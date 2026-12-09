@@ -1,6 +1,7 @@
 _: {
   imports = [
     ./android.nix
+    ./cockpit-tools.nix
     ./credentials
     ./direnv.nix
     ./editor
