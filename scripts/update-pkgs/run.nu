@@ -11,7 +11,8 @@
 const AUTO = ["bun", "ix", "phono-core", "mandible", "jujutsu", "phono-fcitx5-addon", "plannotator", "logisim-evolution", "wivrn"]
 # Packages that need an adapter or a passthru before they can be automated.
 # clipferry: nix-update crashes in its own git diff when the version is unchanged.
-const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "fff-emacs-helper", "chinese-word-segmentation", "zotero"]
+# cockpit-tools: the export is a symlinkJoin without src, so adapters/cockpit-tools.nu reports newer releases instead.
+const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "fff-emacs-helper", "chinese-word-segmentation", "zotero"]
 
 def is-dir [path: string]: nothing -> bool {
     ($path | path exists) and (($path | path type) == "dir")
