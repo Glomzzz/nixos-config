@@ -16,6 +16,7 @@ def render [out: string, data: string, secrets: string, tmpl: string] {
     let auth = {
         skillw: {type: "api_key", key: ($keys | get -o skillw)},
         "s2a-cld": {type: "api_key", key: ($keys | get -o "s2a-cld")},
+        "s2a-agy-cld": {type: "api_key", key: ($keys | get -o "s2a-agy")},
         deepseek: {type: "api_key", key: ($keys | get -o deepseek)},
     }
     # models.json: the tracked template with the two base URLs filled in (no argv secrets).
@@ -24,7 +25,8 @@ def render [out: string, data: string, secrets: string, tmpl: string] {
     let s2a = ($urls | get sub2api | str trim --right --char '/')
     let models = (open --raw $tmpl | from json
         | upsert providers.skillw.baseUrl ($urls | get -o skillw)
-        | upsert providers."s2a-cld".baseUrl $s2a)
+        | upsert providers."s2a-cld".baseUrl $s2a
+        | upsert providers."s2a-agy-cld".baseUrl $"($s2a)/antigravity")
 
     $auth | to json -i 2 | save -f $"($out)/auth.json.tmp"
     $models | to json -i 2 | save -f $"($out)/models.json.tmp"
