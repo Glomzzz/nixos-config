@@ -14,6 +14,11 @@
   runDir = "/run/mihomo";
   base = import ./mihomo/base.nix {dashboard = pkgs.metacubexd;};
   baseFile = pkgs.writeText "mihomo-base.json" (builtins.toJSON base);
+  # The phone profile: the same routes and VLESS nodes without the desktop-only keys (base-android.nix).
+  phoneBaseFile = pkgs.writeText "mihomo-android-base.json" (builtins.toJSON (import ./mihomo/base-android.nix {
+    inherit lib;
+    dashboard = pkgs.metacubexd;
+  }));
   # Needs coreutils on PATH: the systemd unit's PATH is minimal, and the script calls mktemp, install and mv.
   renderer = nuApplication {
     name = "mihomo-render";
@@ -59,6 +64,19 @@
       "@runDir@" = runDir;
     };
   };
+  # Renders the phone profile and serves it once over the Wi-Fi with qrcp (scripts/mihomo-android.nu).
+  phoneProfile = nuApplication {
+    name = "mihomo-android";
+    runtimeInputs = [pkgs.coreutils pkgs.iproute2 pkgs.gnupg];
+    file = ../../../scripts/mihomo-android.nu;
+    substitutions = {
+      "@render@" = "${renderer}/bin/mihomo-render";
+      "@phoneBase@" = "${phoneBaseFile}";
+      "@mihomo@" = "${pkgs.mihomo}/bin/mihomo";
+      "@qrcp@" = "${pkgs.qrcp}/bin/qrcp";
+      "@sops@" = "${pkgs.sops}/bin/sops";
+    };
+  };
   # systemd-resolved sticks to whichever link answered last, so names could drift
   # to the LAN router, which returns no records for AI domains. While mihomo runs,
   # make the TUN DNS preferred for every name. The link and this setting both vanish
@@ -73,7 +91,7 @@
     };
   };
 in {
-  environment.systemPackages = [unlockCache];
+  environment.systemPackages = [unlockCache phoneProfile];
   # mihomo runs as its own system user, not root. The UID is pinned for the kill
   # switch, which exempts it by UID.
   users.users.mihomo = {

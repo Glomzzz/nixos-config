@@ -13,6 +13,9 @@
 # Secret values are passed as file paths, never as arguments, and only counts are printed. Error messages never
 # contain the subscription URL, which is itself a secret. The rendered configuration is written with mode 0600.
 #
+# --no-subscription renders the phone profile instead: the VLESS nodes only, no subscription, cache or clash
+# secret. The output name decides the format: a .yaml name is written as YAML, anything else as JSON.
+#
 # After each successful fetch the node list is encrypted to the YubiKey's public encryption subkey. When the
 # subscription is unreachable, subscription nodes come from, in order: the last rendered configuration (this
 # boot), then the cache unlocked by the unlock command. With neither, the proxy runs on the VLESS nodes alone.
@@ -428,14 +431,17 @@ def render-config [base: record, nodes: list, vless: record, clash_secret: strin
         # ChatGPT, Gemini, all Google and the Antigravity listener: vless-us only, no fallback.
         {name: "antigravity", "type": "select", proxies: ["vless-us"]},
     ])
-    $base | upsert secret $clash_secret | upsert proxies $proxies | upsert "proxy-groups" $groups
+    # The phone profile has no clash secret: the controller belongs to the client app.
+    let with_secret = (if $clash_secret == "" { $base } else { $base | upsert secret $clash_secret })
+    $with_secret | upsert proxies $proxies | upsert "proxy-groups" $groups
 }
 
 def write-atomic [path: string, config: record]: nothing -> nothing {
     let dir = ($path | path dirname)
     let tmp = (^mktemp $"($dir)/.mihomo.XXXXXXXX" | str trim)
     try {
-        $config | to json -r | save -f --raw $tmp
+        let text = (if ($path | str ends-with ".yaml") { $config | to yaml } else { $config | to json -r })
+        $text | save -f --raw $tmp
         ^chmod 600 $tmp
         ^mv -f $tmp $path
     } catch {|error|
@@ -485,8 +491,8 @@ def prepare-inputs [opts: record]: nothing -> record {
         let node = (vless-proxy (region-values $opts $region) $name)
         $vless = ($vless | upsert $name $node)
     }
-    let url = (read-value $opts.subscription_file)
-    let clash = (read-or-create-secret $opts.clash_secret_file)
+    let url = (if $opts.no_subscription { "" } else { read-value $opts.subscription_file })
+    let clash = (if $opts.no_subscription { "" } else { read-or-create-secret $opts.clash_secret_file })
     {base: $base, vless: $vless, url: $url, clash: $clash}
 }
 
@@ -519,6 +525,7 @@ def main [
     --gpg-keyring: string
     --gpg-recipient: string
     --output: string
+    --no-subscription
     --timeout: float = 30.0
 ] {
     let opts = {
@@ -550,8 +557,15 @@ def main [
         gpg_keyring: $gpg_keyring,
         gpg_recipient: $gpg_recipient,
         output: $output,
+        no_subscription: $no_subscription,
     }
-    if ($opts | values | any {|value| $value == null }) {
+    # The phone profile needs no subscription, cache or clash secret; every other path is still required.
+    let needed = (if $no_subscription {
+        $opts | reject subscription_file clash_secret_file cache_file unlocked_file gpg gpg_home gpg_keyring gpg_recipient
+    } else {
+        $opts
+    })
+    if ($needed | values | any {|value| $value == null }) {
         print -e "mihomo-render: every path option is required"
         exit 2
     }
@@ -559,23 +573,27 @@ def main [
         print -e $"mihomo-render: ($error.msg)"
         exit 1
     })
-    let fetched = (fetch-nodes $inputs.url ($timeout * 1sec))
     mut nodes = []
     mut skipped = 0
-    if $fetched.ok {
-        $nodes = $fetched.nodes
-        $skipped = $fetched.skipped
-        try { write-cache $opts $nodes } catch { print -e "mihomo-render: cache not written" }
+    if $opts.no_subscription {
+        print -e "mihomo-render: phone profile, VLESS nodes only"
     } else {
-        $nodes = (previous-nodes $opts.output)
-        let source = (if ($nodes | is-empty) { "the YubiKey-unlocked cache" } else { "the last rendered configuration" })
-        if ($nodes | is-empty) {
-            $nodes = (read-nodes-file $opts.unlocked_file)
-        }
-        if ($nodes | is-empty) {
-            print -e "mihomo-render: subscription unavailable and no cache; running on the VLESS nodes only"
+        let fetched = (fetch-nodes $inputs.url ($timeout * 1sec))
+        if $fetched.ok {
+            $nodes = $fetched.nodes
+            $skipped = $fetched.skipped
+            try { write-cache $opts $nodes } catch { print -e "mihomo-render: cache not written" }
         } else {
-            print -e $"mihomo-render: subscription unavailable; reusing ($nodes | length) nodes from ($source)"
+            $nodes = (previous-nodes $opts.output)
+            let source = (if ($nodes | is-empty) { "the YubiKey-unlocked cache" } else { "the last rendered configuration" })
+            if ($nodes | is-empty) {
+                $nodes = (read-nodes-file $opts.unlocked_file)
+            }
+            if ($nodes | is-empty) {
+                print -e "mihomo-render: subscription unavailable and no cache; running on the VLESS nodes only"
+            } else {
+                print -e $"mihomo-render: subscription unavailable; reusing ($nodes | length) nodes from ($source)"
+            }
         }
     }
     let config = (render-config $inputs.base $nodes $inputs.vless $inputs.clash)

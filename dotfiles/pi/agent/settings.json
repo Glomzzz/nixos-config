@@ -21,7 +21,7 @@
     "shellPath": "/run/current-system/sw/bin/bash",
     "defaultProvider": "sub2api",
     "defaultModel": "claude-haiku-5-5",
-    "defaultThinkingLevel": "xhigh",
+    "defaultThinkingLevel": "max",
     "lastChangelogVersion": "1.8.0",
     "extensionChangelogVersions": {
         "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
