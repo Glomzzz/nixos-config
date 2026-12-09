@@ -8,4 +8,4 @@ else let
     config.allowUnfree = true;
   };
 in
-  base.extend (import ((/. + repo) + "/pkgs"))
+  base.extend (import ./overlay.nix {inherit repo;})

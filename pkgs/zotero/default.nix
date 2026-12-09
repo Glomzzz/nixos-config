@@ -36,15 +36,15 @@
   firefox = callPackage ./firefox-esr-153-bin.nix {};
 
   pname = "zotero";
-  version = "11.0-unstable-2026-11-14";
-  rev = "4949f7459e73d6e0f5e24be412a692cf29a848dc";
+  version = "11.0-unstable-2026-12-08";
+  rev = "7371c34cab8819b44df8d2ca8aaa1c914ea95b1e";
 
   src = fetchFromGitHub {
     owner = "zotero";
     repo = "zotero";
     inherit rev;
     fetchSubmodules = true;
-    hash = "sha256-e6xhHJh4tY1QJDwgkWe/3/py3+HH7ngnYwMs7dsYbzQ=";
+    hash = "sha256-PW8y1eAUa6RdLwP7ZxpbH87tjbdX0MR55qk4Jx9aMxs=";
   };
 
   pdf-js = buildNpmPackage {

@@ -5,5 +5,6 @@ _: {
     ./ios.nix
     ./network-tools.nix
     ./nix-ld.nix
+    ./wechat.nix
   ];
 }

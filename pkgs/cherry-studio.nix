@@ -12,10 +12,10 @@
     system = stdenv.hostPlatform.system;
   };
   pname = "cherry-studio";
-  version = "2.2.2";
+  version = "2.2.7";
   src = fetchurl {
     url = "https://github.com/CherryHQ/cherry-studio/releases/download/v${version}/Cherry-Studio-${version}-linux-x64.AppImage";
-    hash = "sha256-qv0XMc1qqpnMzi9bgzP7BuFPKpt8A6RsPNVvB/OnQBs=";
+    hash = "sha256-Tjlb7zYdXzzsfcwj28EZJ9ZigHChBfmzVRpcfRCZS8k=";
   };
 
   appimageContents = appimageTools.extract {

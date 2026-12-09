@@ -26,30 +26,30 @@
   sources = let
     # https://dldir1.qq.com/weixin/mac/mac-release.xml
     any-darwin = let
-      version = "4.2.0.54-270390";
+      version = "4.2.1.96-270688";
       version' = lib.replaceString "-" "_" version;
     in {
       inherit version;
       src = fetchurl {
         url = "https://dldir1v6.qq.com/weixin/Universal/Mac/xWeChatMac_universal_${version'}.dmg";
-        hash = "sha256-BJM2V9XDo0Rb18B4Waept+bzQ3wuGbXfaYTjF5wltso=";
+        hash = "sha256-NBD6C+/gZuXqwhlntotqTQ05UdHsv3UmELkBhhiQrUc=";
       };
     };
   in {
     aarch64-darwin = any-darwin;
     x86_64-darwin = any-darwin;
     aarch64-linux = {
-      version = "4.1.13.26";
+      version = "4.1.13.29";
       src = fetchurl {
         url = "https://dldir1v6.qq.com/weixin/Universal/Linux/WeChatLinux_arm64.AppImage";
-        hash = "sha256-Awe3ndJWX7C6w63S7e4QzrKjwgcSAOZriE4ZxM1I/0g=";
+        hash = "sha256-FmBttAHNzYKh6NSdtFtX8bwTW4AQC4BD5UmLn1UHC70=";
       };
     };
     x86_64-linux = {
-      version = "4.1.13.26";
+      version = "4.1.13.29";
       src = fetchurl {
         url = "https://dldir1v6.qq.com/weixin/Universal/Linux/WeChatLinux_x86_64.AppImage";
-        hash = "sha256-RSYYC8qYASh5FZmvEi/0eVACpXFaUQ9qZUgOK+aHQkQ=";
+        hash = "sha256-ZbFSuutgutjU8bjlq/gAse/WHkKUUh1pQFgQFos/wsM=";
       };
     };
   };

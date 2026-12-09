@@ -56,13 +56,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "wivrn";
-  version = "26.9";
+  version = "26.11";
 
   src = fetchFromGitHub {
     owner = "wivrn";
     repo = "wivrn";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-/kXgbku/4EeYY5YTwtY71csgxOP8bRACLqOvKXolg5g=";
+    hash = "sha256-eJZPjkQE+8+4pgpxsih61uTZ0IhVb+BGtPw8deR2C/I=";
   };
 
   monado = applyPatches {
@@ -72,7 +72,7 @@ stdenv.mkDerivation (finalAttrs: {
       repo = "monado";
       # WiVRn names the Monado revision it builds against in its monado-rev file.
       rev = lib.strings.trim (builtins.readFile "${finalAttrs.src}/monado-rev");
-      hash = "sha256-exHbecudAy57szL7kut7/fBYCoekEs3riZzhMtFWS/c=";
+      hash = "sha256-yGkuD2jAG/ACSGkH1Cz8o23wHLtEqtNCUe2kS5OyC68=";
     };
 
     postPatch = ''

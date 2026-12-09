@@ -1,17 +1,8 @@
-# Lists the packages a target repository's overlay adds: one "name<TAB>position"
-# line each, where position is the store path of the declaring file with its line.
-# UPDATE_REPO names the repository. The overlay is overlays.default when the flake
-# exports it, else the only overlay the flake exports.
+# Lists the packages a target repository's overlay adds: one "name<TAB>position" line each, where position is the
+# store path of the declaring file with its line. UPDATE_REPO names the repository; overlay.nix selects its overlay.
 {repo ? builtins.getEnv "UPDATE_REPO"}: let
   flake = builtins.getFlake ("git+file://" + repo);
-  overlays = flake.overlays or {};
-  names = builtins.attrNames overlays;
-  overlay =
-    if overlays ? default
-    then overlays.default
-    else if builtins.length names == 1
-    then overlays.${builtins.head names}
-    else throw "update-pkgs: ${repo} must export overlays.default or exactly one overlay";
+  overlay = import ./overlay.nix {inherit repo;};
   base = import flake.inputs.nixpkgs {
     system = "x86_64-linux";
     config.allowUnfree = true;

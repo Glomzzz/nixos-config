@@ -13,12 +13,12 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "ix";
-  version = "0.14.0";
+  version = "0.15.0";
 
   # The release includes the CLI, native tree-sitter bindings, and Compass UI.
   src = fetchurl {
     url = "https://github.com/ix-infrastructure/Ix/releases/download/v${finalAttrs.version}/ix-${finalAttrs.version}-linux-amd64.tar.gz";
-    hash = "sha256-4qYqYllnir0uyxjpxX3q15MMltn7ViebeLeOFclhO8E=";
+    hash = "sha256-CckVX5HZ8Uy0q5sEt3tRA3p+XjgtilCYuPCK7+DMO6w=";
   };
 
   strictDeps = true;

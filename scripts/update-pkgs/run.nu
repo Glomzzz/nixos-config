@@ -41,14 +41,32 @@ def flags-of [pkg: string]: nothing -> list<string> {
     }
 }
 
+# Realises a package's source in the store first. nix-update evaluates the package with its custom deps, and
+# monadoSrc is read from wivrn's own source, which must be valid before nix-update runs.
+def realise-src [checkout: string, pkg: string, here: string]: nothing -> record {
+    let drv = (with-env {UPDATE_REPO: $checkout, UPDATE_PKG: $pkg} {
+        ^nix eval --impure --raw --expr $"import ($here)/source-drv.nix {}" | complete
+    })
+    if ($drv.exit_code != 0) or (($drv.stdout | str trim) == "") {
+        $drv
+    } else {
+        ^nix-store --realise ($drv.stdout | str trim) | complete
+    }
+}
+
 # Runs nix-update inside a checkout. The complete record carries the status and both output streams.
 def nix-update [checkout: string, pkg: string, here: string]: nothing -> record {
     let ovr = (pkg-ovr $checkout $pkg)
     let flags = (flags-of $pkg)
     let nix_file = $"($here)/default.nix"
-    with-env {UPDATE_REPO: $checkout} {
-        cd $checkout
-        ^nix shell nixpkgs#nix-update -c nix-update --option pure-eval false -f $nix_file $pkg --version stable ...$flags --override-filename $ovr | complete
+    let realised = (realise-src $checkout $pkg $here)
+    if $realised.exit_code != 0 {
+        $realised
+    } else {
+        with-env {UPDATE_REPO: $checkout} {
+            cd $checkout
+            ^nix shell nixpkgs#nix-update -c nix-update --option pure-eval false -f $nix_file $pkg --version stable ...$flags --override-filename $ovr | complete
+        }
     }
 }
 
@@ -90,6 +108,7 @@ def update-one [repo: string, pkg: string, here: string] {
     let upd = (nix-update $repo $pkg $here)
     if $upd.exit_code != 0 {
         print $"($pkg): nix-update failed; ($file) reverted"
+        print ($upd.stderr | str trim | lines | last 10 | str join (char nl))
         ^git -C $repo checkout -- $file
         return
     }
