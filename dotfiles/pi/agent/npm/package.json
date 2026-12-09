@@ -2,10 +2,10 @@
   "name": "pi-extensions",
   "private": true,
   "dependencies": {
-    "@cortexkit/pi-magic-context": "^0.49.129",
+    "@cortexkit/pi-magic-context": "^0.49.131",
     "@ff-labs/pi-fff": "^0.11.0",
     "@howaboua/pi-codex-conversion": "^5.2.0",
-    "@narumitw/pi-btw": "^0.65.0",
+    "@narumitw/pi-btw": "^0.66.0",
     "@plannotator/pi-extension": "^0.29.26",
     "@spences10/pi-skills": "^0.0.37",
     "pi-anycopy": "^0.3.7",
