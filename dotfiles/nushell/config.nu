@@ -2,6 +2,11 @@
 # (modules/home/shell/nushell.nix), so an edit takes effect in a new shell without a rebuild.
 $env.config.show_banner = false
 
+# History in SQLite keeps the working directory, duration and exit status of each command; history timing and
+# history top (nu_scripts history-utils, loaded from modules/home/shell/nushell.nix) query it. history.txt holds the
+# history from before the switch and was copied in once with history import.
+$env.config.history.file_format = "sqlite"
+
 # Kitty keyboard protocol: Ctrl+Shift, Ctrl+H and Ctrl+J are sent as distinct codes, so the Ctrl+Shift
 # selection keys in motion-keys.nu work. Remove this line to go back to legacy key codes.
 # With keyd's motion layer (dotfiles/motion/keyd.conf, once enabled), Ctrl+H/J/K/L reach the shell as arrow

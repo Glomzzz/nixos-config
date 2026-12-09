@@ -37,7 +37,25 @@
     assert lib.assertMsg (builtins.pathExists file) "nushell: nu_scripts has no module ${path}"; "use ${file} *\n";
   # nu_scripts modules other than completions, declared next to the command they belong to.
   # tests/nushell-completions/run.nu loads this file with --extras.
-  extrasFile = pkgs.writeText "nu-scripts-extras.nu" (lib.concatMapStrings nuScriptsModuleLine (lib.unique cfg.nuScriptsModules));
+  mkNuDerivation = import ../../../lib/mk-nu-derivation.nix {
+    inherit lib;
+    nushell = pkgs.nushell;
+    system = pkgs.stdenv.hostPlatform.system;
+  };
+  # history timing and history top from nu_scripts history-utils query the SQLite history (dotfiles/nushell/config.nu
+  # sets the format). The module does not run on nushell 0.117 as published; history-utils.patch fixes it, and the build
+  # fails once the patch no longer applies.
+  historyUtils = mkNuDerivation {
+    name = "history-utils.nu";
+    path = [pkgs.patch];
+    script = ''
+      ^patch --output $env.out ${inputs.nu-scripts}/modules/history-utils/mod.nu ${./history-utils.patch}
+    '';
+  };
+  extrasFile = pkgs.writeText "nu-scripts-extras.nu" (
+    lib.concatMapStrings nuScriptsModuleLine (lib.unique cfg.nuScriptsModules)
+    + "use ${historyUtils} *\n"
+  );
 in {
   options.programs.nushell.nuScriptsModules = lib.mkOption {
     type = lib.types.listOf lib.types.str;

@@ -1,0 +1,35 @@
+nu_scripts modules/history-utils/mod.nu on nushell 0.117, applied by modules/home/shell/nushell.nix:
+- flatten_fields piped a string (from: history) into where, which takes only lists; scalars are wrapped.
+- history timing read start_timestamp of rows imported from history.txt, which have none; they are skipped.
+- list<string@"completer"> no longer parses; the completer goes after the type.
+
+--- a/mod.nu
++++ b/mod.nu
+@@ -3,7 +3,8 @@
+ }
+ 
+ def flatten_fields [args] {
+-    let f = $in | default [] | where {|x| $x | is-not-empty }
++    let input = $in
++    let f = (if ($input | describe | str starts-with 'list') { $input } else { [$input] }) | where {|x| $x | is-not-empty }
+     let prefix = $args.0
+     let inner = $args.1
+     let outer = $args.2
+@@ -46,6 +47,7 @@
+         from: history
+         where: [
+             "cmd not like 'history timing%'"
++            "start_timestamp is not null"
+             (if ($pattern | is-not-empty) {[cmd like (quote '%' $pattern '%')]})
+             (if ($exclude | is-not-empty) {[cmd not like (quote '%' $exclude '%')]})
+             (if not $all {[cwd = (quote $env.PWD)]})
+@@ -80,7 +82,7 @@
+     num=10
+     --before (-b): duration
+     --dir (-d)
+-    --path(-p): list<string@"nu-complete history dir">
++    --path(-p): list<string>@"nu-complete history dir"
+ ] {
+     open $nu.history-path | query db (sql {
+         from: history
+

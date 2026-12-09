@@ -55,6 +55,7 @@ def main [generated: string, completions: string = "", wrapper: string = "", --e
         {name: "ssh is the SHELL wrapper", ok: (run-nu [$completions $generated] "view source ssh | str contains 'SHELL'")}
         {name: "jj git push is the wrapper's def, so the signing step runs", ok: (try { run-nu [$completions $generated $wrapper] "view source 'jj git push' | str contains 'jj-presign'" } catch { false })}
         {name: "ns is defined", ok: (run-nu [$extras] "scope commands | where name == 'ns' | is-not-empty")}
+        {name: "history timing and history top are defined", ok: (run-nu [$extras] "['history timing' 'history top'] | all {|c| scope commands | where name == $c | is-not-empty }")}
         {name: "external completer is installed", ok: ((run-nu [$completions] '$env.config.completions.external.completer | describe') == 'closure')}
         {name: "carapace answers restic", ok: ((run-nu [$completions] 'complete-external-spans ["restic" ""]') | is-not-empty)}
         {name: "fish answers loginctl", ok: ((run-nu [$completions] 'complete-external-spans ["loginctl" ""]') | get value | any {|v| $v == 'activate'})}
