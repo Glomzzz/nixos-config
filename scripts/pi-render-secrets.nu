@@ -45,7 +45,7 @@ def main [out_arg?: string] {
     let secrets = ($env | get -o PI_SECRETS_FILE | default $"($home)/nixos-secrets/secrets/users/glom.yaml")
     let tmpl = ($env | get -o PI_MODELS_TEMPLATE | default $"($home)/nixos-config/dotfiles/pi/agent/models.json.tmpl")
 
-    ^mkdir $out
+    ^mkdir -p $out
     ^chmod 700 $out
     let data = (^mktemp -p $out .render.XXXXXX | str trim)
     let status = (try { render $out $data $secrets $tmpl; 0 } catch {|e|
