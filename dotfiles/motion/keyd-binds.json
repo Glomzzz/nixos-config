@@ -191,7 +191,16 @@
       "match": "^wechat$",
       "binds": [
         "control.h = toggle(nav)",
-        "control.k = C-f"
+        "control.k = C-f",
+        "control+nav.1 = noop",
+        "control+nav.2 = noop",
+        "control+nav.3 = noop",
+        "control+nav.4 = noop",
+        "control+nav.5 = noop",
+        "control+nav.6 = noop",
+        "control+nav.7 = noop",
+        "control+nav.8 = noop",
+        "control+nav.9 = noop"
       ]
     },
     {
@@ -203,7 +212,16 @@
         "control.l = A-S-f11",
         "control.j = A-S-f12",
         "control+nav.n = C-down",
-        "control+nav.p = C-up"
+        "control+nav.p = C-up",
+        "control+nav.1 = noop",
+        "control+nav.2 = noop",
+        "control+nav.3 = noop",
+        "control+nav.4 = noop",
+        "control+nav.5 = noop",
+        "control+nav.6 = noop",
+        "control+nav.7 = noop",
+        "control+nav.8 = noop",
+        "control+nav.9 = noop"
       ]
     }
   ]

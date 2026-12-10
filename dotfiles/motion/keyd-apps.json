@@ -1,5 +1,5 @@
 {
-  "description": "Per-program keyd tables (ryzome decisions 0010, 0024-0027): while a program whose niri app_id matches has focus, motion-focus.nu binds each chord to the program's own key for the same action. exempt programs have their own configuration of the standard, so every translation is off there. A value is a keyd key, a list (a macro), or a keyd action. Extension commands are bound in the Firefox extension (dotfiles/firefox/motion-keys) to the chords given here. Optional nav and select tables replace keyd.json's navigation-layer and selection-layer keys for that program. WeChat (decision 0028) has keys for search and for the previous and next chat (M-Up/M-Down, which the navigation layer sends for C-p/C-n), and none for the history or the input box. QQ (decision 0029) has C-f and C-Up/C-Down; its history and input box are clicked: C-l and C-j send hidden chords that dotfiles/niri/config.kdl binds to region-click.",
+  "description": "Per-program keyd tables (ryzome decisions 0010, 0024-0027): while a program whose niri app_id matches has focus, motion-focus.nu binds each chord to the program's own key for the same action. exempt programs have their own configuration of the standard, so every translation is off there. A value is a keyd key, a list (a macro), or a keyd action. Extension commands are bound in the Firefox extension (dotfiles/firefox/motion-keys) to the chords given here. Optional nav and select tables replace keyd.json's navigation-layer and selection-layer keys for that program. In the WeChat and QQ navigation layers C-1 to C-9 are swallowed, since neither has a key for the nth chat (decision 0030). WeChat (decision 0028) has keys for search and for the previous and next chat (M-Up/M-Down, which the navigation layer sends for C-p/C-n), and none for the history or the input box. QQ (decision 0029) has C-f and C-Up/C-Down; its history and input box are clicked: C-l and C-j send hidden chords that dotfiles/niri/config.kdl binds to region-click.",
   "exempt": [
     {"name": "kitty", "match": "^kitty$"},
     {"name": "Emacs", "match": "^emacs$"}
@@ -67,6 +67,17 @@
       "keys": {
         "C-h": "toggle(nav)",
         "C-k": "C-f"
+      },
+      "nav": {
+        "C-1": "noop",
+        "C-2": "noop",
+        "C-3": "noop",
+        "C-4": "noop",
+        "C-5": "noop",
+        "C-6": "noop",
+        "C-7": "noop",
+        "C-8": "noop",
+        "C-9": "noop"
       }
     },
     {
@@ -80,7 +91,16 @@
       },
       "nav": {
         "C-n": "C-down",
-        "C-p": "C-up"
+        "C-p": "C-up",
+        "C-1": "noop",
+        "C-2": "noop",
+        "C-3": "noop",
+        "C-4": "noop",
+        "C-5": "noop",
+        "C-6": "noop",
+        "C-7": "noop",
+        "C-8": "noop",
+        "C-9": "noop"
       }
     }
   ]
