@@ -85,6 +85,14 @@
       "on-click": "clipboard-history",
       "tooltip": false
     },
+    "custom/keyd-layer": {
+      "escape": true,
+      "exec": "waybar-keyd-layer",
+      "format": "{}",
+      "restart-interval": 5,
+      "return-type": "json",
+      "tooltip": true
+    },
     "custom/launcher": {
       "format": "󱄅",
       "on-click": "app-launcher",
@@ -157,6 +165,7 @@
     "modules-left": [
       "custom/launcher",
       "niri/workspaces",
+      "custom/keyd-layer",
       "niri/window"
     ],
     "modules-right": [

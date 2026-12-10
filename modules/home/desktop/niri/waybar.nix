@@ -16,6 +16,7 @@ in {
     helpers.idleInhibit
     helpers.weatherScript
     helpers.netspeed
+    helpers.keydLayer
   ];
 
   programs.waybar = {

@@ -25,6 +25,13 @@ in {
     file = ./scripts/weather.nu;
   };
 
+  # Shows SEL or NAV while keyd's selection or navigation layer is on (ryzome decisions 0020, 0024).
+  keydLayer = nuApplication {
+    name = "waybar-keyd-layer";
+    runtimeInputs = [pkgs.keyd];
+    file = ./scripts/keyd-layer.nu;
+  };
+
   netspeed = nuApplication {
     name = "waybar-netspeed";
     runtimeInputs = [pkgs.coreutils pkgs.networkmanager];
