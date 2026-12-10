@@ -34,7 +34,9 @@ in {
 
   # keyd's socket is mode 0660 with group keyd. motion-focus runs as the desktop user, so that user needs the group.
   users.groups.keyd = {};
-  users.users.${username}.extraGroups = ["keyd"];
+  # uinput lets the desktop user create a virtual keyboard whose keys pass through keyd like physical ones, so the
+  # motion-key layers and translations can be tested without pressing keys by hand (ryzome docs/keymap testing).
+  users.users.${username}.extraGroups = ["keyd" "uinput"];
   # keyd calls setgid() at startup, but the upstream unit lacks CAP_SETGID.
   # Start it in the target group so the call succeeds without adding capabilities.
   systemd.services.keyd.serviceConfig.Group = "keyd";
