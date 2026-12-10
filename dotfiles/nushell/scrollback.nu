@@ -1,14 +1,16 @@
-# Scrollback viewer. kitty opens it as an overlay (dotfiles/kitty/kitty.conf, Ctrl+Alt+Y) and passes the
-# screen and scrollback on stdin, with colour formatting (--stdin-add-formatting).
+# Scrollback viewer. kitty opens it as an overlay (dotfiles/kitty/kitty.conf, Ctrl+L at the nushell prompt: the
+# content region key of ryzome decision 0024) and passes the screen and scrollback on stdin, with colour formatting
+# (--stdin-add-formatting).
 #
-# Keys come from dotfiles/motion/keys.json (state default), the file the other prompts read. Ctrl+H, Ctrl+L,
-# Alt+H and Alt+L move by character and word, and wrap across lines: from the start of a line Ctrl+H goes to the
-# end of the line above, and from the end Ctrl+L goes to the start of the line below. Ctrl+Alt+H and Ctrl+Alt+L go
-# to the start and end of the line; Ctrl+Alt+K and Ctrl+Alt+J go to the start and end of the text; Alt+K and Alt+J
-# move by paragraph. Arrow keys stay within the line. Shift on a motion key starts a selection, and with a selection
-# any motion extends it. Esc or Ctrl+G clears it. Ctrl+C or y copies it with wl-copy. A left drag selects, the wheel
-# scrolls, q quits (Ctrl+Q too, since keys.json binds it). Lines longer than the screen scroll sideways with the
-# cursor.
+# Keys come from dotfiles/motion/keys.json (state default), the file the other prompts read, so they follow the
+# ryzome motion-key standard: M-h/M-l and M-H/M-L move by character and word and wrap across lines (from the start
+# of a line M-h goes to the end of the line above); M-k/M-j by line and M-K/M-J by paragraph; M-i/M-u by page and
+# M-I/M-U to the start and end of the text; M-y/M-o to the first non-blank and the last non-blank character, and
+# M-Y/M-O to the true line start and end. Arrow keys stay within the line, and Shift on an arrow selects.
+# M-SPC toggles the selection layer (decision 0020): while it is on, every motion extends the selection. M-6, M-7
+# and C-a select the line, the paragraph and everything. Esc or C-g leaves the layer and clears the selection.
+# C-c or y copies the selection with wl-copy. A left drag selects, the wheel scrolls; q, C-q (close) and C-j (back
+# to the input region) quit. Lines longer than the screen scroll sideways with the cursor.
 #
 # A line is a list of code points. Motion and selection index code points. Chinese word stops come from a private,
 # per-viewer broker. If the helper is not ready or times out, the key uses the existing whitespace rule. The screen
@@ -353,7 +355,8 @@ def render-row [cells: list, li: int, cur: int, sel, left: int, cols: int] {
 def frame [st: record, marked: list<string>, size: record, body: list<string>] {
     let w = $size.columns
     let total = ($marked | length)
-    let status = $"Line ($st.line + 1)/($total)  ($st.msg)  |  q quit  Ctrl+Alt+H/L line  Ctrl+Alt+K/J text  Shift selects  Ctrl+C copy  Ctrl+G clear  wheel scroll"
+    let layer = if $st.layer { "SEL  " } else { "" }
+    let status = $"($layer)Line ($st.line + 1)/($total)  ($st.msg)  |  q/C-j quit  M-SPC select  C-c copy  C-g clear  wheel scroll"
     let bar = (($status + (spaces $w)) | str substring 0..($w - 1))
     "\u{1b}[H" + ($body | str join "\r\n") + "\r\n\u{1b}[2K\u{1b}[7m" + $bar + "\u{1b}[0m"
 }
@@ -461,34 +464,12 @@ def word-cuts [st: record, text: string] {
     {cuts: $cuts, cache: ($cache | append {row: $st.line, cuts: $cuts} | last 64)}
 }
 
-# The shifted form of a motion key, or null when Shift makes no new key (M-< and M->). Same rule as
-# dotfiles/motion/gen-motion-binds.nu.
-def shifted-key [key: string] {
-    if ($key =~ '^C-M-[a-z]$') {
-        "C-M-S-" + ($key | str substring 4..)
-    } else if ($key =~ '^C-[a-z]$') {
-        "C-S-" + ($key | str substring 2..)
-    } else if ($key =~ '^M-[a-z]$') {
-        "M-" + ($key | str substring 2.. | str uppercase)
-    } else {
-        null
-    }
-}
-
-# The viewer's keys: one row per key in keys.json (state default), with its action and whether it selects. The
-# Shift form of a motion selects; clear and quit have none.
+# The viewer's keys: one row per key in keys.json (state default), with its action. Shift is part of the key
+# (M-H is word-backward); selection is the layer that select-toggle turns on.
 def motion-table [actions: record] {
     $actions | columns | each {|action|
         let keys = ($actions | get $action | get -o default | default [])
-        let shifts = not ($action in ["clear", "quit"])
-        $keys | each {|key|
-            let sh = (shifted-key $key)
-            if $shifts and ($sh != null) {
-                [{key: $key, name: $action, select: false}, {key: $sh, name: $action, select: true}]
-            } else {
-                [{key: $key, name: $action, select: false}]
-            }
-        } | flatten
+        $keys | each {|key| {key: $key, name: $action} }
     } | flatten
 }
 
@@ -496,7 +477,7 @@ def motion-table [actions: record] {
 def notation [code: string, ctrl: bool, alt: bool, shift: bool] {
     let letter = ($code =~ '^[A-Za-z]$')
     let upper = ($code =~ '^[A-Z]$')
-    let base = if $letter { $code | str lowercase } else { $code }
+    let base = if $letter { $code | str lowercase } else if ($code == " " or $code == "space") { "SPC" } else { $code }
     let sh = ($shift or $upper)
     if $ctrl and $alt {
         "C-M-" + (if $sh { "S-" } else { "" }) + $base
@@ -566,10 +547,22 @@ def action-target [st: record, action: string, plain: list<string>, page: int, c
         paragraph-target "backward" $plain $st.line
     } else if $action == "paragraph-forward" {
         paragraph-target "forward" $plain $st.line
+    } else if $action == "page-up" {
+        {line: ($st.line - $page), col: $st.col}
+    } else if $action == "page-down" {
+        {line: ($st.line + $page), col: $st.col}
     } else if $action == "line-start" {
         {line: $st.line, col: 0}
     } else if $action == "line-end" {
         {line: $st.line, col: $len}
+    } else if $action == "line-indent-start" {
+        # The first non-blank character; the viewer cannot tell code from a comment, so M-o stops at the last
+        # non-blank character instead of before a trailing comment.
+        let blank = ($chars | take while {|c| $c =~ '^\s$' } | length)
+        {line: $st.line, col: $blank}
+    } else if $action == "line-code-end" {
+        let trail = ($chars | reverse | take while {|c| $c =~ '^\s$' } | length)
+        {line: $st.line, col: ($len - $trail)}
     } else if $action == "buffer-start" {
         {line: 0, col: 0}
     } else if $action == "buffer-end" {
@@ -632,21 +625,32 @@ def handle [st: record, e: any, plain: list<string>, marked: list<string>, heigh
     let shift = ("keymodifiers(shift)" in $mods)
     let alt = ("keymodifiers(alt)" in $mods)
     let page = ([($height - 1), 1] | math max)
-    if $code == "q" { return ($st | upsert quit true) }
-    if $code == "esc" { return ($st | upsert sel false | upsert msg "") }
+    if ($code == "q") and ($mods | is-empty) { return ($st | upsert quit true) }
+    if $code == "esc" { return ($st | upsert sel false | upsert layer false | upsert msg "") }
     let note = (notation $code $ctrl $alt $shift)
     let hits = ($table | where key == $note)
     let action = if ($hits | is-empty) { "" } else { ($hits | first).name }
-    let sel_key = if ($hits | is-empty) { false } else { ($hits | first).select }
-    if $action == "clear" { return ($st | upsert sel false | upsert msg "") }
-    if $action == "quit" { return ($st | upsert quit true) }
-    if (($ctrl and $code == "c") or (($code == "y") and ($mods | is-empty))) {
+    if $action == "clear" { return ($st | upsert sel false | upsert layer false | upsert msg "") }
+    # C-q closes the viewer; C-j is the input region key, which goes back to the prompt.
+    if $action in ["quit", "region-input"] { return ($st | upsert quit true) }
+    if $action == "select-toggle" {
+        if $st.layer {
+            return ($st | upsert layer false | upsert sel false)
+        }
+        return ($st | upsert layer true | upsert sel true | upsert al $st.line | upsert ac $st.col)
+    }
+    if $action in ["select-line", "select-paragraph", "select-all"] {
+        let r = (select-range $action $st $plain)
+        let s1 = ($st | upsert sel true | upsert layer true | upsert al $r.s.line | upsert ac $r.s.col)
+        return (fit-top ($s1 | upsert line $r.e.line | upsert col $r.e.col) $height)
+    }
+    if ($action == "copy") or (($code == "y") and ($mods | is-empty)) {
         let text = (selection-text $st $plain)
         if ($text | is-empty) { return ($st | upsert msg "No selection") }
         # wl-copy keeps running after it forks to serve the clipboard. Its output must not stay on this terminal,
         # or kitty keeps the overlay open after q.
         $text | ^wl-copy out> /dev/null err> /dev/null
-        return ($st | upsert msg ("Copied " + ($text | str length | into string) + " chars"))
+        return ($st | upsert layer false | upsert msg ("Copied " + ($text | str length | into string) + " chars"))
     }
     let words = if $action == "word-forward" or $action == "word-backward" {
         let text = ($plain | get $st.line)
@@ -661,8 +665,27 @@ def handle [st: record, e: any, plain: list<string>, marked: list<string>, heigh
     }
     if $t == null { return $st }
     let updated = if $words == null { $st } else { $st | upsert word_cache $words.cache }
-    # Shift on a motion key or an arrow starts a selection; with a selection, any motion extends it.
-    move-to $updated $t.line $t.col ($shift or $sel_key or $st.sel) $plain $height
+    # Shift on an arrow selects. In the selection layer every motion extends the selection; otherwise a motion ends it.
+    let arrow_shift = ($shift and ($hits | is-empty))
+    move-to $updated $t.line $t.col ($arrow_shift or $st.layer) $plain $height
+}
+
+# The selection of select-line (the cursor line), select-paragraph (the lines between blank lines around the
+# cursor), or select-all, as {s, e} positions.
+def select-range [action: string, st: record, plain: list<string>] {
+    let last = (($plain | length) - 1)
+    let end_of = {|l| {line: $l, col: (($plain | get $l) | split chars | length)} }
+    if $action == "select-all" {
+        return {s: {line: 0, col: 0}, e: (do $end_of $last)}
+    }
+    if $action == "select-line" {
+        return {s: {line: $st.line, col: 0}, e: (do $end_of $st.line)}
+    }
+    mut lo = $st.line
+    while ($lo > 0) and (($plain | get ($lo - 1)) != "") { $lo = $lo - 1 }
+    mut hi = $st.line
+    while ($hi < $last) and (($plain | get ($hi + 1)) != "") { $hi = $hi + 1 }
+    {s: {line: $lo, col: 0}, e: (do $end_of $hi)}
 }
 
 # Restores the terminal settings saved by stty -g.
@@ -684,7 +707,7 @@ def main [] {
     let table = (motion-table (open --raw ($env.FILE_PWD | path join ".." "motion" "keys.json") | from json | get actions))
     let size0 = (term size)
     let h0 = ($size0.rows - 1)
-    mut st = {line: (($plain | length) - 1), col: 0, sel: false, al: 0, ac: 0, top: ([(($plain | length) - $h0), 0] | math max), left: 0, quit: false, msg: "", word_cache: []}
+    mut st = {line: (($plain | length) - 1), col: 0, sel: false, layer: false, al: 0, ac: 0, top: ([(($plain | length) - $h0), 0] | math max), left: 0, quit: false, msg: "", word_cache: []}
     # Between input listen calls the tty is in cooked mode, so keys typed while a frame is drawn are echoed
     # onto the screen and scroll it. Echo, line buffering and signals stay off for the whole session; the
     # settings found at start are restored at exit.

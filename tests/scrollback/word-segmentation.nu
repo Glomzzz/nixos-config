@@ -35,11 +35,12 @@ def main [] {
     }
     let plain = ['𠮷中文分词。', '短词']
     let table = (motion-table (open ($env.FILE_PWD | path join '..' '..' 'dotfiles' 'motion' 'keys.json') | get actions))
-    let left = {type: key, code: h, modifiers: ['keymodifiers(alt)']}
-    let right = {type: key, code: l, modifiers: ['keymodifiers(alt)']}
-    let shift_right = ($right | update modifiers ($right.modifiers | append 'keymodifiers(shift)'))
-    let st = {line: 0, col: 0, sel: false, al: 0, ac: 0, top: 0, left: 0, quit: false, msg: ''}
-    let first = (handle $st $shift_right $plain $plain 8 $table)
+    # Word motion is M-H and M-L (ryzome decision 0017); the selection layer (M-SPC) makes a motion select.
+    let left = {type: key, code: H, modifiers: ['keymodifiers(alt)', 'keymodifiers(shift)']}
+    let right = {type: key, code: L, modifiers: ['keymodifiers(alt)', 'keymodifiers(shift)']}
+    let st = {line: 0, col: 0, sel: false, layer: false, al: 0, ac: 0, top: 0, left: 0, quit: false, msg: '', word_cache: []}
+    let selecting = (handle $st {type: key, code: ' ', modifiers: ['keymodifiers(alt)']} $plain $plain 8 $table)
+    let first = (handle $selecting $right $plain $plain 8 $table)
     if ($first | select line col sel al ac) != {line: 0, col: 1, sel: true, al: 0, ac: 0} {
         error make {msg: 'viewer did not select to the supplementary Han boundary'}
     }
