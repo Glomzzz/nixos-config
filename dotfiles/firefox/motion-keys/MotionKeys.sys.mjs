@@ -8,6 +8,9 @@
 //   position, C-f starts a filter on title and URL, Enter switches, and Escape or C-h again closes it.
 // - C-S-F2 shows letter hints on the page's inputs (MotionHintsChild.sys.mjs).
 // - C-S-F3 opens the command list: the items of Firefox's menu bar, filtered as you type.
+// - C-S-F4 / C-S-F5 (M-J / M-K) move to the next / previous blank-line paragraph in the focused text box or
+//   editable region, C-S-F6 / C-S-F7 (the same chords in the selection layer) extend the selection that way, and
+//   C-S-F8 (M-7) selects the paragraph (decision 0030, Paragraphs.sys.mjs).
 
 const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
 
@@ -38,7 +41,8 @@ export function init() {
   ChromeUtils.registerWindowActor("MotionHints", {
     parent: { esModuleURI: "resource://motionkeys/MotionHintsParent.sys.mjs" },
     child: { esModuleURI: "resource://motionkeys/MotionHintsChild.sys.mjs" },
-    allFrames: false,
+    // Every frame: an editable region often sits in an iframe (mail composers). Hints still label the top page.
+    allFrames: true,
     // Web pages run in untrusted processes. The parent half only sends queries and trusts no reply, so the actor
     // may serve them.
     safeForUntrustedWebProcess: true,
@@ -95,6 +99,31 @@ function onKey(win, st, e) {
   } else if (k === "C-S-F3") {
     consume(e);
     openPalette(win, st);
+  } else if (k in PARAGRAPH_KEYS) {
+    consume(e);
+    paragraph(PARAGRAPH_KEYS[k]);
+  }
+}
+
+const PARAGRAPH_KEYS = {
+  "C-S-F4": { op: "next", extend: false },
+  "C-S-F5": { op: "previous", extend: false },
+  "C-S-F6": { op: "next", extend: true },
+  "C-S-F7": { op: "previous", extend: true },
+  "C-S-F8": { op: "select", extend: false },
+};
+
+// Paragraph motion in the focused frame. Focus in Firefox's own UI (the address bar) has no content frame, so the
+// chord does nothing there.
+async function paragraph(args) {
+  const wgp = Services.focus.focusedContentBrowsingContext?.currentWindowGlobal;
+  if (!wgp) {
+    return false;
+  }
+  try {
+    return await wgp.getActor("MotionHints").sendQuery("paragraph", args);
+  } catch (e) {
+    return false;
   }
 }
 
@@ -374,6 +403,18 @@ async function selfTest(win, path) {
     await actor.sendQuery("press", { key: "s" });
     out.hints_focus = await actor.sendQuery("active");
     out.hints_labels_after = await actor.sendQuery("labels");
+    // Paragraphs: "aa\naa\n\nbb\nbb\n\ncc" has paragraphs at 0, 7 and 14.
+    const para = "aa\naa\n\nbb\nbb\n\ncc";
+    const step = async (pos, op, extend) => {
+      await actor.sendQuery("setCaret", { id: "two", value: para, pos });
+      await actor.sendQuery("paragraph", { op, extend });
+      return actor.sendQuery("caret");
+    };
+    out.paragraph_next = await step(1, "next", false);
+    out.paragraph_previous = await step(9, "previous", false);
+    out.paragraph_previous_again = await step(7, "previous", false);
+    out.paragraph_extend = await step(1, "next", true);
+    out.paragraph_select = await step(8, "select", false);
   } catch (e) {
     out.error = String(e) + "\n" + e.stack;
   }

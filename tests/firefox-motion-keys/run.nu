@@ -48,6 +48,11 @@ def main [] {
         hints_cancel_refocus: "two",
         hints_focus: "two",
         hints_labels_after: [],
+        paragraph_next: [7, 7],
+        paragraph_previous: [7, 7],
+        paragraph_previous_again: [0, 0],
+        paragraph_extend: [1, 7],
+        paragraph_select: [7, 12],
     }
     let results = ($want | columns | each {|name| {name: $name, ok: (($got | get -o $name) == ($want | get $name))} })
     for r in $results { print ($r.name + " " + ($r.ok | into string)) }

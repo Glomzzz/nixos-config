@@ -5,7 +5,62 @@
 // While the labels are shown, the focused element is blurred: an input method (fcitx5 pinyin) composes letters typed
 // into a focused input and never sends them as keydown, so the labels could not be typed. Cancelling refocuses it.
 
+// The same actor moves by blank-line paragraphs in the focused text box or editable region (ryzome decision
+// 0030): MotionKeys.sys.mjs sends "paragraph" with op next, previous or select.
+
+import { nextParagraph, previousParagraph, paragraphRange } from "resource://motionkeys/Paragraphs.sys.mjs";
+
 const ALPHABET = "asdfghjklqwertyuiopzxcvbnm";
+
+// The text of an editable region for paragraph motion, and where each text node and <br> sits in it.
+function flatten(win, host) {
+  const parts = [];
+  let text = "";
+  const breakLines = (n) => {
+    if (!text) {
+      return;
+    }
+    let have = text.length - text.replace(/\n+$/, "").length;
+    while (have < n) {
+      text += "\n";
+      have++;
+    }
+  };
+  const walk = (node) => {
+    if (node.nodeType === 3) {
+      parts.push({ node, at: text.length });
+      text += node.data;
+      return;
+    }
+    if (node.nodeType !== 1) {
+      return;
+    }
+    if (node.localName === "br") {
+      parts.push({ node, at: text.length });
+      text += "\n";
+      return;
+    }
+    const display = win.getComputedStyle(node)?.display ?? "inline";
+    if (display === "none") {
+      return;
+    }
+    const block = !display.startsWith("inline") && display !== "contents";
+    const lines = node.localName === "p" ? 2 : 1;
+    if (block) {
+      breakLines(lines);
+    }
+    for (const child of node.childNodes) {
+      walk(child);
+    }
+    if (block) {
+      breakLines(lines);
+    }
+  };
+  for (const child of host.childNodes) {
+    walk(child);
+  }
+  return { text, parts };
+}
 const SKIP_TYPES = new Set(["hidden", "submit", "button", "reset", "image", "checkbox", "radio", "file", "range", "color"]);
 const SELECTOR = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
@@ -25,6 +80,19 @@ export class MotionHintsChild extends JSWindowActorChild {
       case "focus":
         this.document.getElementById(msg.data.id)?.focus();
         return null;
+      case "paragraph":
+        return this.paragraph(msg.data.op, Boolean(msg.data.extend));
+      case "caret": {
+        const el = this.document.activeElement;
+        return el && typeof el.selectionStart === "number" ? [el.selectionStart, el.selectionEnd] : null;
+      }
+      case "setCaret": {
+        const el = this.document.getElementById(msg.data.id);
+        el.value = msg.data.value;
+        el.focus();
+        el.setSelectionRange(msg.data.pos, msg.data.pos);
+        return null;
+      }
     }
     return null;
   }
@@ -138,6 +206,117 @@ export class MotionHintsChild extends JSWindowActorChild {
     for (const h of this.hints) {
       h.tag.style.opacity = h.label.startsWith(this.typed) ? "1" : "0.3";
     }
+  }
+
+  // Moves the caret, or the selection's moving end when extend is set, by blank-line paragraphs. Returns false when
+  // nothing editable has focus.
+  paragraph(op, extend) {
+    const doc = this.document;
+    const el = doc.activeElement;
+    if (el && (el.localName === "textarea" || el.localName === "input")) {
+      try {
+        return this.paragraphInField(el, op, extend);
+      } catch (e) {
+        // Input types without a text selection (email, number) throw on selectionStart.
+        return false;
+      }
+    }
+    if (el?.isContentEditable || doc.designMode === "on") {
+      return this.paragraphInEditable(op, extend);
+    }
+    return false;
+  }
+
+  paragraphInField(el, op, extend) {
+    const text = el.value;
+    const back = el.selectionDirection === "backward";
+    const focus = back ? el.selectionStart : el.selectionEnd;
+    const anchor = back ? el.selectionEnd : el.selectionStart;
+    if (op === "select") {
+      const r = paragraphRange(text, focus);
+      if (r) {
+        el.setSelectionRange(r[0], r[1], "forward");
+      }
+      return true;
+    }
+    const to = op === "next" ? nextParagraph(text, focus) : previousParagraph(text, focus);
+    if (!extend) {
+      el.setSelectionRange(to, to);
+    } else if (to >= anchor) {
+      el.setSelectionRange(anchor, to, "forward");
+    } else {
+      el.setSelectionRange(to, anchor, "backward");
+    }
+    return true;
+  }
+
+  // An editable region is read as text with the same blank-line rule: a <br> or the edge of a block ends a line, and
+  // a <p> is set off by a blank line, because a <p> is a paragraph of its own. So Gmail's <div><br></div> is a
+  // blank line, and each <p> of a rich editor is one paragraph. Gecko's Selection.modify has no paragraph unit.
+  paragraphInEditable(op, extend) {
+    const win = this.contentWindow;
+    const doc = this.document;
+    const sel = win.getSelection();
+    if (!sel || sel.rangeCount === 0 || !sel.focusNode) {
+      return false;
+    }
+    let host = doc.designMode === "on" ? doc.body : doc.activeElement;
+    while (host?.parentElement?.isContentEditable) {
+      host = host.parentElement;
+    }
+    if (!host) {
+      return false;
+    }
+    const { text, parts } = flatten(win, host);
+    const textParts = parts.filter((p) => p.node.nodeType === 3);
+    const toText = (node, offset) => {
+      if (node.nodeType === 3) {
+        const part = textParts.find((p) => p.node === node);
+        if (part) {
+          return part.at + offset;
+        }
+      }
+      const point = doc.createRange();
+      point.setStart(node, offset);
+      const after = parts.find((p) => point.comparePoint(p.node, 0) >= 0);
+      return after ? after.at : text.length;
+    };
+    // A text offset as a DOM point; an offset on a line break goes to the start of the next text.
+    const toDom = (pos, end) => {
+      for (const p of textParts) {
+        const len = p.node.data.length;
+        if (end ? pos > p.at && pos <= p.at + len : pos >= p.at && pos < p.at + len) {
+          return [p.node, pos - p.at];
+        }
+      }
+      const next = textParts.find((p) => p.at >= pos);
+      if (next && !end) {
+        return [next.node, 0];
+      }
+      const prev = [...textParts].reverse().find((p) => p.at + p.node.data.length <= pos);
+      if (prev) {
+        return [prev.node, prev.node.data.length];
+      }
+      return next ? [next.node, 0] : [host, host.childNodes.length];
+    };
+    const focus = toText(sel.focusNode, sel.focusOffset);
+    if (op === "select") {
+      const r = paragraphRange(text, focus);
+      if (r) {
+        sel.setBaseAndExtent(...toDom(r[0], false), ...toDom(r[1], true));
+      }
+    } else {
+      const to = op === "next" ? nextParagraph(text, focus) : previousParagraph(text, focus);
+      const [node, offset] = toDom(to, to === text.length);
+      if (extend) {
+        sel.extend(node, offset);
+      } else {
+        sel.collapse(node, offset);
+      }
+    }
+    const shown = sel.focusNode.nodeType === 3 ? sel.focusNode.parentElement : sel.focusNode;
+    shown?.scrollIntoView?.({ block: "nearest" });
+    return true;
   }
 
   cancel() {
