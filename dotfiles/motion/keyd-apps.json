@@ -1,5 +1,5 @@
 {
-  "description": "Per-program keyd tables (ryzome decisions 0010, 0024-0027): while a program whose niri app_id matches has focus, motion-focus.nu binds each chord to the program's own key for the same action. exempt programs have their own configuration of the standard, so every translation is off there. A value is a keyd key, a list (a macro), or a keyd action. Extension commands are bound in the Firefox extension (dotfiles/firefox/motion-keys) to the chords given here. WeChat and QQ wait for the key test of decision 0016.",
+  "description": "Per-program keyd tables (ryzome decisions 0010, 0024-0027): while a program whose niri app_id matches has focus, motion-focus.nu binds each chord to the program's own key for the same action. exempt programs have their own configuration of the standard, so every translation is off there. A value is a keyd key, a list (a macro), or a keyd action. Extension commands are bound in the Firefox extension (dotfiles/firefox/motion-keys) to the chords given here. WeChat (decision 0028) has keys for search and for the previous and next chat (M-Up/M-Down, which the navigation layer sends for C-p/C-n), and none for the history or the input box.",
   "exempt": [
     {"name": "kitty", "match": "^kitty$"},
     {"name": "Emacs", "match": "^emacs$"}
@@ -51,6 +51,14 @@
         "C-l": "esc",
         "M-h": "A-up",
         "M-l": "enter"
+      }
+    },
+    {
+      "name": "WeChat",
+      "match": "^wechat$",
+      "keys": {
+        "C-h": "toggle(nav)",
+        "C-k": "C-f"
       }
     }
   ]

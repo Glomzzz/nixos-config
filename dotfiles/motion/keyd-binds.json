@@ -179,6 +179,14 @@
         "alt.h = A-up",
         "alt.l = enter"
       ]
+    },
+    {
+      "name": "WeChat",
+      "match": "^wechat$",
+      "binds": [
+        "control.h = toggle(nav)",
+        "control.k = C-f"
+      ]
     }
   ]
 }
