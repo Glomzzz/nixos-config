@@ -35,7 +35,7 @@ const NU_CANDIDATES = [
 const FABRIC_BASH_MIDDLEWARE = Symbol.for("pi-fabric:bash-middleware:v1");
 
 const DESCRIPTION =
-	"Execute a nushell command (nu) in the current working directory. Returns combined stdout and stderr. Output is truncated to the last 2000 lines or 50KB; full output is saved to a temp file when truncated. Optionally provide a timeout in seconds. The command is nushell, not bash.";
+	"Execute a nushell command (nu) in the current working directory. Returns combined stdout and stderr. Output is truncated to the last 2000 lines or 50KB; full output is saved to a temp file when truncated. Optionally provide a timeout in seconds. The command is nushell, not bash. Structured results are printed as NUON.";
 
 // The nushell skill from nu_scripts (~/.agents/skills/nushell) covers general nushell. These rules are the ones it
 // leaves out or gets wrong for this tool: the code runs directly in nu, the guard in operations.ts rejects bash forms,
@@ -46,7 +46,8 @@ const PROMPT_GUIDELINES = [
 	"Use bash out> and err> for redirection, for example ^cmd err> /dev/null; 2>/dev/null and & are not nushell.",
 	"Use bash ^cmd | complete to read exit_code, stdout and stderr of an external command; a failing external command otherwise stops the script with an error.",
 	"Use bash $env.NAME = value to set a variable and with-env {NAME: value} { ... } for one block; a VAR=value cmd prefix is silently ignored, and the skill's let does not reach the command either: use with-env.",
-	"Use bash ^bash -c '...' only for a POSIX-only construct, and say so in the reply.",
+	"Avoid ^bash -c: write the same logic in nushell (a loop, do, or an external program run directly). Use it only for a POSIX-only construct with no nushell equivalent, and say so in the reply.",
+	"Structured results print as NUON, for example {a: 1} or [[name, type]; [x, file]]; read them as data. Pipe to | table only when a rendered table is wanted.",
 ];
 
 function findNushell(): string | undefined {

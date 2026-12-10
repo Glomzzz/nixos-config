@@ -65,6 +65,10 @@ function splitFabricPidPrelude(source: string): { prelude: string; command: stri
 	};
 }
 
+// Structured results print as NUON, which the model can read as data. Plain strings print unchanged, and
+// `| table` still renders a table because its result is a string.
+const NUON_OUTPUT = `$env.config.hooks.display_output = {|| if ($in | describe) == "string" { $in } else { $in | to nuon }}\n`;
+
 /** Validate the caller's command, then pass the complete script to the original runner. */
 export function guardOperations(operations: BashOperations, trackedByFabric = false): BashOperations {
 	return {
@@ -73,7 +77,7 @@ export function guardOperations(operations: BashOperations, trackedByFabric = fa
 				{ prelude: "", command: source };
 			const problem = bashOnlyProblem(command);
 			if (problem) return Promise.reject(new Error(problem));
-			return operations.exec(prelude + command, cwd, options);
+			return operations.exec(prelude + NUON_OUTPUT + command, cwd, options);
 		},
 	};
 }
