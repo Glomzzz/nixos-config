@@ -1,44 +1,22 @@
 # Motion keys
 
-The cursor motion, selection, clear, and quit keys for every program in nixos-config that takes typed text, and the rules that keep them the same. The key table is `dotfiles/motion/keys.json`. To change a key, edit that file and run `keys-reload`; do not edit a program's copy.
+How each program in nixos-config gets the keys of the motion-key standard, and how to check them. The key table is `dotfiles/motion/keys.json`. To change a key, edit that file and run `keys-reload`; do not edit a program's copy.
 
 ## Keys
 
-Default state (every program):
+The standard itself, with every key and its meaning, is ryzome's `docs/keymap/standard.md`; the reasons are ryzome's `docs/decisions/` (0001 onward). This file does not repeat the table. In short: Alt chords move and edit inside text, Ctrl chords are the keys shared across programs (clipboard, search, tabs, region keys, `C-g` clear, `C-q` close), Shift on a motion moves by the next larger unit, and `M-SPC` turns on the selection layer.
 
-| Action | Key | Meaning |
-| --- | --- | --- |
-| `char-left`, `char-right` | `C-h`, `C-l` | One character. In nushell and the viewer, wraps to the line above or below. |
-| `line-down`, `line-up` | `C-j`, `C-k` | One line. |
-| `word-backward`, `word-forward` | `M-h`, `M-l` | One word. |
-| `paragraph-backward`, `paragraph-forward` | `M-k`, `M-j` | One paragraph: to the previous or next blank line. |
-| `line-start`, `line-end` | `C-M-h`, `C-M-l` | Start and end of the line (Ctrl+Alt+H, Ctrl+Alt+L). |
-| `buffer-start`, `buffer-end` | `C-M-k`, `C-M-j` | Start and end of the text (Ctrl+Alt+K, Ctrl+Alt+J). |
-| `clear` | `C-g` | Ends a selection; without one, clears the text. In Emacs it is `keyboard-quit`. |
-| `quit` | `C-q` | Quits the current thing (rule 5). |
-
-Completion state (candidate lists):
-
-| Action | Key | Meaning |
-| --- | --- | --- |
-| `completion-next` | `C-n` | Next candidate. With the list closed, opens it (pi, nushell). |
-| `completion-previous` | `C-p` | Previous candidate. With the list closed, moves up through history (pi, nushell). |
-| `completion-accept` | `<tab>` | Accepts the selected candidate. With no list open: completes (pi, nushell), or indents (Emacs). |
-| `completion-cancel` | `C-g` | Closes the list (pi). In nushell, C-g closes an open menu first (rule 4). |
-
-Shift on a motion key selects: `C-S-h`, `C-S-j`, `C-S-k`, `C-S-l`, `M-H`, `M-J`, `M-K`, `M-L`, `C-M-S-h`, `C-M-S-l`, `C-M-S-k`, `C-M-S-j`. `clear` and `quit` have no Shift form.
+`keys.json` names each action and its chord. Emacs, nushell, pi, the scrollback viewer, and keyd read it. What keyd sends in programs without their own config is in `dotfiles/motion/keyd.json` (every program) and `dotfiles/motion/keyd-apps.json` (one table per program).
 
 Notation: `C-` is Ctrl, `M-` is Alt, `S-` is Shift (on a letter with Ctrl), so `C-M-h` is Ctrl+Alt+H and `M-H` is Alt+Shift+H. `<tab>` is Tab.
 
-Outside the standard: Ctrl+Alt+Y opens the scrollback viewer from any kitty window (`dotfiles/kitty/kitty.conf`).
-
 ## Rules
 
-1. No modes. Every buffer and prompt uses the same keys. Vim states are not part of the standard.
-2. Shift on a motion key selects, in Emacs, nushell, the pi prompt, and the scrollback viewer. A plain motion keeps the selection, and Shift on an active selection extends it.
+1. No modes. Every buffer and prompt uses the same keys. Vim states are not part of the standard. The selection layer (`M-SPC`) and the navigation layer (`C-h` in programs without their own region keys) are short layers that Escape or a window switch ends (ryzome decisions 0020, 0024).
+2. Shift on a motion key moves by the next larger unit (character to word, line to paragraph, page to document); it does not select (ryzome decisions 0011, 0018). Selection comes from the selection layer, `M-SPC`: motion keys in it extend the selection, and Escape leaves the layer and keeps the selection (decision 0020).
 3. Text-editing keys keep their meaning everywhere: `C-c` copy, `C-x` cut, `C-v` paste, `C-z` undo, `C-S-z` redo. In nushell and pi, `C-c` and `C-x` act on a selection and end it.
 4. In nushell, `C-g` closes an open completion menu first, using Esc, which reports whether it had a menu or a selection to end. Then it ends a selection, and otherwise clears the line. In pi, `C-g` closes an open list; without one it ends a selection or clears the text. In Emacs it is `keyboard-quit` and does not clear text. A selection ended by `C-g` in nushell keeps the cursor where it is.
-5. `C-q` quits the current thing. Emacs kills the buffer and asks before losing changes. pi and nushell quit when the line is empty and do nothing when it has text. A minibuffer clears its input when it has text and aborts the prompt when it is empty. The viewer quits. `C-S-q` quits Emacs and asks before losing changes.
+5. `C-q` closes the current thing, and `C-S-q` reopens the last closed tab or buffer (ryzome decision 0027). Emacs kills the buffer and asks before losing changes. pi and nushell quit when the line is empty and do nothing when it has text. A minibuffer clears its input when it has text and aborts the prompt when it is empty. The viewer quits. In Emacs, `C-S-q` reopens the file of the last killed buffer.
 6. A shell or terminal keeps its keys. Emacs vterm, term, comint, and eat turn the motion layer off, and terminal emulators pass keys to the shell.
 7. Tab accepts a shown candidate, and Ctrl+N and Ctrl+P move through the candidates. With no list shown, Tab indents in Emacs buffers. Alt+Tab is not bound.
 8. A program may bind its own keys to actions that are not in `keys.json` (search, leader, mode commands). It may not give a shared chord a different motion.
@@ -58,7 +36,7 @@ After editing `keys.json`, run `keys-reload`. It also regenerates `dotfiles/moti
 ## Emacs details
 
 - The motion keys live in an emulation keymap (`keys/motion-map`), searched before any mode's map, so they win over a mode's own key on the same chord. They are off in terminal buffers (vterm, term, comint, eat) and in the minibuffer, whose completion maps keep their keys.
-- The keys C-M-h, C-M-l, C-M-k, and C-M-j replace Emacs' defaults in every buffer: `mark-defun`, `reposition-window`, `kill-sexp`, and `default-indent-new-line` are no longer on those keys. C-a, C-e, M-<, and M-> keep Emacs' own commands, which do the same job.
+- Most motion keys are Alt chords, so they replace Emacs' own commands on those chords in every buffer (for example `M-h` `mark-paragraph`, `M-l` `downcase-word`, `M-d` `kill-word`, `M-f` `forward-word`). `C-a` is select-all (`mark-whole-buffer`). C-M- chords keep Emacs' defaults. Help moved from `C-h` to F1, because `C-h` is the navigation region key.
 - Other global keys: RET makes a line with indentation, C-RET one without, and C-o an electric newline. C-y is unset.
 - Copy, cut, paste, undo, and redo (C-c, C-x, C-v, C-z, C-S-z) are global. Winner's C-c undo and redo, undo-tree's C-x keys, and colorful's C-x keys are unset so they do not hide these keys; winner and undo-tree keep their commands under C-SPC w and C-SPC u. Lisp buffers move their C-c commands under C-SPC , (as org and markdown do). Paste replaces an active region (delete-selection-mode).
 - Tab: `tab-always-indent` is `t` in `minibuffer.el` and `emacs.el`. With no list open, Tab indents the line or region. Corfu takes Tab for its popup (`corfu-insert`), and opens the popup on its own (`corfu-auto`). C-M-i still runs Emacs' own completion.
@@ -78,11 +56,11 @@ After editing `keys.json`, run `keys-reload`. It also regenerates `dotfiles/moti
 
 ## Scrollback viewer
 
-The viewer (kitty overlay, `dotfiles/nushell/scrollback.nu`) follows the default keys above, with the same selection, clear, and paragraph motions as the prompt. Chinese word boundaries come from the Emacs-pinned Jieba helper through the offsets-only `cnws-offsets` protocol; the legacy Emacs `cnws` protocol is unchanged. The viewer converts UTF-8 byte offsets to code-point positions and rejects cuts inside grapheme clusters. Word motion falls back to the existing whitespace motion if the private helper is unavailable. Its own keys: the arrow keys (they stay within the line), Home, End, Page Up, Page Down, Esc (clears a selection), `q` (quits), `C-c` and `y` (copy the selection with wl-copy), and the mouse (a left drag selects, the wheel scrolls).
+The viewer (kitty overlay, `dotfiles/nushell/scrollback.nu`, opened with `C-l` at the nushell prompt) follows `keys.json`, with the same selection, clear, and paragraph motions as the prompt. Chinese word boundaries come from the Emacs-pinned Jieba helper through the offsets-only `cnws-offsets` protocol; the legacy Emacs `cnws` protocol is unchanged. The viewer converts UTF-8 byte offsets to code-point positions and rejects cuts inside grapheme clusters. Word motion falls back to the existing whitespace motion if the private helper is unavailable. Its own keys: the arrow keys (they stay within the line), Home, End, Page Up, Page Down, Esc (clears a selection), `q` (quits), `C-c` and `y` (copy the selection with wl-copy), and the mouse (a left drag selects, the wheel scrolls).
 
 The pi prompt and `/transcript` share one local Jieba helper. They prefetch the current and neighboring lines, keep only positions and revision identifiers in their caches, and use the existing motion on a miss. A late reply never moves the cursor. These native motions do not depend on the input remapper.
 
-The patched Nushell prompt offers Chinese word motion in Emacs mode. Start a new patched shell with `with-env {NU_HAN_WORD_MOTION: "1"} { nu }` to try it for one session. The usual `Alt+h` and `Alt+l` chords go to the previous word start and next word end, respectively. Shift starts a selection; plain motion extends an existing selection. The dictionary loads on the first eligible Han move, inside the editor, without a helper process. Non-Han stops and fallback use reedline’s normal word boundaries. Vi, word deletion and cut are unchanged. Without the flag, a new prompt uses the original bindings.
+The patched Nushell prompt offers Chinese word motion in Emacs mode. Start a new patched shell with `with-env {NU_HAN_WORD_MOTION: "1"} { nu }` to try it for one session. The word chords, `Alt+Shift+H` and `Alt+Shift+L`, go to the previous word start and next word end, respectively; in the selection layer they extend the selection. The dictionary loads on the first eligible Han move, inside the editor, without a helper process. Non-Han stops and fallback use reedline’s normal word boundaries. Vi, word deletion and cut are unchanged. Without the flag, a new prompt uses the original bindings.
 
 ## Gaps
 
@@ -104,7 +82,7 @@ In nushell, C-n is no longer history Next: it opens the menu when the menu is cl
 | pi transcript | Follows for motions. Its search keys are its own: `SPC s s`, and `C-n` and `C-p` step through matches |
 | scrollback viewer | Follows (see above) |
 | tmux copy mode | Gap 1 |
-| kitty (`dotfiles/kitty/kitty.conf`) | Launch key Ctrl+Alt+Y; kitty_mod (Ctrl+Alt+Shift) shortcuts; no motion keys |
+| kitty (`dotfiles/kitty/kitty.conf`) | `C-l` at the nushell prompt opens the scrollback viewer; kitty_mod (Ctrl+Alt+Shift) shortcuts; keyd passes keys through, and the shell or program binds them |
 | foot (`dotfiles/foot/foot.ini`) | Copy and paste on Ctrl+Shift+C and V; no motion keys |
 | fuzzel, swaylock | No keys set in their config files |
 | pinentry Qt dialog | Qt's own keys |
