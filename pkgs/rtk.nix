@@ -8,6 +8,7 @@
   gitMinimal,
   curl,
   jq,
+  bash,
   coreutils,
   writableTmpDirAsHomeHook,
   versionCheckHook,
@@ -29,6 +30,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoHash = "sha256-rom7Axo1S0J8mqddO3K5qZdzlyBFKTVmkzXeZzLA1qU=";
 
   postPatch = ''
+    # The exec-equivalence oracle writes stub commands with a /usr/bin/env shebang, which does
+    # not exist in the Nix sandbox; the stubs then never run and every trace comes back empty.
+    substituteInPlace tests/exec_equivalence_test.rs \
+      --replace-fail '#!/usr/bin/env bash' '#!${lib.getExe bash}'
     substituteInPlace tests/run_shell_test.rs \
       --replace-fail /usr/bin/printf ${lib.getExe' coreutils "printf"} \
       --replace-fail /bin/echo ${lib.getExe' coreutils "echo"} \
