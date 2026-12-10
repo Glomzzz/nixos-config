@@ -7,13 +7,16 @@
     "@howaboua/pi-codex-conversion": "^5.2.0",
     "@narumitw/pi-btw": "^0.67.0",
     "@plannotator/pi-extension": "^0.29.27",
+    "@quintinshaw/pi-dynamic-workflows": "^3.15.3",
     "@spences10/pi-skills": "^0.0.37",
     "pi-anycopy": "^0.3.7",
     "pi-context-view": "^0.9.1",
     "pi-extmgr": "^0.5.0",
     "pi-fabric": "^0.149.4",
+    "pi-mcp-extension": "^1.16.11",
     "pi-rust-guardian": "^1.0.2",
     "pi-tool-display": "^0.5.0",
-    "pi-web-access": "^0.48.0"
+    "pi-web-access": "^0.48.0",
+    "pi-workspace-history": "^0.5.3"
   }
 }

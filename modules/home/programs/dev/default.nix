@@ -9,6 +9,7 @@ _: {
     ./ix.nix
     ./logisim-evolution.nix
     ./openpgp.nix
+    ./pi.nix
     ./plannotator.nix
     ./python.nix
   ];

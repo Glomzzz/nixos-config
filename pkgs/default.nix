@@ -11,6 +11,7 @@ final: _prev: {
   jujutsu = final.callPackage ./jujutsu.nix {};
   logisim-evolution = final.callPackage ./logisim-evolution {};
   mandible = final.callPackage ./mandible.nix {};
+  pi-lsp = final.callPackage ./pi-lsp.nix {};
   phono-core = final.callPackage ./phono-core.nix {};
   phono-fcitx5-addon = final.callPackage ./phono-fcitx5-addon.nix {};
   plannotator = final.callPackage ./plannotator.nix {};
