@@ -5,7 +5,10 @@
 # themselves), the program's own table, or none (keyd.conf alone). keyd applies a bind to every keyboard, and
 # keyd-application-mapper uses the same `bind reset` call.
 #
-# A window switch also leaves the selection and navigation layers (decisions 0020, 0024): `keyd do clear()`.
+# A window switch also leaves the selection and navigation layers (decisions 0020, 0024). keyd has no IPC call for
+# clear(): `keyd do` takes a macro and would type the text. So when `keyd listen` reports either layer on, the
+# watcher runs `keyd reload`, which rebuilds the keyboard state with no layer on, and applies the table again.
+# keyd releases held keys on a reload, so it runs only while a layer is on.
 #
 # Run by the motion-focus user service (modules/nixos/desktop/motion-keyd.nix).
 # Test without touching keyd: nu motion-focus.nu dotfiles/motion/keyd-binds.json --dry-run --once
@@ -50,22 +53,38 @@ def apply-state [keyd: string, state: record, app: string, dry_run: bool] {
     true
 }
 
-# Leaves any toggled keyd layer (selection, navigation).
-def clear-layers [keyd: string, dry_run: bool] {
+# The toggled layers this watcher leaves on a window switch.
+const LEFT_LAYERS = ["select", "nav"]
+
+# The keyd layers that are on. `keyd listen` prints the current state when it connects ("/main", then "+layer" for
+# each active layer) and then waits for changes, so it is stopped after a short time.
+def active-layers [keyd: string, timeout: string] {
+    let r = (^$timeout --signal=KILL 0.2 $keyd listen | complete)
+    $r.stdout | lines | where {|l| $l | str starts-with "+" } | each {|l| $l | str substring 1.. }
+}
+
+# Leaves the selection and navigation layers. Returns true when keyd was reloaded, which drops the runtime bindings.
+def clear-layers [keyd: string, timeout: string, dry_run: bool] {
     if $dry_run {
         print "clear: layers"
-        return
+        return false
     }
-    let r = (^$keyd do "clear()" | complete)
+    if not (active-layers $keyd $timeout | any {|l| $l in $LEFT_LAYERS }) {
+        return false
+    }
+    let r = (^$keyd reload | complete)
     if $r.exit_code != 0 {
-        print -e $"motion-focus: keyd do clear\(\) failed: ($r.stderr | str trim)"
+        print -e $"motion-focus: keyd reload failed: ($r.stderr | str trim)"
+        return false
     }
+    true
 }
 
 def main [
     binds_file: string,
     --keyd: string = "keyd",
     --niri: string = "niri",
+    --timeout: string = "timeout",  # coreutils timeout, which stops `keyd listen`
     --dry-run,
     --once  # apply the state of the focused window and exit
 ] {
@@ -86,7 +105,10 @@ def main [
         if (($event | columns | first) in $FOCUS_EVENTS) {
             let w = (focused-window $niri)
             if $w.id != $window {
-                clear-layers $keyd $dry_run
+                if (clear-layers $keyd $timeout $dry_run) {
+                    # The reload dropped the program's bindings.
+                    $applied = "unset"
+                }
                 $window = $w.id
             }
             let state = (state-for $binds $w.app)

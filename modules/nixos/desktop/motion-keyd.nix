@@ -36,7 +36,7 @@ in {
     partOf = ["graphical-session.target"];
     after = ["niri.service"];
     serviceConfig = {
-      ExecStart = "${pkgs.nushell}/bin/nu --no-config-file ${../../../dotfiles/motion/motion-focus.nu} ${../../../dotfiles/motion/keyd-binds.json} --keyd ${keyd} --niri ${pkgs.niri}/bin/niri";
+      ExecStart = "${pkgs.nushell}/bin/nu --no-config-file ${../../../dotfiles/motion/motion-focus.nu} ${../../../dotfiles/motion/keyd-binds.json} --keyd ${keyd} --niri ${pkgs.niri}/bin/niri --timeout ${pkgs.coreutils}/bin/timeout";
       # Restore the config when the watcher stops, so the layer cannot stay off by accident.
       ExecStopPost = "${keyd} bind reset";
       Restart = "always";
