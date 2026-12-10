@@ -44,6 +44,8 @@ def main [] {
         palette_closed: null,
         hints_count: 2,
         hints_labels: ["a", "s"],
+        hints_blur: "",
+        hints_cancel_refocus: "two",
         hints_focus: "two",
         hints_labels_after: [],
     }

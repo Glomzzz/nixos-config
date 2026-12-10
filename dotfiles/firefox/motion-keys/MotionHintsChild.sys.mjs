@@ -1,6 +1,9 @@
 // Input hints for the motion-key standard (ryzome decision 0024): C-j focuses the page's only input, or labels
 // each visible input with letters (a s d f g first, two letters when there are more than 26) and focuses the
 // one whose label is typed. Escape or any other key cancels. MotionKeys.sys.mjs sends "hints".
+//
+// While the labels are shown, the focused element is blurred: an input method (fcitx5 pinyin) composes letters typed
+// into a focused input and never sends them as keydown, so the labels could not be typed. Cancelling refocuses it.
 
 const ALPHABET = "asdfghjklqwertyuiopzxcvbnm";
 const SKIP_TYPES = new Set(["hidden", "submit", "button", "reset", "image", "checkbox", "radio", "file", "range", "color"]);
@@ -19,6 +22,9 @@ export class MotionHintsChild extends JSWindowActorChild {
         return null;
       case "active":
         return this.document.activeElement?.id ?? null;
+      case "focus":
+        this.document.getElementById(msg.data.id)?.focus();
+        return null;
     }
     return null;
   }
@@ -78,6 +84,11 @@ export class MotionHintsChild extends JSWindowActorChild {
       return 1;
     }
     const doc = this.document;
+    const active = doc.activeElement;
+    if (active && active !== doc.body && active !== doc.documentElement) {
+      this.previous = active;
+      active.blur();
+    }
     const layer = doc.createElement("div");
     layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483647;";
     const names = this.labels(found.length);
@@ -115,6 +126,7 @@ export class MotionHintsChild extends JSWindowActorChild {
     const exact = left.find((h) => h.label === this.typed);
     if (exact) {
       const el = exact.el;
+      this.previous = null;
       this.cancel();
       this.focus(el);
       return;
@@ -135,6 +147,13 @@ export class MotionHintsChild extends JSWindowActorChild {
       } catch (e) {}
     }
     this.layer?.remove();
+    const previous = this.previous;
+    this.previous = null;
+    if (previous?.isConnected) {
+      try {
+        previous.focus();
+      } catch (e) {}
+    }
     this.listener = null;
     this.layer = null;
     this.hints = null;

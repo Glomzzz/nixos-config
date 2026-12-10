@@ -363,8 +363,14 @@ async function selfTest(win, path) {
     g.selectedTab = g.tabs.find((t) => t.label === "gamma");
     await wait(500);
     const actor = g.selectedBrowser.browsingContext.currentWindowGlobal.getActor("MotionHints");
+    await actor.sendQuery("focus", { id: "two" });
     out.hints_count = await hints(win);
     out.hints_labels = await actor.sendQuery("labels");
+    out.hints_blur = await actor.sendQuery("active");
+    await actor.sendQuery("press", { key: "Escape" });
+    out.hints_cancel_refocus = await actor.sendQuery("active");
+    await actor.sendQuery("focus", { id: "one" });
+    await hints(win);
     await actor.sendQuery("press", { key: "s" });
     out.hints_focus = await actor.sendQuery("active");
     out.hints_labels_after = await actor.sendQuery("labels");
