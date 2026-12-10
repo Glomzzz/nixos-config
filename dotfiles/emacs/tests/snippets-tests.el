@@ -30,7 +30,7 @@
 (ert-deftest config-test/snippets-rust-motion-clears-stale-argument-fields ()
   (dolist (mode (append '(rust-mode)
                        (when (treesit-ready-p 'rust t) '(rust-ts-mode))))
-    (dolist (motion '("C-n" "C-p"))
+    (dolist (motion '("M-j" "M-k"))
       (config-test/with-snippet-buffer mode
         (insert "before\n\nafter\n")
         (goto-char 8)
@@ -53,7 +53,7 @@
     (execute-kbd-macro "x")
     (should tempel--active)
     ;; Ordinary cursor motion between fields must not end the snippet.
-    (execute-kbd-macro (kbd "C-l"))
+    (execute-kbd-macro (kbd "M-l"))
     (should (eq (char-before) ?,))
     (should tempel--active)
     (execute-kbd-macro (kbd "M-}"))
@@ -72,11 +72,11 @@
     ;; A zero-width template and its boundary are still valid editing positions.
     (execute-kbd-macro "x")
     (should tempel--active)
-    (execute-kbd-macro (kbd "C-b"))
+    (execute-kbd-macro (kbd "M-h"))
     (should tempel--active)
-    (execute-kbd-macro (kbd "C-f"))
+    (execute-kbd-macro (kbd "M-l"))
     (should tempel--active)
-    (execute-kbd-macro (kbd "C-n"))
+    (execute-kbd-macro (kbd "M-j"))
     (should-not tempel--active)))
 
 (ert-deftest config-test/snippets-nested-fields-survive-inside-outer-template ()
@@ -89,9 +89,9 @@
     ;; Leave the inner call but stay in the enclosing template's second field.
     (goto-char (point-min))
     (search-forward "other")
-    (execute-kbd-macro (kbd "C-b"))
+    (execute-kbd-macro (kbd "M-h"))
     (should (= (length tempel--active) 2))
-    (execute-kbd-macro (kbd "C-n"))
+    (execute-kbd-macro (kbd "M-j"))
     (should-not tempel--active)
     (should-not (config-test/snippet-fields))))
 
@@ -103,11 +103,11 @@
       (tempel-insert
        (list '(p "value") :post (list 'funcall (lambda () (cl-incf count)))))
       (let ((text (buffer-string)))
-        (execute-kbd-macro (kbd "C-n"))
+        (execute-kbd-macro (kbd "M-j"))
         (should (= count 1))
         (should-not tempel--active)
         (should (equal (buffer-string) text))
-        (execute-kbd-macro (kbd "C-b"))
+        (execute-kbd-macro (kbd "M-h"))
         (should (= count 1))))))
 
 (ert-deftest config-test/snippets-cleanup-is-local-and-idempotent ()
@@ -120,7 +120,7 @@
       (should-not tempel--active)
       (insert "text")
       (goto-char (point-min))
-      (execute-kbd-macro (kbd "C-f"))))
+      (execute-kbd-macro (kbd "M-l"))))
   (should-not (memq #'snippets/finish-outside (default-value 'post-command-hook))))
 
 (provide 'snippets-tests)

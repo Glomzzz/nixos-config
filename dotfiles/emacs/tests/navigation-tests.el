@@ -206,7 +206,10 @@
     (dolist (key '("<escape>" "M-RET" "M-<return>"))
       (should (eq (key-binding (kbd key)) #'emacs/isearch-exit)))
     (should (eq (key-binding (kbd "C-s")) #'isearch-repeat-forward))
-    (should (eq (key-binding (kbd "C-r")) #'isearch-repeat-backward))
+    ;; The motion-key standard: C-n and C-p step through matches, C-r replaces.
+    (should (eq (key-binding (kbd "C-n")) #'isearch-repeat-forward))
+    (should (eq (key-binding (kbd "C-p")) #'isearch-repeat-backward))
+    (should (eq (key-binding (kbd "C-r")) #'isearch-query-replace))
     (should (keymapp (lookup-key isearch-mode-map (kbd "ESC"))))
     (should (eq (key-binding (kbd "C-g")) #'isearch-abort))))
 
@@ -231,16 +234,17 @@
          (kill-buffer buffer)))))
 
 (ert-deftest config-test/isearch-enter-follows-initial-and-reversed-direction ()
+  ;; C-M-r starts a backward search; C-p reverses (C-r is replace in the standard).
   (dolist (fixture '(("C-s foo RET <f12> <escape>" 8 t)
                      ("C-s foo <return> <f12> <escape>" 8 t)
-                     ("C-r foo RET <f12> <escape>" 9 nil)
-                     ("C-s foo RET C-r RET <f12> <escape>" 1 nil)
-                     ("C-r foo RET C-s RET <f12> <escape>" 16 t)
+                     ("C-M-r foo RET <f12> <escape>" 9 nil)
+                     ("C-s foo RET C-p RET <f12> <escape>" 1 nil)
+                     ("C-M-r foo RET C-s RET <f12> <escape>" 16 t)
                      ;; The next session must use its own initial direction.
-                     ("C-r foo <escape> C-a C-s foo RET <f12> <escape>" 8 t)))
+                     ("C-M-r foo <escape> M-I C-s foo RET <f12> <escape>" 8 t)))
     (pcase-let ((`(,keys ,expected-point ,forward) fixture))
       (config-test/with-browser-isearch
-        (when (string-prefix-p "C-r" keys) (goto-char (point-max)))
+        (when (string-prefix-p "C-M-r" keys) (goto-char (point-max)))
         (let (snapshot)
           (define-key isearch-mode-map (kbd "<f12>")
                       (lambda ()
@@ -261,7 +265,7 @@
              (cons (lambda () (setq-local isearch-allow-prefix t))
                    isearch-mode-hook)))
         (execute-kbd-macro
-         (vconcat (kbd (if forward "C-s" "C-r"))
+         (vconcat (kbd (if forward "C-s" "C-M-r"))
                   "foo" (kbd "C-u 2 RET <escape>")))
         (should (= (point) (if forward 12 5)))
         (should-not isearch-mode)))))

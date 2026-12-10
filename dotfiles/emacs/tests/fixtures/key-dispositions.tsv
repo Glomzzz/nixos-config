@@ -861,6 +861,7 @@ read-key-empty-map	R2	-
 read-key-full-map	R2	-
 read-passwd-map	R2	-
 read-regexp-map	R2	-
+reader-mode-map	R2	read-only reader view
 recentf-dialog-mode-map	R2	-
 recentf-mode-map	R2	-
 recentf--shortcuts-keymap	R2	-
@@ -1033,4 +1034,6 @@ xwidget-webkit-isearch-mode-map	R2	-
 xwidget-webkit-mode-map	R2	-
 xwidget-webkit-tool-bar-map	R2	-
 y-or-n-p-map	R2	-
+keys/directory-map	R4	directory out/in and history keys, emulation keymap before keys/motion-map
 keys/motion-map	R4	shared motion layer, emulation keymap (plan D11)
+keys/replace-minibuffer-map	R6	replace prompt; TAB switches to regexp
