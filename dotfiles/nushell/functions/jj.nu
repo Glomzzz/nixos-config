@@ -1,5 +1,5 @@
-# jj with a push step for interactive nushell. "jj git push" signs the commits it is about to push and keeps
-# their committer times (scripts/jj-sign-push.nu --presign), then runs the real push with the same arguments.
+# jj with a push step for interactive nushell. "jj git push" signs the commits it is about to push that are yours
+# (mine()) and keeps their committer times (scripts/jj-sign-push.nu --presign), then runs the real push with the same arguments.
 # Other jj commands pass through unchanged, and so does a push with --dry-run, --help or --version: nothing is
 # signed for those.
 #

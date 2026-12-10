@@ -5,9 +5,11 @@
 #
 # jj refreshes the committer time on every rewrite, jj sign included. Each jj sign runs with JJ_TIMESTAMP
 # set to that commit's own committer time. jj keeps author times on rewrite, except for a commit with an empty
-# description, whose author time jj sets from JJ_TIMESTAMP. The commits to sign are the
-# unpushed commits of the push set that are unsigned, plus every commit above one of them (rewriting a
+# description, whose author time jj sets from JJ_TIMESTAMP. The commits to sign are the unpushed commits
+# of the push set that are unsigned and authored by you (mine()), plus every commit above one of them (rewriting a
 # parent drops the signature of its children). Each commit is signed after its ancestors, so it is signed once.
+# Commits not authored by you are not signed and are pushed as they are. A signed commit that would rewrite one
+# of them (a descendant of a target) stops the run before anything changes.
 #
 # Unpushed local commits above the push are rebased by the signing, so they are restored afterwards,
 # ancestors first. The placeholder write takes the original author time and the message write the original
@@ -26,7 +28,7 @@
 # place. Uncommitted working-copy changes are left alone and are not pushed.
 #
 # --presign skips the bookmark and coverage checks and accepts several heads. It stops for the same
-# foreign and signed commits as normal mode.
+# rewritten foreign commits and signed commits as normal mode.
 #
 # Usage: jjsp [REVSET] [--bookmark master] [--remote origin] [--dry-run] [--no-push] [--yes]
 #        jj-sign-push.nu [REVSET] --presign [--remote origin] [--dry-run]
@@ -136,15 +138,23 @@ def main [
         }
     }
 
+    # Commits not authored by you are pushed unsigned. Only the ones a signed commit would rewrite stop the run.
     let foreign = (jj-changes ('(' + $pushset + ') ~ mine()'))
-    if ($foreign | is-not-empty) { die $"unpushed commits not authored by you: ($foreign | str join ' ')" }
 
-    # Targets: unsigned commits of the push set and every commit of the set above one of them.
-    let unsigned = (jj-changes ('(' + $pushset + ') & ~signed()'))
+    # Targets: unsigned commits of the push set authored by you, and every commit of the set above one of them.
+    let unsigned = (jj-changes ('(' + $pushset + ') & mine() & ~signed()'))
     let targets = if ($unsigned | is-empty) {
         []
     } else {
         jj-changes ('(' + $pushset + ') & ((' + ($unsigned | str join '|') + ')::)')
+    }
+    let rewritten_foreign = if ($targets | is-empty) {
+        []
+    } else {
+        jj-changes ('(' + ($targets | str join '|') + ') ~ mine()')
+    }
+    if ($rewritten_foreign | is-not-empty) {
+        die $"signing would rewrite commits not authored by you: ($rewritten_foreign | str join ' '); nothing changed"
     }
     # Ancestors first: a commit's rank is its number of ancestors inside the push set.
     let ordered = ($targets | each {|c|
@@ -198,6 +208,9 @@ def main [
     let what = if $presign { 'presign' } else { 'range ' + $selection }
     print $"($what): ($unpushed | length) unpushed, ($plan | length) to sign, ($restore | length) to restore"
     for t in $plan { print $"  sign ($t.change | str substring 0..7) committer ($t.ts)" }
+    if ($foreign | is-not-empty) {
+        print $"  left unsigned, not yours: ($foreign | each {|c| $c | str substring 0..7 } | str join ' ')"
+    }
     for r in $restore { print $"  restore ($r.change | str substring 0..7) committer ($r.committer)" }
     if not $presign {
         if not ((jj-out ['status']) | str contains 'The working copy has no changes.') {
