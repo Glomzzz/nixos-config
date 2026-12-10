@@ -9,7 +9,7 @@ def keys-reload [--force] {
     let repo = ($env.HOME | path join "nixos-config")
     mut failed = false
 
-    for gen in ["dotfiles/motion/gen-motion-binds.nu" "dotfiles/motion/gen-keyd-config.nu" "dotfiles/pi/agent/extensions/modal-editor/gen-shared-actions.nu"] {
+    for gen in ["dotfiles/motion/gen-motion-binds.nu" "dotfiles/motion/gen-keyd-config.nu" "dotfiles/motion/gen-lesskey.nu" "dotfiles/pi/agent/extensions/modal-editor/gen-shared-actions.nu"] {
         let script = ($repo | path join $gen)
         let r = (^nu --no-config-file $script | complete)
         if $r.exit_code != 0 {
