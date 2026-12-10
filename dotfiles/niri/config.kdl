@@ -86,6 +86,9 @@ environment {
 }
 binds {
     Alt+Print { screenshot-window; }
+    // QQ region keys (ryzome decision 0029): while QQ has focus, keyd sends these chords for C-l and C-j.
+    Alt+Shift+F11 { spawn "region-click" "content"; }
+    Alt+Shift+F12 { spawn "region-click" "input"; }
     Ctrl+Print { screenshot-screen; }
     Mod+1 { focus-workspace 1; }
     Mod+2 { focus-workspace 2; }

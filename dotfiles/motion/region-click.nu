@@ -129,7 +129,7 @@ def click-at [niri: string, wlrctl: string, p: record] {
 }
 
 def main [
-    region: string,  # nav, address, content or input
+    region: string,  # a region of click-regions.json, e.g. content or input
     --table: string = "",  # click-regions.json; defaults to the one next to this script
     --niri: string = "niri",
     --grim: string = "grim",

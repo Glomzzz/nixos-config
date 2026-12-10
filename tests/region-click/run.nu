@@ -49,7 +49,7 @@ def main [] {
         [span_missing, ((ring-span $runs 20 2) == null)]
         [ppm, ((ppm-pixels (ppm [[1 2 3] [137 180 250]])) == [[1 2 3] [137 180 250]])]
         [ring_color_matches_niri, (($table.ring.color | str lowercase) == ($niri_color | str lowercase))]
-        [qq_regions, (($qq | columns | sort) == [address content input nav])]
+        [qq_regions, (($qq | columns | sort) == [content input])]
     ]
     for c in $cases { print $"($c.name) ($c.ok)" }
     let failed = ($cases | where ok == false)

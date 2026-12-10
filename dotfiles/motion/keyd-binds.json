@@ -187,6 +187,18 @@
         "control.h = toggle(nav)",
         "control.k = C-f"
       ]
+    },
+    {
+      "name": "QQ",
+      "match": "^QQ$",
+      "binds": [
+        "control.h = toggle(nav)",
+        "control.k = C-f",
+        "control.l = A-S-f11",
+        "control.j = A-S-f12",
+        "control+nav.n = C-down",
+        "control+nav.p = C-up"
+      ]
     }
   ]
 }
