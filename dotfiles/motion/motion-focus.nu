@@ -10,8 +10,13 @@
 # watcher runs `keyd reload`, which rebuilds the keyboard state with no layer on, and applies the table again.
 # keyd releases held keys on a reload, so it runs only while a layer is on.
 #
+# keyd forgets runtime bindings when it restarts (a nixos-rebuild switch restarts it), and a bind fails while it is
+# down. So every --interval the watcher checks keyd's socket: when the socket is new, or the last bind failed, it
+# applies the focused program's table again. This also covers a login where the watcher starts before keyd.
+#
 # Run by the motion-focus user service (modules/nixos/desktop/motion-keyd.nix).
 # Test without touching keyd: nu motion-focus.nu dotfiles/motion/keyd-binds.json --dry-run --once
+# tests/motion-focus/run.nu runs it against a fake keyd and niri.
 
 # niri events that can change which window has focus.
 const FOCUS_EVENTS = ["WindowFocusChanged", "WindowOpenedOrChanged", "WindowClosed", "WindowsChanged", "WorkspaceActivated", "WorkspaceActiveWindowChanged"]
@@ -80,19 +85,28 @@ def clear-layers [keyd: string, timeout: string, dry_run: bool] {
     true
 }
 
+# Which keyd process owns the socket: its inode and time, which change when keyd restarts. Empty while keyd is down.
+def keyd-instance [socket: string] {
+    let s = (try { ls -l $socket | first } catch { null })
+    if $s == null { "" } else { $"($s.inode) ($s.modified)" }
+}
+
 def main [
     binds_file: string,
     --keyd: string = "keyd",
     --niri: string = "niri",
     --timeout: string = "timeout",  # coreutils timeout, which stops `keyd listen`
+    --socket: string = "/var/run/keyd.socket",  # keyd's socket, checked for a restart
+    --interval: duration = 2sec,  # how often keyd's socket is checked
     --dry-run,
     --once  # apply the state of the focused window and exit
 ] {
     let binds = (open --raw $binds_file | from json)
     # keyd is called when the table changes. `applied` stays "unset" until keyd accepts a state, so a failed call is
-    # retried on the next focus event. (No table is the name "".)
+    # retried on the next focus event or check. (No table is the name "".)
     mut applied = "unset"
     mut window = ""
+    mut instance = (keyd-instance $socket)
     let first = (focused-window $niri)
     let first_state = (state-for $binds $first.app)
     if (apply-state $keyd $first_state $first.app $dry_run) {
@@ -100,22 +114,47 @@ def main [
     }
     $window = $first.id
     if $once { return }
-    for line in (^$niri msg --json event-stream | lines) {
-        let event = ($line | from json)
-        if (($event | columns | first) in $FOCUS_EVENTS) {
-            let w = (focused-window $niri)
-            if $w.id != $window {
-                if (clear-layers $keyd $timeout $dry_run) {
-                    # The reload dropped the program's bindings.
-                    $applied = "unset"
-                }
-                $window = $w.id
+    # Two jobs feed this loop: niri's events and a clock. Job 0 is this thread.
+    job spawn {
+        ^$niri msg --json event-stream | lines | each {|line| {kind: "event", line: $line} | job send 0 }
+        {kind: "end"} | job send 0
+    }
+    job spawn {
+        loop {
+            sleep $interval
+            {kind: "tick"} | job send 0
+        }
+    }
+    loop {
+        let msg = (job recv)
+        if $msg.kind == "end" {
+            error make {msg: "motion-focus: niri's event stream ended"}
+        }
+        if $msg.kind == "tick" {
+            let now = (keyd-instance $socket)
+            if $now != $instance {
+                # A new keyd has none of the runtime bindings.
+                $instance = $now
+                $applied = "unset"
             }
-            let state = (state-for $binds $w.app)
-            if $state.name != $applied {
-                if (apply-state $keyd $state $w.app $dry_run) {
-                    $applied = $state.name
-                }
+            if $applied != "unset" or $now == "" {
+                continue
+            }
+        } else if not (($msg.line | from json | columns | first) in $FOCUS_EVENTS) {
+            continue
+        }
+        let w = (focused-window $niri)
+        if $w.id != $window {
+            if (clear-layers $keyd $timeout $dry_run) {
+                # The reload dropped the program's bindings.
+                $applied = "unset"
+            }
+            $window = $w.id
+        }
+        let state = (state-for $binds $w.app)
+        if $state.name != $applied {
+            if (apply-state $keyd $state $w.app $dry_run) {
+                $applied = $state.name
             }
         }
     }
