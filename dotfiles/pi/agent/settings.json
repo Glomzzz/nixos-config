@@ -33,9 +33,11 @@
     "{\"source\":\"npm:pi-tool-display\",\"scope\":\"user\"}": "0.5.0"
   },
   "hideThinkingBlock": true,
+  "collapseChangelog": true,
+  "npmCommand": ["bun"],
   "retry": {
     "enabled": true,
-    "maxRetries": 999999,
+    "maxRetries": 15,
     "baseDelayMs": 5000
   },
   "theme": "system",

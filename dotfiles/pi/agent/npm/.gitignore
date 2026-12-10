@@ -1,4 +1,4 @@
 *
 !.gitignore
 !package.json
-!package-lock.json
+!bun.lock
