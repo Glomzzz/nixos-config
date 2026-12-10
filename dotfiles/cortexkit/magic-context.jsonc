@@ -1,23 +1,39 @@
 {
   "$schema": "https://raw.githubusercontent.com/cortexkit/magic-context/master/assets/magic-context.schema.json",
+  "enabled": true,
+
+  // Historian：高频后台压缩与记忆提取，优先速度与跨通道容灾
   "historian": {
     "pi": {
       "model": "s2a-cld/claude-haiku-5-5",
-      "thinking_level": "high",
+      "thinking_level": "medium",
+      "fallback_models": [
+        "skillw/gemini-4-hydrogen",
+      ],
     },
   },
+
+  // Dreamer：闲时校验与整合长期记忆，优先推理质量，配双层兜底
   "dreamer": {
     "pi": {
-      "model": "s2a-cld/claude-haiku-5-5",
+      "model": "skillw/gemini-4-neon",
       "thinking_level": "high",
+      "fallback_models": [
+        "s2a-cld/claude-haiku-5-5",
+        "skillw/gemini-4-hydrogen",
+      ],
     },
   },
+
+  // Embedding：本地零成本运行，无需 API Key
   "embedding": {
     "provider": "local",
     "model": "Xenova/all-MiniLM-L6-v2",
   },
+
+  // 触发上下文压缩的 token 阈值
   "execute_threshold_tokens": {
-    "default": 300000,
-    "s2a-cld/claude-haiku-5-5": 500000,
+    "default": 150000,
+    "s2a-cld/claude-haiku-5-5": 200000,
   },
 }
