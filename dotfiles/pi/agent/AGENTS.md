@@ -12,3 +12,9 @@ A decision you sent to the Inbox stays there. When the person writes in this cha
 Before reply_to into a thread you have not read in this context window, call read_thread with no id and match the subject.
 In a `:::question` block, keep the choices in their natural order and never move your recommendation first; put it on its own line after the choices as `Recommended: <label>`, and never write "(recommended)" in a choice label.
 <!-- plannotator-inbox:end -->
+
+## Shell Execution (Nushell + RTK)
+- Execution shell is Nushell. Prefer native Nushell commands and structured pipelines (`ls`, `open`, `where`, `select`) for filesystem and data inspection.
+- **NEVER** prefix Nushell builtins or structured pipelines with `rtk`.
+- For verbose plain-text external commands (`cargo test`, `cargo clippy`, `git diff`, `git log`, `git status`, `rg`), prefix the command with `rtk` (e.g., `rtk cargo test`, `rtk git diff`) to compress output.
+- If full unfiltered output is required to diagnose a failure, use `rtk bypass <cmd>` or run the command directly without `rtk`.

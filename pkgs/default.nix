@@ -15,6 +15,7 @@ final: _prev: {
   phono-core = final.callPackage ./phono-core.nix {};
   phono-fcitx5-addon = final.callPackage ./phono-fcitx5-addon.nix {};
   plannotator = final.callPackage ./plannotator.nix {};
+  rtk = final.callPackage ./rtk.nix {};
   scrollback-word-broker = final.callPackage ./scrollback-word-broker.nix {};
   ssh-proxy-mac-mini = final.callPackage ./ssh-proxy-mac-mini.nix {};
   wechat = final.callPackage ./wechat {};
