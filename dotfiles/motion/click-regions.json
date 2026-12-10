@@ -1,0 +1,32 @@
+{
+  "description": "Click points for programs with no region keys (ryzome decision 0028), read by region-click.nu. Offsets are logical pixels from an edge of the window (left, right, top, bottom) or from its center. ring is niri's focus ring: color must equal layout.focus-ring.active-color in dotfiles/niri/config.kdl; tolerance is per color channel; slack is the allowed difference, in logical pixels, between the ring's inner gap and the tile size. Offsets measured on QQ 3.2.35.",
+  "ring": {
+    "color": "#89b4fa",
+    "tolerance": 24,
+    "slack": 3
+  },
+  "apps": [
+    {
+      "name": "QQ",
+      "match": "^QQ$",
+      "regions": {
+        "nav": {
+          "x": {"from": "left", "offset": 145},
+          "y": {"from": "top", "offset": 87}
+        },
+        "address": {
+          "x": {"from": "left", "offset": 129},
+          "y": {"from": "top", "offset": 66}
+        },
+        "content": {
+          "x": {"from": "left", "offset": 243},
+          "y": {"from": "center", "offset": -52}
+        },
+        "input": {
+          "x": {"from": "left", "offset": 260},
+          "y": {"from": "bottom", "offset": 110}
+        }
+      }
+    }
+  ]
+}

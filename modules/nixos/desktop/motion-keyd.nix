@@ -14,7 +14,16 @@
   parts = lib.splitString "[main]" conf;
   body = assert lib.length parts == 2; builtins.elemAt parts 1;
   keyd = "${config.services.keyd.package}/bin/keyd";
+  # Clicks a region of the focused window for programs with no key for it (ryzome decision 0028). niri binds the
+  # hidden chords that keyd sends for those programs' region keys to this command (dotfiles/niri/config.kdl).
+  regionClick = pkgs.writeShellScriptBin "region-click" ''
+    exec ${pkgs.nushell}/bin/nu --no-config-file ${../../../dotfiles/motion/region-click.nu} "$@" \
+      --table ${../../../dotfiles/motion/click-regions.json} --niri ${pkgs.niri}/bin/niri \
+      --grim ${pkgs.grim}/bin/grim --wlrctl ${pkgs.wlrctl}/bin/wlrctl
+  '';
 in {
+  environment.systemPackages = [regionClick];
+
   services.keyd = {
     enable = true;
     keyboards.default = {
