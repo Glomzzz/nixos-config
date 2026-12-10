@@ -60,7 +60,7 @@ The viewer (kitty overlay, `dotfiles/nushell/scrollback.nu`, opened with `C-l` a
 
 The pi prompt and `/transcript` share one local Jieba helper. They prefetch the current and neighboring lines, keep only positions and revision identifiers in their caches, and use the existing motion on a miss. A late reply never moves the cursor. These native motions do not depend on the input remapper.
 
-The patched Nushell prompt offers Chinese word motion in Emacs mode. Start a new patched shell with `with-env {NU_HAN_WORD_MOTION: "1"} { nu }` to try it for one session. The word chords, `Alt+Shift+H` and `Alt+Shift+L`, go to the previous word start and next word end, respectively; in the selection layer they extend the selection. The dictionary loads on the first eligible Han move, inside the editor, without a helper process. Non-Han stops and fallback use reedline’s normal word boundaries. Vi, word deletion and cut are unchanged. Without the flag, a new prompt uses the original bindings.
+The patched Nushell prompt offers Chinese word motion in Emacs mode. Start a new patched shell with `with-env {NU_HAN_WORD_MOTION: "1"} { nu }` to try it for one session. The word chords, `M-y` and `M-o`, go to the previous word start and next word end, respectively; in the selection layer they extend the selection. The dictionary loads on the first eligible Han move, inside the editor, without a helper process. Non-Han stops and fallback use reedline’s normal word boundaries. Vi, word deletion and cut are unchanged. Without the flag, a new prompt uses the original bindings.
 
 ## Gaps
 

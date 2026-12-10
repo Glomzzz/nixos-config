@@ -24,12 +24,12 @@ export const SHARED_ACTIONS: ActionFile["actions"] = {
 	},
 	"word-backward": {
 		"default": [
-			"M-H"
+			"M-y"
 		]
 	},
 	"word-forward": {
 		"default": [
-			"M-L"
+			"M-o"
 		]
 	},
 	"paragraph-backward": {
@@ -64,12 +64,12 @@ export const SHARED_ACTIONS: ActionFile["actions"] = {
 	},
 	"line-indent-start": {
 		"default": [
-			"M-y"
+			"M-H"
 		]
 	},
 	"line-code-end": {
 		"default": [
-			"M-o"
+			"M-L"
 		]
 	},
 	"line-start": {
@@ -149,22 +149,22 @@ export const SHARED_ACTIONS: ActionFile["actions"] = {
 	},
 	"delete-word-backward": {
 		"default": [
-			"M-D"
+			"M-e"
 		]
 	},
 	"delete-word-forward": {
 		"default": [
-			"M-F"
+			"M-r"
 		]
 	},
 	"delete-to-line-start": {
 		"default": [
-			"M-e"
+			"M-D"
 		]
 	},
 	"delete-to-line-end": {
 		"default": [
-			"M-r"
+			"M-F"
 		]
 	},
 	"delete-line": {

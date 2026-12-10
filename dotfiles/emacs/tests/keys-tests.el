@@ -48,9 +48,9 @@ Motion-map keys are checked in that map, which wins over every mode and global m
   (should (eq (config-test/global-key "M-k") #'previous-line)))
 
 (ert-deftest config-test/shift-moves-by-the-larger-unit ()
-  "Shift on a motion key moves by word, paragraph, or to the text ends; it does not select."
-  (should (eq (config-test/global-key "M-H") #'backward-word))
-  (should (eq (config-test/global-key "M-L") #'forward-word))
+  "Shift on a motion key moves to the line's code edges, by paragraph, or to the text ends; it does not select."
+  (should (eq (config-test/global-key "M-H") #'back-to-indentation))
+  (should (eq (config-test/global-key "M-L") #'keys/line-code-end))
   (should (eq (config-test/global-key "M-J") #'forward-paragraph))
   (should (eq (config-test/global-key "M-K") #'backward-paragraph))
   (should (eq (config-test/global-key "M-i") #'scroll-down-command))
@@ -64,10 +64,15 @@ Motion-map keys are checked in that map, which wins over every mode and global m
       (funcall (key-binding (kbd "M-L")))
       (should-not (region-active-p)))))
 
+(ert-deftest config-test/word-motion-keys ()
+  "M-y and M-o move by word (decision 0031)."
+  (should (eq (config-test/global-key "M-y") #'backward-word))
+  (should (eq (config-test/global-key "M-o") #'forward-word)))
+
 (ert-deftest config-test/line-start-and-end-keys ()
-  "M-y and M-o reach the indent and the code end; M-Y and M-O the true line ends (decision 0019)."
-  (should (eq (config-test/global-key "M-y") #'back-to-indentation))
-  (should (eq (config-test/global-key "M-o") #'keys/line-code-end))
+  "M-H and M-L reach the indent and the code end; M-Y and M-O the true line ends (decisions 0019, 0031)."
+  (should (eq (config-test/global-key "M-H") #'back-to-indentation))
+  (should (eq (config-test/global-key "M-L") #'keys/line-code-end))
   (should (eq (config-test/global-key "M-Y") #'move-beginning-of-line))
   (should (eq (config-test/global-key "M-O") #'move-end-of-line))
   (with-temp-buffer
@@ -109,7 +114,7 @@ Motion-map keys are checked in that map, which wins over every mode and global m
       (insert "abc def")
       (goto-char (point-min))
       (funcall (key-binding (kbd "M-SPC")))
-      (funcall (key-binding (kbd "M-L")))
+      (funcall (key-binding (kbd "M-o")))
       (should (region-active-p))
       (should (equal (buffer-substring-no-properties (region-beginning) (region-end)) "abc"))
       (funcall (key-binding (kbd "M-SPC")))
@@ -127,9 +132,13 @@ Motion-map keys are checked in that map, which wins over every mode and global m
       (should (equal (buffer-substring-no-properties (region-beginning) (region-end)) "two")))))
 
 (ert-deftest config-test/deletion-keys-keep-the-kill-ring ()
-  "The deletion keys delete without touching the kill ring (decision 0021)."
+  "The deletion keys delete without touching the kill ring (decisions 0021, 0031)."
   (should (eq (config-test/global-key "M-d") #'delete-backward-char))
   (should (eq (config-test/global-key "M-f") #'delete-forward-char))
+  (should (eq (config-test/global-key "M-e") #'keys/delete-word-backward))
+  (should (eq (config-test/global-key "M-r") #'keys/delete-word-forward))
+  (should (eq (config-test/global-key "M-D") #'keys/delete-to-line-start))
+  (should (eq (config-test/global-key "M-F") #'keys/delete-to-line-end))
   (should (eq (config-test/global-key "M-g") #'keys/delete-line))
   (let ((kill-ring nil))
     (with-temp-buffer
@@ -142,6 +151,22 @@ Motion-map keys are checked in that map, which wins over every mode and global m
       (keys/delete-line)
       (should (equal (buffer-string) "next"))
       (should-not kill-ring))))
+
+(ert-deftest config-test/line-deletion-stops-at-the-code-edges ()
+  "M-D and M-F delete over the span M-H and M-L move; at the edge, to the true line end (decision 0031)."
+  (with-temp-buffer
+    (emacs-lisp-mode)
+    (insert "  (foo bar)   ; note")
+    (goto-char 8)
+    (keys/delete-to-line-end)
+    (should (equal (buffer-string) "  (foo    ; note"))
+    (goto-char 7)
+    (keys/delete-to-line-end)
+    (should (equal (buffer-string) "  (foo"))
+    (keys/delete-to-line-start)
+    (should (equal (buffer-string) "  "))
+    (keys/delete-to-line-start)
+    (should (equal (buffer-string) ""))))
 
 (ert-deftest config-test/copy-without-selection-copies-the-line ()
   "C-c with no selection copies the current line (decision 0022)."

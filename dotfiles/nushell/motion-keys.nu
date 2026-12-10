@@ -12,16 +12,16 @@ $env.config.keybindings ++= [
   {name: motion-delete-char-backward, modifier: alt, keycode: char_d, mode: emacs, event: {edit: Backspace}}
   {name: motion-delete-char-forward, modifier: alt, keycode: char_f, mode: emacs, event: {edit: Delete}}
   {name: motion-delete-line, modifier: alt, keycode: char_g, mode: emacs, event: {edit: CutCurrentLine}}
-  {name: motion-delete-to-line-end, modifier: alt, keycode: char_r, mode: emacs, event: {edit: ClearToLineEnd}}
-  {name: motion-delete-to-line-start, modifier: alt, keycode: char_e, mode: emacs, event: {edit: CutFromLineStart}}
-  {name: motion-delete-word-backward, modifier: alt_shift, keycode: char_D, mode: emacs, event: {edit: BackspaceWord}}
-  {name: motion-delete-word-forward, modifier: alt_shift, keycode: char_F, mode: emacs, event: {edit: DeleteWord}}
+  {name: motion-delete-to-line-end, modifier: alt_shift, keycode: char_F, mode: emacs, event: {edit: ClearToLineEnd}}
+  {name: motion-delete-to-line-start, modifier: alt_shift, keycode: char_D, mode: emacs, event: {edit: CutFromLineStart}}
+  {name: motion-delete-word-backward, modifier: alt, keycode: char_e, mode: emacs, event: {edit: BackspaceWord}}
+  {name: motion-delete-word-forward, modifier: alt, keycode: char_r, mode: emacs, event: {edit: DeleteWord}}
   {name: motion-find-definitions, modifier: alt, keycode: "char_.", mode: emacs, event: {send: none}}
   {name: motion-history-search, modifier: control_shift, keycode: char_r, mode: emacs, event: {send: SearchHistory}}
-  {name: motion-line-code-end, modifier: alt, keycode: char_o, mode: emacs, event: {edit: MoveToLineEnd}}
+  {name: motion-line-code-end, modifier: alt_shift, keycode: char_L, mode: emacs, event: {edit: MoveToLineEnd}}
   {name: motion-line-down, modifier: alt, keycode: char_j, mode: emacs, event: {edit: MoveLineDown}}
   {name: motion-line-end, modifier: alt_shift, keycode: char_O, mode: emacs, event: {edit: MoveToLineEnd}}
-  {name: motion-line-indent-start, modifier: alt, keycode: char_y, mode: emacs, event: {edit: MoveToLineNonBlankStart}}
+  {name: motion-line-indent-start, modifier: alt_shift, keycode: char_H, mode: emacs, event: {edit: MoveToLineNonBlankStart}}
   {name: motion-line-start, modifier: alt_shift, keycode: char_Y, mode: emacs, event: {edit: MoveToLineStart}}
   {name: motion-line-up, modifier: alt, keycode: char_k, mode: emacs, event: {edit: MoveLineUp}}
   {name: motion-location-back, modifier: alt, keycode: "char_[", mode: emacs, event: {send: none}}
@@ -67,8 +67,8 @@ $env.config.keybindings ++= [
   {name: motion-undo, modifier: control, keycode: char_z, mode: emacs, event: {edit: Undo}}
   {name: motion-window-close, modifier: control_shift, keycode: char_w, mode: emacs, event: {send: none}}
   {name: motion-window-new, modifier: control_shift, keycode: char_n, mode: emacs, event: {send: none}}
-  {name: motion-word-backward, modifier: alt_shift, keycode: char_H, mode: emacs, event: (if ($env.NU_HAN_WORD_MOTION? | default "") == "1" { {edit: MoveHanWordLeft} } else { {edit: MoveWordLeft} })}
-  {name: motion-word-forward, modifier: alt_shift, keycode: char_L, mode: emacs, event: (if ($env.NU_HAN_WORD_MOTION? | default "") == "1" { {edit: MoveHanWordRight} } else { {edit: MoveWordRight} })}
+  {name: motion-word-backward, modifier: alt, keycode: char_y, mode: emacs, event: (if ($env.NU_HAN_WORD_MOTION? | default "") == "1" { {edit: MoveHanWordLeft} } else { {edit: MoveWordLeft} })}
+  {name: motion-word-forward, modifier: alt, keycode: char_o, mode: emacs, event: (if ($env.NU_HAN_WORD_MOTION? | default "") == "1" { {edit: MoveHanWordRight} } else { {edit: MoveWordRight} })}
   {name: motion-char-left-select, modifier: shift, keycode: left, mode: emacs, event: {edit: MoveLeft select: true}}
   {name: motion-char-right-select, modifier: shift, keycode: right, mode: emacs, event: {edit: MoveRight select: true}}
   {name: motion-line-up-select, modifier: shift, keycode: up, mode: emacs, event: {edit: MoveLineUp select: true}}

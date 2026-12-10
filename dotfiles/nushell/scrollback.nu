@@ -465,7 +465,7 @@ def word-cuts [st: record, text: string] {
 }
 
 # The viewer's keys: one row per key in keys.json (state default), with its action. Shift is part of the key
-# (M-H is word-backward); selection is the layer that select-toggle turns on.
+# (M-H is line-indent-start); selection is the layer that select-toggle turns on.
 def motion-table [actions: record] {
     $actions | columns | each {|action|
         let keys = ($actions | get $action | get -o default | default [])

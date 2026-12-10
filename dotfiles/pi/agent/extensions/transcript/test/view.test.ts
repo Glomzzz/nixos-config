@@ -66,11 +66,11 @@ describe("TranscriptView motions", () => {
 		expect(open({ closed: false }).position).toEqual({ row: 0, col: 0 });
 	});
 
-	test("M-j and M-k move a row; M-L and M-H move by word", () => {
+	test("M-j and M-k move a row; M-o and M-y move by word", () => {
 		const view = open({ closed: false });
-		press(view, "\x1bj", "\x1bL", "\x1bL");
+		press(view, "\x1bj", "\x1bo", "\x1bo");
 		expect(view.position).toEqual({ row: 1, col: 8 });
-		press(view, "\x1bH");
+		press(view, "\x1by");
 		expect(view.position).toEqual({ row: 1, col: 2 });
 		press(view, "\x1bk");
 		expect(view.position).toEqual({ row: 0, col: 2 });

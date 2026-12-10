@@ -23,9 +23,9 @@ describe("motion keys (decisions 0017-0019)", () => {
 		expect(press("\x1bk", v(["a", "bc"], 1, 1))).toEqual(moved(v(["a", "bc"], 0, 1)));
 	});
 
-	test("M-H and M-L move by word; Shift does not select", () => {
-		expect(press("\x1bL", v(["ab cd"], 0, 0))).toEqual(moved(v(["ab cd"], 0, 3)));
-		expect(press("\x1b[104;4u", v(["ab cd"], 0, 3))).toEqual(moved(v(["ab cd"], 0, 0)));
+	test("M-y and M-o move by word (decision 0031)", () => {
+		expect(press("\x1bo", v(["ab cd"], 0, 0))).toEqual(moved(v(["ab cd"], 0, 3)));
+		expect(press("\x1by", v(["ab cd"], 0, 3))).toEqual(moved(v(["ab cd"], 0, 0)));
 	});
 
 	test("M-J and M-K move by paragraph", () => {
@@ -33,9 +33,9 @@ describe("motion keys (decisions 0017-0019)", () => {
 		expect(press("\x1bK", v(["a", "", "b"], 2, 0))).toEqual(moved(v(["a", "", "b"], 1, 0)));
 	});
 
-	test("M-y and M-o go to the indent and the end before trailing blanks; M-Y and M-O to the true ends", () => {
-		expect(press("\x1by", v(["  ab  "], 0, 4))).toEqual(moved(v(["  ab  "], 0, 2)));
-		expect(press("\x1bo", v(["  ab  "], 0, 0))).toEqual(moved(v(["  ab  "], 0, 4)));
+	test("M-H and M-L go to the indent and the end before trailing blanks; Shift does not select; M-Y and M-O to the true ends", () => {
+		expect(press("\x1b[104;4u", v(["  ab  "], 0, 4))).toEqual(moved(v(["  ab  "], 0, 2)));
+		expect(press("\x1bL", v(["  ab  "], 0, 0))).toEqual(moved(v(["  ab  "], 0, 4)));
 		expect(press("\x1bY", v(["  ab  "], 0, 4))).toEqual(moved(v(["  ab  "], 0, 0)));
 		expect(press("\x1bO", v(["  ab  "], 0, 0))).toEqual(moved(v(["  ab  "], 0, 6)));
 	});
@@ -85,14 +85,14 @@ describe("selection (decisions 0011, 0020)", () => {
 	});
 });
 
-describe("deletion (decision 0021)", () => {
+describe("deletion (decisions 0021, 0031)", () => {
 	test("each deletion chord sends pi's own deletion key", () => {
 		expect(press("\x1bd", v(["abc"], 0, 2))).toEqual({ kind: "keys", data: ["\x7f"] });
 		expect(press("\x1bf", v(["abc"], 0, 2))).toEqual({ kind: "keys", data: ["\x1b[3~"] });
-		expect(press("\x1bD", v(["abc"], 0, 2))).toEqual({ kind: "keys", data: ["\x1b\x7f"] });
-		expect(press("\x1bF", v(["abc"], 0, 2))).toEqual({ kind: "keys", data: ["\x1b[3;3~"] });
-		expect(press("\x1be", v(["abc"], 0, 2))).toEqual({ kind: "keys", data: ["\x15"] });
-		expect(press("\x1br", v(["abc"], 0, 2))).toEqual({ kind: "keys", data: ["\x0b"] });
+		expect(press("\x1be", v(["abc"], 0, 2))).toEqual({ kind: "keys", data: ["\x1b\x7f"] });
+		expect(press("\x1br", v(["abc"], 0, 2))).toEqual({ kind: "keys", data: ["\x1b[3;3~"] });
+		expect(press("\x1bD", v(["abc"], 0, 2))).toEqual({ kind: "keys", data: ["\x15"] });
+		expect(press("\x1bF", v(["abc"], 0, 2))).toEqual({ kind: "keys", data: ["\x0b"] });
 	});
 
 	test("M-g deletes the line with its line break", () => {

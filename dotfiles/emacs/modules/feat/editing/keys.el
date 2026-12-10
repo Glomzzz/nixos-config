@@ -106,14 +106,20 @@ While it is active, every motion extends it (transient mark)."
   (keys/delete-motion (lambda () (forward-word n))))
 
 (defun keys/delete-to-line-start ()
-  "Delete from the start of the line to point."
+  "Delete from the first non-blank character to point.
+At or before the first non-blank, delete from the start of the line instead.
+This is the span `back-to-indentation' moves over (decision 0031)."
   (interactive)
-  (delete-region (line-beginning-position) (point)))
+  (let ((indent (save-excursion (back-to-indentation) (point))))
+    (delete-region (if (> (point) indent) indent (line-beginning-position)) (point))))
 
 (defun keys/delete-to-line-end ()
-  "Delete from point to the end of the line."
+  "Delete from point to the end of the code on this line.
+At or after the end of the code, delete to the end of the line instead.
+This is the span `keys/line-code-end' moves over (decision 0031)."
   (interactive)
-  (delete-region (point) (line-end-position)))
+  (let ((code-end (save-excursion (keys/line-code-end) (point))))
+    (delete-region (point) (if (< (point) code-end) code-end (line-end-position)))))
 
 (defun keys/delete-line ()
   "Delete the current line and its newline."
