@@ -1,5 +1,5 @@
 {
-  "description": "What keyd sends for each action of dotfiles/motion/keys.json in a GUI program that has no configuration of its own (ryzome docs/keymap/standard.md, column 'keyd sends'). motion lists the cursor motions: the selection layer (M-SPC) sends each with Shift added, and nushell, pi and the viewer bind those Shift forms to select. send lists the other translated actions; a list is a macro. Actions in neither table are swallowed in unconfigured GUI programs (decision 0010).",
+  "description": "What keyd sends for each action of dotfiles/motion/keys.json in a GUI program that has no configuration of its own (ryzome docs/keymap/standard.md, column 'keyd sends'). motion lists the cursor motions: the selection layer (M-SPC) sends each with Shift added. send lists the other translated actions; a list is a macro. Actions in neither table, the chords in swallow, and every other Alt chord are swallowed in unconfigured GUI programs (decisions 0010, 0027). nav is the navigation layer that C-h toggles where keyd-apps.json asks for it (decision 0024): Telegram's keys for now. Per-program changes are in keyd-apps.json.",
   "motion": {
     "char-left": "left",
     "char-right": "right",
@@ -47,5 +47,18 @@
     "clear": "esc",
     "quit": "C-w",
     "reopen": "C-S-t"
+  },
+  "swallow": ["C-w", "C-S-t"],
+  "nav": {
+    "C-n": "A-down",
+    "C-p": "A-up",
+    "C-1": "C-1",
+    "C-2": "C-2",
+    "C-3": "C-3",
+    "C-4": "C-4",
+    "C-5": "C-5",
+    "C-6": "C-6",
+    "C-7": "C-7",
+    "C-8": "C-8"
   }
 }

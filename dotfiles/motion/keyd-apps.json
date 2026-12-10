@@ -1,0 +1,57 @@
+{
+  "description": "Per-program keyd tables (ryzome decisions 0010, 0024-0027): while a program whose niri app_id matches has focus, motion-focus.nu binds each chord to the program's own key for the same action. exempt programs have their own configuration of the standard, so every translation is off there. A value is a keyd key, a list (a macro), or a keyd action. Extension commands are bound in the Firefox extension (dotfiles/firefox/motion-keys) to the chords given here. WeChat and QQ wait for the key test of decision 0016.",
+  "exempt": [
+    {"name": "kitty", "match": "^kitty$"},
+    {"name": "Emacs", "match": "^emacs$"}
+  ],
+  "apps": [
+    {
+      "name": "Firefox",
+      "match": "^firefox$",
+      "keys": {
+        "C-h": "C-S-f1",
+        "C-k": "C-l",
+        "C-l": ["C-l", "f6"],
+        "C-j": "C-S-f2",
+        "M-a": "C-S-f3",
+        "C-S-r": "C-h",
+        "C-1": "A-1",
+        "C-2": "A-2",
+        "C-3": "A-3",
+        "C-4": "A-4",
+        "C-5": "A-5",
+        "C-6": "A-6",
+        "C-7": "A-7",
+        "C-8": "A-8",
+        "C-9": "A-9"
+      }
+    },
+    {
+      "name": "Telegram",
+      "match": "(?i)^(org\\.telegram\\.desktop|telegramdesktop|telegram-desktop)$",
+      "keys": {
+        "C-h": "toggle(nav)",
+        "C-k": "C-f",
+        "C-1": "C-1",
+        "C-2": "C-2",
+        "C-3": "C-3",
+        "C-4": "C-4",
+        "C-5": "C-5",
+        "C-6": "C-6",
+        "C-7": "C-7",
+        "C-8": "C-8"
+      }
+    },
+    {
+      "name": "Thunar",
+      "match": "(?i)^(thunar|org\\.xfce\\.thunar)$",
+      "keys": {
+        "C-h": "f9",
+        "C-k": "C-l",
+        "C-l": "esc",
+        "M-h": "A-up",
+        "M-l": "enter"
+      }
+    }
+  ]
+}
