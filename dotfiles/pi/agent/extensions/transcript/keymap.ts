@@ -4,7 +4,7 @@ import { DEFAULTS } from "../modal-editor/defaults";
 import { MOTION_ACTIONS } from "./motions";
 
 export const VIEW_KEYS: Record<string, string[]> = Object.fromEntries(
-	MOTION_ACTIONS.map((name) => [name, DEFAULTS.actions[name]?.default ?? []]),
+	[...MOTION_ACTIONS, "page-up", "page-down"].map((name) => [name, DEFAULTS.actions[name]?.default ?? []]),
 );
 
 // The viewer's keys: each key with the actions bound to it, in definition order.

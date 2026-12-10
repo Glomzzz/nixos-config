@@ -4,62 +4,382 @@ import type { ActionFile } from "./keymap";
 export const SHARED_ACTIONS: ActionFile["actions"] = {
 	"char-left": {
 		"default": [
-			"C-h"
+			"M-h"
 		]
 	},
 	"char-right": {
 		"default": [
-			"C-l"
-		]
-	},
-	"line-down": {
-		"default": [
-			"C-j"
+			"M-l"
 		]
 	},
 	"line-up": {
 		"default": [
-			"C-k"
-		]
-	},
-	"word-backward": {
-		"default": [
-			"M-h"
-		]
-	},
-	"word-forward": {
-		"default": [
-			"M-l"
-		]
-	},
-	"paragraph-backward": {
-		"default": [
 			"M-k"
 		]
 	},
-	"paragraph-forward": {
+	"line-down": {
 		"default": [
 			"M-j"
 		]
 	},
-	"line-start": {
+	"word-backward": {
 		"default": [
-			"C-M-h"
+			"M-H"
 		]
 	},
-	"line-end": {
+	"word-forward": {
 		"default": [
-			"C-M-l"
+			"M-L"
+		]
+	},
+	"paragraph-backward": {
+		"default": [
+			"M-K"
+		]
+	},
+	"paragraph-forward": {
+		"default": [
+			"M-J"
+		]
+	},
+	"page-up": {
+		"default": [
+			"M-i"
+		]
+	},
+	"page-down": {
+		"default": [
+			"M-u"
 		]
 	},
 	"buffer-start": {
 		"default": [
-			"C-M-k"
+			"M-I"
 		]
 	},
 	"buffer-end": {
 		"default": [
-			"C-M-j"
+			"M-U"
+		]
+	},
+	"line-indent-start": {
+		"default": [
+			"M-y"
+		]
+	},
+	"line-code-end": {
+		"default": [
+			"M-o"
+		]
+	},
+	"line-start": {
+		"default": [
+			"M-Y"
+		]
+	},
+	"line-end": {
+		"default": [
+			"M-O"
+		]
+	},
+	"bracket-group-backward": {
+		"default": [
+			"M-9"
+		]
+	},
+	"bracket-group-forward": {
+		"default": [
+			"M-0"
+		]
+	},
+	"bracket-out": {
+		"default": [
+			"M-("
+		]
+	},
+	"bracket-in": {
+		"default": [
+			"M-)"
+		]
+	},
+	"bracket-match": {
+		"default": [
+			"M-p"
+		]
+	},
+	"select-toggle": {
+		"default": [
+			"M-SPC"
+		]
+	},
+	"select-line": {
+		"default": [
+			"M-6"
+		]
+	},
+	"select-paragraph": {
+		"default": [
+			"M-7"
+		]
+	},
+	"select-grow": {
+		"default": [
+			"M-8"
+		]
+	},
+	"select-inside": {
+		"default": [
+			"M-*"
+		]
+	},
+	"select-all": {
+		"default": [
+			"C-a"
+		]
+	},
+	"delete-char-backward": {
+		"default": [
+			"M-d"
+		]
+	},
+	"delete-char-forward": {
+		"default": [
+			"M-f"
+		]
+	},
+	"delete-word-backward": {
+		"default": [
+			"M-D"
+		]
+	},
+	"delete-word-forward": {
+		"default": [
+			"M-F"
+		]
+	},
+	"delete-to-line-start": {
+		"default": [
+			"M-e"
+		]
+	},
+	"delete-to-line-end": {
+		"default": [
+			"M-r"
+		]
+	},
+	"delete-line": {
+		"default": [
+			"M-g"
+		]
+	},
+	"cut": {
+		"default": [
+			"C-x"
+		]
+	},
+	"copy": {
+		"default": [
+			"C-c"
+		]
+	},
+	"paste": {
+		"default": [
+			"C-v"
+		]
+	},
+	"undo": {
+		"default": [
+			"C-z"
+		]
+	},
+	"redo": {
+		"default": [
+			"C-S-z"
+		]
+	},
+	"search": {
+		"default": [
+			"C-f"
+		]
+	},
+	"search-next": {
+		"default": [
+			"C-n"
+		]
+	},
+	"search-previous": {
+		"default": [
+			"C-p"
+		]
+	},
+	"replace": {
+		"default": [
+			"C-r"
+		]
+	},
+	"history-search": {
+		"default": [
+			"C-S-r"
+		]
+	},
+	"region-navigation": {
+		"default": [
+			"C-h"
+		]
+	},
+	"region-location": {
+		"default": [
+			"C-k"
+		]
+	},
+	"region-content": {
+		"default": [
+			"C-l"
+		]
+	},
+	"region-input": {
+		"default": [
+			"C-j"
+		]
+	},
+	"tab-new": {
+		"default": [
+			"C-t"
+		]
+	},
+	"tab-next": {
+		"default": [
+			"C-<tab>"
+		]
+	},
+	"tab-previous": {
+		"default": [
+			"C-S-<tab>"
+		]
+	},
+	"window-new": {
+		"default": [
+			"C-S-n"
+		]
+	},
+	"window-close": {
+		"default": [
+			"C-S-w"
+		]
+	},
+	"tab-select-1": {
+		"default": [
+			"C-1"
+		]
+	},
+	"tab-select-2": {
+		"default": [
+			"C-2"
+		]
+	},
+	"tab-select-3": {
+		"default": [
+			"C-3"
+		]
+	},
+	"tab-select-4": {
+		"default": [
+			"C-4"
+		]
+	},
+	"tab-select-5": {
+		"default": [
+			"C-5"
+		]
+	},
+	"tab-select-6": {
+		"default": [
+			"C-6"
+		]
+	},
+	"tab-select-7": {
+		"default": [
+			"C-7"
+		]
+	},
+	"tab-select-8": {
+		"default": [
+			"C-8"
+		]
+	},
+	"tab-select-9": {
+		"default": [
+			"C-9"
+		]
+	},
+	"location-back": {
+		"default": [
+			"M-["
+		]
+	},
+	"location-forward": {
+		"default": [
+			"M-]"
+		]
+	},
+	"pane-next": {
+		"default": [
+			"M-s"
+		]
+	},
+	"pane-previous": {
+		"default": [
+			"M-S"
+		]
+	},
+	"pane-close": {
+		"default": [
+			"M-2"
+		]
+	},
+	"pane-only": {
+		"default": [
+			"M-3"
+		]
+	},
+	"split-below": {
+		"default": [
+			"M-4"
+		]
+	},
+	"split-right": {
+		"default": [
+			"M-$"
+		]
+	},
+	"recenter": {
+		"default": [
+			"M-;"
+		]
+	},
+	"palette": {
+		"default": [
+			"M-a"
+		]
+	},
+	"shell-command": {
+		"default": [
+			"M-A"
+		]
+	},
+	"buffer-switch": {
+		"default": [
+			"M-b"
+		]
+	},
+	"find-definitions": {
+		"default": [
+			"M-."
+		]
+	},
+	"find-references": {
+		"default": [
+			"M-?"
 		]
 	},
 	"clear": {
@@ -72,9 +392,9 @@ export const SHARED_ACTIONS: ActionFile["actions"] = {
 			"C-q"
 		]
 	},
-	"remove-word-backward": {
+	"reopen": {
 		"default": [
-			"M-<backspace>"
+			"C-S-q"
 		]
 	},
 	"completion-next": {

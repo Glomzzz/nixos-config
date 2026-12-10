@@ -65,6 +65,23 @@ describe("parseKey", () => {
 		expect(parseKey("\x1b[106;3u")).toBe("M-j");
 	});
 
+	test("Shift on cursor keys, as keyd's selection layer sends them", () => {
+		expect(parseKey("\x1b[1;2D")).toBe("S-<left>");
+		expect(parseKey("\x1b[1;6C")).toBe("C-S-<right>");
+		expect(parseKey("\x1b[1;2H")).toBe("S-<home>");
+		expect(parseKey("\x1b[1;6F")).toBe("C-S-<end>");
+		expect(parseKey("\x1b[5;2~")).toBe("S-<prior>");
+		expect(parseKey("\x1b[Z")).toBe("S-<tab>");
+		expect(parseKey("\x1b[9;6u")).toBe("C-S-<tab>");
+	});
+
+	test("Alt+Space is M-SPC in both encodings", () => {
+		expect(parseKey("\x1b ")).toBe("M-SPC");
+		expect(parseKey("\x1b[32;3u")).toBe("M-SPC");
+		expect(isValidKey("M-SPC")).toBe(true);
+		expect(isValidKey("C-S-<tab>")).toBe(true);
+	});
+
 	test("pasted text and unknown sequences are not single keys", () => {
 		expect(parseKey("hello")).toBeNull();
 		expect(parseKey("\x1b[999~")).toBeNull();

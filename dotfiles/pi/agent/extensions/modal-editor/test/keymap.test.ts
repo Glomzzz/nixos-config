@@ -6,8 +6,9 @@ describe("buildKeymap", () => {
 	test("defaults bind the shared keys without issues", () => {
 		const keymap = buildKeymap(DEFAULTS);
 		expect(keymap.issues).toEqual([]);
-		expect(actionFor(keymap, "default", "C-h")).toBe("char-left");
-		expect(actionFor(keymap, "default", "C-M-k")).toBe("buffer-start");
+		expect(actionFor(keymap, "default", "M-h")).toBe("char-left");
+		expect(actionFor(keymap, "default", "M-I")).toBe("buffer-start");
+		expect(actionFor(keymap, "default", "M-SPC")).toBe("select-toggle");
 		expect(actionFor(keymap, "default", "C-g")).toBe("clear");
 		expect(actionFor(keymap, "default", "C-q")).toBe("quit");
 		expect(actionFor(keymap, "completion", "C-p")).toBe("completion-previous");
@@ -18,7 +19,7 @@ describe("buildKeymap", () => {
 	test("a user state replaces that action's keys in that state only", () => {
 		const keymap = buildKeymap(DEFAULTS, { actions: { "line-down": { default: ["J"] } } });
 		expect(actionFor(keymap, "default", "J")).toBe("line-down");
-		expect(actionFor(keymap, "default", "C-j")).toBeUndefined();
+		expect(actionFor(keymap, "default", "M-j")).toBeUndefined();
 		expect(actionFor(keymap, "completion", "C-n")).toBe("completion-next");
 	});
 
@@ -38,9 +39,9 @@ describe("buildKeymap", () => {
 	});
 
 	test("two actions bound to one key are both listed; actionFor takes the later one", () => {
-		const keymap = buildKeymap(DEFAULTS, { actions: { "char-left": { default: ["C-j"] } } });
-		expect(actionsFor(keymap, "default", "C-j").sort()).toEqual(["char-left", "line-down"]);
-		expect(actionFor(keymap, "default", "C-j")).toBeDefined();
+		const keymap = buildKeymap(DEFAULTS, { actions: { "char-left": { default: ["M-j"] } } });
+		expect(actionsFor(keymap, "default", "M-j").sort()).toEqual(["char-left", "line-down"]);
+		expect(actionFor(keymap, "default", "M-j")).toBeDefined();
 	});
 
 	test("a file that is not an object is reported", () => {

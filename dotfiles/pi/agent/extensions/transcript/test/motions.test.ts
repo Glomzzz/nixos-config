@@ -66,9 +66,10 @@ describe("actions", () => {
 		}
 	});
 
-	test("C-M-k and C-M-h are bound to their actions", () => {
+	test("M-I and M-Y are bound to their actions", () => {
 		const keymap = buildViewKeymap();
-		expect(actionFor(keymap, "C-M-k")).toBe("buffer-start");
-		expect(actionFor(keymap, "C-M-h")).toBe("line-start");
+		expect(actionFor(keymap, "M-I")).toBe("buffer-start");
+		expect(actionFor(keymap, "M-Y")).toBe("line-start");
+		expect(actionFor(keymap, "M-y")).toBe("line-indent-start");
 	});
 });

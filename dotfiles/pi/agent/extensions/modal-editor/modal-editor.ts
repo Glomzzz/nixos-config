@@ -47,7 +47,8 @@ interface Layout {
 }
 
 // The prompt editor.  pi's base editor has no cursor setter, so the cursor is moved with the editor's
-// own cursor keys.  Shift on a motion key starts a selection, which runs from its anchor to the cursor.
+// own cursor keys.  M-SPC or a Shift arrow from keyd's selection layer starts a selection, which runs from
+// its anchor to the cursor.
 export class ModalEditor extends CustomEditor {
 	private readonly controller: ModalController;
 	private readonly shared: ModalShared;
@@ -78,6 +79,21 @@ export class ModalEditor extends CustomEditor {
 				return;
 			case "deselect":
 				this.anchor = null;
+				return;
+			case "keys":
+				this.anchor = null;
+				for (const input of outcome.data) super.handleInput(input);
+				return;
+			case "remove":
+				this.removeSelectedText();
+				return;
+			case "copy-line":
+				copyToClipboard((this.getLines()[view.row] ?? "") + "\n").catch(() => {});
+				return;
+			case "cut-line":
+				copyToClipboard((this.getLines()[view.row] ?? "") + "\n").catch(() => {});
+				this.anchor = null;
+				for (const input of outcome.data) super.handleInput(input);
 				return;
 			case "copy":
 				this.copySelection();

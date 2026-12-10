@@ -100,6 +100,25 @@ export const down: Motion = (view) => ({ row: clampRow(view, view.row + 1), col:
 export const up: Motion = (view) => ({ row: clampRow(view, view.row - 1), col: view.col });
 export const lineStart: Motion = (view) => ({ row: view.row, col: 0 });
 export const lineEnd: Motion = (view) => ({ row: view.row, col: lineAt(view, view.row).length });
+// The first non-blank character of the line, or its end when the line is blank.
+export const lineIndentStart: Motion = (view) => {
+	const text = lineAt(view, view.row);
+	const col = text.search(/\S/);
+	return { row: view.row, col: col < 0 ? text.length : col };
+};
+// The end of the line's code: the prompt has no comment syntax, so this is the end before trailing blanks.
+export const lineCodeEnd: Motion = (view) => ({ row: view.row, col: lineAt(view, view.row).trimEnd().length });
+
+// The rows of the paragraph around row: the run of non-blank lines that holds it.  A blank row is its own run.
+export function paragraphRows(lines: readonly string[], row: number): { first: number; last: number } {
+	const blank = (r: number) => (lines[r] ?? "") === "";
+	if (blank(row)) return { first: row, last: row };
+	let first = row;
+	let last = row;
+	while (first > 0 && !blank(first - 1)) first--;
+	while (last < lines.length - 1 && !blank(last + 1)) last++;
+	return { first, last };
+}
 
 // A paragraph ends at a blank line, as in Vim.  At the last line it stops at its end.
 export const paragraphForward: Motion = (view) => {

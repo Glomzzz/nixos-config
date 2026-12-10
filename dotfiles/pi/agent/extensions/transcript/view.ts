@@ -38,10 +38,12 @@ const EXTRA_KEYS: Record<string, string> = {
 	"<down>": "line-down",
 	"<left>": "char-left",
 	"<right>": "char-right",
+	"<prior>": "page-up",
+	"<next>": "page-down",
 };
 
 const HINT =
-	"C-h C-j C-k C-l  M-h M-l words  M-j M-k paragraphs  C-M-h C-M-l line  C-M-k C-M-j text  C-n C-p match  SPC s s search  esc close";
+	"M-h M-j M-k M-l  M-H M-L words  M-K M-J paragraphs  M-i M-u page  M-y M-o line  M-I M-U text  C-f search  C-n C-p match  C-j C-q esc close";
 
 // Splits text on SGR styling (ESC [ ... m). The separators land at odd indices.
 const SGR = /(\x1b\[[0-9;]*m)/;
@@ -140,7 +142,6 @@ export class TranscriptView {
 	private width = 80;
 	private cur: Cursor = { row: 0, col: 0 };
 	private top = 0;
-	private pending = "";
 	private searching = false;
 	private query = "";
 	private matches: number[] = [];
@@ -257,7 +258,6 @@ export class TranscriptView {
 
 	private handleKey(data: string): void {
 		if (matchesKey(data, "escape")) {
-			this.pending = "";
 			if (this.query || this.matches.length > 0) this.clearSearch();
 			else {
 				this.dispose();
@@ -265,23 +265,22 @@ export class TranscriptView {
 			}
 			return;
 		}
-		// SPC s s starts a search.
-		if (this.pending === " ") {
-			this.pending = data === "s" ? " s" : "";
-			return;
-		}
-		if (this.pending === " s") {
-			this.pending = "";
-			if (data === "s") this.startSearch();
-			return;
-		}
-		if (data === " ") {
-			this.pending = " ";
-			return;
-		}
-
 		const key = parseKey(data);
 		if (key === null) return;
+		// C-f starts a search (decision 0023).  C-j goes back to the editor and C-q closes (decisions 0024, 0027).
+		if (key === "C-f") {
+			this.startSearch();
+			return;
+		}
+		if (key === "C-j" || key === "C-q") {
+			this.dispose();
+			this.close();
+			return;
+		}
+		if (key === "C-g") {
+			this.clearSearch();
+			return;
+		}
 		// C-n and C-p step matches while a search is kept.
 		if (key === "C-n") {
 			this.step(true);
@@ -292,6 +291,11 @@ export class TranscriptView {
 			return;
 		}
 		const action = actionFor(this.keymap, key) ?? EXTRA_KEYS[key];
+		if (action === "page-up" || action === "page-down") {
+			const step = Math.max(1, this.bodyRows() - 1);
+			this.jumpTo(Math.max(0, Math.min(this.lines.length - 1, this.cur.row + (action === "page-up" ? -step : step))));
+			return;
+		}
 		if (action !== undefined) this.runMotion(action);
 	}
 

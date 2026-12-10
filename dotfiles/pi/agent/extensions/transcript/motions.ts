@@ -20,6 +20,8 @@ const SHARED_MOTIONS: Record<string, Motion> = {
 	"word-backward": motion.wordBackward,
 	"paragraph-forward": motion.paragraphForward,
 	"paragraph-backward": motion.paragraphBackward,
+	"line-indent-start": motion.lineIndentStart,
+	"line-code-end": motion.lineCodeEnd,
 	"line-start": motion.lineStart,
 	"line-end": motion.lineEnd,
 	"buffer-start": motion.bufferStart,

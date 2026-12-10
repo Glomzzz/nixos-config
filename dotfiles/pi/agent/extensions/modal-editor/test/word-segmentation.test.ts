@@ -111,11 +111,12 @@ test("edits invalidate same-length and late replies; repeat comes from cache", a
 test("pi motion preserves its selection anchor and transcript clips to a grapheme", () => {
 	const view = { lines: ["中文分词"], row: 0, col: 0, wordCuts: () => [2] };
 	const controller = new ModalController(loadKeymap);
-	const selected = controller.handle("M-L", view);
+	// keyd's selection layer sends C-S-<right> for M-L; the Han word cut applies to it.
+	const selected = controller.handle("C-S-<right>", view);
 	expect(selected).toMatchObject({kind: "view", view: {row: 0, col: 2}, anchor: {row: 0, col: 0}});
 	if (selected.kind !== "view") throw new Error("expected motion");
 	// The returned view is a position; the editor supplies the word lookup on every key.
-	expect(controller.handle("M-l", {...view, col: selected.view.col}, selected.anchor)).toMatchObject({
+	expect(controller.handle("M-L", {...view, col: selected.view.col}, selected.anchor)).toMatchObject({
 		view: {row: 0, col: 4}, anchor: {row: 0, col: 0},
 	});
 	expect(wordBackward({...view, col: 4})).toEqual({row: 0, col: 2});

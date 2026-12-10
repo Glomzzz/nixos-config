@@ -66,41 +66,41 @@ describe("TranscriptView motions", () => {
 		expect(open({ closed: false }).position).toEqual({ row: 0, col: 0 });
 	});
 
-	test("C-j and C-k move a row; M-l and M-h move by word", () => {
+	test("M-j and M-k move a row; M-L and M-H move by word", () => {
 		const view = open({ closed: false });
-		press(view, "\n", "\x1bl", "\x1bl");
+		press(view, "\x1bj", "\x1bL", "\x1bL");
 		expect(view.position).toEqual({ row: 1, col: 8 });
-		press(view, "\x1bh");
+		press(view, "\x1bH");
 		expect(view.position).toEqual({ row: 1, col: 2 });
-		press(view, "\x0b");
+		press(view, "\x1bk");
 		expect(view.position).toEqual({ row: 0, col: 2 });
 	});
 
-	test("C-M-h and C-M-l move within the row", () => {
+	test("M-O and M-Y move within the row", () => {
 		const view = open({ closed: false });
-		press(view, "\n", "\x1b[108;7u");
+		press(view, "\x1bj", "\x1bO");
 		expect(view.position).toEqual({ row: 1, col: 11 });
-		press(view, "\x1b[104;7u");
+		press(view, "\x1bY");
 		expect(view.position).toEqual({ row: 1, col: 0 });
 	});
 
-	test("C-M-k and C-M-j go to the first and last rows", () => {
+	test("M-U and M-I go to the last and first rows", () => {
 		const view = open({ closed: false });
-		press(view, "\x1b[106;7u");
+		press(view, "\x1bU");
 		expect(view.position).toEqual({ row: 6, col: 0 });
-		press(view, "\x1b[107;7u");
+		press(view, "\x1bI");
 		expect(view.position).toEqual({ row: 0, col: 0 });
 	});
 
-	test("M-j and M-k move by paragraph", () => {
+	test("M-J and M-K move by paragraph", () => {
 		const view = open({ closed: false });
-		press(view, "\x1bj");
+		press(view, "\x1bJ");
 		expect(view.position.row).toBe(3);
-		press(view, "\x1bk");
+		press(view, "\x1bK");
 		expect(view.position.row).toBe(0);
 	});
 
-	test("the arrow keys move like C-h to C-l and C-j, C-k", () => {
+	test("the arrow keys move like M-h to M-l", () => {
 		const view = open({ closed: false });
 		press(view, "\x1b[B", "\x1b[C");
 		expect(view.position).toEqual({ row: 1, col: 1 });
@@ -114,9 +114,9 @@ describe("TranscriptView motions", () => {
 });
 
 describe("TranscriptView search and escape", () => {
-	test("SPC s s, a query, and Enter jump to the first match", () => {
+	test("C-f, a query, and Enter jump to the first match", () => {
 		const view = open({ closed: false });
-		typed(view, " ss");
+		press(view, "\x06");
 		typed(view, "delta");
 		press(view, "\r");
 		expect(view.position.row).toBe(5);
@@ -124,7 +124,7 @@ describe("TranscriptView search and escape", () => {
 
 	test("C-n and C-p step through the matches of a kept search", () => {
 		const view = open({ closed: false });
-		typed(view, " ss");
+		press(view, "\x06");
 		typed(view, "a");
 		press(view, "\r");
 		expect(view.position.row).toBe(1);
@@ -137,13 +137,27 @@ describe("TranscriptView search and escape", () => {
 	test("Escape clears a search, then closes the view", () => {
 		const state = { closed: false };
 		const view = open(state);
-		typed(view, " ss");
+		press(view, "\x06");
 		typed(view, "gamma");
 		press(view, "\r");
 		press(view, "\x1b");
 		expect(state.closed).toBe(false);
 		press(view, "\x1b");
 		expect(state.closed).toBe(true);
+	});
+
+	test("C-j and C-q close the view", () => {
+		for (const key of ["\n", "\x11"]) {
+			const state = { closed: false };
+			press(open(state), key);
+			expect(state.closed).toBe(true);
+		}
+	});
+
+	test("M-u pages down", () => {
+		const view = open({ closed: false });
+		press(view, "\x1bu");
+		expect(view.position.row).toBeGreaterThan(0);
 	});
 
 	test("Escape closes the view when nothing is open", () => {
@@ -175,7 +189,7 @@ describe("Markdown bodies", () => {
 	test("search matches the text without its styling", () => {
 		const split = (_text: string): string[] => ["del\x1b[1mta epsilon"];
 		const view = open({ closed: false }, split);
-		typed(view, " ss");
+		press(view, "\x06");
 		typed(view, "delta");
 		press(view, "\r");
 		expect(view.position.row).toBe(1);
@@ -183,7 +197,7 @@ describe("Markdown bodies", () => {
 
 	test("the cursor row keeps its styling while the cursor is drawn", () => {
 		const view = open({ closed: false }, styled);
-		press(view, "\n");
+		press(view, "\x1bj");
 		const lines = view.render(80);
 		const cursorLine = lines.find((line) => line.includes("\x1b[7m"));
 		expect(cursorLine).toBeDefined();
