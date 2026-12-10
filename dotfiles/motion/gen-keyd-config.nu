@@ -222,21 +222,23 @@ def render-conf [rows: list, keyd: record] {
     ($header ++ (render-sections $single) ++ $sel.single ++ $nav.single ++ (render-sections ($composite ++ $pass ++ $sel.composite ++ $nav.composite)) ++ [""]) | str join (char nl)
 }
 
-# Runtime bind lines for one program's table: chord to keyd output. The optional nav table replaces keyd.json's
-# navigation-layer keys while the program has focus.
+# Runtime bind lines for one program's table: chord to keyd output. The optional nav and select tables replace the
+# navigation-layer and selection-layer keys while the program has focus.
 def app-binds [app: record] {
     let main = ($app.keys | columns | each {|chord|
         let c = (parse-chord $chord)
         if $c == null { error make {msg: $"keyd-apps.json: keyd cannot bind '($chord)'"} }
         $"(layer-name $c.mods).($c.key) = (out-expr ($app.keys | get $chord))"
     })
-    let nav = ($app.nav? | default {})
-    let nav_lines = ($nav | columns | each {|chord|
-        let c = (parse-chord $chord)
-        if $c == null or ($c.mods | is-empty) { error make {msg: $"keyd-apps.json: keyd cannot bind nav '($chord)'"} }
-        $"(layer-name $c.mods)+nav.($c.key) = (out-expr ($nav | get $chord))"
-    })
-    $main ++ $nav_lines
+    let layered = (["nav", "select"] | each {|layer|
+        let table = ($app | get -o $layer | default {})
+        $table | columns | each {|chord|
+            let c = (parse-chord $chord)
+            if $c == null or ($c.mods | is-empty) { error make {msg: $"keyd-apps.json: keyd cannot bind ($layer) '($chord)'"} }
+            $"(layer-name $c.mods)+($layer).($c.key) = (out-expr ($table | get $chord))"
+        }
+    } | flatten)
+    $main ++ $layered
 }
 
 def render-binds [rows: list, apps: record] {

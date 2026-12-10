@@ -1,5 +1,5 @@
 {
-  "description": "Per-program keyd tables (ryzome decisions 0010, 0024-0027): while a program whose niri app_id matches has focus, motion-focus.nu binds each chord to the program's own key for the same action. exempt programs have their own configuration of the standard, so every translation is off there. A value is a keyd key, a list (a macro), or a keyd action. Extension commands are bound in the Firefox extension (dotfiles/firefox/motion-keys) to the chords given here. An optional nav table replaces keyd.json's navigation-layer keys for that program. WeChat (decision 0028) has keys for search and for the previous and next chat (M-Up/M-Down, which the navigation layer sends for C-p/C-n), and none for the history or the input box. QQ (decision 0029) has C-f and C-Up/C-Down; its history and input box are clicked: C-l and C-j send hidden chords that dotfiles/niri/config.kdl binds to region-click.",
+  "description": "Per-program keyd tables (ryzome decisions 0010, 0024-0027): while a program whose niri app_id matches has focus, motion-focus.nu binds each chord to the program's own key for the same action. exempt programs have their own configuration of the standard, so every translation is off there. A value is a keyd key, a list (a macro), or a keyd action. Extension commands are bound in the Firefox extension (dotfiles/firefox/motion-keys) to the chords given here. Optional nav and select tables replace keyd.json's navigation-layer and selection-layer keys for that program. WeChat (decision 0028) has keys for search and for the previous and next chat (M-Up/M-Down, which the navigation layer sends for C-p/C-n), and none for the history or the input box. QQ (decision 0029) has C-f and C-Up/C-Down; its history and input box are clicked: C-l and C-j send hidden chords that dotfiles/niri/config.kdl binds to region-click.",
   "exempt": [
     {"name": "kitty", "match": "^kitty$"},
     {"name": "Emacs", "match": "^emacs$"}
@@ -23,7 +23,15 @@
         "C-6": "A-6",
         "C-7": "A-7",
         "C-8": "A-8",
-        "C-9": "A-9"
+        "C-9": "A-9",
+        "M-J": "C-S-f4",
+        "M-K": "C-S-f5",
+        "M-7": "C-S-f8"
+      },
+      "select": {
+        "M-J": "C-S-f6",
+        "M-K": "C-S-f7",
+        "M-7": "C-S-f8"
       }
     },
     {

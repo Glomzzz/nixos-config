@@ -150,7 +150,13 @@
         "control.6 = A-6",
         "control.7 = A-7",
         "control.8 = A-8",
-        "control.9 = A-9"
+        "control.9 = A-9",
+        "alt+shift.j = C-S-f4",
+        "alt+shift.k = C-S-f5",
+        "alt.7 = C-S-f8",
+        "alt+shift+select.j = C-S-f6",
+        "alt+shift+select.k = C-S-f7",
+        "alt+select.7 = C-S-f8"
       ]
     },
     {
