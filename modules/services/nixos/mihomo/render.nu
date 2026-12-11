@@ -7,6 +7,10 @@
 #   General traffic uses the vless-pool group (both nodes; the faster one wins). The ai group (Claude) uses
 #   vless-sg only, with no fallback. The us-routes and antigravity groups use vless-us only, with no fallback. Singapore nodes (vless-sg and subscription nodes named SG, Singapore or 新加坡)
 #   dial through vless-hk as a mid-point hop.
+# - warp: optional Cloudflare WARP node (MASQUE), from one device's registration (warp.<device>.* in secrets,
+#   written by warp-register). It is only a manual choice in the proxy group. It dials Cloudflare through the
+#   warp-upstream group: vless-hk first, DIRECT selectable in the dashboard. Without the --warp-* files there is
+#   no warp node and no warp-upstream group.
 # - subscription nodes: fetched from the private subscription URL (VLESS, Trojan, AnyTLS). They are the fallback
 #   behind vless-pool, used only while both VLESS nodes fail.
 #
@@ -21,7 +25,7 @@
 # boot), then the cache unlocked by the unlock command. With neither, the proxy runs on the VLESS nodes alone.
 
 # Names that subscription nodes must not take: our groups, our VLESS nodes, and mihomo's built-in names.
-const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "us-routes" "antigravity" "vless-hk" "vless-sg" "vless-us" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
+const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "us-routes" "antigravity" "vless-hk" "vless-sg" "vless-us" "warp" "warp-upstream" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
 const PROXY_TYPES = ["vless" "trojan" "anytls"]
 # Fingerprints accepted by mihomo's client-fingerprint option.
 const CLIENT_FINGERPRINTS = {chrome: "chrome", firefox: "firefox", safari: "safari", ios: "iOS", android: "android", edge: "edge", "360": "360", qq: "qq", random: "random"}
@@ -43,6 +47,11 @@ const HOST_RE = '^[A-Za-z0-9._:-]+$'
 # A bare hostname: no port, no path, no whitespace.
 const SNI_RE = '^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*$'
 const HEX_RE = '^[0-9a-fA-F]*$'
+const IPV4_RE = '^(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?:/32)?$'
+const IPV6_RE = '^[0-9a-fA-F:]+(?:/128)?$'
+# WARP's MASQUE endpoint: HTTP/3 on UDP 443, with WARP's usual 1280-byte inner MTU.
+const WARP_PORT = 443
+const WARP_MTU = 1280
 
 # n "=" signs: base64 padding.
 def equals [n: int]: nothing -> string {
@@ -340,6 +349,31 @@ def vless-proxy [values: record, name: string]: nothing -> record {
     }
 }
 
+# The WARP node (MASQUE). Both keys are standard base64 of DER: the device's EC private key and Cloudflare's
+# endpoint public key. Errors name the field, never its value.
+def warp-proxy [values: record]: nothing -> record {
+    for field in ["private-key" "public-key"] {
+        let raw = (try { $values | get $field | decode base64 } catch { fail $"warp ($field) is not base64" })
+        if (($raw | bytes length) < 32) or (($raw | bytes at 0..0) != 0x[30]) { fail $"warp ($field) is not a DER key" }
+    }
+    if not ($values.server =~ $HOST_RE) { fail "warp server is malformed" }
+    if not ($values.ipv4 =~ $IPV4_RE) { fail "warp ipv4 is malformed" }
+    if not ($values.ipv6 =~ $IPV6_RE) { fail "warp ipv6 is malformed" }
+    {
+        name: "warp",
+        type: "masque",
+        server: $values.server,
+        port: $WARP_PORT,
+        "private-key": ($values | get "private-key"),
+        "public-key": ($values | get "public-key"),
+        ip: $values.ipv4,
+        ipv6: $values.ipv6,
+        mtu: $WARP_MTU,
+        udp: true,
+        "dialer-proxy": "warp-upstream",
+    }
+}
+
 # Subscription-style proxies with unique, non-reserved names. Other entries are ignored.
 def usable-proxies [candidates: list]: nothing -> list {
     mut kept = []
@@ -390,7 +424,7 @@ def fetch-nodes [url: string, timeout: duration]: nothing -> record {
     }
 }
 
-def render-config [base: record, nodes: list, vless: record, clash_secret: string]: nothing -> record {
+def render-config [base: record, nodes: list, vless: record, warp: any, clash_secret: string]: nothing -> record {
     let names = ($nodes | each {|node| $node.name })
     let auto_candidates = ($names | where {|name| ($name =~ $AUTO_REGION) and not ($name =~ $AUTO_EXCLUDE) })
     let auto_names = (if ($auto_candidates | is-empty) { $names } else { $auto_candidates })
@@ -406,13 +440,15 @@ def render-config [base: record, nodes: list, vless: record, clash_secret: strin
                 $proxy
             }
         }
+        | append (if $warp == null { [] } else { [$warp] })
     )
+    let warp_choice = (if $warp == null { [] } else { ["warp"] })
     # The subscription pool exists only with subscription nodes. An empty group fails mihomo -t, and a failed
     # test stops mihomo, which leaves the kill switch blocking egress.
     let pool = (["vless-pool"] ++ (if ($nodes | is-empty) { [] } else { ["auto"] }))
     mut groups = [
         # No DIRECT here: a manual pick must never send general traffic out of the real address.
-        {name: "proxy", "type": "select", proxies: (["default"] ++ $pool ++ $names ++ ["vless-hk" "vless-sg" "vless-us"])},
+        {name: "proxy", "type": "select", proxies: (["default"] ++ $pool ++ $names ++ ["vless-hk" "vless-sg" "vless-us"] ++ $warp_choice)},
         # General traffic: VLESS nodes first, the subscription pool only while both fail.
         {name: "default", "type": "fallback", proxies: $pool, url: $TEST_URL, interval: 60},
         # Both VLESS nodes; the faster one is used. vless-sg dials through vless-hk.
@@ -431,6 +467,11 @@ def render-config [base: record, nodes: list, vless: record, clash_secret: strin
         # ChatGPT, Gemini, all Google and the Antigravity listener: vless-us only, no fallback.
         {name: "antigravity", "type": "select", proxies: ["vless-us"]},
     ])
+    if $warp != null {
+        # How warp reaches Cloudflare. vless-hk first: direct UDP to Cloudflare is often throttled from the
+        # mainland. Either way the exit address is Cloudflare's.
+        $groups = ($groups | append {name: "warp-upstream", "type": "select", proxies: ["vless-hk" "DIRECT"]})
+    }
     # The phone profile has no clash secret: the controller belongs to the client app.
     let with_secret = (if $clash_secret == "" { $base } else { $base | upsert secret $clash_secret })
     $with_secret | upsert proxies $proxies | upsert "proxy-groups" $groups
@@ -491,9 +532,18 @@ def prepare-inputs [opts: record]: nothing -> record {
         let node = (vless-proxy (region-values $opts $region) $name)
         $vless = ($vless | upsert $name $node)
     }
+    let warp = (if $opts.warp == null { null } else {
+        warp-proxy {
+            "private-key": (read-value $opts.warp.private_key_file),
+            "public-key": (read-value $opts.warp.public_key_file),
+            server: (read-value $opts.warp.server_file),
+            ipv4: (read-value $opts.warp.ipv4_file),
+            ipv6: (read-value $opts.warp.ipv6_file),
+        }
+    })
     let url = (if $opts.no_subscription { "" } else { read-value $opts.subscription_file })
     let clash = (if $opts.no_subscription { "" } else { read-or-create-secret $opts.clash_secret_file })
-    {base: $base, vless: $vless, url: $url, clash: $clash}
+    {base: $base, vless: $vless, warp: $warp, url: $url, clash: $clash}
 }
 
 def main [
@@ -525,6 +575,11 @@ def main [
     --gpg-keyring: string
     --gpg-recipient: string
     --output: string
+    --warp-private-key-file: string
+    --warp-public-key-file: string
+    --warp-server-file: string
+    --warp-ipv4-file: string
+    --warp-ipv6-file: string
     --no-subscription
     --timeout: float = 30.0
 ] {
@@ -569,6 +624,20 @@ def main [
         print -e "mihomo-render: every path option is required"
         exit 2
     }
+    # The WARP node is optional: all five --warp-* files, or none.
+    let warp_files = {
+        private_key_file: $warp_private_key_file,
+        public_key_file: $warp_public_key_file,
+        server_file: $warp_server_file,
+        ipv4_file: $warp_ipv4_file,
+        ipv6_file: $warp_ipv6_file,
+    }
+    let warp_given = ($warp_files | values | where {|value| $value != null } | length)
+    if ($warp_given != 0) and ($warp_given != 5) {
+        print -e "mihomo-render: give all five --warp-* files or none"
+        exit 2
+    }
+    let opts = ($opts | insert warp (if $warp_given == 5 { $warp_files } else { null }))
     let inputs = (try { prepare-inputs $opts } catch {|error|
         print -e $"mihomo-render: ($error.msg)"
         exit 1
@@ -596,7 +665,7 @@ def main [
             }
         }
     }
-    let config = (render-config $inputs.base $nodes $inputs.vless $inputs.clash)
+    let config = (render-config $inputs.base $nodes $inputs.vless $inputs.warp $inputs.clash)
     write-atomic $opts.output $config
-    print -e $"mihomo-render: ($nodes | length) subscription nodes, skipped ($skipped) unsupported; VLESS nodes: vless-hk, vless-sg, vless-us"
+    print -e $"mihomo-render: ($nodes | length) subscription nodes, skipped ($skipped) unsupported; VLESS nodes: vless-hk, vless-sg, vless-us(if $inputs.warp == null { '' } else { '; WARP node: warp' })"
 }

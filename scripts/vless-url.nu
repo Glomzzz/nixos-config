@@ -1,5 +1,5 @@
 #!/usr/bin/env -S nu --no-config-file
-# Print the VLESS+REALITY share link for one region, built from secrets/hosts/nixos.yaml.
+# Print the VLESS+REALITY share link for one region, built from secrets/shared/nodes.yaml.
 # Usage: vless-url [--region hk|sg|us] [--file PATH]
 # Reads vless.<region>.{host,port,uuid,public_key,short_id,sni}: the fields mihomo renders.
 # The link contains the UUID, so treat its output as a credential.
@@ -22,20 +22,20 @@ def scalar-field [data: record, path: string] {
         if ($node | describe | str starts-with "record") { $node | get -o $part } else { null }
     })
     if ($value | describe) not-in ["string" "int"] {
-        error make {msg: $"($path) is missing or not a single value in the host file"}
+        error make {msg: $"($path) is missing or not a single value in the nodes file"}
     }
     $value | into string
 }
 
 def main [
     --region: string = "us" # hk, sg or us
-    --file: string # host secrets file; default ~/nixos-secrets/secrets/hosts/nixos.yaml
+    --file: string # nodes file; default ~/nixos-secrets/secrets/shared/nodes.yaml
 ] {
     if $region not-in $REGIONS {
         error make {msg: $"--region must be one of: ($REGIONS | str join ', ')"}
     }
     let path = if $file == null {
-        $"($env.HOME)/nixos-secrets/secrets/hosts/nixos.yaml"
+        $"($env.HOME)/nixos-secrets/secrets/shared/nodes.yaml"
     } else {
         $file
     }

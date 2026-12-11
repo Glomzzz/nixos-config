@@ -1,5 +1,5 @@
 #!/usr/bin/env -S nu --no-config-file
-# Serve chosen fields of secrets/hosts/nixos.yaml once, over the tailnet.
+# Serve chosen fields of a secrets file (default secrets/shared/nodes.yaml) once, over the tailnet.
 # Usage: serve-secret-once FIELD... [--ttl SECONDS] [--file PATH]
 #   e.g. serve-secret-once wireguard.hk.host wireguard.hk.private_key
 # Prints a single-use URL. One GET returns JSON [{key, value}, ...]; then the
@@ -53,7 +53,7 @@ def lookup-field [data: record, dotted: string] {
         if ($node | describe | str starts-with "record") { $node | get -o $part } else { null }
     })
     if ($value | describe) != "string" {
-        error make {msg: $"($dotted) is not a string field in the host file"}
+        error make {msg: $"($dotted) is not a string field in the secrets file"}
     }
     $value
 }
@@ -61,7 +61,7 @@ def lookup-field [data: record, dotted: string] {
 def main [
     ...fields: string # secret field paths, for example wireguard.hk.host
     --ttl: int = 300 # seconds before an unclaimed URL expires
-    --file: string # host secrets file; default ~/nixos-secrets/secrets/hosts/nixos.yaml
+    --file: string # secrets file, for example secrets/hosts/geekpro.yaml; default ~/nixos-secrets/secrets/shared/nodes.yaml
 ] {
     if ($fields | is-empty) {
         error make {msg: "name at least one field, for example: wireguard.hk.host"}
@@ -70,7 +70,7 @@ def main [
         error make {msg: "--ttl must be at least 1 second"}
     }
     let file = if $file == null {
-        $"($env.HOME)/nixos-secrets/secrets/hosts/nixos.yaml"
+        $"($env.HOME)/nixos-secrets/secrets/shared/nodes.yaml"
     } else {
         $file
     }

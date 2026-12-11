@@ -171,13 +171,35 @@ activation, testing, stale-PIN handling, and revoking historical saved values.
 ## Unattended machine access
 
 `modules/nixos/security/sops/default.nix` retains age decryption using
-`/etc/ssh/ssh_host_ed25519_key`. Host secrets have both this recipient and the
-operator's OpenPGP recipient in the **same key group**: either can decrypt.
-Adding OpenPGP does not force a hardware check for host access. Only the
-`tailscale/ip` entry remains in the original host file; the optional saved user
-PIN uses its own host-only file. Existing user credentials remain excluded from
-the unattended decryption path, although saved PIN entry deliberately removes
-the need to type their card PIN.
+`/etc/ssh/ssh_host_ed25519_key`. Files a host reads at boot have both its
+recipient and the operator's OpenPGP recipient in the **same key group**: either
+can decrypt. Adding OpenPGP does not force a hardware check for host access.
+
+The files are split by who needs them (the nixos-secrets README has the full
+table and the steps for adding a host key):
+
+- `secrets/shared/nodes.yaml`: proxy nodes and values several hosts use
+  (`v2raya`, `vless`, `wireguard`, `tailscale.ip`). This laptop reads the
+  subscription, the VLESS nodes and `tailscale/ip` from it at activation.
+  Other hosts are added as recipients once their keys are available.
+- `secrets/hosts/nixos.yaml`: values only this laptop's services use, at
+  present only its WARP registration (`warp.desktop`) once `warp-register
+  desktop` has run. mihomo declares those secrets only when the key exists.
+- `secrets/hosts/geekpro.yaml`: geekpro's tunnel and StepAI values. Only the
+  YubiKey can decrypt it until geekpro's host key is added; nothing reads it yet.
+- `secrets/hosts/macmini.yaml` (not created yet): the Mac mini's tunnel token,
+  for its own host key. The Mac's cloudflared service stays off until it exists.
+
+The optional saved user PIN uses its own host-only file. Existing user
+credentials, including the phone and iPad WARP registrations, remain excluded
+from the unattended decryption path, although saved PIN entry deliberately
+removes the need to type their card PIN.
+
+The manual helpers read the same files with the YubiKey: `vless-url` and
+`serve-secret-once` default to `shared/nodes.yaml` (pass `--file` for another
+file), and `mihomo-android` reads nodes from `shared/nodes.yaml` and the
+device's WARP registration from `users/glom.yaml`. `warp-register` writes
+`desktop` to `hosts/nixos.yaml` and `android`/`ipad` to `users/glom.yaml`.
 
 The former software operator age recipient is removed from the current file.
 Keep recovery material offline until OpenPGP access and backups have been

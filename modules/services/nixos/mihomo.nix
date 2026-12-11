@@ -29,9 +29,14 @@
   # Public encryption subkey of the YubiKey. Encrypting needs only this file;
   # decrypting needs the card (PIN and touch), see mihomo-unlock below.
   yubikeyPub = ./mihomo/yubikey.pub;
-  # Only proxy inputs live in hosts/nixos.yaml; the host key decrypts them during
-  # activation into /run/secrets (tmpfs). glom.yaml stays YubiKey-only.
-  secret = {
+  # The subscription and VLESS nodes live in shared/nodes.yaml, the WARP registration of this host in
+  # hosts/nixos.yaml. The host key decrypts both during activation into /run/secrets (tmpfs). glom.yaml stays
+  # YubiKey-only.
+  nodeSecret = {
+    sopsFile = secretFiles.shared.nodes;
+    restartUnits = ["mihomo.service"];
+  };
+  hostSecret = {
     sopsFile = secretFiles.hosts.nixos;
     restartUnits = ["mihomo.service"];
   };
@@ -53,6 +58,30 @@
     field,
   }: "--${vlessCredential region field}-file %d/${vlessCredential region field}")
   vlessEntries;
+  # Cloudflare WARP (MASQUE) for this host: warp.desktop.<field> in hosts/nixos.yaml, written by warp-register.
+  # The secrets are declared only once that registration is in the pinned secrets file, because sops-nix
+  # fails activation on a missing key. The check reads key names only; sops keeps them in plain text.
+  warpDevice = "desktop";
+  warpFields = ["private_key" "public_key" "server" "ipv4" "ipv6"];
+  warpRegistered =
+    (builtins.foldl' (state: line:
+      if line == "" || lib.hasPrefix " " line
+      then state // {found = state.found || (state.top == "warp:" && line == "    ${warpDevice}:");}
+      else state // {top = line;}) {
+      top = "";
+      found = false;
+    } (lib.splitString "\n" (builtins.readFile secretFiles.hosts.nixos))).found;
+  warpSecretName = field: "warp/${warpDevice}/${field}";
+  # Credential and argument names use dashes: warp-private-key.
+  warpCredential = field: "warp-${builtins.replaceStrings ["_"] ["-"] field}";
+  warpLoadCredential = lib.optionals warpRegistered (map (field: "${warpCredential field}:${path (warpSecretName field)}") warpFields);
+  warpArgs = lib.optionalString warpRegistered (lib.concatMapStringsSep " " (field: "--${warpCredential field}-file %d/${warpCredential field}") warpFields);
+  # Registers one device with WARP and stores its MASQUE keys in the secrets file (scripts/warp-register.nu).
+  warpRegister = nuApplication {
+    name = "warp-register";
+    runtimeInputs = [pkgs.coreutils pkgs.usque pkgs.sops];
+    file = ../../../scripts/warp-register.nu;
+  };
   # Decrypts the node cache with the YubiKey into tmpfs, so the next start can use it
   # while the subscription is unreachable. Plaintext never touches the disk.
   unlockCache = nuApplication {
@@ -91,7 +120,7 @@
     };
   };
 in {
-  environment.systemPackages = [unlockCache phoneProfile];
+  environment.systemPackages = [unlockCache phoneProfile warpRegister];
   # mihomo runs as its own system user, not root. The UID is pinned for the kill
   # switch, which exempts it by UID.
   users.users.mihomo = {
@@ -123,15 +152,20 @@ in {
   };
 
   sops.secrets =
-    {"v2raya/subscription" = secret;}
+    {"v2raya/subscription" = nodeSecret;}
     // builtins.listToAttrs (map ({
         region,
         field,
       }: {
         name = vlessSecretName region field;
-        value = secret;
+        value = nodeSecret;
       })
-      vlessEntries);
+      vlessEntries)
+    // lib.optionalAttrs warpRegistered (builtins.listToAttrs (map (field: {
+        name = warpSecretName field;
+        value = hostSecret;
+      })
+      warpFields));
 
   # Rule lists live in the state directory. Each seed is copied only when its file is
   # missing, so mihomo's own updates are never overwritten.
@@ -152,9 +186,9 @@ in {
     serviceConfig = {
       User = "mihomo";
       Group = "mihomo";
-      LoadCredential = ["subscription:${path "v2raya/subscription"}"] ++ vlessLoadCredential;
+      LoadCredential = ["subscription:${path "v2raya/subscription"}"] ++ vlessLoadCredential ++ warpLoadCredential;
       ExecStartPre = [
-        "${renderer}/bin/mihomo-render --base ${baseFile} --subscription-file %d/subscription ${vlessArgs} --clash-secret-file ${stateDir}/clash-secret --cache-file ${stateDir}/nodes.gpg --unlocked-file ${runDir}/unlocked-nodes.json --gpg ${pkgs.gnupg}/bin/gpg --gpg-home ${runDir}/gnupg --gpg-keyring ${yubikeyPub} --gpg-recipient 33563CF7FB3FA0495B923B61267A09581BF0FA83 --output ${runDir}/config.json"
+        "${renderer}/bin/mihomo-render --base ${baseFile} --subscription-file %d/subscription ${vlessArgs} ${warpArgs} --clash-secret-file ${stateDir}/clash-secret --cache-file ${stateDir}/nodes.gpg --unlocked-file ${runDir}/unlocked-nodes.json --gpg ${pkgs.gnupg}/bin/gpg --gpg-home ${runDir}/gnupg --gpg-keyring ${yubikeyPub} --gpg-recipient 33563CF7FB3FA0495B923B61267A09581BF0FA83 --output ${runDir}/config.json"
         "${lib.getExe pkgs.mihomo} -t -d ${stateDir} -f ${runDir}/config.json"
       ];
       ExecStart = "${lib.getExe pkgs.mihomo} -d ${stateDir} -f ${runDir}/config.json";
