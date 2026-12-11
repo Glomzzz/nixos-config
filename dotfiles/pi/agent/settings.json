@@ -30,8 +30,8 @@
     "storageDir": "~/.local/state/pi/workspace-history"
   },
   "shellPath": "/run/current-system/sw/bin/bash",
-  "defaultProvider": "s2a-mnm",
-  "defaultModel": "minimax-m4",
+  "defaultProvider": "opencode-go",
+  "defaultModel": "deepseek-v4.1-flash",
   "defaultThinkingLevel": "high",
   "lastChangelogVersion": "1.10.0",
   "extensionChangelogVersions": {
