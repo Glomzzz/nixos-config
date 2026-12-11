@@ -10,13 +10,13 @@ Each child keeps its own copy of this document. The parent is also a jj colocate
 
 ## What counts as a feature
 
-A feature is one self-contained child Nix file. The usual case is a hardware addition:
+A feature is one self-contained child Nix file. The usual case is a host sub-module:
 
 ```text
-hardware/<profile>/addition/<kind>/<rest>.nix
+hosts/nixos/<machine>/<kind>/<rest>.nix
 ```
 
-where `<kind>` is `nixos`, `home`, or `services/{nixos,home}`. A hardware-level file directly under `hardware/<profile>/` (for example `audio.nix`) can also be lifted, under the same rules.
+where `<kind>` is `nixos`, `home`, or `services/{nixos,home}`. A hardware-level file directly under `hardware/<machine>/` (for example `audio.nix`) can also be lifted, under the same rules.
 
 Never lift:
 
@@ -28,26 +28,26 @@ Never lift:
 Before changing anything, check all four points. If any fails, stop and report the reason. Do not lift.
 
 1. No hardware identifiers. Interface names (`wlp4s0`), output names (`HDMI-A-1`, `eDP-1`), device paths, GPU or driver choices, panel scales, and product, PCI or USB IDs are not allowed. Example: a child file that sets `wlp4s0` or `HDMI-A-1` is not liftable as it is.
-2. Harmless on every profile. The parent's common layer also reaches the zephyrus laptop. The feature must not duplicate what that profile already adds. Example: a child file that installs `android-studio` is not liftable as a plain new file when `hardware/zephyrus/addition/nixos/programs/android.nix` already installs it.
+2. Harmless on every host. The parent's common layer also reaches the zephyrus laptop. The feature must not duplicate what that host already adds. Example: a child file that installs `android-studio` is not liftable as a plain new file when `hosts/nixos/zephyrus/nixos/programs/android.nix` already installs it.
 3. No unplanned conflict. Grep the parent for every option name the feature sets. If the parent already sets the same option, the lift is a merge (see Placement).
 4. No machine-specific wording. Rewrite header comments that say `desktop only`, a child's name, or `this machine`.
 
 ## Placement in the parent
 
-Mirror the child path and drop the `hardware/<profile>/addition/` prefix:
+Mirror the child path and drop the `hosts/nixos/<machine>/` prefix:
 
 | Child feature path | Parent location | Import added to |
 | --- | --- | --- |
-| `hardware/<p>/addition/nixos/<rest>` | `modules/nixos/<rest>` | the `default.nix` that already imports its neighbours |
-| `hardware/<p>/addition/home/<rest>` | `modules/home/<rest>` | the `default.nix` that already imports its neighbours |
-| `hardware/<p>/addition/services/<k>/<rest>` | `modules/services/<k>/<rest>` | the `default.nix` that already imports its neighbours |
+| `hosts/nixos/<m>/nixos/<rest>` | `modules/nixos/<rest>` | the `default.nix` that already imports its neighbours |
+| `hosts/nixos/<m>/home/<rest>` | `modules/home/<rest>` | the `default.nix` that already imports its neighbours |
+| `hosts/nixos/<m>/services/<k>/<rest>` | `modules/services/<k>/<rest>` | the `default.nix` that already imports its neighbours |
 | hardware-level file (driver, firmware, kernel, input, power) | `hardware/common/<topic>.nix` | `hardware/common/default.nix` |
 
-`hardware/common` is exported as `nixosModules.hardware-common` and imported by every profile. The `modules/` tree reaches every profile through `hosts/nixos/shared.nix` and `users/glom/home.nix`. Both count as common.
+`hardware/common` is exported as `nixosModules.hardware-common` and imported by every hardware directory. The `modules/` tree reaches every host through `hosts/nixos/shared.nix` and `users/glom/home.nix`. Both count as common.
 
 Merges: if the mirror path already exists in the parent, do not overwrite it. Add the feature's options to that file, keep its existing content, and name the merge in the parent commit body. If the merge needs `mkForce` or changes a value the parent sets, stop and ask the user.
 
-Do not add a feature to a profile directory. Profile directories hold only what one machine needs.
+Do not add a feature to a host or hardware directory. Those hold only what one machine needs.
 
 ## Procedure
 
@@ -72,7 +72,7 @@ Both working trees must be clean. Stop if either is not.
 7. Laptop gate, before any push. Bring the local commit to the zephyrus laptop without pushing (for example `git bundle create` here, copy the bundle, and `git pull` it into the laptop's `~/nixos-config`). Then run `just build` there. Only a successful build allows the push. If it fails, amend or revert the local commit and repeat this step.
 8. `git -C ~/nixos-config push origin HEAD`. Record the new commit hash.
 
-The parent is not evaluated on this machine. Its `nixosConfigurations` read DMI with `--impure`, so they only evaluate on the matching laptop. The laptop build in step 7 is the parent's evaluation check; the child build in step 2 checks the result after the lock moves.
+The parent's `nixosConfigurations.nixos` is the zephyrus laptop. Its evaluation is pure, so it evaluates and builds on any x86_64-linux machine, but only the laptop can activate it (a pre-switch check compares DMI). The laptop build in step 7 is the parent's check; the child build in step 2 checks the result after the lock moves.
 
 ### 2. Child: upgrade the lock, undo the feature, commit
 
@@ -83,7 +83,7 @@ The parent is not evaluated on this machine. Its `nixosConfigurations` read DMI 
    This runs `nix flake update nixos-config`. Review `git diff flake.lock`. The `nixos-config` node must now point at the pushed commit. Inputs the child makes follow `nixos-config/...` (nixpkgs, home-manager, sops-nix, and others) also move. That is expected. `nixpkgs-gcc11` must not change.
 2. Undo the feature:
    - `git rm` the child file;
-   - remove its import line from the child `default.nix` (for hardware additions, `hardware/<profile>/default.nix`);
+   - remove its import line from the child `default.nix` (for host sub-modules, `hosts/nixos/<machine>/default.nix`);
    - remove directories left empty.
 3. Verify:
    ```bash
@@ -131,7 +131,7 @@ Worked example: plannotator (`pkgs/plannotator.nix` and `modules/home/programs/d
 
 ## Worked example: python
 
-Child: `hardware/<profile>/addition/nixos/programs/python.nix` installs `pkgs.python3`.
+Child: `hosts/nixos/<machine>/nixos/programs/python.nix` installs `pkgs.python3`.
 
 Parent:
 
@@ -141,8 +141,8 @@ Parent:
 
 Child:
 
-- `git rm hardware/<profile>/addition/nixos/programs/python.nix`;
-- remove `./addition/nixos/programs/python.nix` from `hardware/<profile>/default.nix`;
+- `git rm hosts/nixos/<machine>/nixos/programs/python.nix`;
+- remove `./nixos/programs/python.nix` from `hosts/nixos/<machine>/default.nix`;
 - `just upgrade nixos-config`, `just build`, commit `lift(python): python to nixos-config`.
 
 After this, the zephyrus laptop also installs `python3` on its next update. That is the intended effect of a lift.

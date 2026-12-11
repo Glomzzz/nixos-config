@@ -7,12 +7,11 @@ hardware, system features, services, and user programs have clear ownership.
 ## Layout
 
 ```text
-hosts/nixos/                      host composition and machine-wide overrides
+hosts/nixos/shared.nix            NixOS settings shared by every Linux host
+hosts/nixos/zephyrus/             Zephyrus laptop host; laptop-only sub-modules mirror modules/
 hosts/darwin/macmini/             Mac mini (Apple M4) nix-darwin host
-hardware/                         hardware profile selection (see below)
-hardware/common/                  hardware-independent modules shared by profiles
-hardware/zephyrus/                Zephyrus laptop: boot, disk, GPU, kernel
-hardware/zephyrus/addition/       laptop-only sub-modules, paths mirror modules/
+hardware/common/                  hardware-independent modules every hardware directory imports
+hardware/zephyrus/                Zephyrus laptop hardware: boot, disk, GPU, kernel, DMI guard
 modules/nixos/core/               baseline NixOS settings
 modules/nixos/desktop/            login manager and niri compositor settings
 modules/nixos/programs/           optional system integrations and tools
@@ -27,9 +26,11 @@ pkgs/                             local package definitions and overlays
 scripts/                          helpers wired into services and wrappers
 ```
 
-`flake.nix` composes the host. `hosts/nixos/default.nix` imports the hardware
-selector and `hosts/nixos/shared.nix`, which holds the shared NixOS modules, the
-user module, and generated Cachix settings. The Home Manager bridge in
+`flake.nix` names each host. `nixosConfigurations.nixos` (hostname `nixos`) is the
+Zephyrus laptop, built from `hosts/nixos/zephyrus`. That file imports
+`hosts/nixos/shared.nix`, which holds the shared NixOS modules, the user module, and
+generated Cachix settings; the laptop's hardware in `hardware/zephyrus`; and the
+laptop-only sub-modules beside it. The Home Manager bridge in
 `modules/nixos/core/home-manager.nix` imports the shared wiring in
 `modules/shared/home-manager`, which loads the user's Home Manager entrypoint
 (`users/glom/home.nix`, the cross-platform `modules/home`), and adds the
@@ -43,34 +44,33 @@ Other machines can be built from their own flake, which consumes
 `nixosModules.shared` and `nixosModules.hardware-common` from this one, so the
 shared configuration stays in a single place.
 
-## Hardware profiles
+## Hosts and hardware
 
-`hardware/default.nix` reads `sys_vendor` and `product_name` from
-`/sys/class/dmi/id` and imports the matching profile from `hardware/profiles.nix`.
-The result is available as `config.hardware.profile`. Evaluation fails if no
-profile matches or if more than one does; the error shows the detected values.
-Only the Zephyrus laptop has a profile here, so this flake fails on any other
-machine by design.
+Every machine is named in `flake.nix`; nothing is selected from the machine that
+runs the evaluation. Evaluation is pure, so any x86_64-linux machine can evaluate
+and build `nixosConfigurations.nixos`. `hosts/<platform>/<machine>/` describes what
+a machine runs and imports `hardware/<machine>/`, which describes only its hardware.
+New files must be tracked by git, or the flake will not see them.
 
-Because DMI lives outside the flake, every evaluation must pass `--impure`. The
-`just` recipes already do. The ASUS Zephyrus match (`GU605`) was written without
-reading DMI from that laptop; confirm with `cat /sys/class/dmi/id/product_name`
-there before relying on it. New profile files must be tracked by git, or the
-flake will not see them.
+Activation is guarded instead. `hardware/zephyrus/dmi-guard.nix` adds a pre-switch
+check that reads `/sys/class/dmi/id`: unless `sys_vendor` is `ASUSTeK COMPUTER INC.`
+and `product_name` contains `GU605` (the laptop reports `ROG Zephyrus G16
+GU605MY_GU605MY`), `nixos-rebuild switch`, `boot` and `test` stop before
+activating.
 
-### Hardware-specific sub-modules
+### Machine-specific sub-modules
 
-A sub-module that only one machine uses lives under `hardware/<profile>/addition/`
-at the path of the shared module it extends: `addition/nixos/...` for
-`modules/nixos/...`, `addition/home/...` for `modules/home/...`, and
-`addition/services/{nixos,home}/...` for `modules/services/...`. Each profile
-integrates them explicitly in its `default.nix`: NixOS modules in `imports`, Home
-Manager modules in `home-manager.users.${username}.imports`.
+A sub-module that only one machine uses lives under `hosts/nixos/<machine>/` at the
+path of the shared module it extends: `nixos/...` for `modules/nixos/...`,
+`home/...` for `modules/home/...`, and `services/{nixos,home}/...` for
+`modules/services/...`. The host's `default.nix` integrates them explicitly: NixOS
+modules in `imports`, Home Manager modules in
+`home-manager.users.${username}.imports`.
 
 A whole sub-module moves out of `modules/` (Steam, VR, WiVRn, `gaming/`, battery
 alerts on the laptop). A partial addition merges into a shared module (Android
 Studio, Zotero, tailnet firewall rules, panel outputs). Shared modules do not
-branch on `hardware.profile`. Panel outputs are per profile:
+branch on the machine. Panel outputs are per machine:
 `eDP-1` and the greeter's panel scale are laptop-only. `desktop.greeterOutputs`
 carries the greeter's panel blocks.
 

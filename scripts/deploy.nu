@@ -12,7 +12,7 @@
 #   DEPLOY_MAX_JOBS    derivations built in parallel (default: 24)
 #
 # The flake is evaluated as root because the secrets checkout has root-only files
-# (.jj metadata). hardware/default.nix reads DMI, so every evaluation is --impure.
+# (.jj metadata).
 # Run as your normal user (glom); the script calls sudo where needed.
 
 # Both candidates are mihomo listeners (mihomo/base.nix: socks-port 20170, mixed-port 20172).
@@ -247,7 +247,7 @@ def --wrapped main [...args: string] {
     let action = (if $dry_run { "dry-build" } else { "build" })
     let candidates = (if (($env | get -o DEPLOY_PROXY | default "") != "") { [$env.DEPLOY_PROXY] ++ $PROXY_CANDIDATES } else { $PROXY_CANDIDATES })
 
-    for f in ["flake.nix", "hosts/nixos/default.nix", "hardware/default.nix"] {
+    for f in ["flake.nix", "hosts/nixos/zephyrus/default.nix", "hardware/zephyrus/default.nix"] {
         if not (($dir | path join $f) | path exists) { die ("missing " + ($dir | path join $f)) }
     }
     if not (($secrets_dir | path join "flake.nix") | path exists) {
@@ -285,7 +285,7 @@ def --wrapped main [...args: string] {
     let rebuild = ["sudo", ("--preserve-env=" + $PROXY_VARS), "nixos-rebuild"]
     let max_jobs = ($env | get -o DEPLOY_MAX_JOBS | default "24")
     if not ($max_jobs =~ '^[1-9][0-9]*$') { die ("DEPLOY_MAX_JOBS must be a positive integer, got '" + $max_jobs + "'") }
-    let rebuild_args = ["--flake", ($dir + "#" + $HOST), "--impure", "--max-jobs", $max_jobs, "--no-update-lock-file", "--override-input", "nixos-secrets", ("path:" + $secrets_dir)]
+    let rebuild_args = ["--flake", ($dir + "#" + $HOST), "--max-jobs", $max_jobs, "--no-update-lock-file", "--override-input", "nixos-secrets", ("path:" + $secrets_dir)]
 
     if $action == "build" {
         let plan_log = ($state | path join $"(stamp)-plan.log")

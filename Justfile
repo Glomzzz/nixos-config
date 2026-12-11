@@ -1,7 +1,4 @@
 # Common commands for the NixOS configuration.
-#
-# Every recipe that evaluates the host uses --impure: hardware/default.nix reads
-# DMI data from /sys to choose the hardware profile.
 
 set shell := ["nu", "-c"]
 
@@ -21,11 +18,11 @@ export NO_PROXY := no_proxy_list
 
 # Build the host without changing the active system.
 build HOST="nixos":
-  {{gh}} nix build --impure ".#nixosConfigurations.{{HOST}}.config.system.build.toplevel" --no-link
+  {{gh}} nix build ".#nixosConfigurations.{{HOST}}.config.system.build.toplevel" --no-link
 
 # Apply the configuration.
 deploy:
-  {{gh}} sudo --preserve-env=NIX_CONFIG,http_proxy,https_proxy,HTTP_PROXY,HTTPS_PROXY,no_proxy,NO_PROXY nixos-rebuild switch --flake . --impure
+  {{gh}} sudo --preserve-env=NIX_CONFIG,http_proxy,https_proxy,HTTP_PROXY,HTTPS_PROXY,no_proxy,NO_PROXY nixos-rebuild switch --flake .
 
 # Evaluate the Mac mini (darwinConfigurations.macmini). This machine cannot build
 # darwin packages, so this catches evaluation errors only. Run after every update.

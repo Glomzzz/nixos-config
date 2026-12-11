@@ -60,7 +60,7 @@ in {
   '';
 
   # The Inbox from other devices: port 34802 on every address, forwarded to the Inbox's
-  # loopback port. The firewall opens it in hardware/zephyrus/addition/nixos/core/networking.nix.
+  # loopback port. The firewall opens it in hosts/nixos/zephyrus/nixos/core/networking.nix.
   systemd.user.sockets.plannotator-inbox-lan = {
     Unit.Description = "Plannotator Inbox on the LAN and tailnet";
     Socket.ListenStream = lanPort;

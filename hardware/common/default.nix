@@ -1,4 +1,4 @@
-# Hardware-independent modules that every hardware profile imports. Exposed to
+# Hardware-independent modules that every hardware directory imports. Exposed to
 # other flakes as nixosModules.hardware-common (flake.nix).
 _: {
   imports = [

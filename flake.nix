@@ -114,8 +114,9 @@
     });
 
     # Shared host modules for other flakes that bring their own hardware. `shared` is
-    # everything in hosts/nixos except the hardware selector; `hardware-common` is the
-    # hardware-independent set that every profile imports.
+    # the NixOS host settings every machine uses (hosts/nixos/shared.nix, without the
+    # Zephyrus host in hosts/nixos/zephyrus); `hardware-common` is the
+    # hardware-independent set that every hardware directory imports.
     nixosModules = {
       shared = ./hosts/nixos/shared.nix;
       hardware-common = ./hardware/common;
@@ -141,7 +142,7 @@
           inherit specialArgs;
           inherit system;
           modules = [
-            ./hosts/nixos
+            ./hosts/nixos/zephyrus
             home-manager.nixosModules.home-manager
           ];
         };

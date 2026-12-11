@@ -1,5 +1,5 @@
 # Plannotator (`plannotator`): visual plan and code review for coding agents. Installed
-# on every profile that imports the shared dev modules.
+# on every host that imports the shared dev modules.
 #
 # Remote mode binds the review servers (plan review, code review, annotate) on 0.0.0.0
 # instead of 127.0.0.1, so another device can open them. PLANNOTATOR_PORT fixes them to
@@ -9,7 +9,7 @@
 # running http://localhost app); --static snapshots still work.
 #
 # The firewall opens this range only on the tailnet and the approved home LAN, in
-# hardware/zephyrus/addition/nixos/core/networking.nix, which reads PLANNOTATOR_PORT
+# hosts/nixos/zephyrus/nixos/core/networking.nix, which reads PLANNOTATOR_PORT
 # from here.
 {pkgs, ...}: {
   home.packages = [pkgs.plannotator];

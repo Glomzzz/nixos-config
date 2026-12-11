@@ -1,7 +1,8 @@
+# Zephyrus laptop hardware: boot, disk, GPU, kernel, power. The host composition
+# (shared settings and laptop-only features) is hosts/nixos/zephyrus.
 {
   modulesPath,
   pkgs,
-  username,
   ...
 }: {
   nixpkgs.hostPlatform = "x86_64-linux";
@@ -16,22 +17,8 @@
     ./boot.nix
     ./asus.nix
     ./kernel.nix
+    ./dmi-guard.nix
     (modulesPath + "/installer/scan/not-detected.nix")
-
-    # Laptop-only additions to shared modules (see README).
-    ./addition/nixos/core/networking.nix
-    ./addition/nixos/desktop/session.nix
-    ./addition/nixos/programs/android.nix
-    ./addition/nixos/programs/steam.nix
-    ./addition/nixos/programs/vr.nix
-    ./addition/services/nixos/wivrn.nix
-  ];
-
-  home-manager.users.${username}.imports = [
-    ./addition/home/desktop/niri/outputs.nix
-    ./addition/home/programs/documents.nix
-    ./addition/home/programs/gaming
-    ./addition/services/home/power-alerts.nix
   ];
 
   hardware.enableAllFirmware = true;

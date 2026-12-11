@@ -9,7 +9,7 @@ const PORT = 18765
 
 def main [] {
     let root = ($env.FILE_PWD | path join ".." ".." | path expand)
-    let drv = (^nix eval --impure --raw $"($root)#nixosConfigurations.nixos.config.home-manager.users.glom.home.packages" --apply 'ps: (builtins.head (builtins.filter (p: (p.pname or "") == "firefox") ps)).drvPath' | str trim)
+    let drv = (^nix eval --raw $"($root)#nixosConfigurations.nixos.config.home-manager.users.glom.home.packages" --apply 'ps: (builtins.head (builtins.filter (p: (p.pname or "") == "firefox") ps)).drvPath' | str trim)
     let firefox = (^nix build --no-link --print-out-paths $"($drv)^out" | str trim)
     let www = (^mktemp -d | str trim)
     '<!doctype html><title>gamma</title><body><input id="one"><textarea id="two"></textarea></body>' | save -f ($www | path join "index.html")
