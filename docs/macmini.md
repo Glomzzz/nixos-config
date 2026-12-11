@@ -70,10 +70,20 @@ the SSH entry for the Mac mini itself.
 
 ## Commands on the Mac
 
-Run in `~/nixos-config` on the Mac. They drop the Justfile's proxy variables, because
-mihomo does not run on the Mac yet. Fetching the private `nixos-secrets` input needs
-the GitHub read token in `~/.config/nixos/github-read-token` (an owned regular file,
-mode 0600), as on Linux; `scripts/with-github-token` adds it to `NIX_CONFIG`.
+The Mac cannot reach GitHub directly (github.com times out; the USTC mirror and
+cache.nixos.org answer). Until mihomo runs on the Mac, its `127.0.0.1:20172` is the
+laptop's mihomo, forwarded over ssh. On the laptop:
+
+```bash
+just mac-tunnel        # background ssh -R 20172:127.0.0.1:20172 (one key touch)
+just mac-tunnel-stop   # close it
+```
+
+The other recipes run in `~/nixos-config` on the Mac and keep the Justfile's proxy
+variables (`http://127.0.0.1:20172`, the USTC mirror and private ranges direct), so
+they need the tunnel. Fetching the private `nixos-secrets` input needs the GitHub
+read token in `~/.config/nixos/github-read-token` (an owned regular file, mode
+0600), as on Linux; `scripts/with-github-token` adds it to `NIX_CONFIG`.
 
 ```bash
 just mac-build      # build the system without activating it
@@ -107,8 +117,23 @@ until someone logs in. Nothing below needs a reboot.
    (`192.168.1.4`), not over Tailscale: quit and delete `Tailscale.app` and remove
    its network extension, `brew uninstall tailscale`, and delete the old `mac-mini`
    node in the Tailscale admin page.
-3. **Checkout**: clone with Homebrew's git to `~/nixos-config`, and put the GitHub
-   read token in `~/.config/nixos/github-read-token` with mode 0600.
+3. **Checkout and proxy**: `~/nixos-config` and `~/nixos-secrets` were copied from
+   the laptop (tar over ssh), and the flake inputs were added to the Mac's store from
+   the laptop's, because the Mac cannot fetch them from GitHub. Put the GitHub read
+   token in `~/.config/nixos/github-read-token` with mode 0600. Start `just
+   mac-tunnel` on the laptop. Fixed-output downloads run in the Lix nix-daemon, which
+   reads only its own environment, so until nix-darwin manages it, add the proxy to
+   its plist (back it up first):
+
+   ```bash
+   cp /Library/LaunchDaemons/org.nixos.nix-daemon.plist ~/org.nixos.nix-daemon.plist.orig
+   sudo /usr/libexec/PlistBuddy -c 'Add :EnvironmentVariables dict' -c 'Add :EnvironmentVariables:http_proxy string http://127.0.0.1:20172' -c 'Add :EnvironmentVariables:https_proxy string http://127.0.0.1:20172' -c 'Add :EnvironmentVariables:no_proxy string localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,mirrors.ustc.edu.cn' /Library/LaunchDaemons/org.nixos.nix-daemon.plist
+   sudo launchctl bootout system/org.nixos.nix-daemon
+   sudo launchctl bootstrap system /Library/LaunchDaemons/org.nixos.nix-daemon.plist
+   ```
+
+   The first activation replaces this plist with nix-darwin's, which has no proxy
+   yet.
 4. **Activate**: `nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap`.
    nix-darwin renames `/etc` files whose content it recognises (those from the Lix
    installer, including `/etc/nix/nix.custom.conf`) to `*.before-nix-darwin` and

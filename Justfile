@@ -29,22 +29,34 @@ deploy:
 check-mac:
   {{gh}} nix eval --raw ".#darwinConfigurations.macmini.system.drvPath"
 
-# Run on the Mac mini. They drop the proxy variables above, because mihomo does not run
-# on the Mac yet. The token wrapper reads ~/.config/nixos/github-read-token there too.
-no_proxy_env := "hide-env -i http_proxy https_proxy HTTP_PROXY HTTPS_PROXY"
+# Mac mini. Until mihomo runs on the Mac, its 127.0.0.1:20172 is this laptop's mihomo, forwarded
+# over ssh by `just mac-tunnel` (run on the laptop). The recipes below run on the Mac and keep the
+# proxy variables above, so they need that tunnel. The token wrapper reads
+# ~/.config/nixos/github-read-token there too.
+mac_host := env_var_or_default("MAC_HOST", "192.168.1.4")
+mac_tunnel_socket := "/tmp/macmini-tunnel.sock"
+preserve_proxy := "--preserve-env=NIX_CONFIG,http_proxy,https_proxy,HTTP_PROXY,HTTPS_PROXY,no_proxy,NO_PROXY"
+
+# On the laptop: forward the Mac's 127.0.0.1:20172 to this mihomo, in the background (one key touch).
+mac-tunnel:
+  ^ssh -f -N -M -S {{mac_tunnel_socket}} -o ControlPersist=no -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 20172:127.0.0.1:20172 "glom@{{mac_host}}"
+
+# On the laptop: close the tunnel.
+mac-tunnel-stop:
+  ^ssh -S {{mac_tunnel_socket}} -O exit "glom@{{mac_host}}"
 
 # First activation, before darwin-rebuild is installed: runs the darwin-rebuild of the
 # locked nix-darwin input. Start it with `nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap`.
 mac-bootstrap:
-  {{no_proxy_env}}; {{gh}} sudo --preserve-env=NIX_CONFIG (which nix | get 0.path) run --inputs-from . "nix-darwin#darwin-rebuild" -- switch --flake ".#macmini"
+  {{gh}} sudo {{preserve_proxy}} (which nix | get 0.path) run --inputs-from . "nix-darwin#darwin-rebuild" -- switch --flake ".#macmini"
 
 # Build the Mac mini system without activating it.
 mac-build:
-  {{no_proxy_env}}; {{gh}} nix build ".#darwinConfigurations.macmini.system" --no-link
+  {{gh}} nix build ".#darwinConfigurations.macmini.system" --no-link
 
 # Activate the Mac mini system.
 mac-deploy:
-  {{no_proxy_env}}; {{gh}} sudo --preserve-env=NIX_CONFIG /run/current-system/sw/bin/darwin-rebuild switch --flake ".#macmini"
+  {{gh}} sudo {{preserve_proxy}} /run/current-system/sw/bin/darwin-rebuild switch --flake ".#macmini"
 
 # Format every .nix file in place with alejandra (the flake's formatter).
 format:
