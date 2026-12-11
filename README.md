@@ -38,7 +38,7 @@ laptop-only sub-modules beside it. The Home Manager bridge in
 (`users/glom/home.nix`, the cross-platform `modules/home`), and adds the
 Linux-only `modules/home/linux.nix`.
 
-`darwinConfigurations.macmini` is the Mac mini. It imports the same shared Home
+`darwinConfigurations.macmini` (hostname `mac-mini`) is the Mac mini. It imports the same shared Home
 Manager wiring and the cross-platform `modules/home`, but not `modules/home/linux.nix`.
 This machine can only evaluate it; building and activating run on the Mac. See
 [docs/macmini.md](docs/macmini.md).

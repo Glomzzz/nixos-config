@@ -11,8 +11,9 @@ def first-public-ipv4 [output: string]: nothing -> string {
     | default ""
 }
 
+# An mDNS name that nobody answers takes getent about 15 s to give up, so the lookup is capped at 2 s.
 def resolve-lan-ip [name: string]: nothing -> string {
-    first-public-ipv4 (^getent ahostsv4 $name | complete | get stdout)
+    first-public-ipv4 (^timeout 2 getent ahostsv4 $name | complete | get stdout)
 }
 
 # A candidate is used when the kernel routes it directly on the LAN and it accepts the port.
@@ -25,7 +26,7 @@ def usable-lan-ip [candidate: string, port: string]: nothing -> bool {
 
 def main [port: string, host: string] {
     let lan_host = "mac-mini.local"
-    let lan_ip_fallback = "192.168.1.6"
+    let lan_ip_fallback = "192.168.1.4"
     mut target = ""
     for candidate in [(resolve-lan-ip $lan_host) $lan_ip_fallback] {
         if (usable-lan-ip $candidate $port) {

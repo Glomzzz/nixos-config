@@ -2,6 +2,7 @@
   lib,
   writeTextFile,
   nushell,
+  coreutils,
   glibc,
   iproute2,
   libressl,
@@ -15,6 +16,6 @@
 in
   nuApplication {
     name = "ssh-proxy-mac-mini";
-    runtimeInputs = [glibc.getent iproute2 libressl.nc tailscale];
+    runtimeInputs = [coreutils glibc.getent iproute2 libressl.nc tailscale];
     file = ./ssh-proxy-mac-mini.nu;
   }

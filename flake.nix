@@ -151,7 +151,9 @@
     darwinConfigurations = {
       macmini = let
         system = "aarch64-darwin";
-        hostname = "macmini";
+        # The machine name (LocalHostName, so mac-mini.local over mDNS), matching the tailnet name
+        # mac-mini that ssh-proxy-mac-mini and the SMB mount look up. The config name stays macmini.
+        hostname = "mac-mini";
         username = "glom";
         sensitive = nixos-secrets.sensitive.identities.${username};
         inherit (nixos-secrets) secretFiles;

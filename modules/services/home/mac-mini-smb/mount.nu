@@ -58,10 +58,11 @@ def main [] {
         exit 1
     }
 
-    # LAN first: mDNS, then the known home address. Tailscale is the fallback.
-    let mdns_ip = (first-public-ipv4 (^getent ahostsv4 mac-mini.local | complete | get stdout))
+    # LAN first: mDNS (capped at 2 s; an unanswered name takes getent about 15 s), then the known
+    # home address. Tailscale is the fallback.
+    let mdns_ip = (first-public-ipv4 (^timeout 2 getent ahostsv4 mac-mini.local | complete | get stdout))
     mut smb_host = ""
-    for candidate in [$mdns_ip "192.168.1.6"] {
+    for candidate in [$mdns_ip "192.168.1.4"] {
         if ($candidate != "") and (lan-route-ok $candidate) and ((^nc -n -z -w 3 $candidate 445 | complete | get exit_code) == 0) {
             $smb_host = $candidate
             break
