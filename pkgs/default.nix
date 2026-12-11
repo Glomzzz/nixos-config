@@ -8,6 +8,11 @@ final: _prev: {
   cockpit-tools = final.callPackage ./cockpit-tools.nix {};
   bun = final.callPackage ./bun.nix {};
   fff-emacs-helper = final.callPackage ./fff-emacs-helper.nix {};
+  ffmpeg91 = final.callPackage ./ffmpeg.nix {ffmpeg = _prev.ffmpeg;};
+  ffmpeg-prebuilt = final.callPackage ./ffmpeg-prebuilt.nix {};
+  frp = final.callPackage ./frp.nix {};
+  graalvm-oracle-21 = final.callPackage ./graalvm-oracle.nix {jdk = "21";};
+  graalvm-oracle-25 = final.callPackage ./graalvm-oracle.nix {jdk = "25";};
   ix = final.callPackage ./ix.nix {};
   jj-bond = final.callPackage ./jj-bond.nix {};
   jujutsu = final.callPackage ./jujutsu.nix {};

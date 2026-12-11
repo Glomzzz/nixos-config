@@ -3,8 +3,8 @@
 # system account, not as root; uid and gid 536 follow nix-darwin's own service accounts (531-535).
 #
 # The token comes from nixos-secrets hosts/macmini.yaml (cloudflare/tunnel/token). sops-nix decrypts it with the
-# Mac's existing SSH host key, at activation and again at boot, as the laptop does with its host key. Until
-# that file exists the connector is off and this module changes nothing.
+# Mac's existing SSH host key, at activation and again at boot, as the laptop does with its host key. The
+# connector is off until that file exists and services.macmini-cloudflared.enable is set.
 {
   config,
   inputs,
@@ -13,6 +13,7 @@
   secretFiles,
   ...
 }: let
+  cfg = config.services.macmini-cloudflared;
   user = "_cloudflared";
   id = 536;
   home = "/var/lib/cloudflared";
@@ -21,7 +22,11 @@
 in {
   imports = [inputs.sops-nix.darwinModules.sops];
 
-  config = lib.mkIf (secretFiles.hosts ? macmini) {
+  options.services.macmini-cloudflared.enable = lib.mkEnableOption "the Mac mini's Cloudflare Tunnel connector";
+
+  # hosts/macmini.yaml also carries the frp token, so the file existing no longer means the tunnel token is
+  # in it; without this switch the connector would start and sops-nix would fail on the missing key.
+  config = lib.mkIf (cfg.enable && secretFiles.hosts ? macmini) {
     sops = {
       defaultSopsFile = secretFiles.hosts.macmini;
       defaultSopsFormat = "yaml";

@@ -49,15 +49,49 @@ with `chsh`, using the path listed there.
 - **Commit signing**: not configured yet. Commits are signed only with the YubiKey;
   on the Mac that will go through SSH forwarding from the laptop.
 - **Cloudflare tunnel**: `hosts/darwin/macmini/cloudflared.nix` runs the tunnel
-  connector with the Nix cloudflared. It stays off until nixos-secrets has
-  `secrets/hosts/macmini.yaml`; until then the Homebrew cloudflared keeps running.
+  connector with the Nix cloudflared, as the `_cloudflared` service account rather
+  than root, with `--token-file` so the token stays out of the process list. The
+  token comes from `secrets/hosts/macmini.yaml` (`cloudflare/tunnel/token`) and is
+  decrypted with the Mac's own SSH host key.
+  `services.macmini-cloudflared.enable` switches it on. The Homebrew daemon is
+  removed after the first deploy that runs the Nix one (see the Homebrew step).
 - **Emacs**: the Cocoa build of the same release instead of pgtk.
+- **GraalVM**: Oracle GraalVM 21 and 25 from `pkgs/graalvm-oracle.nix`, wired up in
+  `hosts/darwin/macmini/graalvm.nix`. They stay off PATH: GraalVM and the JDK that
+  jdt-language-server runs on all ship `bin/java`, and macOS refuses to build one
+  profile with two equal-priority packages that ship the same file. Use
+  `$GRAALVM_21_HOME/bin/java` or `$GRAALVM_25_HOME/bin/native-image`; the same JDKs
+  are linked as `~/.local/share/graalvm/21` and `~/.local/share/graalvm/25`.
+  `native-image` needs Apple's Command Line Tools, which this Mac does not have.
+- **frp**: `hosts/darwin/macmini/frpc.nix` runs `frpc` from `pkgs/frp.nix` (frp
+  0.72.1 release binaries) as a launchd daemon (`org.nixos.frpc`, user `glom`,
+  KeepAlive, RunAtLoad). The configuration is `frpc-config.nix` rendered to
+  `frpc.json`; the auth token comes from nixos-secrets
+  `secrets/hosts/macmini.yaml` (`frp/token`) and reaches frpc through the
+  `FRP_TOKEN` environment variable, because frp renders its config file as a Go
+  template before parsing it, so the token is never in the Nix store. Like
+  cloudflared, the module declares nothing until that secrets file exists. It
+  replaces the hand-installed `/Users/glom/frp/frpc` (0.72.0) and
+  `/Library/LaunchDaemons/com.frp.frpc.plist`; frpc logs to
+  `~/Library/Logs/frpc.log` and rotates there.
+- **ffmpeg**: 9.1 on both hosts, by two routes, without touching `pkgs.ffmpeg`.
+  Linux builds it from source (`pkgs/ffmpeg.nix` overrides nixpkgs' 9.0.2 recipe
+  with the 9.1 tarball and drops the patches and configure flags that 9.1 no longer
+  takes). The Mac cannot compile it (no Command Line Tools, and nixpkgs' toolchain
+  does not run there), so the command-line `ffmpeg` and `ffprobe` come from
+  `pkgs/ffmpeg-prebuilt.nix`, the static arm64 release build.
+  The package is exposed as `ffmpeg91`, not as `ffmpeg`: the package lists a person
+  runs (`modules/home/programs/cli/packages.nix` and `multimedia.nix`) take 9.1,
+  while `pkgs.ffmpeg` stays nixpkgs' 9.0.2 everywhere, because `ffmpegthumbnailer`
+  (in the shared Emacs packages) and the Qt/mpv stack link against its libraries.
+  Replacing it in the overlay instead pulls the new ABI through QtWebEngine, qt3d and
+  qtmultimedia, which is a multi-hour rebuild.
 - **Nix**: nix-darwin's default package, the same Nix as NixOS (the first switch
   replaces the Lix that the Lix installer put there). Flakes enabled, `trusted-users`
   is `root` only, and garbage collection runs weekly and deletes generations older
   than 30 days.
-- **Homebrew**: kept for the tools Nix does not install (Go, GraalVM and the
-  OpenJDKs, R, QEMU, uv, the AI CLIs, VS Code, WeChat and others). `/opt/homebrew/bin`
+- **Homebrew**: kept only for what Nix does not replace; the Homebrew step below
+  removes the rest. `/opt/homebrew/bin`
   and `/opt/homebrew/sbin` come after the Nix profiles in PATH and before the system
   directories, so a tool both install resolves to the Nix copy. nushell gets this PATH
   through Home Manager's session loader, which sources nix-darwin's
@@ -256,19 +290,56 @@ until someone logs in. Nothing below needs a reboot.
 8. **Homebrew duplicates**: `brew uninstall gnupg pinentry poppler colima lima
    lima-additional-guestagents docker`, so only the Nix gpg-agent talks to the
    YubiKey and only the Nix colima runs. `poppler` goes too because it depends on
-   gnupg (through gpgme); Nix has `poppler-utils`. `docker-buildx` has no Nix
-   counterpart and stays. The Nix colima reuses `~/.colima/default`; if its lima
+   gnupg (through gpgme); Nix has `poppler-utils`. `docker-buildx` stayed
+   then; the Homebrew step below removes it. The Nix colima reuses `~/.colima/default`; if its lima
    version differs, recreate the VM once.
 9. **Check**: `bun --version`, `nu --version`, `gpg --card-status` with the
    YubiKey, `docker info` once colima is up, `which go uv` (Homebrew still on
    PATH), and `just deploy` again as a no-op.
 
-Left for the Homebrew step: the command-line tools Nix also installs (`bash btop
-direnv fastfetch fd fish git jj node pnpm pandoc ripgrep rustup sops starship tmux
-typst haskell-stack`), the `kitty` and `google-chrome` casks (with Google's
-updater agents) and the hand-installed `Firefox.app`. The Homebrew `cloudflared`
-goes once the Nix module is enabled, `v2raya` once mihomo runs on the Mac. The
-`com.frp.frpc` daemon has no Nix counterpart and stays.
+### Homebrew step
+
+Everything Homebrew installed goes. Two of them need the Nix side first: the
+JetBrains Mono Nerd Font now comes from Home Manager, and the Nix cloudflared
+replaces the Homebrew daemon.
+
+Done on 2026-12-12, with the Nix connector serving the tunnel
+(`Registered tunnel connection` in `/var/lib/cloudflared/cloudflared.log`, which
+only root can read) before the Homebrew daemon was booted out. What is left of the
+old connector is its token directory,
+`sudo rm -rf "/Library/Application Support/com.cloudflare.cloudflared"`, and the
+rollback scripts from the DNS experiment (`~/cf-dns-rollback.sh`, the plist backup
+inside that directory).
+
+- casks: `codex codexbar google-chrome graalvm-jdk@21 kitty oxiclean` and
+  `font-jetbrains-mono-nerd-font` (the font is in `modules/home/shell/kitty.nix`
+  for darwin; NixOS gets it from `nixos/core/fonts.nix`).
+- hand-installed apps: `Android Studio.app`, `CC Switch.app`, `Firefox.app`,
+  `Visual Studio Code.app`, `WeChat.app` (Nix already installs Firefox and Chrome).
+- formulae Nix already provides: `bash btop direnv fastfetch fd fish git jj node
+  pnpm pandoc ripgrep rustup sops starship tmux typst haskell-stack deno`.
+- formulae with no use here: `go graalvm openjdk openjdk@17 openjdk@21 openjdk@25 r
+  qemu uv gemini-cli opencode d2 plantuml docker-buildx v2raya v2ray-rules-dat` and
+  the rest (`zeroclaw summarize sherlock memo merve mole tala remindctl gogcli space
+  wireguard-go wireguard-tools lazygit fzf ncdu yt-dlp`). Removing Homebrew's
+  `docker-buildx` removes `docker buildx`; nixpkgs has `docker-buildx` for
+  aarch64-darwin if it is needed again.
+- the frp client: `sudo launchctl bootout system/com.frp.frpc`, then delete
+  `/Library/LaunchDaemons/com.frp.frpc.plist` and the whole `/Users/glom/frp`
+  directory (the 0.72.0 binary, its tarball, `frpc.toml` and the old logs); the Nix
+  daemon in `frpc.nix` takes over, with the token from `secrets/hosts/macmini.yaml`.
+- the tunnel connector, **only once the Nix daemon carries the tunnel**: check
+  `sudo launchctl print system/org.nixos.cloudflared` (state `running`) and
+  `curl -fsSI --max-time 10 https://mac.route.glomzzz.com/` from the laptop, then
+  `sudo launchctl bootout system/com.cloudflare.cloudflared`,
+  `brew uninstall cloudflared`, and delete
+  `/Library/Application Support/com.cloudflare.cloudflared` (the old token file).
+  Doing it in the other order leaves the tunnel down with no connector at all.
+
+The existing colima VM uses `vmType: vz` (macOS Virtualization.framework), so
+removing `qemu` does not affect it. `brew uninstall` refuses to remove a formula
+another installed formula depends on, so remove the top-level formulae first and let
+`brew autoremove` drop the orphaned libraries afterwards.
 
 ## Checks from Linux
 

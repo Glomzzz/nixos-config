@@ -25,6 +25,8 @@
     ./docker.nix
     ./cloudflared.nix
     ./mihomo.nix
+    ./graalvm.nix
+    ./frpc.nix
   ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -34,6 +36,12 @@
 
   # Serve the existing loopback proxy locally; see docs/macmini.md for the first cutover.
   services.macmini-mihomo.enable = true;
+
+  # The Cloudflare Tunnel connector that carries mac.route.glomzzz.com. Its token lives in
+  # nixos-secrets hosts/macmini.yaml (cloudflare/tunnel/token), decrypted with the Mac's own SSH
+  # host key, so the connector runs as the _cloudflared service account instead of Homebrew's root
+  # daemon. docs/macmini.md has the switch and the rollback.
+  services.macmini-cloudflared.enable = true;
 
   system.primaryUser = username;
   users.users.${username}.home = "/Users/${username}";

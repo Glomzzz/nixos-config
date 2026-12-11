@@ -18,7 +18,10 @@
       lxgw-wenkai
       noto-fonts-color-emoji
       nerd-fonts.symbols-only
-    ];
+    ]
+    # NixOS installs the JetBrains Mono Nerd Font as a system font (nixos/core/fonts.nix), which the
+    # Mac does not have; Home Manager provides it there.
+    ++ lib.optional stdenv.hostPlatform.isDarwin nerd-fonts.jetbrains-mono;
 
   fonts.fontconfig.enable = true;
 }

@@ -14,7 +14,10 @@ const AUTO = ["bun", "ix", "phono-core", "mandible", "jujutsu", "phono-fcitx5-ad
 # Packages that need an adapter or a passthru before they can be automated.
 # clipferry: nix-update crashes in its own git diff when the version is unchanged.
 # cockpit-tools: the export is a symlinkJoin without src, so adapters/cockpit-tools.nu reports newer releases instead.
-const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "fff-emacs-helper", "chinese-word-segmentation", "zotero"]
+# frp: darwin-only release binaries, so the Linux host that runs the checks cannot evaluate the package.
+# ffmpeg91: pinned to the 9.1 source tarball, with its hashes in pkgs/ffmpeg.nix.
+# ffmpeg-prebuilt: darwin-only release binaries, like frp.
+const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "frp", "chinese-word-segmentation", "zotero"]
 
 def is-dir [path: string]: nothing -> bool {
     ($path | path exists) and (($path | path type) == "dir")

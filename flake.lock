@@ -196,11 +196,11 @@
     },
     "nixos-secrets": {
       "locked": {
-        "lastModified": 1797028681,
-        "narHash": "sha256-b0KHhhkgbFBAWoSmXTMD+tBGRoRb0zJNeBvLyLDBFgg=",
+        "lastModified": 1797029461,
+        "narHash": "sha256-XFlr4Hr4l55M9gTpNWDDWpiOi+LohrpU3wQKMn4N5+k=",
         "owner": "Glomzzz",
         "repo": "nixos-secrets",
-        "rev": "fe0e28ef96ac7b8a0d0ed626a44e4df1c82eaa49",
+        "rev": "fabf1ce1f262124cf50d3f335760de05b0d09139",
         "type": "github"
       },
       "original": {

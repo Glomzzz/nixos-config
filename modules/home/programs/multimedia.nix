@@ -21,7 +21,7 @@
     alsa-utils
     celluloid
     easyeffects
-    ffmpeg
+    ffmpeg91
     gimp3
     qpwgraph
   ];
