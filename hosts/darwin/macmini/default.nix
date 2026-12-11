@@ -1,0 +1,59 @@
+# Mac mini (Apple M4, aarch64-darwin): nix-darwin host for the existing macOS account glom.
+# nix-darwin does not create or take over that account: it is not in users.knownUsers, so
+# users.users.glom only tells Home Manager where the home directory is. The nushell login
+# shell is set by hand with chsh once nushell is listed in /etc/shells.
+{
+  inputs,
+  pkgs,
+  username,
+  hostname,
+  ...
+}: {
+  imports = [
+    # Overlays (local pkgs, the patched nushell, rust-overlay) and allowUnfree, shared with NixOS.
+    ../../nixos/overlays.nix
+    ../../../modules/shared/home-manager
+    # Substituters: selector4nix picks between USTC and cache.nixos.org, as on NixOS. It uses no
+    # proxy until mihomo runs on the Mac, then goes through it as on NixOS. Plus the Cachix caches.
+    inputs.selector4nix.darwinModules.selector4nix
+    ../../../modules/shared/selector4nix.nix
+    ../../../cachix.nix
+    ../../../modules/shared/cachix-client.nix
+    ../../../modules/shared/tailscale.nix
+    ./docker.nix
+  ];
+
+  nixpkgs.hostPlatform = "aarch64-darwin";
+
+  networking.hostName = hostname;
+  networking.computerName = hostname;
+
+  system.primaryUser = username;
+  users.users.${username}.home = "/Users/${username}";
+
+  # Lists nushell in /etc/shells so chsh accepts it.
+  environment.shells = [pkgs.nushell];
+
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    # Keep the normal account out of the root-equivalent trusted-user set, as on NixOS.
+    trusted-users = ["root"];
+  };
+
+  # Rollback generations: weekly, keep 30 days, as on NixOS (modules/nixos/core/nix.nix).
+  nix.gc = {
+    automatic = true;
+    interval = {
+      Weekday = 0;
+      Hour = 3;
+      Minute = 0;
+    };
+    options = "--delete-older-than 30d";
+  };
+
+  # nix-darwin compatibility baseline, not a release number; see docs/state-version.md.
+  system.stateVersion = 6;
+}

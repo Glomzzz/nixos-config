@@ -7,7 +7,7 @@ _: {
     ./openssh.nix
     ./printing.nix
     ./selector4nix.nix
-    ./tailscale.nix
+    ../../shared/tailscale.nix
     ./udisks2.nix
   ];
 }

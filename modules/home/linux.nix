@@ -14,7 +14,7 @@
     ./programs/dev/cockpit-tools.nix
     ./programs/dev/ix.nix
     ./programs/dev/logisim-evolution.nix
-    ./programs/dev/openpgp.nix
+    ./programs/dev/openpgp-linux.nix
     ./programs/dev/plannotator.nix
     ./programs/emacs/integration.nix
     ./programs/emacs/service.nix

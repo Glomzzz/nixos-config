@@ -26,21 +26,25 @@ in {
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
-    settings = {
-      "*" = {
-        IdentitiesOnly = true;
-        IdentityFile = "~/.ssh/yubikey-openpgp.pub";
-      };
+    settings =
+      {
+        "*" = {
+          IdentitiesOnly = true;
+          IdentityFile = "~/.ssh/yubikey-openpgp.pub";
+        };
+      }
       # A public IdentityFile selects the matching private key in gpg-agent.
       # Avoid silently falling back to unrelated software keys in the agent.
-      "macmini mac-mini" = {
-        # YubiKey OpenPGP authentication key: PIN plus touch per connection.
-        hostname = "mac-mini";
-        proxyCommand = "${pkgs.ssh-proxy-mac-mini}/bin/ssh-proxy-mac-mini %p %h";
-        serverAliveInterval = 30;
-        serverAliveCountMax = 3;
+      # The Mac mini entry is for reaching it from Linux; its proxy helper uses glibc getent and iproute2.
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        "macmini mac-mini" = {
+          # YubiKey OpenPGP authentication key: PIN plus touch per connection.
+          hostname = "mac-mini";
+          proxyCommand = "${pkgs.ssh-proxy-mac-mini}/bin/ssh-proxy-mac-mini %p %h";
+          serverAliveInterval = 30;
+          serverAliveCountMax = 3;
+        };
       };
-    };
   };
 
   # nu_scripts has an ssh module; the wrapper takes the name instead.

@@ -41,6 +41,45 @@ def flags-of [pkg: string]: nothing -> list<string> {
     }
 }
 
+# Platforms, besides x86_64-linux, whose source hash a package pins separately (passthru.sources).
+# nix-update rewrites only the hash of the platform it runs on; refresh-other-systems does the rest.
+def other-systems [pkg: string]: nothing -> list<string> {
+    match $pkg {
+        "bun" => ["aarch64-darwin"],
+        _ => [],
+    }
+}
+
+# Prefetches each other platform's source at the new version and replaces its old hash in the package
+# file. The fetch is a plain download, so it runs here without a macOS builder. Returns a complete-style
+# record.
+def refresh-other-systems [repo: string, pkg: string, here: string]: nothing -> record {
+    let file = $"($repo)/(pkg-path $repo $pkg)"
+    for sys in (other-systems $pkg) {
+        let info = (with-env {UPDATE_REPO: $repo, UPDATE_PKG: $pkg, UPDATE_SYSTEM: $sys} {
+            ^nix eval --impure --raw --expr $"import ($here)/source-info.nix {}" | complete
+        })
+        if $info.exit_code != 0 {
+            return {exit_code: 1, stdout: "", stderr: $"($sys): ($info.stderr)"}
+        }
+        let src = ($info.stdout | from json)
+        let fetched = (^nix store prefetch-file --json --hash-type sha256 $src.url | complete)
+        if $fetched.exit_code != 0 {
+            return {exit_code: 1, stdout: "", stderr: $"($sys): ($fetched.stderr)"}
+        }
+        let new = ($fetched.stdout | from json | get hash)
+        if $new != $src.hash {
+            let body = (open --raw $file)
+            let count = ($body | split row $src.hash | length) - 1
+            if $count != 1 {
+                return {exit_code: 1, stdout: "", stderr: $"($sys): expected one occurrence of ($src.hash) in ($file), found ($count)"}
+            }
+            $body | str replace $src.hash $new | save -f $file
+        }
+    }
+    {exit_code: 0, stdout: "", stderr: ""}
+}
+
 # Realises a package's source in the store first. nix-update evaluates the package with its custom deps, and
 # monadoSrc is read from wivrn's own source, which must be valid before nix-update runs.
 def realise-src [checkout: string, pkg: string, here: string]: nothing -> record {
@@ -97,7 +136,16 @@ def check-one [repo: string, pkg: string, here: string]: nothing -> int {
     $code
 }
 
-# Rewrites one package in the repository, then builds it and runs its gate. Reverts the file on failure.
+# Evaluates a package for aarch64-darwin. Returns the complete record; stdout is "unsupported" when the
+# package does not support macOS.
+def darwin-eval [repo: string, pkg: string, here: string]: nothing -> record {
+    with-env {UPDATE_REPO: $repo, UPDATE_PKG: $pkg} {
+        ^nix eval --impure --raw --expr $"import ($here)/darwin-eval.nix {}" | complete
+    }
+}
+
+# Rewrites one package in the repository, then builds it, runs its gate, and evaluates it for
+# aarch64-darwin when it supports macOS. Reverts the file on failure.
 def update-one [repo: string, pkg: string, here: string] {
     let file = (pkg-path $repo $pkg)
     let dirty = (^git -C $repo status --porcelain -- $file | complete | get stdout | str trim)
@@ -109,6 +157,13 @@ def update-one [repo: string, pkg: string, here: string] {
     if $upd.exit_code != 0 {
         print $"($pkg): nix-update failed; ($file) reverted"
         print ($upd.stderr | str trim | lines | last 10 | str join (char nl))
+        ^git -C $repo checkout -- $file
+        return
+    }
+    let others = (refresh-other-systems $repo $pkg $here)
+    if $others.exit_code != 0 {
+        print $"($pkg): refreshing other platforms' hashes failed; ($file) reverted"
+        print ($others.stderr | str trim | lines | last 10 | str join (char nl))
         ^git -C $repo checkout -- $file
         return
     }
@@ -127,7 +182,18 @@ def update-one [repo: string, pkg: string, here: string] {
             return
         }
     }
-    print $"($pkg): built and gated"
+    let darwin = (darwin-eval $repo $pkg $here)
+    if $darwin.exit_code != 0 {
+        print $"($pkg): aarch64-darwin evaluation failed; ($file) reverted"
+        print ($darwin.stderr | str trim | lines | where {|l| $l =~ 'error' } | last 5 | str join (char nl))
+        ^git -C $repo checkout -- $file
+        return
+    }
+    if ($darwin.stdout | str trim) == "unsupported" {
+        print $"($pkg): built and gated; no macOS support"
+    } else {
+        print $"($pkg): built and gated; aarch64-darwin evaluates"
+    }
     ^git -C $repo --no-pager diff --stat -- $file
 }
 

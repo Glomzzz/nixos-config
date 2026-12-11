@@ -7,6 +7,11 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # macOS hosts (darwinConfigurations). nix-darwin supports Apple silicon only.
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -57,10 +62,11 @@
   outputs = inputs @ {
     nixpkgs,
     home-manager,
+    nix-darwin,
     nixos-secrets,
     ...
   }: let
-    systems = ["x86_64-linux"];
+    systems = ["x86_64-linux" "aarch64-darwin"];
     forAllSystems = nixpkgs.lib.genAttrs systems;
     pkgsFor = system:
       import nixpkgs {
@@ -100,7 +106,8 @@
       };
     });
 
-    packages = forAllSystems (system: let
+    # Linux only: the phono packages are an fcitx5 input method.
+    packages = nixpkgs.lib.genAttrs ["x86_64-linux"] (system: let
       pkgs = (pkgsFor system).extend (import ./pkgs);
     in {
       inherit (pkgs) phono-core phono-fcitx5-addon;
@@ -136,6 +143,27 @@
           modules = [
             ./hosts/nixos
             home-manager.nixosModules.home-manager
+          ];
+        };
+    };
+
+    darwinConfigurations = {
+      macmini = let
+        system = "aarch64-darwin";
+        hostname = "macmini";
+        username = "glom";
+        sensitive = nixos-secrets.sensitive.identities.${username};
+        inherit (nixos-secrets) secretFiles;
+        specialArgs = {
+          inherit hostname username system inputs secretFiles;
+          inherit (sensitive) usernameFull email;
+        };
+      in
+        nix-darwin.lib.darwinSystem {
+          inherit specialArgs;
+          modules = [
+            ./hosts/darwin/macmini
+            home-manager.darwinModules.home-manager
           ];
         };
     };

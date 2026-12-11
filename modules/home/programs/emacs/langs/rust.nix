@@ -4,15 +4,17 @@
   ...
 }: let
   # Dev outputs whose .pc files Rust crates need: openssl, and the WebKitGTK 4.1 stack that
-  # Tauri apps link (javascriptcoregtk-4.1 and webkit2gtk-4.1) with their Requires.
+  # Tauri apps link (javascriptcoregtk-4.1 and webkit2gtk-4.1) with their Requires. Tauri on macOS uses
+  # the system WebKit, so the WebKitGTK stack is Linux-only.
   # closePropagation adds the propagated dependencies, as a nixpkgs dev shell's pkg-config hook would.
-  pkgConfigRoots = [
-    pkgs.openssl.dev
-    pkgs.webkitgtk_4_1.dev
-    pkgs.glib.dev
-    pkgs.gtk3.dev
-    pkgs.libsoup_3.dev
-  ];
+  pkgConfigRoots =
+    [pkgs.openssl.dev]
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+      pkgs.webkitgtk_4_1.dev
+      pkgs.glib.dev
+      pkgs.gtk3.dev
+      pkgs.libsoup_3.dev
+    ];
   pkgConfigDirs = lib.concatMap (p: ["${p}/lib/pkgconfig" "${p}/share/pkgconfig"]) (lib.closePropagation pkgConfigRoots);
 in {
   # cargo is the rustup proxy.

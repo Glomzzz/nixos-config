@@ -27,15 +27,20 @@ build HOST="nixos":
 deploy:
   {{gh}} sudo --preserve-env=NIX_CONFIG,http_proxy,https_proxy,HTTP_PROXY,HTTPS_PROXY,no_proxy,NO_PROXY nixos-rebuild switch --flake . --impure
 
+# Evaluate the Mac mini (darwinConfigurations.macmini). This machine cannot build
+# darwin packages, so this catches evaluation errors only. Run after every update.
+check-mac:
+  {{gh}} nix eval --raw ".#darwinConfigurations.macmini.system.drvPath"
+
 # Format every .nix file in place with alejandra (the flake's formatter).
 format:
   {{gh}} nix fmt -- .
 
 # Update all inputs, or one input: `just upgrade nixpkgs`.
-update:
+update: && check-mac
   {{gh}} nix flake update
 
-upgrade NAME:
+upgrade NAME: && check-mac
   {{gh}} nix flake update {{NAME}}
 
 # Check or update pinned packages: `just update-pkgs check`, `just update-pkgs update plannotator`.

@@ -8,6 +8,7 @@ hardware, system features, services, and user programs have clear ownership.
 
 ```text
 hosts/nixos/                      host composition and machine-wide overrides
+hosts/darwin/macmini/             Mac mini (Apple M4) nix-darwin host
 hardware/                         hardware profile selection (see below)
 hardware/common/                  hardware-independent modules shared by profiles
 hardware/zephyrus/                Zephyrus laptop: boot, disk, GPU, kernel
@@ -33,6 +34,10 @@ user module, and generated Cachix settings. The Home Manager bridge in
 `modules/shared/home-manager`, which loads the user's Home Manager entrypoint
 (`users/glom/home.nix`, the cross-platform `modules/home`), and adds the
 Linux-only `modules/home/linux.nix`.
+
+`darwinConfigurations.macmini` is the Mac mini. It imports the same shared Home
+Manager wiring and the cross-platform `modules/home`, but not `modules/home/linux.nix`.
+This machine can only evaluate it; building and activating run on the Mac.
 
 Other machines can be built from their own flake, which consumes
 `nixosModules.shared` and `nixosModules.hardware-common` from this one, so the
@@ -75,9 +80,15 @@ carries the greeter's panel blocks.
 # Build without changing the active system
 just build
 
-# Update all inputs, or one input (for example `just upgrade nixpkgs`)
+# Update all inputs, or one input (for example `just upgrade nixpkgs`).
+# Both then evaluate the Mac mini with `just check-mac`.
 just update
 just upgrade nixpkgs
+just check-mac
+
+# Check or update pinned packages; an update also evaluates the package for aarch64-darwin
+just update-pkgs check
+just update-pkgs update plannotator
 
 # Format Nix files in place
 just format

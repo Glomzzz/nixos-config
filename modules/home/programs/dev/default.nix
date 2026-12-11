@@ -4,6 +4,7 @@ _: {
     ./direnv.nix
     ./editor
     ./git.nix
+    ./openpgp.nix
     ./pi.nix
     ./python.nix
   ];
