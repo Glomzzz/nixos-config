@@ -43,6 +43,10 @@ with `chsh`, using the path listed there.
   new one `mac-mini-1`.
 - **PIN entry**: gpg-agent asks with `pinentry_mac`. The saved-PIN relay is
   Linux-only.
+- **gpg-agent start**: a launchd agent runs `gpgconf --launch gpg-agent` once at
+  login, so the agent uses the standard `~/.gnupg` sockets that `SSH_AUTH_SOCK`
+  names. Home Manager's socket-activated job does not work on macOS
+  (`--supervised` needs systemd's sockets), so `openpgp.nix` overrides it.
 - **Commit signing**: not configured yet. Commits are signed only with the YubiKey;
   on the Mac that will go through SSH forwarding from the laptop.
 - **Cloudflare tunnel**: `hosts/darwin/macmini/cloudflared.nix` runs the tunnel
@@ -142,8 +146,8 @@ until someone logs in. Nothing below needs a reboot.
    sudo launchctl bootstrap system /Library/LaunchDaemons/org.nixos.nix-daemon.plist
    ```
 
-   The first activation replaces this plist with nix-darwin's, which has no proxy
-   yet.
+   The first activation replaces this plist with nix-darwin's, which sets the same
+   variables from `modules/shared/nix-proxy-env.nix`.
 4. **Activate**: `nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap`.
    nix-darwin renames `/etc` files whose content it recognises (those from the Lix
    installer, including `/etc/nix/nix.custom.conf`) to `*.before-nix-darwin` and
@@ -159,12 +163,15 @@ until someone logs in. Nothing below needs a reboot.
    `~/.config/kitty/kitty.conf` and the nushell `env.nu` and `config.nu` under
    `~/Library/Application Support/nushell`. Compare `~/.ssh/config` with the Home
    Manager one before activating, and carry over any Mac-only host entries.
-6. **Login shell**: `chsh -s /run/current-system/sw/bin/nu`. The current login
+6. **Login shell**: `chsh -s /run/current-system/sw/bin/nu` (the Mac host puts
+   nushell in the system profile so this path exists; sshd refuses every login,
+   key or password, while the login shell is missing). The current login
    shell `/opt/homebrew/bin/nu` is a hand-written wrapper that runs
    `/opt/homebrew/bin/fish --login` (Homebrew has no nushell installed), so this
    switches from fish to nushell. Delete the wrapper after a new login works.
 7. **Tailscale login**: `sudo tailscale up --hostname=mac-mini`, then check that the
-   laptop reaches `mac-mini`.
+   laptop reaches `mac-mini`. A terminal opened before activation lacks
+   `/run/current-system/sw/bin` on PATH; open a new one or use the full path.
 8. **Homebrew duplicates**: `brew uninstall gnupg pinentry poppler colima lima
    lima-additional-guestagents docker`, so only the Nix gpg-agent talks to the
    YubiKey and only the Nix colima runs. `poppler` goes too because it depends on

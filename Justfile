@@ -6,7 +6,7 @@ gh := "./scripts/with-github-token --"
 
 # Non-CN fetches (cache.nixos.org, flake inputs, source tarballs) go through the local
 # mihomo listener; CN mirrors and private ranges stay direct. Set DEPLOY_PROXY to use
-# another proxy. Keep no_proxy_list in sync with modules/services/nixos/selector4nix.nix.
+# another proxy. Keep no_proxy_list in sync with modules/shared/nix-proxy-env.nix.
 deploy_proxy := env_var_or_default("DEPLOY_PROXY", "http://127.0.0.1:20172")
 no_proxy_list := "localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,mirrors.ustc.edu.cn"
 export http_proxy := deploy_proxy

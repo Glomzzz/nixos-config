@@ -3,6 +3,7 @@
 # (openpgp-linux.nix). Commits are signed only with the YubiKey; on the Mac mini that will go through
 # SSH forwarding from the laptop, which is not set up yet.
 {
+  config,
   lib,
   pkgs,
   username,
@@ -36,5 +37,22 @@ in {
     noAllowExternalCache = true;
     # macOS asks with the native dialog; Linux uses the saved-PIN provider (openpgp-linux.nix).
     pinentry.package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin pkgs.pinentry_mac;
+  };
+
+  # Home Manager starts gpg-agent on macOS as `gpg-agent --supervised` with launchd sockets, but
+  # supervised mode only takes systemd's LISTEN_FDS, so it exits with status 2 and launchd retries
+  # every few seconds. On Darwin the job instead starts the agent once at login on its standard
+  # ~/.gnupg sockets, the ones SSH_AUTH_SOCK points to, and exits.
+  launchd.agents.gpg-agent.config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    ProgramArguments = lib.mkForce [
+      "${config.programs.gpg.package}/bin/gpgconf"
+      "--launch"
+      "gpg-agent"
+    ];
+    Sockets = lib.mkForce null;
+    KeepAlive = lib.mkForce false;
+    RunAtLoad = lib.mkForce true;
+    # Keep the daemonized agent when this short job exits.
+    AbandonProcessGroup = true;
   };
 }

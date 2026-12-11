@@ -38,8 +38,11 @@
   # Tailscale down until someone logs in at the machine. Security responses still install.
   system.defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
 
-  # Lists nushell in /etc/shells so chsh accepts it.
+  # Lists nushell in /etc/shells so chsh accepts it, and installs it in the system profile so
+  # that listed path exists: sshd refuses every login ("shell ... does not exist") when the
+  # login shell is missing. Same package as Home Manager's nushell.
   environment.shells = [pkgs.nushell];
+  environment.systemPackages = [pkgs.nushell];
 
   # Homebrew stays for the tools Nix does not install (docs/macmini.md). Its bin dirs sit after the
   # Nix profiles (order 1000) and before /usr/local/bin and the system dirs (order 1200): a tool
@@ -66,6 +69,13 @@
     # Keep the normal account out of the root-equivalent trusted-user set, as on NixOS.
     trusted-users = ["root"];
   };
+
+  # Fixed-output downloads (GitHub sources) run in the nix-daemon, which reads only its launchd
+  # environment. Until mihomo runs on the Mac, 127.0.0.1:20172 is the laptop's mihomo forwarded by
+  # `just mac-tunnel`; without the tunnel, downloads that do not go to selector4nix or the USTC
+  # mirror fail. selector4nix itself stays direct (modules/shared/selector4nix.nix).
+  launchd.daemons.nix-daemon.serviceConfig.EnvironmentVariables =
+    import ../../../modules/shared/nix-proxy-env.nix {inherit lib;};
 
   # Rollback generations: weekly, keep 30 days, as on NixOS (modules/nixos/core/nix.nix).
   nix.gc = {
