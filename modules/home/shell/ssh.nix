@@ -26,11 +26,17 @@ in {
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
+    # colima writes its VM's host entry here; `ssh colima` and the docker context read it.
+    includes = lib.optionals pkgs.stdenv.hostPlatform.isDarwin ["~/.colima/ssh_config"];
     settings =
       {
         "*" = {
           IdentitiesOnly = true;
-          IdentityFile = "~/.ssh/yubikey-openpgp.pub";
+          # The YubiKey sits on the laptop, so the Mac mini also offers its own unencrypted software key.
+          # The YubiKey stays first; ssh skips it when gpg-agent does not hold it.
+          IdentityFile =
+            ["~/.ssh/yubikey-openpgp.pub"]
+            ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin "~/.ssh/id_ed25519";
         };
       }
       # A public IdentityFile selects the matching private key in gpg-agent.
