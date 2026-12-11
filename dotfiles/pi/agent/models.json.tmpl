@@ -267,6 +267,46 @@
         }
       ]
     },
+    "s2a-mnm": {
+      "name": "SkillW Sub2API MiniMax",
+      "baseUrl": "@SUB2API_BASE_URL@",
+      "api": "anthropic-messages",
+      "models": [
+        {
+          "id": "minimax-m4",
+          "name": "MiniMax M4",
+          "compat": {
+            "forceAdaptiveThinking": true
+          },
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "inputLimits": {
+            "images": {
+              "resize": {
+                "maxWidth": 2000,
+                "maxHeight": 2000,
+                "maxBytes": 4718592,
+                "jpegQuality": 80
+              }
+            }
+          },
+          "contextWindow": 1000000,
+          "maxTokens": 262144
+        }
+      ]
+    },
     "skillw": {
       "name": "SkillW NewAPI",
       "baseUrl": "@SKILLW_BASE_URL@",
