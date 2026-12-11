@@ -1,8 +1,9 @@
 # Laptop firewall trust
 
 The NixOS nftables rules no longer treat every private-address network as home.
-The streaming/discovery ports previously allowed for WiVRn/Steam/mDNS are limited
-to:
+The streaming/discovery ports previously allowed for WiVRn/Steam/mDNS, and the
+Plannotator review servers' port range (`PLANNOTATOR_PORT` in
+`modules/home/programs/dev/plannotator.nix`), are limited to:
 
 - `tailscale0`, with tailnet access policy still administered in Tailscale;
 - interfaces currently using the approved home NetworkManager profiles, with

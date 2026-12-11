@@ -1,8 +1,14 @@
-# Tailnet and approved home-LAN access to WiVRn, mDNS, and Steam Remote Play.
-# @home-lan-interfaces is maintained by home-firewall-sync in
-# modules/nixos/core/networking.nix.
-_: let
-  serviceTCPPorts = "{ 9757, 27036, 27037 }";
+# Tailnet and approved home-LAN access to WiVRn, mDNS, Steam Remote Play, and the
+# Plannotator review servers. @home-lan-interfaces is maintained by
+# home-firewall-sync in modules/nixos/core/networking.nix.
+{
+  config,
+  username,
+  ...
+}: let
+  # The port range the review servers bind; modules/home/programs/dev/plannotator.nix sets it.
+  plannotatorPorts = config.home-manager.users.${username}.home.sessionVariables.PLANNOTATOR_PORT;
+  serviceTCPPorts = "{ 9757, 27036, 27037, ${plannotatorPorts} }";
   serviceUDPPorts = "{ 5353, 9757, 10400, 10401, 27036 }";
 in {
   networking.firewall.extraInputRules = ''
