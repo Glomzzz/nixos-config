@@ -2,7 +2,12 @@
 
 set shell := ["nu", "-c"]
 
-gh := "./scripts/with-github-token --"
+# On the Mac mini the token is optional: its nixos-secrets source is already in the store, so
+# without ~/.config/nixos/github-read-token the commands run unwrapped. Linux always wraps, and
+# the wrapper fails when no token is found.
+gh_wrapper := "./scripts/with-github-token --"
+gh := if os() == "macos" { if path_exists(env("HOME") / ".config/nixos/github-read-token") == "true" { gh_wrapper } else { "" } } else { gh_wrapper }
+default_host := if os() == "macos" { "macmini" } else { "nixos" }
 
 # Non-CN fetches (cache.nixos.org, flake inputs, source tarballs) go through the local
 # mihomo listener; CN mirrors and private ranges stay direct. Set DEPLOY_PROXY to use
@@ -16,13 +21,14 @@ export HTTPS_PROXY := deploy_proxy
 export no_proxy := no_proxy_list
 export NO_PROXY := no_proxy_list
 
-# Build the host without changing the active system.
-build HOST="nixos":
-  {{gh}} nix build ".#nixosConfigurations.{{HOST}}.config.system.build.toplevel" --no-link
+# Build the host without changing the active system: nixosConfigurations.HOST on Linux,
+# darwinConfigurations.HOST on macOS.
+build HOST=default_host:
+  {{gh}} nix build "{{ if os() == "macos" { ".#darwinConfigurations." + HOST + ".system" } else { ".#nixosConfigurations." + HOST + ".config.system.build.toplevel" } }}" --no-link
 
-# Apply the configuration.
+# Apply the configuration: nixos-rebuild on Linux, darwin-rebuild (.#macmini) on macOS.
 deploy:
-  {{gh}} sudo --preserve-env=NIX_CONFIG,http_proxy,https_proxy,HTTP_PROXY,HTTPS_PROXY,no_proxy,NO_PROXY nixos-rebuild switch --flake .
+  {{gh}} sudo {{preserve_proxy}} {{ if os() == "macos" { "/run/current-system/sw/bin/darwin-rebuild switch --flake .#macmini" } else { "nixos-rebuild switch --flake ." } }}
 
 # Evaluate the Mac mini (darwinConfigurations.macmini). This machine cannot build
 # darwin packages, so this catches evaluation errors only. Run after every update.
@@ -30,9 +36,8 @@ check-mac:
   {{gh}} nix eval --raw ".#darwinConfigurations.macmini.system.drvPath"
 
 # Mac mini. Until mihomo runs on the Mac, its 127.0.0.1:20172 is this laptop's mihomo, forwarded
-# over ssh by `just mac-tunnel` (run on the laptop). The recipes below run on the Mac and keep the
-# proxy variables above, so they need that tunnel. The token wrapper reads
-# ~/.config/nixos/github-read-token there too.
+# over ssh by `just mac-tunnel` (run on the laptop). build, deploy and mac-bootstrap on the Mac keep
+# the proxy variables above, so they need that tunnel.
 mac_host := env_var_or_default("MAC_HOST", "192.168.1.4")
 mac_tunnel_socket := "/tmp/macmini-tunnel.sock"
 preserve_proxy := "--preserve-env=NIX_CONFIG,http_proxy,https_proxy,HTTP_PROXY,HTTPS_PROXY,no_proxy,NO_PROXY"
@@ -45,18 +50,12 @@ mac-tunnel:
 mac-tunnel-stop:
   ^ssh -S {{mac_tunnel_socket}} -O exit "glom@{{mac_host}}"
 
-# First activation, before darwin-rebuild is installed: runs the darwin-rebuild of the
-# locked nix-darwin input. Start it with `nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap`.
+# First activation on a fresh Mac, before darwin-rebuild is installed: runs the darwin-rebuild of
+# the locked nix-darwin input. Start it with
+# `/nix/var/nix/profiles/default/bin/nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap`
+# (a fresh Mac's fish has no nix on PATH, so the recipe falls back to that absolute path too).
 mac-bootstrap:
-  {{gh}} sudo {{preserve_proxy}} (which nix | get 0.path) run --inputs-from . "nix-darwin#darwin-rebuild" -- switch --flake ".#macmini"
-
-# Build the Mac mini system without activating it.
-mac-build:
-  {{gh}} nix build ".#darwinConfigurations.macmini.system" --no-link
-
-# Activate the Mac mini system.
-mac-deploy:
-  {{gh}} sudo {{preserve_proxy}} /run/current-system/sw/bin/darwin-rebuild switch --flake ".#macmini"
+  {{gh}} sudo {{preserve_proxy}} (which nix | get 0?.path | default "/nix/var/nix/profiles/default/bin/nix") run --inputs-from . "nix-darwin#darwin-rebuild" -- switch --flake ".#macmini"
 
 # Format every .nix file in place with alejandra (the flake's formatter).
 format:

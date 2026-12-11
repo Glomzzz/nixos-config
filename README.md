@@ -80,7 +80,7 @@ carries the greeter's panel blocks.
 ## Common commands
 
 ```bash
-# Build without changing the active system
+# Build without changing the active system (on the Mac mini: its darwin system)
 just build
 
 # Update all inputs, or one input (for example `just upgrade nixpkgs`).
@@ -94,14 +94,10 @@ just check-mac
 just update-pkgs check
 just update-pkgs update plannotator
 
-# On the Mac mini (no proxy): build, or activate; see docs/macmini.md
-just mac-build
-just mac-deploy
-
 # Format Nix files in place
 just format
 
-# Apply the configuration
+# Apply the configuration (nixos-rebuild here, darwin-rebuild on the Mac mini; see docs/macmini.md)
 just deploy
 
 # Build through the local proxy (nothing is activated); --switch activates after confirmation

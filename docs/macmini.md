@@ -96,16 +96,21 @@ they need the tunnel. Fetching the private `nixos-secrets` input needs the GitHu
 read token in `~/.config/nixos/github-read-token` (an owned regular file, mode
 0600), as on Linux; `scripts/with-github-token` adds it to `NIX_CONFIG`.
 
+Without that token file the Mac runs the commands unwrapped: the `nixos-secrets` source
+is already in its store, so only a `flake.lock` change to that input needs the token.
+`just build` and `just deploy` detect macOS:
+
 ```bash
-just mac-build      # build the system without activating it
-just mac-deploy     # sudo darwin-rebuild switch --flake .#macmini
+just build      # nix build .#darwinConfigurations.macmini.system, nothing activated
+just deploy     # sudo darwin-rebuild switch --flake .#macmini
 ```
 
-`just mac-bootstrap` is for the first activation only, before `darwin-rebuild` and
-`just` are installed:
+`just mac-bootstrap` is for a first activation only (a fresh install), before
+`darwin-rebuild` and `just` are installed. The fish login shell of a fresh Mac has no
+`nix` on PATH, so call it by its absolute path:
 
 ```bash
-nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap
+/nix/var/nix/profiles/default/bin/nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap
 ```
 
 It runs the `darwin-rebuild` of the locked `nix-darwin` input.
@@ -148,7 +153,7 @@ until someone logs in. Nothing below needs a reboot.
 
    The first activation replaces this plist with nix-darwin's, which sets the same
    variables from `modules/shared/nix-proxy-env.nix`.
-4. **Activate**: `nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap`.
+4. **Activate**: the `just mac-bootstrap` command above (absolute `nix` path, tunnel open).
    nix-darwin renames `/etc` files whose content it recognises (those from the Lix
    installer, including `/etc/nix/nix.custom.conf`) to `*.before-nix-darwin` and
    stops on any other, listing them. Rename each listed file the same way
@@ -180,7 +185,7 @@ until someone logs in. Nothing below needs a reboot.
    version differs, recreate the VM once.
 9. **Check**: `bun --version`, `nu --version`, `gpg --card-status` with the
    YubiKey, `docker info` once colima is up, `which go uv` (Homebrew still on
-   PATH), and `just mac-deploy` again as a no-op.
+   PATH), and `just deploy` again as a no-op.
 
 Left for the Homebrew step: the command-line tools Nix also installs (`bash btop
 direnv fastfetch fd fish git jj node pnpm pandoc ripgrep rustup sops starship tmux

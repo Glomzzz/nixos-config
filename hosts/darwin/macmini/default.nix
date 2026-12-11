@@ -3,6 +3,7 @@
 # users.users.glom only tells Home Manager where the home directory is. The nushell login
 # shell is set by hand with chsh once nushell is listed in /etc/shells.
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -43,6 +44,16 @@
   # login shell is missing. Same package as Home Manager's nushell.
   environment.shells = [pkgs.nushell];
   environment.systemPackages = [pkgs.nushell];
+
+  # A one-shot `ssh mac-mini CMD` runs `nu -c CMD`, which skips env.nu, so without this the command
+  # sees only sshd's /usr/bin:/bin:/usr/sbin:/sbin (no git-receive-pack, nix-store or brew). sshd
+  # applies SetEnv after its default PATH; checked with a temporary sshd on the Mac. The value is
+  # the login PATH: Home Manager's session dirs, then nix-darwin's systemPath for this user.
+  services.openssh.extraConfig = let
+    home = config.users.users.${username}.home;
+    systemPath = lib.replaceStrings ["$HOME" "$USER"] [home username] config.environment.systemPath;
+    sessionPath = config.home-manager.users.${username}.home.sessionPath;
+  in "SetEnv PATH=${lib.concatStringsSep ":" (sessionPath ++ [systemPath])}";
 
   # Homebrew stays for the tools Nix does not install (docs/macmini.md). Its bin dirs sit after the
   # Nix profiles (order 1000) and before /usr/local/bin and the system dirs (order 1200): a tool
