@@ -32,6 +32,11 @@
   system.primaryUser = username;
   users.users.${username}.home = "/Users/${username}";
 
+  # Download macOS updates but never install them by themselves. FileVault is on, so an
+  # unattended update restart leaves the Mac at the login screen with cloudflared, sshd and
+  # Tailscale down until someone logs in at the machine. Security responses still install.
+  system.defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
+
   # Lists nushell in /etc/shells so chsh accepts it.
   environment.shells = [pkgs.nushell];
 
