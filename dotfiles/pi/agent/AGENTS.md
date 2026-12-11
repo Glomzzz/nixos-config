@@ -18,3 +18,7 @@ In a `:::question` block, keep the choices in their natural order and never move
 - **NEVER** prefix Nushell builtins or structured pipelines with `rtk`.
 - For verbose plain-text external commands (`cargo test`, `cargo clippy`, `git diff`, `git log`, `git status`, `rg`), prefix the command with `rtk` (e.g., `rtk cargo test`, `rtk git diff`) to compress output.
 - If full unfiltered output is required to diagnose a failure, use `rtk bypass <cmd>` or run the command directly without `rtk`.
+
+## Commit Signing
+- Do not run `jj sign` on a commit on its own, and do not sign when creating a commit.
+- If a commit matches the signing email, `jj git push` signs the commits together through `jjsp` (`dotfiles/nushell/functions/jjsp.nu`, which runs `scripts/jj-sign-push.nu`).
