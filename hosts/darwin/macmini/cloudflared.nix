@@ -60,6 +60,11 @@ in {
         "--token-file"
         config.sops.secrets.${token}.path
       ];
+      # Gateway sends the lookups for private hostnames (mac.route.glomzzz.com) to this connector over TCP.
+      # cloudflared would forward them to the resolver it found at start, which at home is the router, and the
+      # router refuses DNS over TCP, so the names time out. 1.1.1.1 answers over TCP and knows the public
+      # DNS-only records of those names.
+      EnvironmentVariables.TUNNEL_DNS_RESOLVER_ADDRS = "1.1.1.1:53";
       UserName = user;
       GroupName = user;
       RunAtLoad = true;
