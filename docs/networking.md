@@ -3,18 +3,22 @@
 The NixOS nftables rules no longer treat every private-address network as home.
 The streaming/discovery ports previously allowed for WiVRn/Steam/mDNS, and the
 Plannotator review servers' port range (`PLANNOTATOR_PORT` in
-`modules/home/programs/dev/plannotator.nix`), are limited to:
+`modules/home/programs/dev/plannotator.nix`), and the Plannotator Inbox LAN
+socket (port 34802, `modules/services/home/plannotator-inbox.nix`), are limited to:
 
 - `tailscale0`, with tailnet access policy still administered in Tailscale;
 - interfaces currently using the approved home NetworkManager profiles, with
-  IPv4 sources in `192.168.50.0/24` or IPv6 link-local sources.
+  IPv4 sources in `192.168.50.0/24` or `192.168.1.0/24`, or IPv6 link-local
+  sources.
 
 The approved UUIDs are declared in `modules/nixos/core/networking.nix`:
 
 - `77cdd16f-65e8-4dec-80cc-72ceb2b1700b`: home Wi-Fi, `sudo connect-me`;
 - `da787781-5e46-43f9-b083-cea4b5f48533`: home Wi-Fi 5 GHz, `sudo connect-me_5G`
   (same router and `192.168.50.0/24` subnet);
-- `72d3039f-b16e-3e34-8f8c-450eea674357`: `Wired connection 1`, the home adapter.
+- `72d3039f-b16e-3e34-8f8c-450eea674357`: `Wired connection 1`, the home adapter;
+- `3de52b45-b0a6-4271-a1d0-03b956fb002b`: Wi-Fi `GoJonnyGoGo`
+  (`192.168.1.0/24` subnet).
 
 These are profile approvals, **not network authentication**. A wired profile can
 follow the adapter elsewhere, and another network can use the same subnet. Use
