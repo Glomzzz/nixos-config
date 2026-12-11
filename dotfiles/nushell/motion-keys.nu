@@ -30,9 +30,13 @@ $env.config.keybindings ++= [
   {name: motion-page-up, modifier: alt, keycode: char_i, mode: emacs, event: {send: none}}
   {name: motion-palette, modifier: alt, keycode: char_a, mode: emacs, event: {send: none}}
   {name: motion-pane-close, modifier: alt, keycode: char_2, mode: emacs, event: {send: none}}
+  {name: motion-pane-down, modifier: control_alt, keycode: char_j, mode: emacs, event: {send: none}}
+  {name: motion-pane-left, modifier: control_alt, keycode: char_h, mode: emacs, event: {send: none}}
   {name: motion-pane-next, modifier: alt, keycode: char_s, mode: emacs, event: {send: none}}
   {name: motion-pane-only, modifier: alt, keycode: char_3, mode: emacs, event: {send: none}}
   {name: motion-pane-previous, modifier: alt_shift, keycode: char_S, mode: emacs, event: {send: none}}
+  {name: motion-pane-right, modifier: control_alt, keycode: char_l, mode: emacs, event: {send: none}}
+  {name: motion-pane-up, modifier: control_alt, keycode: char_k, mode: emacs, event: {send: none}}
   {name: motion-paragraph-backward, modifier: alt_shift, keycode: char_K, mode: emacs, event: {send: ExecuteHostCommand cmd: "__motion_paragraph_backward"}}
   {name: motion-paragraph-forward, modifier: alt_shift, keycode: char_J, mode: emacs, event: {send: ExecuteHostCommand cmd: "__motion_paragraph_forward"}}
   {name: motion-quit, modifier: control, keycode: char_q, mode: emacs, event: {send: ExecuteHostCommand cmd: "__motion_quit"}}

@@ -332,6 +332,26 @@ export const SHARED_ACTIONS: ActionFile["actions"] = {
 			"M-S"
 		]
 	},
+	"pane-left": {
+		"default": [
+			"C-M-h"
+		]
+	},
+	"pane-down": {
+		"default": [
+			"C-M-j"
+		]
+	},
+	"pane-up": {
+		"default": [
+			"C-M-k"
+		]
+	},
+	"pane-right": {
+		"default": [
+			"C-M-l"
+		]
+	},
 	"pane-close": {
 		"default": [
 			"M-2"

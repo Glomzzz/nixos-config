@@ -245,62 +245,72 @@ This is the span `keys/line-code-end' moves over (decision 0031)."
   (define-key isearch-mode-map (kbd "<tab>") #'isearch-toggle-regexp)
   (define-key isearch-mode-map (kbd "C-r") #'isearch-query-replace))
 
-;;;; Region focus: C-h navigation, C-k location or command, C-l content, C-j input
+;;;; Files: C-h parent, C-j next, C-k previous, C-l open (decision 0032)
 
-(defun keys/terminal-buffer-p (buffer)
-  "Non-nil when BUFFER is a terminal."
-  (with-current-buffer buffer
-    (derived-mode-p 'vterm-mode 'term-mode 'eat-mode 'comint-mode)))
+;; In Emacs the four region keys of other programs walk the file system, the same in
+;; a directory view and in a file.  keys/directory-map binds them in directory views;
+;; these commands are what they do elsewhere.
 
-(defun keys/side-dired-window ()
-  "A side window that shows a directory, or nil."
-  (seq-find (lambda (w)
-              (and (window-parameter w 'window-side)
-                   (with-current-buffer (window-buffer w)
-                     (derived-mode-p 'dired-mode))))
-            (window-list)))
-
-(defun keys/region-navigation ()
-  "Go to the Dirvish side window, opening it when absent."
+(defun keys/file-parent ()
+  "Show this file's directory in this window, with point on the file.
+In a buffer without a file, show `default-directory'."
   (interactive)
-  (let ((window (keys/side-dired-window)))
-    (cond (window (select-window window))
-          ((fboundp 'dirvish-side) (call-interactively 'dirvish-side))
-          (t (dired-jump)))))
+  (if (derived-mode-p 'dired-mode)
+      (dired-up-directory)
+    (dired-jump)))
 
-(defun keys/region-location ()
-  "Go to the active minibuffer, if there is one."
+(defun keys/directory-file-names (directory)
+  "The names of the files in DIRECTORY, in the order a directory view lists them.
+Hidden files are included; directories are not."
+  (let* ((local (not (file-remote-p directory)))
+         (names (or (and local
+                         (ignore-errors
+                           (process-lines insert-directory-program "-A1"
+                                          (expand-file-name directory))))
+                    (directory-files directory nil directory-files-no-dot-files-regexp))))
+    (seq-remove (lambda (name) (file-directory-p (expand-file-name name directory)))
+                names)))
+
+(defun keys/file-sibling (step)
+  "Open the file STEP places after this one in its directory, wrapping at the ends.
+The file left behind stays open."
+  (let ((file buffer-file-name))
+    (unless file (user-error "This buffer has no file"))
+    (let* ((directory (file-name-directory file))
+           (names (keys/directory-file-names directory))
+           (position (seq-position names (file-name-nondirectory file))))
+      (cond ((null position) (user-error "This file is not in its directory listing"))
+            ((= (length names) 1) (message "The only file in %s" directory))
+            (t (find-file (expand-file-name
+                           (nth (mod (+ position step) (length names)) names)
+                           directory)))))))
+
+(defun keys/file-next ()
+  "Open the next file of this file's directory, or the next entry in a directory view."
   (interactive)
-  (if-let ((window (active-minibuffer-window)))
-      (select-window window)
-    (message "No active minibuffer")))
+  (if (derived-mode-p 'dired-mode)
+      (dired-next-line 1)
+    (keys/file-sibling 1)))
 
-(defun keys/ordinary-window-p (window)
-  "Non-nil when WINDOW is an editing window: not a side, minibuffer, or terminal."
-  (and (not (window-minibuffer-p window))
-       (not (window-parameter window 'window-side))
-       (not (keys/terminal-buffer-p (window-buffer window)))))
-
-(defun keys/region-content ()
-  "Go to the most recently used editing window."
+(defun keys/file-previous ()
+  "Open the previous file of this file's directory, or the previous entry in a directory view."
   (interactive)
-  (unless (keys/ordinary-window-p (selected-window))
-    (let ((window (car (sort (seq-filter #'keys/ordinary-window-p (window-list))
-                             (lambda (a b) (> (window-use-time a) (window-use-time b)))))))
-      (if window
-          (select-window window)
-        (message "No editing window")))))
+  (if (derived-mode-p 'dired-mode)
+      (dired-previous-line 1)
+    (keys/file-sibling -1)))
 
-(defun keys/region-input ()
-  "Go to a vterm window, opening one when absent."
+(defun keys/file-open ()
+  "Enter the directory or open the file at point in a directory view; elsewhere nothing."
   (interactive)
-  (let ((window (seq-find (lambda (w)
-                            (with-current-buffer (window-buffer w)
-                              (derived-mode-p 'vterm-mode)))
-                          (window-list))))
-    (cond (window (select-window window))
-          ((fboundp 'vterm-other-window) (call-interactively 'vterm-other-window))
-          (t (user-error "vterm is not available")))))
+  (when (derived-mode-p 'dired-mode)
+    (dired-find-file)))
+
+;;;; Panes by direction: C-M-h, C-M-j, C-M-k, C-M-l (decision 0032)
+
+(defun keys/pane-left () "Select the pane to the left." (interactive) (windmove-left))
+(defun keys/pane-down () "Select the pane below." (interactive) (windmove-down))
+(defun keys/pane-up () "Select the pane above." (interactive) (windmove-up))
+(defun keys/pane-right () "Select the pane to the right." (interactive) (windmove-right))
 
 ;;;; Buffers as tabs, frames as windows, closing and reopening
 
@@ -379,10 +389,11 @@ This is the span `keys/line-code-end' moves over (decision 0031)."
     (search . isearch-forward)
     (replace . keys/replace)
     (history-search . keys/history-search)
-    (region-navigation . keys/region-navigation)
-    (region-location . keys/region-location)
-    (region-content . keys/region-content)
-    (region-input . keys/region-input)
+    ;; The region keys walk files in Emacs (decision 0032).
+    (region-navigation . keys/file-parent)
+    (region-location . keys/file-previous)
+    (region-content . keys/file-open)
+    (region-input . keys/file-next)
     (tab-new . keys/new-buffer)
     (tab-next . next-buffer)
     (tab-previous . previous-buffer)
@@ -394,6 +405,10 @@ This is the span `keys/line-code-end' moves over (decision 0031)."
     (location-forward . xref-go-forward)
     (pane-next . other-window)
     (pane-previous . keys/other-window-previous)
+    (pane-left . keys/pane-left)
+    (pane-down . keys/pane-down)
+    (pane-up . keys/pane-up)
+    (pane-right . keys/pane-right)
     (pane-close . delete-window)
     (pane-only . delete-other-windows)
     (split-below . split-window-below)
@@ -439,13 +454,11 @@ key strings for KEYS."
 (defvar-local keys/motion-active t
   "Non-nil when `keys/motion-map' applies in this buffer.")
 
-;; In a directory, left and right go out and in, and the location keys walk the
-;; directory history (decision 0025).  This map comes before the motion map.
-(defvar keys/directory-map
-  (let ((map (make-sparse-keymap)))
-    (define-key map (kbd "M-h") #'dired-up-directory)
-    (define-key map (kbd "M-l") #'dired-find-file)
-    map)
+;; In a directory, the location keys walk the directory history (decision 0025).
+;; The file keys (C-h, C-j, C-k, C-l) act on the listing through the commands in
+;; keys/motion-commands, which check for a directory view (decision 0032).
+;; This map comes before the motion map.
+(defvar keys/directory-map (make-sparse-keymap)
   "Keys that differ in directory buffers.")
 
 (defvar-local keys/directory-active nil
@@ -488,6 +501,13 @@ key strings for KEYS."
                 minibuffer-setup-hook))
   (add-hook hook (lambda () (setq-local keys/motion-active nil))))
 
+;; A terminal keeps its keys, except the pane keys, so a vterm pane can be left by
+;; direction (decision 0032).  The global bindings cover the minibuffer.
+(with-eval-after-load 'vterm
+  (dolist (action '(pane-left pane-down pane-up pane-right))
+    (dolist (key (cdr (assq 'default (cdr (assq action (keys/read-motion-file))))))
+      (define-key vterm-mode-map (kbd key) (cdr (assq action keys/motion-commands))))))
+
 ;; Candidate lists keep C-n and C-p now that they are not next-line and
 ;; previous-line (keys.json, state completion).
 (with-eval-after-load 'corfu
@@ -499,7 +519,7 @@ key strings for KEYS."
 
 ;; Keys outside the standard.  RET makes a line with indent, C-RET one without,
 ;; and C-o an electric newline.  C-y is unset.  C-g stays keyboard-quit, which
-;; aborts prompts.  Help is on F1, since C-h is the navigation region key.
+;; aborts prompts.  Help is on F1, since C-h goes to the parent directory.
 ;; M-; is recenter (decision 0025), so comments move to M-' as in ErgoEmacs.
 (global-set-key (kbd "RET") #'newline-and-indent)
 (global-set-key (kbd "C-RET") #'newline)

@@ -4,7 +4,7 @@ How each program in nixos-config gets the keys of the motion-key standard, and h
 
 ## Keys
 
-The standard itself, with every key and its meaning, is ryzome's `docs/keymap/standard.md`; the reasons are ryzome's `docs/decisions/` (0001 onward). This file does not repeat the table. In short: Alt chords move and edit inside text, Ctrl chords are the keys shared across programs (clipboard, search, tabs, region keys, `C-g` clear, `C-q` close), Shift on a motion moves by the next larger unit, and `M-SPC` turns on the selection layer.
+The standard itself, with every key and its meaning, is ryzome's `docs/keymap/standard.md`; the reasons are ryzome's `docs/decisions/` (0001 onward). This file does not repeat the table. In short: Alt chords move and edit inside text, Ctrl chords are the keys shared across programs (clipboard, search, tabs, region keys, `C-g` clear, `C-q` close; in Emacs the region keys walk files instead, decision 0032), Shift on a motion moves by the next larger unit, and `M-SPC` turns on the selection layer.
 
 `keys.json` names each action and its chord. Emacs, nushell, pi, the scrollback viewer, and keyd read it. What keyd sends in programs without their own config is in `dotfiles/motion/keyd.json` (every program) and `dotfiles/motion/keyd-apps.json` (one table per program).
 
@@ -36,13 +36,15 @@ After editing `keys.json`, run `keys-reload`. It also regenerates `dotfiles/moti
 ## Emacs details
 
 - The motion keys live in an emulation keymap (`keys/motion-map`), searched before any mode's map, so they win over a mode's own key on the same chord. They are off in terminal buffers (vterm, term, comint, eat) and in the minibuffer, whose completion maps keep their keys.
-- Most motion keys are Alt chords, so they replace Emacs' own commands on those chords in every buffer (for example `M-h` `mark-paragraph`, `M-l` `downcase-word`, `M-d` `kill-word`, `M-f` `forward-word`). `C-a` is select-all (`mark-whole-buffer`). C-M- chords keep Emacs' defaults. Help moved from `C-h` to F1, because `C-h` is the navigation region key.
+- Most motion keys are Alt chords, so they replace Emacs' own commands on those chords in every buffer (for example `M-h` `mark-paragraph`, `M-l` `downcase-word`, `M-d` `kill-word`, `M-f` `forward-word`). `C-a` is select-all (`mark-whole-buffer`). Help moved from `C-h` to F1.
+- File keys (ryzome decision 0032): `C-h` shows the file's folder in the same window with point on the file (in a folder view, the parent folder); `C-j` and `C-k` open the next and previous file of the same folder, in the folder view's order, hidden files included, folders skipped, wrapping at the ends, and the file left behind stays open (in a folder view they move one row); `C-l` enters the folder or opens the file on the row in a folder view and does nothing in a file. These replace Emacs' `C-h` help, `C-j` newline, `C-k` kill-line, and `C-l` recenter.
+- Pane keys: `C-M-h`, `C-M-j`, `C-M-k`, `C-M-l` select the pane to the left, below, above, and right (`windmove`) and stop at the frame's edge; vterm keeps them, so a terminal pane can be left by direction. They replace `mark-defun`, `default-indent-new-line`, `kill-sexp`, and `reposition-window`. `M-s`/`M-S` still cycle panes in order. Other C-M- chords keep Emacs' defaults.
 - Other global keys: RET makes a line with indentation, C-RET one without, and C-o an electric newline. C-y is unset.
 - Copy, cut, paste, undo, and redo (C-c, C-x, C-v, C-z, C-S-z) are global. Winner's C-c undo and redo, undo-tree's C-x keys, and colorful's C-x keys are unset so they do not hide these keys; winner and undo-tree keep their commands under C-SPC w and C-SPC u. Lisp buffers move their C-c commands under C-SPC , (as org and markdown do). Paste replaces an active region (delete-selection-mode).
 - Tab: `tab-always-indent` is `t` in `minibuffer.el` and `emacs.el`. With no list open, Tab indents the line or region. Corfu takes Tab for its popup (`corfu-insert`), and opens the popup on its own (`corfu-auto`). C-M-i still runs Emacs' own completion.
 - Corfu and Vertico move through their lists with C-n and C-p, because both remap `next-line` and `previous-line`. Corfu's C-g quits the popup (`corfu-quit`). In Vertico, C-g is `keyboard-quit`, which also aborts the prompt.
 - In the minibuffer, Tab runs `completion/minibuffer-tab`: it accepts the shown Vertico candidate, and completes the input when none is shown. M-TAB is still `minibuffer-complete` there.
-- Mode-local keys, not in `keys.json`: Dired `h` goes to the parent folder, `l` opens the row, and `i` enters wdired. In wdired, `C-SPC C-c` commits and `C-SPC C-k` aborts. Dirvish and the PDF reader have their own feature documents. cns-mode (Chinese words) keeps its own keys in its buffers.
+- Mode-local keys, not in `keys.json`: Dired `h` goes to the parent folder, `l` opens the row, and `i` enters wdired; in a folder view `M-h` and `M-l` move by character like everywhere else. In wdired, `C-SPC C-c` commits and `C-SPC C-k` aborts. Dirvish and the PDF reader have their own feature documents. cns-mode (Chinese words) keeps its own keys in its buffers.
 
 ## Completion lists
 

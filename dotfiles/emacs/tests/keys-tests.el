@@ -200,12 +200,16 @@ Motion-map keys are checked in that map, which wins over every mode and global m
       (keys/search-previous)
       (should (= (point) 9)))))
 
-(ert-deftest config-test/region-pane-and-command-keys ()
-  "The region keys, panes, and command entries (decisions 0024-0026)."
-  (should (eq (config-test/global-key "C-h") #'keys/region-navigation))
-  (should (eq (config-test/global-key "C-k") #'keys/region-location))
-  (should (eq (config-test/global-key "C-l") #'keys/region-content))
-  (should (eq (config-test/global-key "C-j") #'keys/region-input))
+(ert-deftest config-test/file-pane-and-command-keys ()
+  "The file keys, panes, and command entries (decisions 0025, 0026, 0032)."
+  (should (eq (config-test/global-key "C-h") #'keys/file-parent))
+  (should (eq (config-test/global-key "C-k") #'keys/file-previous))
+  (should (eq (config-test/global-key "C-l") #'keys/file-open))
+  (should (eq (config-test/global-key "C-j") #'keys/file-next))
+  (should (eq (config-test/global-key "C-M-h") #'keys/pane-left))
+  (should (eq (config-test/global-key "C-M-j") #'keys/pane-down))
+  (should (eq (config-test/global-key "C-M-k") #'keys/pane-up))
+  (should (eq (config-test/global-key "C-M-l") #'keys/pane-right))
   (should (eq (config-test/global-key "M-s") #'other-window))
   (should (eq (config-test/global-key "M-3") #'delete-other-windows))
   (should (eq (config-test/global-key "M-;") #'recenter-top-bottom))
@@ -215,12 +219,62 @@ Motion-map keys are checked in that map, which wins over every mode and global m
   (should (eq (config-test/global-key "M-[") #'xref-go-back))
   (should (eq (config-test/global-key "M-]") #'xref-go-forward)))
 
-(ert-deftest config-test/directory-keys-go-out-and-in ()
-  "In a directory, M-h goes to the parent and M-l opens (decision 0025)."
+(ert-deftest config-test/directory-keys-move-by-character ()
+  "In a directory, M-h and M-l move by character like everywhere else (decision 0032)."
   (with-temp-buffer
     (dired-mode default-directory)
-    (should (eq (key-binding (kbd "M-h")) #'dired-up-directory))
-    (should (eq (key-binding (kbd "M-l")) #'dired-find-file))))
+    (should (eq (key-binding (kbd "M-h")) #'backward-char))
+    (should (eq (key-binding (kbd "M-l")) #'forward-char))))
+
+(defmacro config-test/with-file-tree (&rest body)
+  "Run BODY in a temporary directory holding .env, b.txt, a.txt and sub/."
+  (declare (indent 0))
+  `(let* ((root (file-name-as-directory (make-temp-file "keys-files" t)))
+          (opened nil))
+     (unwind-protect
+         (progn
+           (dolist (name '(".env" "b.txt" "a.txt"))
+             (with-temp-file (expand-file-name name root) (insert name)))
+           (make-directory (expand-file-name "sub" root))
+           ,@body)
+       (dolist (buffer (buffer-list))
+         (when (string-prefix-p root (or (buffer-local-value 'default-directory buffer) ""))
+           (kill-buffer buffer)))
+       (delete-directory root t))))
+
+(ert-deftest config-test/file-keys-walk-the-directory ()
+  "C-j and C-k open the next and previous file, hidden files included, directories skipped,
+wrapping at the ends; C-h shows the directory with point on the file (decision 0032)."
+  (config-test/with-file-tree
+    (should (equal (sort (keys/directory-file-names root) #'string<) '(".env" "a.txt" "b.txt")))
+    (should-not (member "sub" (keys/directory-file-names root)))
+    (let* ((names (keys/directory-file-names root))
+           (last (car (last names))))
+      (find-file (expand-file-name last root))
+      (keys/file-next)
+      (should (equal (file-name-nondirectory buffer-file-name) (car names)))
+      (keys/file-previous)
+      (should (equal (file-name-nondirectory buffer-file-name) last))
+      (should (get-file-buffer (expand-file-name (car names) root)))
+      (keys/file-open)
+      (should (equal (file-name-nondirectory buffer-file-name) last))
+      (keys/file-parent)
+      (should (derived-mode-p 'dired-mode))
+      (should (equal (dired-get-filename 'no-dir t) last)))))
+
+(ert-deftest config-test/pane-keys-move-by-direction ()
+  "C-M-h and C-M-l select the pane to the left and right; vterm keeps them (decision 0032)."
+  (save-window-excursion
+    (delete-other-windows)
+    (let* ((left (selected-window))
+           (right (split-window-right)))
+      (keys/pane-right)
+      (should (eq (selected-window) right))
+      (keys/pane-left)
+      (should (eq (selected-window) left))))
+  (when (require 'vterm nil t)
+    (should (eq (lookup-key vterm-mode-map (kbd "C-M-h")) #'keys/pane-left))
+    (should (eq (lookup-key vterm-mode-map (kbd "C-M-l")) #'keys/pane-right))))
 
 (ert-deftest config-test/newline-keys ()
   "RET makes a line with indent, C-RET one without, and C-o an electric newline."
