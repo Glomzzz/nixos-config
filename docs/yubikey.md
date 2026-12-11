@@ -40,6 +40,15 @@ No key generation, reset, PIN change, or transfer is performed by Nix activation
   not sign. `jj sign -r REV` can sign an explicitly selected revision manually.
   Signing changes commit hashes; review the outgoing stack before pushing.
 
+### Mac mini
+
+The Mac mini gets the shared part only (`modules/home/programs/dev/openpgp.nix`): gpg
+with the public certificate, scdaemon over PC/SC with exclusive access, and gpg-agent
+with SSH support, asking for the PIN with `pinentry_mac`. PAM, polkit, touch
+notifications, the saved-PIN relay and YubiKey commit signing are Linux-only
+(`openpgp-linux.nix` and the NixOS modules). Commits made on the Mac are signed with a
+key on another Mac mini. See [docs/macmini.md](macmini.md).
+
 ### Touch notifications
 
 The graphical session runs `yubikey-touch-detector` with requester attribution.

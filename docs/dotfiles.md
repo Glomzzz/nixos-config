@@ -1,13 +1,13 @@
 # Dotfiles
 
-Program configuration is versioned in this repository under `dotfiles/`. Home Manager links each program into `$HOME` from `modules/home/dotfiles/default.nix`, so an edit to a linked file takes effect without a rebuild.
+Program configuration is versioned in this repository under `dotfiles/`. Home Manager links each program into `$HOME` from `modules/home/dotfiles/default.nix` (every host) and `modules/home/dotfiles/linux.nix` (Linux only), so an edit to a linked file takes effect without a rebuild. The links point into `~/nixos-config/dotfiles`, so every host needs a checkout there.
 
 ## Layout
 
 - `dotfiles/pi/agent/`: pi agent configuration, linked to `~/.pi/agent`. `.gitignore` is default-deny: only the listed files are tracked. `models.json.tmpl` holds placeholders for the two provider base URLs.
 - `dotfiles/cortexkit/`: `magic-context.jsonc`, default-deny `.gitignore`, linked to `~/.config/cortexkit`.
 - `dotfiles/plannotator/`: `config.json` only, default-deny `.gitignore`, linked as one file to `~/.local/share/plannotator/config.json`. The rest of that directory is runtime data (inbox, drafts, plans, history, logs) and is never tracked.
-- `dotfiles/<program>/`: one file or small set per program, linked by `modules/home/dotfiles/default.nix`: kitty, foot, fuzzel, starship, celluloid, swaylock, tmux, nushell (`config.nu`, `vterm.nu`, `functions/`; the motion key lines are generated from `dotfiles/motion/keys.json`, see [motion keys](motion-keys.md)), and the waybar, swaync and waybar config files. The Nix module installs the program only; its settings live in the file.
+- `dotfiles/<program>/`: one file or small set per program. `modules/home/dotfiles/default.nix` links kitty, less, starship, tmux and nushell (`config.nu`, `vterm.nu`, `functions/`; the motion key lines are generated from `dotfiles/motion/keys.json`, see [motion keys](motion-keys.md)) on every host. `modules/home/dotfiles/linux.nix` links foot, fuzzel, celluloid, swaylock, niri, and the waybar and swaync files on Linux only. The Nix module installs the program only; its settings live in the file.
 - `dotfiles/emacs/`: linked to `~/.config/emacs`. `dotfiles/nvim/`: deferred, not in this repository yet.
 
 ## Rules

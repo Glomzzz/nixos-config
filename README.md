@@ -1,7 +1,8 @@
 # NixOS Configuration
 
-This is a flake-based NixOS and Home Manager configuration for the `nixos`
-host and the `glom` user. The configuration is assembled from small modules so
+This is a flake-based NixOS, nix-darwin and Home Manager configuration for the
+`glom` user on two hosts: the Zephyrus laptop (`nixos`) and the Mac mini
+(`macmini`). The configuration is assembled from small modules so
 hardware, system features, services, and user programs have clear ownership.
 
 ## Layout
@@ -20,6 +21,7 @@ modules/services/nixos/           system services
 modules/home/                     Home Manager programs and shell shared by every host
 modules/home/linux.nix            Linux-only Home Manager modules (desktop, systemd units)
 modules/services/home/            Home Manager services (linux.nix: Linux-only ones)
+modules/shared/                   NixOS and nix-darwin settings: Cachix, Docker CLI, selector4nix, Tailscale
 modules/shared/home-manager/      Home Manager wiring shared by NixOS and nix-darwin
 users/glom/                       NixOS and Home Manager user entrypoints
 pkgs/                             local package definitions and overlays
@@ -38,7 +40,8 @@ Linux-only `modules/home/linux.nix`.
 
 `darwinConfigurations.macmini` is the Mac mini. It imports the same shared Home
 Manager wiring and the cross-platform `modules/home`, but not `modules/home/linux.nix`.
-This machine can only evaluate it; building and activating run on the Mac.
+This machine can only evaluate it; building and activating run on the Mac. See
+[docs/macmini.md](docs/macmini.md).
 
 Other machines can be built from their own flake, which consumes
 `nixosModules.shared` and `nixosModules.hardware-common` from this one, so the
@@ -86,7 +89,8 @@ just update
 just upgrade nixpkgs
 just check-mac
 
-# Check or update pinned packages; an update also evaluates the package for aarch64-darwin
+# Check or update pinned packages. An update also refreshes per-platform hashes and
+# evaluates the package for aarch64-darwin (see docs/macmini.md)
 just update-pkgs check
 just update-pkgs update plannotator
 
@@ -309,7 +313,8 @@ ranges and lingering enabled. The account is intentionally not in the
 root-equivalent `docker` group. After switching from a previous rootful Docker
 setup, rootful containers and volumes under `/var/lib/docker` are not visible to
 the rootless daemon; migrate or export anything needed before relying on the
-new daemon. `DOCKER_HOST` is set automatically for login shells.
+new daemon. `DOCKER_HOST` is set automatically for login shells. On the Mac mini,
+Docker runs in a colima VM instead (see [docs/macmini.md](docs/macmini.md)).
 
 ### Ix codebase graph
 
