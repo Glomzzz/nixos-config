@@ -13,15 +13,18 @@ $env.config.history.file_format = "sqlite"
 # keys, so the Ctrl+H and Ctrl+J bindings in motion-keys.nu stay idle. Shift+arrow selects through the defaults.
 $env.config.use_kitty_protocol = true
 
-# kitty.conf sends Ctrl+V to the shell only while the shell_state user variable is "prompt". Otherwise kitty
-# pastes by itself, so Ctrl+V could not overwrite a selection. The hooks below set the variable.
+# Kitty delegates Ctrl+V only at a local prompt so Nushell can replace a selection.
+# A Nushell prompt over SSH cannot read the terminal machine’s system clipboard.
+# Mark it separately so Kitty pastes from its local clipboard instead.
 def __kitty_state [state: string] {
   let esc = (char --unicode "1b")
   let bel = (char --unicode "07")
   let encoded = ($state | encode base64)
   print -n $"($esc)]1337;SetUserVar=shell_state=($encoded)($bel)"
 }
-$env.config.hooks.pre_prompt = (($env.config.hooks.pre_prompt? | default []) | append {|| __kitty_state prompt })
+$env.config.hooks.pre_prompt = (($env.config.hooks.pre_prompt? | default []) | append {||
+  __kitty_state (if "SSH_CONNECTION" in $env { "ssh-prompt" } else { "prompt" })
+})
 $env.config.hooks.pre_execution = (($env.config.hooks.pre_execution? | default []) | append {|| __kitty_state command })
 
 # Motion keys (generated from dotfiles/motion/keys.json), clipboard keys and host commands.
