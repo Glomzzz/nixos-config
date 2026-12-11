@@ -424,7 +424,26 @@ def fetch-nodes [url: string, timeout: duration]: nothing -> record {
     }
 }
 
+# The private routes reached through warp (base.nix x-warp-routes): a DNS policy per domain through Gateway inside
+# the tunnel, and DOMAIN-SUFFIX and IP-CIDR rules to warp right after the tailnet DIRECT rules. The key is
+# removed in every case; without a warp node nothing is added, so no rule names a missing proxy.
+def warp-routes [base: record, warp: any]: nothing -> record {
+    let routes = ($base | get -o "x-warp-routes")
+    let base = ($base | reject -o "x-warp-routes")
+    if ($warp == null) or ($routes == null) { return $base }
+    let servers = ($routes.nameservers | each {|server| $"($server)#warp" })
+    let dns = ($base | get -o dns | default {})
+    let policy = ($routes.domains | reduce -f ($dns | get -o "nameserver-policy" | default {}) {|domain, acc| $acc | upsert $"+.($domain)" $servers })
+    let added = (($routes.domains | each {|domain| $"DOMAIN-SUFFIX,($domain),warp" }) ++ ($routes.cidrs | each {|cidr| $"IP-CIDR,($cidr),warp,no-resolve" }))
+    let rules = ($base | get -o rules | default [])
+    let tailnet = ($rules | enumerate | where {|rule| $rule.item =~ '^IP-CIDR6?,(100\.64\.0\.0/10|fd7a:115c:a1e0::/48),DIRECT' } | get index)
+    if ($tailnet | is-empty) { fail "base rules have no tailnet DIRECT rule to place the warp routes after" }
+    let at = (($tailnet | math max) + 1)
+    $base | upsert dns ($dns | upsert "nameserver-policy" $policy) | upsert rules (($rules | take $at) ++ $added ++ ($rules | skip $at))
+}
+
 def render-config [base: record, nodes: list, vless: record, warp: any, clash_secret: string]: nothing -> record {
+    let base = (warp-routes $base $warp)
     let names = ($nodes | each {|node| $node.name })
     let auto_candidates = ($names | where {|name| ($name =~ $AUTO_REGION) and not ($name =~ $AUTO_EXCLUDE) })
     let auto_names = (if ($auto_candidates | is-empty) { $names } else { $auto_candidates })

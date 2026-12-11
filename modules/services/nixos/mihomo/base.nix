@@ -223,6 +223,21 @@ in {
       };
   };
 
+  # Private hostnames behind the Mac mini's Cloudflare Tunnel, reached through the WARP node when it carries a
+  # Zero Trust team identity. Public DNS answers these names with the LAN address (192.168.1.4), which the TUN
+  # excludes, so mihomo resolves them through Cloudflare Gateway inside the tunnel instead; Gateway answers with
+  # an address in 172.64.128.0/20 that the tunnel serves. render.nu turns this into a DNS policy for each domain
+  # and DOMAIN-SUFFIX and IP-CIDR rules to warp, placed right after the tailnet DIRECT rules (100.64.0.0/12 and
+  # 100.96.0.0/12, Cloudflare's own system routes, overlap Tailscale and never go to warp). It removes the key in
+  # every case, as mihomo does not know it, and adds nothing when there is no warp node. New private hosts go
+  # under route.glomzzz.com, as tunnel hostname routes with a DNS-only A record to their LAN address.
+  x-warp-routes = {
+    domains = ["route.glomzzz.com"];
+    cidrs = ["172.64.128.0/20"];
+    # Gateway's resolvers inside the WARP tunnel; TCP, as mihomo dials TCP through a proxy reliably.
+    nameservers = ["tcp://172.64.36.1" "tcp://172.64.36.2"];
+  };
+
   rule-providers = {
     geosite-openai = ruleSet "geosite-openai" "domain" "geosite/openai";
     geosite-anthropic = ruleSet "geosite-anthropic" "domain" "geosite/anthropic";

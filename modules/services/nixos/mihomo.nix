@@ -81,7 +81,7 @@
   # Registers one device with WARP and stores its MASQUE keys in the secrets file (scripts/warp-register.nu).
   warpRegister = nuApplication {
     name = "warp-register";
-    runtimeInputs = [pkgs.coreutils pkgs.usque pkgs.sops];
+    runtimeInputs = [pkgs.coreutils pkgs.curl pkgs.usque pkgs.sops];
     file = ../../../scripts/warp-register.nu;
   };
   # Decrypts the node cache with the YubiKey into tmpfs, so the next start can use it

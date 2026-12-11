@@ -200,7 +200,15 @@ The manual helpers read the same files with the YubiKey: `vless-url` and
 file), and `mihomo-android` reads nodes from `shared/nodes.yaml` and the
 device's WARP registration from `users/glom.yaml`. `warp-register` writes
 `nixos` to `hosts/nixos.yaml` and `redmi`/`ipad` to `users/glom.yaml`; devices are
-named by host name.
+named by host name. `warp-register DEVICE --team` enrolls the device in the Zero
+Trust organization instead of a free account; that identity is what reaches the
+private hostnames behind the Mac mini's tunnel (`*.route.glomzzz.com`, see
+`x-warp-routes` in `modules/services/nixos/mihomo/base.nix`). The team token comes
+from `https://<team>.cloudflareaccess.com/warp`: after logging in, the browser
+console command `document.querySelector("meta[http-equiv='refresh']").content.split("token=")[1]`
+prints it. It expires within minutes, is typed at the script's hidden prompt, and
+is never stored. New private hosts get a tunnel hostname route under
+`route.glomzzz.com` and a DNS-only A record to their LAN address.
 
 The former software operator age recipient is removed from the current file.
 Keep recovery material offline until OpenPGP access and backups have been
