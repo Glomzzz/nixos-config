@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  hostname,
   secretFiles,
   username,
   ...
@@ -37,7 +38,7 @@
     restartUnits = ["mihomo.service"];
   };
   hostSecret = {
-    sopsFile = secretFiles.hosts.nixos;
+    sopsFile = secretFiles.hosts.${hostname};
     restartUnits = ["mihomo.service"];
   };
   path = name: config.sops.secrets.${name}.path;
@@ -58,10 +59,11 @@
     field,
   }: "--${vlessCredential region field}-file %d/${vlessCredential region field}")
   vlessEntries;
-  # Cloudflare WARP (MASQUE) for this host: warp.desktop.<field> in hosts/nixos.yaml, written by warp-register.
+  # Cloudflare WARP (MASQUE) for this host: warp.<hostname>.<field> in its hosts file, written by
+  # `warp-register <hostname>`.
   # The secrets are declared only once that registration is in the pinned secrets file, because sops-nix
   # fails activation on a missing key. The check reads key names only; sops keeps them in plain text.
-  warpDevice = "desktop";
+  warpDevice = hostname;
   warpFields = ["private_key" "public_key" "server" "ipv4" "ipv6"];
   warpRegistered =
     (builtins.foldl' (state: line:
@@ -70,7 +72,7 @@
       else state // {top = line;}) {
       top = "";
       found = false;
-    } (lib.splitString "\n" (builtins.readFile secretFiles.hosts.nixos))).found;
+    } (lib.splitString "\n" (builtins.readFile secretFiles.hosts.${hostname}))).found;
   warpSecretName = field: "warp/${warpDevice}/${field}";
   # Credential and argument names use dashes: warp-private-key.
   warpCredential = field: "warp-${builtins.replaceStrings ["_"] ["-"] field}";

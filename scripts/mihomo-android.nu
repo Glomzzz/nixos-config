@@ -9,7 +9,7 @@
 # downloads mihomo-<device>.yaml and imports it. Press q or Ctrl+C once the download is done; the server also
 # stops after 10 minutes. The profile holds UUIDs and keys, so it stays in the runtime directory (tmpfs) and is
 # deleted.
-# Usage: mihomo-android --interface IFACE [--device android|ipad] [--port 9001] [--nodes-file NODES.yaml]
+# Usage: mihomo-android --interface IFACE [--device redmi|ipad] [--port 9001] [--nodes-file NODES.yaml]
 #        [--user-file USER.yaml]
 
 const RENDER = "@render@"
@@ -19,7 +19,7 @@ const QRCP = "@qrcp@"
 const SOPS = "@sops@"
 const REGIONS = ["hk" "sg" "us"]
 const FIELDS = ["host" "port" "uuid" "public_key" "short_id" "sni"]
-const DEVICES = ["android" "ipad"]
+const DEVICES = ["redmi" "ipad"]
 const WARP_FIELDS = ["private_key" "public_key" "server" "ipv4" "ipv6"]
 const WAIT_SECONDS = 600
 
@@ -65,7 +65,7 @@ def decrypt [file: string]: nothing -> record {
 
 def main [
     --interface: string # Wi-Fi interface to serve on, for example wlp4s0 (required)
-    --device: string = "android" # android or ipad: picks the device's WARP registration and the file name
+    --device: string = "redmi" # redmi (the Android phone) or ipad: picks the device's WARP registration and the file name
     --port: int = 9001 # TCP port for qrcp; the host must accept it on that interface
     --nodes-file: string # VLESS nodes; default ~/nixos-secrets/secrets/shared/nodes.yaml
     --user-file: string # WARP registrations of the phone and iPad; default ~/nixos-secrets/secrets/users/glom.yaml

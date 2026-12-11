@@ -183,8 +183,8 @@ table and the steps for adding a host key):
   subscription, the VLESS nodes and `tailscale/ip` from it at activation.
   Other hosts are added as recipients once their keys are available.
 - `secrets/hosts/nixos.yaml`: values only this laptop's services use, at
-  present only its WARP registration (`warp.desktop`) once `warp-register
-  desktop` has run. mihomo declares those secrets only when the key exists.
+  present only its WARP registration (`warp.nixos`) once `warp-register
+  nixos` has run. mihomo declares those secrets only when the key exists.
 - `secrets/hosts/geekpro.yaml`: geekpro's tunnel and StepAI values. Only the
   YubiKey can decrypt it until geekpro's host key is added; nothing reads it yet.
 - `secrets/hosts/macmini.yaml` (not created yet): the Mac mini's tunnel token,
@@ -199,7 +199,8 @@ The manual helpers read the same files with the YubiKey: `vless-url` and
 `serve-secret-once` default to `shared/nodes.yaml` (pass `--file` for another
 file), and `mihomo-android` reads nodes from `shared/nodes.yaml` and the
 device's WARP registration from `users/glom.yaml`. `warp-register` writes
-`desktop` to `hosts/nixos.yaml` and `android`/`ipad` to `users/glom.yaml`.
+`nixos` to `hosts/nixos.yaml` and `redmi`/`ipad` to `users/glom.yaml`; devices are
+named by host name.
 
 The former software operator age recipient is removed from the current file.
 Keep recovery material offline until OpenPGP access and backups have been
