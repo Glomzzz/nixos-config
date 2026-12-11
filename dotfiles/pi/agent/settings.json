@@ -30,8 +30,8 @@
     "storageDir": "~/.local/state/pi/workspace-history"
   },
   "shellPath": "/run/current-system/sw/bin/bash",
-  "defaultProvider": "s2a-cld",
-  "defaultModel": "claude-opus-5-5",
+  "defaultProvider": "s2a-mnm",
+  "defaultModel": "minimax-m4",
   "defaultThinkingLevel": "high",
   "lastChangelogVersion": "1.9.0",
   "extensionChangelogVersions": {
