@@ -1,11 +1,8 @@
 {
   lib,
   pkgs,
-  inputs,
-  system,
   ...
 }: let
-  nix-alien = inputs.nix-alien-source.packages.${system}.nix-alien;
   sevenZip = import ./7zip.nix {inherit pkgs;};
   mkNuDerivation = import ../../../../lib/mk-nu-derivation.nix {
     inherit lib;
@@ -38,9 +35,7 @@ in {
     ripgrep
     fd
     mandible
-    nix-alien
     curl
-    sysstat
     usbutils
     wget
     yq-go

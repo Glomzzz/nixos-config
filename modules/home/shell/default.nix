@@ -3,11 +3,11 @@
   cache = config.xdg.cacheHome;
 in {
   imports = [
-    ./foot.nix
     ./kitty.nix
     ./nushell.nix
     ./ssh.nix
     ./starship.nix
+    ./system-completions.nix
   ];
 
   home = {

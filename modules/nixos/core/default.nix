@@ -1,16 +1,5 @@
-{
-  lib,
-  username,
-  ...
-}: {
-  # nano, tar, man and less come with NixOS by default; no module here installs them.
-  home-manager.users.${username}.programs.nushell.commandCompletions = {
-    nano.nuScripts = "use";
-    tar.nuScripts = "use";
-    man.nuScripts = "use";
-    less.nuScripts = "source";
-  };
-
+# Their nushell completions are in modules/home/shell/system-completions.nix.
+{lib, ...}: {
   # Keep the normal account out of the root-equivalent trusted-user set.
   nix.settings.trusted-users = lib.mkForce ["root"];
 

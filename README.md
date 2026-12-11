@@ -17,8 +17,10 @@ modules/nixos/desktop/            login manager and niri compositor settings
 modules/nixos/programs/           optional system integrations and tools
 modules/nixos/security/           authentication and sops-nix wiring
 modules/services/nixos/           system services
-modules/home/                     Home Manager programs, shell, and desktop settings
-modules/services/home/            Home Manager services
+modules/home/                     Home Manager programs and shell shared by every host
+modules/home/linux.nix            Linux-only Home Manager modules (desktop, systemd units)
+modules/services/home/            Home Manager services (linux.nix: Linux-only ones)
+modules/shared/home-manager/      Home Manager wiring shared by NixOS and nix-darwin
 users/glom/                       NixOS and Home Manager user entrypoints
 pkgs/                             local package definitions and overlays
 scripts/                          helpers wired into services and wrappers
@@ -27,7 +29,10 @@ scripts/                          helpers wired into services and wrappers
 `flake.nix` composes the host. `hosts/nixos/default.nix` imports the hardware
 selector and `hosts/nixos/shared.nix`, which holds the shared NixOS modules, the
 user module, and generated Cachix settings. The Home Manager bridge in
-`modules/nixos/core/home-manager.nix` loads the user's Home Manager entrypoint.
+`modules/nixos/core/home-manager.nix` imports the shared wiring in
+`modules/shared/home-manager`, which loads the user's Home Manager entrypoint
+(`users/glom/home.nix`, the cross-platform `modules/home`), and adds the
+Linux-only `modules/home/linux.nix`.
 
 Other machines can be built from their own flake, which consumes
 `nixosModules.shared` and `nixosModules.hardware-common` from this one, so the

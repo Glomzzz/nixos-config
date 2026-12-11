@@ -1,35 +1,6 @@
-{
-  inputs,
-  specialArgs,
-  username,
-  pkgs,
-  ...
-}: let
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-  userRoot = ../../../users + "/${username}";
-  backup = nuApplication {
-    name = "home-manager-backup";
-    runtimeInputs = [pkgs.coreutils];
-    file = ./home-manager-backup.nu;
-  };
-in {
-  home-manager = {
-    # Preserve every displaced file; repeated activations must not overwrite
-    # a previous backup or delete unrelated files in the user's home.
-    backupCommand = "${backup}/bin/home-manager-backup";
+# NixOS side of Home Manager: the wiring shared with nix-darwin plus the Linux-only home modules.
+{username, ...}: {
+  imports = [../../shared/home-manager];
 
-    useGlobalPkgs = true;
-    useUserPackages = true;
-
-    users.${username} = {
-      imports = [
-        (import (userRoot + "/home.nix"))
-      ];
-    };
-    extraSpecialArgs = inputs // specialArgs;
-  };
-
+  home-manager.users.${username}.imports = [../../home/linux.nix];
 }
