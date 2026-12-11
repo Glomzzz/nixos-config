@@ -6,9 +6,11 @@
 #
 # check exits 0 when nothing is newer, 10 when an update exists, 1 on error.
 # Nothing is committed, pushed, or deployed: review the diff and commit by hand.
+# REPO must be a jj repository colocated with git: check works in a temporary colocated jj workspace, and Nix
+# reads that workspace as a git worktree (git+file).
 
 # Packages nix-update can handle directly.
-const AUTO = ["bun", "ix", "phono-core", "mandible", "jujutsu", "phono-fcitx5-addon", "plannotator", "logisim-evolution", "wivrn"]
+const AUTO = ["bun", "ix", "phono-core", "mandible", "jujutsu", "phono-fcitx5-addon", "plannotator", "logisim-evolution", "wivrn", "cloudflare-warp", "cloudflared"]
 # Packages that need an adapter or a passthru before they can be automated.
 # clipferry: nix-update crashes in its own git diff when the version is unchanged.
 # cockpit-tools: the export is a symlinkJoin without src, so adapters/cockpit-tools.nu reports newer releases instead.
@@ -39,6 +41,25 @@ def flags-of [pkg: string]: nothing -> list<string> {
         "wivrn" => ["--custom-dep", "monadoSrc"],
         _ => [],
     }
+}
+
+# The version nix-update is asked for. "stable" makes it read the source's own releases; cloudflare-warp ships
+# from Cloudflare's apt repository, which nix-update cannot read, so its newest GA version comes from the package
+# index there. An empty string means the index could not be read.
+def version-of [pkg: string]: nothing -> string {
+    match $pkg {
+        "cloudflare-warp" => (latest-apt-version "https://pkg.cloudflareclient.com/dists/noble/main/binary-amd64/Packages"),
+        _ => "stable",
+    }
+}
+
+# The highest Version: field of a Debian package index, compared field by field as numbers.
+def latest-apt-version [url: string]: nothing -> string {
+    let fetch = (^timeout 60 curl -sSfL $url | complete)
+    if $fetch.exit_code != 0 { return "" }
+    let versions = ($fetch.stdout | lines | where {|l| $l starts-with "Version: " } | each {|l| $l | str replace "Version: " "" | str trim } | uniq)
+    if ($versions | is-empty) { return "" }
+    $versions | sort-by {|v| $v | split row "." | each {|n| $n | fill -a right -c "0" -w 8 } | str join "." } | last
 }
 
 # Platforms, besides x86_64-linux, whose source hash a package pins separately (passthru.sources).
@@ -97,6 +118,10 @@ def realise-src [checkout: string, pkg: string, here: string]: nothing -> record
 def nix-update [checkout: string, pkg: string, here: string]: nothing -> record {
     let ovr = (pkg-ovr $checkout $pkg)
     let flags = (flags-of $pkg)
+    let version = (version-of $pkg)
+    if $version == "" {
+        return {exit_code: 1, stdout: "", stderr: $"error: cannot read the latest ($pkg) version"}
+    }
     let nix_file = $"($here)/default.nix"
     let realised = (realise-src $checkout $pkg $here)
     if $realised.exit_code != 0 {
@@ -104,20 +129,39 @@ def nix-update [checkout: string, pkg: string, here: string]: nothing -> record 
     } else {
         with-env {UPDATE_REPO: $checkout} {
             cd $checkout
-            ^nix shell nixpkgs#nix-update -c nix-update --option pure-eval false -f $nix_file $pkg --version stable ...$flags --override-filename $ovr | complete
+            ^nix shell nixpkgs#nix-update -c nix-update --option pure-eval false -f $nix_file $pkg --version $version ...$flags --override-filename $ovr | complete
         }
     }
 }
 
-# Checks one package in a clone, so the repository itself is not changed. Returns 0, 10 or 1.
+# The jj fileset for a repo-relative file or directory, independent of the current directory.
+def root-set [file: string]: nothing -> string {
+    $'root:"($file)"'
+}
+
+# Restores a package file or directory in the working copy to its last committed content (@-).
+def revert-file [repo: string, file: string] {
+    ^jj -R $repo restore --quiet (root-set $file)
+}
+
+# Removes a temporary workspace: its working-copy commit is abandoned, then the workspace is forgotten, which
+# also removes its git worktree entry. The directory itself is deleted by the caller.
+def drop-workspace [repo: string, name: string] {
+    ^jj -R $repo abandon --quiet $"($name)@"
+    ^jj -R $repo workspace forget --quiet $name
+}
+
+# Checks one package in a temporary jj workspace at the last commit (@-), so the repository's own working
+# copy is not changed. Returns 0, 10 or 1.
 def check-one [repo: string, pkg: string, here: string]: nothing -> int {
     let tmp = (^mktemp -d | str trim)
     let clone = $"($tmp)/r"
-    ^git clone -q --no-hardlinks $repo $clone
+    let name = $"update-pkgs-($tmp | path basename)"
+    ^jj -R $repo workspace add --quiet --colocate --name $name -r "@-" $clone
     let res = (nix-update $clone $pkg $here)
     let code = if $res.exit_code == 0 {
         let line = (last-or ($res.stdout | lines | where {|l| $l starts-with "Update " }) "")
-        let changed = ((^git -C $clone diff --quiet | complete | get exit_code) != 0)
+        let changed = ((^jj -R $clone diff --name-only | str trim) != "")
         if $changed {
             let text = (if $line == "" { "file changed" } else { $line })
             print $"($pkg): ($text)"
@@ -132,6 +176,7 @@ def check-one [repo: string, pkg: string, here: string]: nothing -> int {
         print $"($pkg): ERROR ($msg)"
         1
     }
+    drop-workspace $repo $name
     ^rm -rf $tmp
     $code
 }
@@ -148,7 +193,7 @@ def darwin-eval [repo: string, pkg: string, here: string]: nothing -> record {
 # aarch64-darwin when it supports macOS. Reverts the file on failure.
 def update-one [repo: string, pkg: string, here: string] {
     let file = (pkg-path $repo $pkg)
-    let dirty = (^git -C $repo status --porcelain -- $file | complete | get stdout | str trim)
+    let dirty = (^jj -R $repo diff --name-only (root-set $file) | complete | get stdout | str trim)
     if $dirty != "" {
         print $"($pkg): ($file) has uncommitted changes; skipped"
         return
@@ -157,20 +202,20 @@ def update-one [repo: string, pkg: string, here: string] {
     if $upd.exit_code != 0 {
         print $"($pkg): nix-update failed; ($file) reverted"
         print ($upd.stderr | str trim | lines | last 10 | str join (char nl))
-        ^git -C $repo checkout -- $file
+        revert-file $repo $file
         return
     }
     let others = (refresh-other-systems $repo $pkg $here)
     if $others.exit_code != 0 {
         print $"($pkg): refreshing other platforms' hashes failed; ($file) reverted"
         print ($others.stderr | str trim | lines | last 10 | str join (char nl))
-        ^git -C $repo checkout -- $file
+        revert-file $repo $file
         return
     }
     let built = (with-env {UPDATE_REPO: $repo} { ^nix build --option pure-eval false --no-link -f $"($here)/default.nix" $pkg | complete })
     if $built.exit_code != 0 {
         print $"($pkg): build failed; ($file) reverted"
-        ^git -C $repo checkout -- $file
+        revert-file $repo $file
         return
     }
     let gate = $"($here)/gates/($pkg).nu"
@@ -178,7 +223,7 @@ def update-one [repo: string, pkg: string, here: string] {
         let passed = (try { ^$gate $repo; true } catch { false })
         if not $passed {
             print $"($pkg): gate failed; ($file) reverted"
-            ^git -C $repo checkout -- $file
+            revert-file $repo $file
             return
         }
     }
@@ -186,7 +231,7 @@ def update-one [repo: string, pkg: string, here: string] {
     if $darwin.exit_code != 0 {
         print $"($pkg): aarch64-darwin evaluation failed; ($file) reverted"
         print ($darwin.stderr | str trim | lines | where {|l| $l =~ 'error' } | last 5 | str join (char nl))
-        ^git -C $repo checkout -- $file
+        revert-file $repo $file
         return
     }
     if ($darwin.stdout | str trim) == "unsupported" {
@@ -194,7 +239,7 @@ def update-one [repo: string, pkg: string, here: string] {
     } else {
         print $"($pkg): built and gated; aarch64-darwin evaluates"
     }
-    ^git -C $repo --no-pager diff --stat -- $file
+    ^jj -R $repo diff --stat (root-set $file)
 }
 
 # Lists packages the target overlay adds that the fixed lists do not name, and checks them.
@@ -271,6 +316,10 @@ def main [--repo (-C): string = "", mode?: string, ...pkgs: string] {
     let here = ($env.CURRENT_FILE | path dirname)
     if not ($"($repo_dir)/pkgs/default.nix" | path exists) {
         print -e ("not a package repository (no pkgs/default.nix): " + $repo_dir)
+        exit 2
+    }
+    if (^jj -R $repo_dir root | complete | get exit_code) != 0 {
+        print -e ("not a jj repository: " + $repo_dir)
         exit 2
     }
     match $mode {

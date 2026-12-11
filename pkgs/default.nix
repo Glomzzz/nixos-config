@@ -3,6 +3,8 @@ final: _prev: {
   cherry-studio-with-desktop = final.callPackage ./cherry-studio-with-desktop.nix {};
   chinese-word-segmentation = final.callPackage ./chinese-word-segmentation.nix {};
   clipferry = final.callPackage ./clipferry.nix {};
+  cloudflare-warp = final.callPackage ./cloudflare-warp.nix {};
+  cloudflared = final.callPackage ./cloudflared.nix {};
   cockpit-tools = final.callPackage ./cockpit-tools.nix {};
   bun = final.callPackage ./bun.nix {};
   fff-emacs-helper = final.callPackage ./fff-emacs-helper.nix {};
