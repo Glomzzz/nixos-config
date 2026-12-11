@@ -9,7 +9,7 @@
 #   dial through vless-hk as a mid-point hop.
 # - warp: optional Cloudflare WARP node (MASQUE), from one device's registration (warp.<device>.* in secrets,
 #   written by warp-register). It is only a manual choice in the proxy group. It dials Cloudflare through the
-#   warp-upstream group: vless-hk first, DIRECT selectable in the dashboard. Without the --warp-* files there is
+#   warp-upstream group: DIRECT first, vless-hk selectable in the dashboard. Without the --warp-* files there is
 #   no warp node and no warp-upstream group.
 # - subscription nodes: fetched from the private subscription URL (VLESS, Trojan, AnyTLS). They are the fallback
 #   behind vless-pool, used only while both VLESS nodes fail.
@@ -487,9 +487,11 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
         {name: "antigravity", "type": "select", proxies: ["vless-us"]},
     ])
     if $warp != null {
-        # How warp reaches Cloudflare. vless-hk first: direct UDP to Cloudflare is often throttled from the
-        # mainland. Either way the exit address is Cloudflare's.
-        $groups = ($groups | append {name: "warp-upstream", "type": "select", proxies: ["vless-hk" "DIRECT"]})
+        # How warp reaches Cloudflare. DIRECT first: through vless-hk (VLESS XUDP) the MASQUE QUIC connection is
+        # torn down by "quic: transport closed: short buffer" every few seconds (MetaCubeX/mihomo#3574), so TCP
+        # through warp never connects. vless-hk stays selectable for when that is fixed. Either way the exit
+        # address is Cloudflare's.
+        $groups = ($groups | append {name: "warp-upstream", "type": "select", proxies: ["DIRECT" "vless-hk"]})
     }
     # The phone profile has no clash secret: the controller belongs to the client app.
     let with_secret = (if $clash_secret == "" { $base } else { $base | upsert secret $clash_secret })
