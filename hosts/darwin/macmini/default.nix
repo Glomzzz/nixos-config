@@ -21,6 +21,7 @@
     ../../../modules/shared/cachix-client.nix
     ../../../modules/shared/tailscale.nix
     ./docker.nix
+    ./cloudflared.nix
   ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";
