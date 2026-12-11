@@ -29,6 +29,23 @@ deploy:
 check-mac:
   {{gh}} nix eval --raw ".#darwinConfigurations.macmini.system.drvPath"
 
+# Run on the Mac mini. They drop the proxy variables above, because mihomo does not run
+# on the Mac yet. The token wrapper reads ~/.config/nixos/github-read-token there too.
+no_proxy_env := "hide-env -i http_proxy https_proxy HTTP_PROXY HTTPS_PROXY"
+
+# First activation, before darwin-rebuild is installed: runs the darwin-rebuild of the
+# locked nix-darwin input. Start it with `nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap`.
+mac-bootstrap:
+  {{no_proxy_env}}; {{gh}} sudo --preserve-env=NIX_CONFIG (which nix | get 0.path) run --inputs-from . "nix-darwin#darwin-rebuild" -- switch --flake ".#macmini"
+
+# Build the Mac mini system without activating it.
+mac-build:
+  {{no_proxy_env}}; {{gh}} nix build ".#darwinConfigurations.macmini.system" --no-link
+
+# Activate the Mac mini system.
+mac-deploy:
+  {{no_proxy_env}}; {{gh}} sudo --preserve-env=NIX_CONFIG /run/current-system/sw/bin/darwin-rebuild switch --flake ".#macmini"
+
 # Format every .nix file in place with alejandra (the flake's formatter).
 format:
   {{gh}} nix fmt -- .

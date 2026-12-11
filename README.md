@@ -94,6 +94,10 @@ just check-mac
 just update-pkgs check
 just update-pkgs update plannotator
 
+# On the Mac mini (no proxy): build, or activate; see docs/macmini.md
+just mac-build
+just mac-deploy
+
 # Format Nix files in place
 just format
 

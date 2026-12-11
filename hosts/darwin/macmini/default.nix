@@ -40,6 +40,8 @@
   # Lists nushell in /etc/shells so chsh accepts it.
   environment.shells = [pkgs.nushell];
 
+  # nix.package stays nix-darwin's default, pkgs.nix, the same Nix as NixOS. The first switch
+  # replaces the Lix that the installer put on the Mac.
   nix.settings = {
     experimental-features = [
       "nix-command"

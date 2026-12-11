@@ -21,11 +21,11 @@ def main [...command: string] {
     }
 
     if (($token_file | path exists) or ($configured != "")) {
-        # The file must be an owned regular file (not a symlink) with mode 0600.
-        let meta = (^stat -c "%a %u %F" -- $token_file | complete)
-        let owner = (^id -u | str trim)
-        let fields = ($meta.stdout | str trim | split row " ")
-        let ok = (($meta.exit_code == 0) and (($fields | get -o 0 | default "") == "600") and (($fields | get -o 1 | default "") == $owner) and (($meta.stdout | str trim) | str ends-with "regular file"))
+        # The file must be an owned regular file (not a symlink) with mode 0600. Read with nushell's ls rather
+        # than stat, whose flags differ between GNU (Linux) and BSD (macOS).
+        let entry = (try { ls -l $token_file | get -o 0 } catch { null })
+        let owner = (^id -un | str trim)
+        let ok = (($entry != null) and ($entry.type == "file") and ($entry.mode == "rw-------") and ($entry.user == $owner))
         if not $ok {
             print -e "GitHub read-token file must be an owned regular file with mode 0600."
             exit 1

@@ -1,6 +1,7 @@
 # OpenPGP card (YubiKey) setup shared by every host: gpg with the public certificate, scdaemon
 # over PC/SC, and gpg-agent with SSH support. Commit signing and the saved-PIN relay are Linux-only
-# (openpgp-linux.nix); the Mac mini signs commits with its own key, not the card.
+# (openpgp-linux.nix). Commits are signed only with the YubiKey; on the Mac mini that will go through
+# SSH forwarding from the laptop, which is not set up yet.
 {
   lib,
   pkgs,

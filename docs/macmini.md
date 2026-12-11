@@ -3,8 +3,8 @@
 `darwinConfigurations.macmini` is the Mac mini: Apple M4 (`aarch64-darwin`), macOS
 account `glom`, home directory `/Users/glom`. The host is `hosts/darwin/macmini/`.
 
-This laptop can only evaluate it. Building and activating run on the Mac
-(`sudo darwin-rebuild switch`); the first-deployment procedure is not written yet.
+This laptop can only evaluate it. Building and activating run on the Mac; see
+[Commands on the Mac](#commands-on-the-mac) and [First deployment](#first-deployment).
 
 ## The account
 
@@ -43,11 +43,16 @@ with `chsh`, using the path listed there.
   new one `mac-mini-1`.
 - **PIN entry**: gpg-agent asks with `pinentry_mac`. The saved-PIN relay is
   Linux-only.
-- **Commit signing**: not configured. Commits made on the Mac are signed with a key
-  on another Mac mini, not with the YubiKey.
+- **Commit signing**: not configured yet. Commits are signed only with the YubiKey;
+  on the Mac that will go through SSH forwarding from the laptop.
+- **Cloudflare tunnel**: `hosts/darwin/macmini/cloudflared.nix` runs the tunnel
+  connector with the Nix cloudflared. It stays off until nixos-secrets has
+  `secrets/hosts/macmini.yaml`; until then the Homebrew cloudflared keeps running.
 - **Emacs**: the Cocoa build of the same release instead of pgtk.
-- **Nix**: flakes enabled, `trusted-users` is `root` only, and garbage collection
-  runs weekly and deletes generations older than 30 days.
+- **Nix**: nix-darwin's default package, the same Nix as NixOS (the first switch
+  replaces the Lix that the Lix installer put there). Flakes enabled, `trusted-users`
+  is `root` only, and garbage collection runs weekly and deletes generations older
+  than 30 days.
 - **GNU tools**: GNU sed, grep and tar are not installed system-wide, because they
   would shadow macOS's own; a script that needs them brings its own copy.
 
@@ -62,6 +67,68 @@ logisim-evolution, nix-alien and sysstat. Elsewhere the Mac skips packages witho
 macOS build: `scrollback-word-broker` (it calls `prctl`, so the kitty scrollback
 viewer has no Chinese word motion), valgrind, the WebKitGTK libraries for Rust, and
 the SSH entry for the Mac mini itself.
+
+## Commands on the Mac
+
+Run in `~/nixos-config` on the Mac. They drop the Justfile's proxy variables, because
+mihomo does not run on the Mac yet. Fetching the private `nixos-secrets` input needs
+the GitHub read token in `~/.config/nixos/github-read-token` (an owned regular file,
+mode 0600), as on Linux; `scripts/with-github-token` adds it to `NIX_CONFIG`.
+
+```bash
+just mac-build      # build the system without activating it
+just mac-deploy     # sudo darwin-rebuild switch --flake .#macmini
+```
+
+`just mac-bootstrap` is for the first activation only, before `darwin-rebuild` and
+`just` are installed:
+
+```bash
+nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap
+```
+
+It runs the `darwin-rebuild` of the locked `nix-darwin` input.
+
+## First deployment
+
+State before the first activation (checked 2026-12-11): macOS 27.2.1, Nix from the
+Lix installer (Lix 2.95.1), `_nixbld1-32` with UIDs 351-382 and group 350 (the
+nix-darwin defaults), no `/run`, FileVault on, about 32 GiB free, Homebrew in
+`/opt/homebrew`, no Command Line Tools. The Mac has no Command Line Tools, so
+`/usr/bin/git` and `/usr/bin/python3` only open an install dialog; use Homebrew's
+or Nix's copies.
+
+FileVault stops a rebooted Mac at the login screen, with no SSH, Tailscale or tunnel
+until someone logs in. Nothing below needs a reboot.
+
+1. **Disk**: check `df -h /`. The first build downloads Emacs, Firefox, Chrome,
+   the JetBrains Toolbox, Rust toolchains and more; keep well over 20 GiB free.
+2. **Tailscale**: from the Mac's keyboard or over the home network
+   (`192.168.1.4`), not over Tailscale: quit and delete `Tailscale.app` and remove
+   its network extension, `brew uninstall tailscale`, and delete the old `mac-mini`
+   node in the Tailscale admin page.
+3. **Checkout**: clone with Homebrew's git to `~/nixos-config`, and put the GitHub
+   read token in `~/.config/nixos/github-read-token` with mode 0600.
+4. **Activate**: `nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mac-bootstrap`.
+   nix-darwin renames `/etc` files whose content it recognises (those from the Lix
+   installer, including `/etc/nix/nix.custom.conf`) to `*.before-nix-darwin` and
+   stops on any other, listing them. Rename each listed file the same way
+   (`sudo mv FILE FILE.before-nix-darwin`) after checking it holds nothing needed,
+   and run the command again. nix-darwin adds `run` to `/etc/synthetic.conf` and
+   creates `/run` without a reboot.
+5. **Shadowing files**: move `~/.tmux.conf` (tmux reads it instead of
+   `~/.config/tmux/tmux.conf`) and `~/.gitconfig` (it overrides the Home Manager git
+   config) out of the way. Files Home Manager itself replaces are moved to
+   `~/.local/state/home-manager/backups/<time>/`, not deleted.
+6. **Login shell**: `chsh -s /run/current-system/sw/bin/nu`. The current shell is
+   Homebrew's `/opt/homebrew/bin/nu`.
+7. **Tailscale login**: `sudo tailscale up --hostname=mac-mini`, then check that the
+   laptop reaches `mac-mini`.
+8. **Homebrew duplicates**: `brew uninstall gnupg pinentry colima lima docker`, so
+   only the Nix gpg-agent talks to the YubiKey and only the Nix colima runs. Other
+   duplicates are left for the Homebrew step.
+9. **Check**: `bun --version`, `nu --version`, `gpg --card-status` with the
+   YubiKey, `docker info` once colima is up, and `just mac-deploy` again as a no-op.
 
 ## Checks from Linux
 
