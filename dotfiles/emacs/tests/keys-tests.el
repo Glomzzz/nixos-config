@@ -270,8 +270,27 @@ wrapping at the ends; C-h shows the directory with point on the file (decision 0
            (right (split-window-right)))
       (keys/pane-right)
       (should (eq (selected-window) right))
+      (should-error (keys/pane-right) :type 'user-error)
+      (should (eq (selected-window) right))
       (keys/pane-left)
-      (should (eq (selected-window) left))))
+      (should (eq (selected-window) left))
+      ;; A directory window marked no-other-window, like Dirvish's side bar, is reached;
+      ;; another no-other-window pane is passed over.
+      (let ((directory (dired-noselect temporary-file-directory))
+            (other (get-buffer-create " *keys-pane-test*")))
+        (unwind-protect
+            (progn
+              (set-window-buffer right directory)
+              (set-window-parameter right 'no-other-window t)
+              (keys/pane-right)
+              (should (eq (selected-window) right))
+              (keys/pane-left)
+              (set-window-buffer right other)
+              (should-error (keys/pane-right) :type 'user-error)
+              (should (eq (selected-window) left)))
+          (set-window-parameter right 'no-other-window nil)
+          (kill-buffer directory)
+          (kill-buffer other)))))
   (when (require 'vterm nil t)
     (should (eq (lookup-key vterm-mode-map (kbd "C-M-h")) #'keys/pane-left))
     (should (eq (lookup-key vterm-mode-map (kbd "C-M-l")) #'keys/pane-right))))

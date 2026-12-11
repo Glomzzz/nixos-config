@@ -307,10 +307,25 @@ The file left behind stays open."
 
 ;;;; Panes by direction: C-M-h, C-M-j, C-M-k, C-M-l (decision 0032)
 
-(defun keys/pane-left () "Select the pane to the left." (interactive) (windmove-left))
-(defun keys/pane-down () "Select the pane below." (interactive) (windmove-down))
-(defun keys/pane-up () "Select the pane above." (interactive) (windmove-up))
-(defun keys/pane-right () "Select the pane to the right." (interactive) (windmove-right))
+(defun keys/pane-in-direction (direction)
+  "Select the pane in DIRECTION, stopping at the frame's edge.
+The active minibuffer counts as a pane.  Directory side windows count too,
+although Dirvish marks its side bar `no-other-window'; other such windows
+(Dirvish's header, footer and parent columns) are passed over."
+  (let ((target (window-in-direction direction nil t nil nil t)))
+    (while (and target
+                (window-parameter target 'no-other-window)
+                (not (with-current-buffer (window-buffer target)
+                       (derived-mode-p 'dired-mode))))
+      (setq target (window-in-direction direction target t nil nil t)))
+    (if target
+        (select-window target)
+      (user-error "No pane %s" direction))))
+
+(defun keys/pane-left () "Select the pane to the left." (interactive) (keys/pane-in-direction 'left))
+(defun keys/pane-down () "Select the pane below." (interactive) (keys/pane-in-direction 'below))
+(defun keys/pane-up () "Select the pane above." (interactive) (keys/pane-in-direction 'above))
+(defun keys/pane-right () "Select the pane to the right." (interactive) (keys/pane-in-direction 'right))
 
 ;;;; Buffers as tabs, frames as windows, closing and reopening
 
