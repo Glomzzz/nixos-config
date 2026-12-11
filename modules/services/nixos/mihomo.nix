@@ -13,7 +13,9 @@
   };
   stateDir = "/var/lib/mihomo";
   runDir = "/run/mihomo";
-  base = import ./mihomo/base.nix {dashboard = pkgs.metacubexd;};
+  # base.nix, rulesets.nix, render.nu and yubikey.pub are shared with the Mac mini (modules/shared/mihomo).
+  shared = ../../shared/mihomo;
+  base = import (shared + "/base.nix") {dashboard = pkgs.metacubexd;};
   baseFile = pkgs.writeText "mihomo-base.json" (builtins.toJSON base);
   # The phone profile: the same routes and VLESS nodes without the desktop-only keys (base-android.nix).
   phoneBaseFile = pkgs.writeText "mihomo-android-base.json" (builtins.toJSON (import ./mihomo/base-android.nix {
@@ -24,12 +26,12 @@
   renderer = nuApplication {
     name = "mihomo-render";
     runtimeInputs = [pkgs.coreutils];
-    file = ./mihomo/render.nu;
+    file = shared + "/render.nu";
   };
-  seeds = import ./mihomo/rulesets.nix {inherit pkgs;};
+  seeds = import (shared + "/rulesets.nix") {inherit pkgs;};
   # Public encryption subkey of the YubiKey. Encrypting needs only this file;
   # decrypting needs the card (PIN and touch), see mihomo-unlock below.
-  yubikeyPub = ./mihomo/yubikey.pub;
+  yubikeyPub = shared + "/yubikey.pub";
   # The subscription and VLESS nodes live in shared/nodes.yaml, the WARP registration of this host in
   # hosts/nixos.yaml. The host key decrypts both during activation into /run/secrets (tmpfs). glom.yaml stays
   # YubiKey-only.

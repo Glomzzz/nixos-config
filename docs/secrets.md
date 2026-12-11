@@ -203,7 +203,7 @@ device's WARP registration from `users/glom.yaml`. `warp-register` writes
 named by host name. `warp-register DEVICE --team` enrolls the device in the Zero
 Trust organization instead of a free account; that identity is what reaches the
 private hostnames behind the Mac mini's tunnel (`*.route.glomzzz.com`, see
-`x-warp-routes` in `modules/services/nixos/mihomo/base.nix`). The team token comes
+`x-warp-routes` in `modules/shared/mihomo/base.nix`). The team token comes
 from `https://<team>.cloudflareaccess.com/warp`: after logging in, the browser
 console command `document.querySelector("meta[http-equiv='refresh']").content.split("token=")[1]`
 prints it. It expires within minutes, is typed at the script's hidden prompt, and

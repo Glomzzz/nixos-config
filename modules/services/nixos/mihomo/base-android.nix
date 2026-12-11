@@ -6,7 +6,7 @@
   lib,
   dashboard,
 }: let
-  desktop = import ./base.nix {inherit dashboard;};
+  desktop = import ../../../shared/mihomo/base.nix {inherit dashboard;};
   desktopOnlyKeys = [
     "mixed-port"
     "socks-port"

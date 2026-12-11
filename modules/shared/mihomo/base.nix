@@ -1,7 +1,15 @@
 # mihomo base configuration. render.nu adds the proxies, the proxy groups and the API
 # secret at start. The rules and DNS policy below refer to the groups render.nu
 # defines (proxy, default, dns-auto, ai, antigravity).
-{dashboard}: let
+#
+# Shared by NixOS (modules/services/nixos/mihomo.nix) and the Mac mini (hosts/darwin/macmini/mihomo.nix).
+# `platform` changes only the parts that differ on macOS; the "linux" result is what NixOS has always used.
+{
+  dashboard,
+  platform ? "linux",
+}: let
+  darwin = platform == "darwin";
+
   # Local explicit-proxy listener (sing-box mixed-in). Only the listener-specific
   # rules below match on it; TUN traffic takes the general path.
   mixedPort = 20172;
@@ -64,6 +72,17 @@
     "wine"
     "wine64"
   ];
+
+  # Mac mini only: its long-lived outbound links keep the direct path they had before mihomo ran there.
+  # cloudflared (Homebrew, later Nix) is the Cloudflare Tunnel connector, frpc the frp client, and
+  # tailscaled sends its own WireGuard and DERP traffic.
+  darwinDirectProcesses = ["cloudflared" "frpc" "tailscaled"];
+
+  # The home router, which answers for LAN names. The Mac mini's network is 192.168.1.0/24.
+  lanResolver =
+    if darwin
+    then "udp://192.168.1.1#DIRECT"
+    else "udp://192.168.50.1#DIRECT";
 
   # Bilibili cn-hk CDN nodes. GeoIP lists them as mainland, but direct connections
   # time out from this network, so they use the proxy. Extend when other nodes fail
@@ -133,7 +152,11 @@ in {
   # Rule mode only: mihomo's global and direct modes skip every rule below.
   mode = "rule";
   # Temporary: info names the outbound in connection errors. Revert to "warn" after diagnosis.
-  log-level = "info";
+  # Keep macOS proxy verbosity low. launchd discards raw output; the wrapper records startup status.
+  log-level =
+    if darwin
+    then "warning"
+    else "info";
   external-controller = "127.0.0.1:9090";
   # The dashboard is served from the controller at /ui. Browser pages may call the API
   # only from the controller's own origins.
@@ -144,30 +167,38 @@ in {
   };
   profile.store-selected = true;
 
-  tun = {
-    enable = true;
-    # gVisor handles TCP and UDP in userspace. The mixed stack hands TCP to the kernel, and
-    # the NixOS input chain (policy drop) then drops it: UDP passed, no TCP reached mihomo.
-    stack = "gvisor";
-    device = "mihomo0";
-    mtu = 1500;
-    auto-route = true;
-    # Off: with auto-redirect, mihomo 1.19.33 fails at start ("netlink receive: file exists")
-    # when it builds its nftables address sets, and the TUN never comes up. auto-route alone
-    # still captures all traffic.
-    auto-redirect = false;
-    # Keep on. Off, DIRECT dials to 223.5.5.5 failed with "reject loopback connection": the
-    # TUN captured the unbound sockets. The flip errors ("no such device", "no route to host")
-    # are a separate problem, not solved by turning this off.
-    auto-detect-interface = true;
-    dns-hijack = ["any:53"];
-    strict-route = false;
-    # Local, tailnet and IPv6-only ranges stay off the TUN, as in sing-box.
-    route-exclude-address =
-      ["127.0.0.0/8" "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "169.254.0.0/16" "100.64.0.0/10" "224.0.0.0/4"]
-      ++ ["::1/128" "fc00::/7" "fe80::/10" "ff00::/8"];
-    exclude-interface = ["tailscale0"];
-  };
+  # macOS names a TUN utunN, chosen by mihomo when device is unset, and Tailscale's is a utunN with no
+  # fixed number, so the Mac drops both names. Tailnet traffic stays off the TUN through
+  # route-exclude-address 100.64.0.0/10 and the DIRECT rule for it.
+  tun =
+    builtins.removeAttrs {
+      enable = true;
+      # gVisor handles TCP and UDP in userspace. The mixed stack hands TCP to the kernel, and
+      # the NixOS input chain (policy drop) then drops it: UDP passed, no TCP reached mihomo.
+      stack = "gvisor";
+      device = "mihomo0";
+      mtu = 1500;
+      auto-route = true;
+      # Off: with auto-redirect, mihomo 1.19.33 fails at start ("netlink receive: file exists")
+      # when it builds its nftables address sets, and the TUN never comes up. auto-route alone
+      # still captures all traffic.
+      auto-redirect = false;
+      # Keep on. Off, DIRECT dials to 223.5.5.5 failed with "reject loopback connection": the
+      # TUN captured the unbound sockets. The flip errors ("no such device", "no route to host")
+      # are a separate problem, not solved by turning this off.
+      auto-detect-interface = true;
+      dns-hijack = ["any:53"];
+      strict-route = false;
+      # Local, tailnet and IPv6-only ranges stay off the TUN, as in sing-box.
+      route-exclude-address =
+        ["127.0.0.0/8" "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "169.254.0.0/16" "100.64.0.0/10" "224.0.0.0/4"]
+        ++ ["::1/128" "fc00::/7" "fe80::/10" "ff00::/8"];
+      exclude-interface = ["tailscale0"];
+    } (
+      if darwin
+      then ["device" "exclude-interface"]
+      else []
+    );
 
   sniffer = {
     enable = true;
@@ -197,15 +228,15 @@ in {
     direct-nameserver = ["https://223.5.5.5/dns-query#DIRECT"];
     nameserver-policy =
       builtins.listToAttrs ((map (set: {
-          name = "rule-set:${set}";
-          value = aiNameserver;
-        })
-        aiSets)
+            name = "rule-set:${set}";
+            value = aiNameserver;
+          })
+          aiSets)
         ++ (map (set: {
-          name = "rule-set:${set}";
-          value = usNameserver;
-        })
-        usSets))
+            name = "rule-set:${set}";
+            value = usNameserver;
+          })
+          usSets))
       // {
         # Two resolvers, queried in parallel with the first answer used. AliDNS goes direct; the
         # proxy resolver answers while a DIRECT dial fails during a default-interface change
@@ -215,12 +246,18 @@ in {
         # queries apart by process: systemd-resolved relays every query from the host.
         "rule-set:geosite-steam" = ["https://223.5.5.5/dns-query#DIRECT"];
         # LAN names: the home router, sent direct.
-        "+.local" = ["udp://192.168.50.1#DIRECT"];
-        "+.lan" = ["udp://192.168.50.1#DIRECT"];
-        "+.home.arpa" = ["udp://192.168.50.1#DIRECT"];
-        # Tailnet names: systemd-resolved routes ts.net to the tailscale link, so no loop.
-        "+.ts.net" = ["system"];
-      };
+        "+.local" = [lanResolver];
+        "+.lan" = [lanResolver];
+        "+.home.arpa" = [lanResolver];
+      }
+      # Tailnet names: systemd-resolved routes ts.net to the tailscale link, so no loop. macOS sends
+      # ts.net lookups straight to MagicDNS (100.100.100.100) through its own resolver entry; that
+      # address is outside the TUN, so those queries never reach mihomo there.
+      // (
+        if darwin
+        then {}
+        else {"+.ts.net" = ["system"];}
+      );
   };
 
   # Private hostnames behind the Mac mini's Cloudflare Tunnel, reached through the WARP node when it carries a
@@ -260,7 +297,12 @@ in {
       "IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve"
     ]
     ++ steamProxyRules
-    ++ map (name: "PROCESS-NAME,${name},DIRECT") directProcesses
+    ++ map (name: "PROCESS-NAME,${name},DIRECT") (directProcesses
+      ++ (
+        if darwin
+        then darwinDirectProcesses
+        else []
+      ))
     ++ map (set: "RULE-SET,${set},ai") aiSets
     ++ map (set: "RULE-SET,${set},us-routes") usSets
     ++ map (cidr: "IP-CIDR,${cidr},DIRECT,no-resolve") privateCidrs

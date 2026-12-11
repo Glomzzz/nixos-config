@@ -28,9 +28,8 @@ with `chsh`, using the path listed there.
 
 ## Different on the Mac
 
-- **Substituters**: selector4nix runs as a launchd daemon. For now it uses no proxy,
-  because mihomo does not run on the Mac yet; once mihomo is set up there, it goes
-  through the proxy as on Linux. It chooses between the mirrors by itself.
+- **Substituters**: selector4nix runs as a launchd daemon and chooses between
+  the mirrors. Nix source downloads use the loopback proxy described below.
 - **Docker**: colima runs a Linux VM, started as a launchd agent at login, with
   colima's defaults (2 CPUs, 2 GiB memory); `docker-client` provides `docker`
   (`hosts/darwin/macmini/docker.nix`). Linux keeps rootless Docker.
@@ -82,8 +81,9 @@ the SSH entry for the Mac mini itself.
 ## Commands on the Mac
 
 The Mac cannot reach GitHub directly (github.com times out; the USTC mirror and
-cache.nixos.org answer). Until mihomo runs on the Mac, its `127.0.0.1:20172` is the
-laptop's mihomo, forwarded over ssh. On the laptop:
+cache.nixos.org answer). The Mac host config enables a local mihomo on
+`127.0.0.1:20172`. Before its first activation, or after rolling back, the laptop
+can forward its own mihomo to that same port. On the laptop:
 
 ```bash
 just mac-tunnel        # background ssh -R 20172:127.0.0.1:20172 (one key touch)
@@ -91,8 +91,9 @@ just mac-tunnel-stop   # close it
 ```
 
 The other recipes run in `~/nixos-config` on the Mac and keep the Justfile's proxy
-variables (`http://127.0.0.1:20172`, the USTC mirror and private ranges direct), so
-they need the tunnel. Fetching the private `nixos-secrets` input needs the GitHub
+variables (`http://127.0.0.1:20172`, the USTC mirror and private ranges direct).
+They use whichever proxy is listening there. Fetching the private `nixos-secrets`
+input needs the GitHub
 read token in `~/.config/nixos/github-read-token` (an owned regular file, mode
 0600), as on Linux; `scripts/with-github-token` adds it to `NIX_CONFIG`.
 
@@ -115,7 +116,82 @@ just deploy     # sudo darwin-rebuild switch --flake .#macmini
 
 It runs the `darwin-rebuild` of the locked `nix-darwin` input.
 
+## First switch to local mihomo
+
+Do this at the Mac's keyboard, not over SSH. Keep the laptop awake and leave the
+existing SSH forward up until the build and checks below are done.
+
+1. With the permanent host config present on the Mac, build and retain its output:
+
+   ```nu
+   cd ~/nixos-config
+   let next = (nix build --print-out-paths --out-link ./result-mihomo .#darwinConfigurations.macmini.system | str trim)
+   let previous = (/usr/bin/readlink /run/current-system | str trim)
+   print {next: $next, previous: $previous}
+   nix build --offline --no-link .#darwinConfigurations.macmini.system
+   ```
+
+   Keep that terminal open and record both exact `/nix/store` paths. Confirm that
+   the candidate differs from the running system, both paths have `activate`, and
+   `/nix/var/nix/profiles/system` resolves to `previous`. Before proceeding, check
+   `networksetup -getdnsservers Ethernet` and `networksetup -getdnsservers Wi-Fi`,
+   and check `-getsearchdomains` for both services as well. This Mac normally has
+   no manual DNS or search domains; if that changed, record the manual settings
+   instead of assuming that DHCP is the right fallback. Stop here if the offline
+   build fails or the profile and running system do not match.
+2. On the laptop, close the forward that owns the Mac's port 20172. Use
+   `just mac-tunnel-stop` if it was opened with `just mac-tunnel`. For a manually
+   opened SSH control master, use `ssh -S SOCKET -O exit glom@192.168.1.4` with
+   that master's socket. On the Mac confirm that nothing is listening on the
+   port (`/usr/sbin/lsof -nP -iTCP:20172 -sTCP:LISTEN`).
+3. At the Mac, switch to the already-built path, without evaluating the flake or
+   downloading anything. The first command records a profile generation, just
+   like `darwin-rebuild switch`; run the second only if the first succeeds.
+
+   ```nu
+   sudo /run/current-system/sw/bin/nix-env -p /nix/var/nix/profiles/system --set $next
+   sudo ($next | path join activate)
+   ```
+
+4. Check `/run/current-system`, `sudo launchctl print system/org.nixos.mihomo`,
+   the listener on port 20172, and a proxied GitHub request (`curl -fsSI
+   --max-time 10 --proxy http://127.0.0.1:20172 https://github.com/`). Then check a **new**
+   LAN SSH connection and tailnet SSH/MagicDNS, local DNS and SMB, Cloudflare
+   Tunnel, Nix source downloads, and Colima. `/var/lib/mihomo/startup.log` is a
+   bounded startup log: `launching-mihomo` alone does not prove the proxy is up.
+   Do not remove the temporary recovery setup until the network checks pass.
+
+### Recover the previous system and laptop proxy
+
+Stay at the Mac's keyboard. Stop the new service with
+`sudo launchctl bootout system/org.nixos.mihomo`. If it never loaded, verify
+there is no running job instead. Restore the exact saved profile and activate it
+locally, without fetching anything. Run the activation only if the profile
+update succeeds. Restore DNS even if activation fails:
+
+```nu
+sudo /run/current-system/sw/bin/nix-env -p /nix/var/nix/profiles/system --set $previous
+sudo ($previous | path join activate)
+sudo /usr/sbin/networksetup -setdnsservers Ethernet Empty
+sudo /usr/sbin/networksetup -setdnsservers Wi-Fi Empty
+```
+
+The last two commands are for this Mac's normal DHCP baseline, not for a Mac
+that had custom DNS. The old nix-darwin config did not manage those network
+services, so rolling back the system alone does not undo manually set DNS.
+Restore any previously configured search domains too; if there were none,
+confirm they are still unset. Confirm `/run/current-system` points to `previous`,
+the manual DNS is cleared, and `scutil --dns` shows the expected LAN resolver.
+Once port 20172 is free, run `just mac-tunnel` on the laptop and verify a GitHub
+request through `http://127.0.0.1:20172` on the Mac. Do not run `just deploy`
+from the mihomo-enabled checkout again until the failure has been diagnosed.
+
 ## First deployment
+
+For a reinstall that still needs the laptop forward, keep
+`services.macmini-mihomo.enable = false` in the installation checkout until the
+base system is up, then follow the local mihomo cutover above. The forward and
+mihomo cannot listen on port 20172 at the same time.
 
 State before the first activation (checked 2026-12-11): macOS 27.2.1, Nix from the
 Lix installer (Lix 2.95.1), `_nixbld1-32` with UIDs 351-382 and group 350 (the

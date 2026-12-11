@@ -4,7 +4,7 @@
   ...
 }: let
   # Non-CN sources (cache.nixos.org, source tarballs, flake inputs) use the
-  # mihomo mixed listener (mihomo/base.nix). Its rules still send CN destinations
+  # mihomo mixed listener (modules/shared/mihomo/base.nix). Its rules still send CN destinations
   # direct. The USTC mirror and private ranges are excluded, so they never take
   # the proxy hop.
   proxyEnv = import ../../shared/nix-proxy-env.nix {inherit lib;};

@@ -15,7 +15,7 @@
 # (.jj metadata).
 # Run as your normal user (glom); the script calls sudo where needed.
 
-# Both candidates are mihomo listeners (mihomo/base.nix: socks-port 20170, mixed-port 20172).
+# Both candidates are mihomo listeners (modules/shared/mihomo/base.nix: socks-port 20170, mixed-port 20172).
 # Earlier timings on GitHub archives ranked SOCKS5 20170 ahead of the mixed port 20172.
 const PROXY_CANDIDATES = ["socks5h://127.0.0.1:20170", "http://127.0.0.1:20172"]
 const NO_PROXY_LIST = "localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,mirrors.ustc.edu.cn"

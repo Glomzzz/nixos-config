@@ -13,7 +13,7 @@ const SNI_RE = '^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Z
 const PUBLIC_KEY_RE = '^[A-Za-z0-9_-]{43}$'
 # Even-length hex, at most 16 characters.
 const SHORT_ID_RE = '^(?:[0-9a-fA-F]{2}){0,8}$'
-# Must match REALITY_FINGERPRINT in mihomo/render.nu.
+# Must match REALITY_FINGERPRINT in modules/shared/mihomo/render.nu.
 const FINGERPRINT = "chrome"
 
 # Returns one scalar from the decrypted file as a string. Errors name the path, never the value.

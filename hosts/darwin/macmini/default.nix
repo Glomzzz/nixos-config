@@ -24,12 +24,16 @@
     ../../../modules/shared/tailscale.nix
     ./docker.nix
     ./cloudflared.nix
+    ./mihomo.nix
   ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";
 
   networking.hostName = hostname;
   networking.computerName = hostname;
+
+  # Serve the existing loopback proxy locally; see docs/macmini.md for the first cutover.
+  services.macmini-mihomo.enable = true;
 
   system.primaryUser = username;
   users.users.${username}.home = "/Users/${username}";
