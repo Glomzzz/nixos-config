@@ -53,6 +53,13 @@ with `chsh`, using the path listed there.
   replaces the Lix that the Lix installer put there). Flakes enabled, `trusted-users`
   is `root` only, and garbage collection runs weekly and deletes generations older
   than 30 days.
+- **Homebrew**: kept for the tools Nix does not install (Go, GraalVM and the
+  OpenJDKs, R, QEMU, uv, the AI CLIs, VS Code, WeChat and others). `/opt/homebrew/bin`
+  and `/opt/homebrew/sbin` come after the Nix profiles in PATH and before the system
+  directories, so a tool both install resolves to the Nix copy. nushell gets this PATH
+  through Home Manager's session loader, which sources nix-darwin's
+  `set-environment`. `brew` uses the TUNA mirror (`HOMEBREW_*` in
+  `environment.variables`).
 - **GNU tools**: GNU sed, grep and tar are not installed system-wide, because they
   would shadow macOS's own; a script that needs them brings its own copy.
 
@@ -111,8 +118,11 @@ or Nix's copies.
 FileVault stops a rebooted Mac at the login screen, with no SSH, Tailscale or tunnel
 until someone logs in. Nothing below needs a reboot.
 
-1. **Disk**: check `df -h /`. The first build downloads Emacs, Firefox, Chrome,
-   the JetBrains Toolbox, Rust toolchains and more; keep well over 20 GiB free.
+1. **Disk**: check `df -h /`. A dry run on 2026-12-11 showed 2461 paths to fetch
+   (5.5 GiB download, 28.7 GiB unpacked) and 923 derivations to build, about ten of
+   them real compiles that no cache has (the patched nushell, jujutsu, jj-bond,
+   mandible, rtk, fff-emacs-helper, selector4nix, pi-lsp,
+   chinese-word-segmentation). Keep 40 GiB or more free.
 2. **Tailscale**: from the Mac's keyboard or over the home network
    (`192.168.1.4`), not over Tailscale: quit and delete `Tailscale.app` and remove
    its network extension, `brew uninstall tailscale`, and delete the old `mac-mini`
@@ -144,16 +154,33 @@ until someone logs in. Nothing below needs a reboot.
 5. **Shadowing files**: move `~/.tmux.conf` (tmux reads it instead of
    `~/.config/tmux/tmux.conf`) and `~/.gitconfig` (it overrides the Home Manager git
    config) out of the way. Files Home Manager itself replaces are moved to
-   `~/.local/state/home-manager/backups/<time>/`, not deleted.
-6. **Login shell**: `chsh -s /run/current-system/sw/bin/nu`. The current shell is
-   Homebrew's `/opt/homebrew/bin/nu`.
+   `~/.local/state/home-manager/backups/<time>/`, not deleted: on this Mac
+   `~/.ssh/config`, `~/.config/starship.toml`, `~/.config/jj/config.toml`,
+   `~/.config/kitty/kitty.conf` and the nushell `env.nu` and `config.nu` under
+   `~/Library/Application Support/nushell`. Compare `~/.ssh/config` with the Home
+   Manager one before activating, and carry over any Mac-only host entries.
+6. **Login shell**: `chsh -s /run/current-system/sw/bin/nu`. The current login
+   shell `/opt/homebrew/bin/nu` is a hand-written wrapper that runs
+   `/opt/homebrew/bin/fish --login` (Homebrew has no nushell installed), so this
+   switches from fish to nushell. Delete the wrapper after a new login works.
 7. **Tailscale login**: `sudo tailscale up --hostname=mac-mini`, then check that the
    laptop reaches `mac-mini`.
-8. **Homebrew duplicates**: `brew uninstall gnupg pinentry colima lima docker`, so
-   only the Nix gpg-agent talks to the YubiKey and only the Nix colima runs. Other
-   duplicates are left for the Homebrew step.
+8. **Homebrew duplicates**: `brew uninstall gnupg pinentry poppler colima lima
+   lima-additional-guestagents docker`, so only the Nix gpg-agent talks to the
+   YubiKey and only the Nix colima runs. `poppler` goes too because it depends on
+   gnupg (through gpgme); Nix has `poppler-utils`. `docker-buildx` has no Nix
+   counterpart and stays. The Nix colima reuses `~/.colima/default`; if its lima
+   version differs, recreate the VM once.
 9. **Check**: `bun --version`, `nu --version`, `gpg --card-status` with the
-   YubiKey, `docker info` once colima is up, and `just mac-deploy` again as a no-op.
+   YubiKey, `docker info` once colima is up, `which go uv` (Homebrew still on
+   PATH), and `just mac-deploy` again as a no-op.
+
+Left for the Homebrew step: the command-line tools Nix also installs (`bash btop
+direnv fastfetch fd fish git jj node pnpm pandoc ripgrep rustup sops starship tmux
+typst haskell-stack`), the `kitty` and `google-chrome` casks (with Google's
+updater agents) and the hand-installed `Firefox.app`. The Homebrew `cloudflared`
+goes once the Nix module is enabled, `v2raya` once mihomo runs on the Mac. The
+`com.frp.frpc` daemon has no Nix counterpart and stays.
 
 ## Checks from Linux
 

@@ -4,6 +4,7 @@
 # shell is set by hand with chsh once nushell is listed in /etc/shells.
 {
   inputs,
+  lib,
   pkgs,
   username,
   hostname,
@@ -39,6 +40,21 @@
 
   # Lists nushell in /etc/shells so chsh accepts it.
   environment.shells = [pkgs.nushell];
+
+  # Homebrew stays for the tools Nix does not install (docs/macmini.md). Its bin dirs sit after the
+  # Nix profiles (order 1000) and before /usr/local/bin and the system dirs (order 1200): a tool
+  # that Nix also installs resolves to the Nix copy, and Homebrew's still precede the /usr/bin
+  # stubs that only open the Command Line Tools dialog. nushell gets this PATH through Home
+  # Manager's session loader, which sources nix-darwin's set-environment.
+  environment.systemPath = lib.mkOrder 1100 ["/opt/homebrew/bin:/opt/homebrew/sbin"];
+
+  # brew uses the TUNA mirror, because the Mac cannot reach GitHub directly.
+  environment.variables = {
+    HOMEBREW_BREW_GIT_REMOTE = "https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/brew.git";
+    HOMEBREW_CORE_GIT_REMOTE = "https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/homebrew-core.git";
+    HOMEBREW_API_DOMAIN = "https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles/api";
+    HOMEBREW_BOTTLE_DOMAIN = "https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles";
+  };
 
   # nix.package stays nix-darwin's default, pkgs.nix, the same Nix as NixOS. The first switch
   # replaces the Lix that the installer put on the Mac.
