@@ -260,16 +260,25 @@ In a buffer without a file, show `default-directory'."
     (dired-jump)))
 
 (defun keys/directory-file-names (directory)
-  "The names of the files in DIRECTORY, in the order a directory view lists them.
-Hidden files are included; directories are not."
-  (let* ((local (not (file-remote-p directory)))
-         (names (or (and local
-                         (ignore-errors
-                           (process-lines insert-directory-program "-A1"
-                                          (expand-file-name directory))))
-                    (directory-files directory nil directory-files-no-dot-files-regexp))))
-    (seq-remove (lambda (name) (file-directory-p (expand-file-name name directory)))
-                names)))
+  "The names of the files in DIRECTORY, in the order its directory view lists them.
+The order is read from the directory's Dired buffer, so it follows the listing
+switches and any sorting chosen there; a buffer made only for this is killed.
+Hidden files are included when the view shows them; directories are not."
+  (require 'dired)
+  (let* ((existing (dired-find-buffer-nocreate (file-name-as-directory directory)))
+         (buffer (or existing (dired-noselect directory)))
+         (names nil))
+    (unwind-protect
+        (with-current-buffer buffer
+          (save-excursion
+            (goto-char (point-min))
+            (while (not (eobp))
+              (let ((file (dired-get-filename nil t)))
+                (when (and file (not (file-directory-p file)))
+                  (push (file-name-nondirectory file) names)))
+              (forward-line 1))))
+      (unless existing (kill-buffer buffer)))
+    (nreverse names)))
 
 (defun keys/file-sibling (step)
   "Open the file STEP places after this one in its directory, wrapping at the ends.

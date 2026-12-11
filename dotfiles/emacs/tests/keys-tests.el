@@ -248,6 +248,10 @@ wrapping at the ends; C-h shows the directory with point on the file (decision 0
   (config-test/with-file-tree
     (should (equal (sort (keys/directory-file-names root) #'string<) '(".env" "a.txt" "b.txt")))
     (should-not (member "sub" (keys/directory-file-names root)))
+    ;; The order is the directory view's, here with a hidden file first.
+    (let ((dired-listing-switches "-lA --sort=version"))
+      (should (equal (keys/directory-file-names root) '(".env" "a.txt" "b.txt"))))
+    (should-not (dired-find-buffer-nocreate root))
     (let* ((names (keys/directory-file-names root))
            (last (car (last names))))
       (find-file (expand-file-name last root))
