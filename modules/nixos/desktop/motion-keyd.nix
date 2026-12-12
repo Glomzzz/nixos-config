@@ -32,6 +32,15 @@ in {
     };
   };
 
+  # libinput sees typing through keyd, not the physical keyboard. Treat the shared
+  # keyboard as internal so niri's disable-while-typing also works through keyd.
+  environment.etc."libinput/local-overrides.quirks".text = ''
+    [keyd virtual keyboard]
+    MatchUdevType=keyboard
+    MatchName=keyd virtual keyboard
+    AttrKeyboardIntegration=internal
+  '';
+
   # keyd's socket is mode 0660 with group keyd. motion-focus runs as the desktop user, so that user needs the group.
   users.groups.keyd = {};
   # uinput lets the desktop user create a virtual keyboard whose keys pass through keyd like physical ones, so the
