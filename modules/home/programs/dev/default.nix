@@ -6,6 +6,7 @@ _: {
     ./git.nix
     ./openpgp.nix
     ./pi.nix
+    ./plannotator.nix
     ./python.nix
   ];
 }

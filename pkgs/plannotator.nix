@@ -1,8 +1,15 @@
 # plannotator: visual plan and code review for coding agents, installed as
-# `plannotator`, plus the self-hosted paste service as `plannotator-paste`.
+# `plannotator`, plus the self-hosted paste service as `plannotator-paste` on Linux.
 # Upstream builds the CLI with `bun build --compile`, and the installer and npm
 # launcher download these same release binaries, so Nix pins the GitHub release
 # assets instead of building the Bun workspace.
+#
+# One asset per platform in passthru.sources: x86_64-linux and aarch64-darwin for the
+# Mac mini. update-pkgs bumps the version with nix-update, which rewrites the hash of
+# the platform it runs on, then refreshes the other platforms' hashes through
+# source-info.nix (scripts/update-pkgs/run.nu, other-systems). The darwin asset is an
+# arm64 Mach-O that carries an ad-hoc code signature, which is what Apple Silicon
+# requires, so it needs no patchelf and no re-signing.
 {
   lib,
   stdenv,
@@ -14,60 +21,77 @@
   gh,
   jujutsu,
   xdg-utils,
-}:
-stdenv.mkDerivation (finalAttrs: {
-  pname = "plannotator";
+}: let
+  inherit (stdenv.hostPlatform) system isLinux;
   version = "0.29.26";
 
-  # Each asset is one Bun-compiled ELF binary. The hashes match the SHA256
-  # sidecar files in the v0.29.18 release.
-  src = fetchurl {
-    url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-linux-x64";
-    hash = "sha256-psSuCzskc4uszrSsv3yf9fftgtB9qZO9SxEFMYJ0LyQ=";
-  };
-
+  # In the outer scope, not an attribute of the derivation: mkDerivation exports every
+  # attribute as an environment variable, which would pull the Linux paste binary into
+  # the darwin build. Nothing on the Mac uses it.
   pasteSrc = fetchurl {
-    url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-paste-linux-x64";
+    url = "https://github.com/backnotprop/plannotator/releases/download/v${version}/plannotator-paste-linux-x64";
     hash = "sha256-oOyggHA5ccMPyFhrn96+Nx6uBv4FuICYmi2ZofIGiM4=";
   };
+in
+  stdenv.mkDerivation (finalAttrs: {
+    pname = "plannotator";
+    inherit version;
 
-  strictDeps = true;
-  dontUnpack = true;
+    src = finalAttrs.passthru.sources.${system} or (throw "plannotator: unsupported system ${system}");
 
-  nativeBuildInputs = [
-    autoPatchelfHook
-    makeWrapper
-  ];
+    strictDeps = true;
+    dontUnpack = true;
 
-  dontConfigure = true;
-  dontBuild = true;
-  # Stripping can remove the payload that Bun appends to the executable.
-  dontStrip = true;
+    nativeBuildInputs =
+      lib.optionals isLinux [autoPatchelfHook]
+      ++ [makeWrapper];
 
-  installPhase = ''
-    runHook preInstall
+    dontConfigure = true;
+    dontBuild = true;
+    # Stripping can remove the payload that Bun appends to the executable.
+    dontStrip = true;
 
-    install -Dm755 "$src" "$out/bin/plannotator"
-    wrapProgram "$out/bin/plannotator" \
-      --suffix PATH : ${lib.makeBinPath [git gh jujutsu xdg-utils]}
-    install -Dm755 "$pasteSrc" "$out/bin/plannotator-paste"
+    installPhase =
+      ''
+        runHook preInstall
 
-    runHook postInstall
-  '';
+        install -Dm755 "$src" "$out/bin/plannotator"
+        wrapProgram "$out/bin/plannotator" \
+          --suffix PATH : ${lib.makeBinPath (lib.optionals isLinux [xdg-utils] ++ [git gh jujutsu])}
+      ''
+      + lib.optionalString isLinux ''
+        # Interpolated, not an attribute: pasteSrc lives in the outer scope, so it is not
+        # exported into the builder environment.
+        install -Dm755 ${pasteSrc} "$out/bin/plannotator-paste"
+      ''
+      + ''
+        runHook postInstall
+      '';
 
-  nativeInstallCheckInputs = [versionCheckHook];
-  doInstallCheck = true;
+    nativeInstallCheckInputs = [versionCheckHook];
+    doInstallCheck = true;
 
-  meta = {
-    description = "Visual plan and code review for coding agents, with annotations and one-click feedback";
-    homepage = "https://plannotator.ai";
-    changelog = "https://github.com/backnotprop/plannotator/releases/tag/v${finalAttrs.version}";
-    license = with lib.licenses; [
-      mit
-      asl20
-    ];
-    mainProgram = "plannotator";
-    platforms = ["x86_64-linux"];
-    sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
-  };
-})
+    passthru.sources = {
+      x86_64-linux = fetchurl {
+        url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-linux-x64";
+        hash = "sha256-psSuCzskc4uszrSsv3yf9fftgtB9qZO9SxEFMYJ0LyQ=";
+      };
+      aarch64-darwin = fetchurl {
+        url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-darwin-arm64";
+        hash = "sha256-4SBQPRrT+stqNO5hKFiJJ7HcSKSe8C5Iz2eOna1wyxw=";
+      };
+    };
+
+    meta = {
+      description = "Visual plan and code review for coding agents, with annotations and one-click feedback";
+      homepage = "https://plannotator.ai";
+      changelog = "https://github.com/backnotprop/plannotator/releases/tag/v${finalAttrs.version}";
+      license = with lib.licenses; [
+        mit
+        asl20
+      ];
+      mainProgram = "plannotator";
+      platforms = builtins.attrNames finalAttrs.passthru.sources;
+      sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
+    };
+  })

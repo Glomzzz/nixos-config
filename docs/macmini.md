@@ -81,6 +81,12 @@ with `chsh`, using the path listed there.
   replaces the hand-installed `/Users/glom/frp/frpc` (0.72.0) and
   `/Library/LaunchDaemons/com.frp.frpc.plist`; frpc logs to
   `~/Library/Logs/frpc.log` and rotates there.
+- **Plannotator**: the same `plannotator` CLI, from the aarch64-darwin release asset
+  in `pkgs/plannotator.nix`. The Linux session variables (`PLANNOTATOR_REMOTE` and
+  `PLANNOTATOR_PORT`) are not set, so the review servers stay on loopback: no port on
+  the Mac is opened for them, and remote devices use the laptop's review servers and
+  Inbox. The Inbox itself (`plannotator inbox`) and its LAN socket proxy are systemd
+  units and remain Linux-only. `plannotator-paste` is Linux-only as well.
 - **ffmpeg**: 9.1 on both hosts, by two routes, without touching `pkgs.ffmpeg`.
   Linux builds it from source (`pkgs/ffmpeg.nix` overrides nixpkgs' 9.0.2 recipe
   with the 9.1 tarball and drops the patches and configure flags that 9.1 no longer
@@ -135,7 +141,8 @@ with `chsh`, using the path listed there.
 tools, foot, fuzzel, the Wayland dotfiles, mail, the systemd user services
 (`pi-render-secrets`, the Emacs daemon, the PIN relay), YubiKey commit signing,
 the Linux GUI apps (`communication.nix`, `multimedia.nix`), Android tools,
-plannotator (its package fetches Linux binaries only), ix, cockpit-tools,
+ix, cockpit-tools,
+plannotator's Inbox and paste service,
 logisim-evolution, nix-alien and sysstat. Elsewhere the Mac skips packages without a
 macOS build: `scrollback-word-broker` (it calls `prctl`, so the kitty scrollback
 viewer has no Chinese word motion), valgrind, the WebKitGTK libraries for Rust, and

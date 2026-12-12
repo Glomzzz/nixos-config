@@ -70,6 +70,7 @@ def latest-apt-version [url: string]: nothing -> string {
 def other-systems [pkg: string]: nothing -> list<string> {
     match $pkg {
         "bun" => ["aarch64-darwin"],
+        "plannotator" => ["aarch64-darwin"],
         _ => [],
     }
 }
