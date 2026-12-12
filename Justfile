@@ -2,11 +2,14 @@
 
 set shell := ["nu", "-c"]
 
-# On the Mac mini the token is optional: its nixos-secrets source is already in the store, so
-# without ~/.config/nixos/github-read-token the commands run unwrapped. Linux always wraps, and
-# the wrapper fails when no token is found.
+# Both hosts get the read token from sops-nix (/run/secrets/nix/github-read-token, decrypted from
+# nixos-secrets shared/token.yaml with the host's own key), so the wrapper runs whenever that file
+# or the older per-user ~/.config/nixos/github-read-token exists. Linux also wraps without either,
+# because the wrapper then falls back to `gh`; on the Mac that fallback is absent, so the commands
+# run unwrapped there.
 gh_wrapper := "./scripts/with-github-token --"
-gh := if os() == "macos" { if path_exists(env("HOME") / ".config/nixos/github-read-token") == "true" { gh_wrapper } else { "" } } else { gh_wrapper }
+gh_token_present := if path_exists("/run/secrets/nix/github-read-token") == "true" { "true" } else { path_exists(env("HOME") / ".config/nixos/github-read-token") }
+gh := if os() == "macos" { if gh_token_present == "true" { gh_wrapper } else { "" } } else { gh_wrapper }
 default_host := if os() == "macos" { "macmini" } else { "nixos" }
 
 # Non-CN fetches (cache.nixos.org, flake inputs, source tarballs) go through the local

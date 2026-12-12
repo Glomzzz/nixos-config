@@ -1,6 +1,8 @@
 # Linux-only dotfiles links (foot, fuzzel, waybar, swaync, swaylock, celluloid, niri) and the
-# login-time credential render. The render needs the YubiKey (saved PIN, touch per decrypt) and
-# writes only to $XDG_RUNTIME_DIR; the agent directory links (./default.nix) point there.
+# login-time pi credential render. The render reads the document sops-nix installs
+# (/run/secrets/pi/apikey.json, modules/shared/sops-pi.nix), so it needs no YubiKey and writes only
+# to $XDG_RUNTIME_DIR; the agent directory links (./default.nix) point there. The Mac runs the same
+# script from a launchd agent (hosts/darwin/macmini/pi-render-secrets.nix).
 {
   config,
   lib,
@@ -14,10 +16,28 @@
   };
   renderPi = nuApplication {
     name = "pi-render-secrets";
-    runtimeInputs = [pkgs.sops pkgs.coreutils pkgs.gnupg];
+    runtimeInputs = [pkgs.coreutils];
     file = ../../../scripts/pi-render-secrets.nu;
   };
 in {
+  systemd.user.services.pi-render-secrets = {
+    Unit = {
+      Description = "Render pi credentials from nixos-secrets and link them into the agent directory";
+      PartOf = ["graphical-session.target"];
+      After = ["graphical-session.target"];
+    };
+    Service = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      Environment = [
+        "PI_SECRETS_FILE=/run/secrets/pi/apikey.json"
+        "PI_AGENT_DIR=${repo}/pi/agent"
+      ];
+      ExecStart = "${renderPi}/bin/pi-render-secrets";
+    };
+    Install.WantedBy = ["graphical-session.target"];
+  };
+
   xdg.configFile."foot/foot.ini" = {
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/foot/foot.ini";
     force = true;
@@ -69,20 +89,5 @@ in {
     enable = lib.mkForce true;
     source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/niri/config.kdl");
     force = true;
-  };
-
-  systemd.user.services.pi-render-secrets = {
-    Unit = {
-      Description = "Render pi credentials from nixos-secrets and link them into the agent directory";
-      PartOf = ["graphical-session.target"];
-      After = ["graphical-session.target"];
-    };
-    Service = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      Environment = ["PI_AGENT_DIR=${repo}/pi/agent"];
-      ExecStart = "${renderPi}/bin/pi-render-secrets";
-    };
-    Install.WantedBy = ["graphical-session.target"];
   };
 }

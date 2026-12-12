@@ -46,6 +46,13 @@ with `chsh`, using the path listed there.
   login, so the agent uses the standard `~/.gnupg` sockets that `SSH_AUTH_SOCK`
   names. Home Manager's socket-activated job does not work on macOS
   (`--supervised` needs systemd's sockets), so `openpgp.nix` overrides it.
+- **SSH from the laptop**: `~/.ssh/id_ed25519_macmini` (no passphrase) authenticates the
+  `macmini mac-mini` entry, and that entry sets `IdentityAgent none` so the YubiKey is
+  never offered first: ssh tries agent keys before file keys, and with the agent on every
+  connection waited for a touch. The Mac authorizes the key with
+  `from="192.168.1.0/24,100.64.0.0/10,127.0.0.1"` in `~/.ssh/authorized_keys`; the YubiKey
+  entry next to it remains for other machines, and reaching the Mac with the card means
+  `ssh -o IdentityAgent=$SSH_AUTH_SOCK -i ~/.ssh/yubikey-openpgp.pub mac-mini`.
 - **Commit signing**: not configured yet. Commits are signed only with the YubiKey;
   on the Mac that will go through SSH forwarding from the laptop.
 - **Cloudflare tunnel**: `hosts/darwin/macmini/cloudflared.nix` runs the tunnel
@@ -99,6 +106,28 @@ with `chsh`, using the path listed there.
   `environment.variables`).
 - **GNU tools**: GNU sed, grep and tar are not installed system-wide, because they
   would shadow macOS's own; a script that needs them brings its own copy.
+- **XDG variables**: `xdg.enable` in `modules/home/default.nix` sets
+  `XDG_{BIN,CACHE,CONFIG,DATA,STATE}_HOME` in the session environment on both hosts.
+  Linux used to get them only from `modules/home/desktop/xdg.nix`, which the Mac does
+  not import, and without `XDG_CACHE_HOME` bun installs its globals in `~/.bun/bin`
+  instead of the `~/.cache/.bun/bin` that `home.sessionPath` puts on PATH.
+- **nushell config directory**: nushell uses `$XDG_CONFIG_HOME/nushell` when the
+  variable is set and otherwise the platform directory,
+  `~/Library/Application Support/nushell`, which is what a launchd login session gets
+  (no `XDG_CONFIG_HOME`). Home Manager writes the config to `~/.config/nushell` on
+  both hosts, so `hosts/darwin/macmini/home.nix` links the `config.nu` and `env.nu` in the
+  platform directory to those two files at activation. Without the links the login shell
+  and every subshell read different files. Only the two files are linked: the platform
+  directory also holds nushell's own history and vendor autoloads.
+- **pi**: installed per host with `bun install -g @earendil-works/pi-coding-agent`, so
+  the binary is `~/.cache/.bun/bin/pi`. The configuration in `~/.pi/agent` is the
+  repo's `dotfiles/pi` checkout. Credentials are not host-local: sops-nix decrypts
+  `shared/apikey.yaml` with the Mac's own SSH host key and installs
+  `/run/secrets/pi/apikey.json`, and a launchd user agent
+  (`hosts/darwin/macmini/pi-render-secrets.nix`) renders `auth.json` and `models.json`
+  from it at login and every 300 s. No `pi login` is needed. Home Manager cannot
+  declare that agent: on this host it builds its own nixpkgs, and naming any Home
+  Manager launchd agent recurses, so the agent is a nix-darwin one.
 
 ### Not on the Mac
 

@@ -1,15 +1,15 @@
 #!/usr/bin/env -S nu --no-config-file
-# Render pi credentials and provider base URLs from nixos-secrets into a runtime directory.
-# Usage: pi-render-secrets [OUT_DIR]   (default: $XDG_RUNTIME_DIR/pi)
-# Decrypts through sops with the YubiKey (PIN via pinentry, touch per decrypt).
-# Writes only to OUT_DIR (tmpfs under XDG_RUNTIME_DIR). Prints counts, never values.
+# Render pi credentials and provider base URLs into a runtime directory.
+# Usage: pi-render-secrets [OUT_DIR]   (default: $XDG_RUNTIME_DIR/pi, else ~/.local/state/pi)
+# The input is the plaintext document sops-nix installs from nixos-secrets (PI_SECRETS_FILE,
+# default /run/secrets/pi/apikey.json), so this never touches the YubiKey.
+# Writes only to OUT_DIR. Prints counts, never values.
 
-# Decrypts the pi section, writes auth.json and models.json into OUT, then links them when asked.
-def render [out: string, data: string, secrets: string, tmpl: string] {
-    ^sops decrypt --output-type json --extract '["pi"]' $secrets | save -f $data
-    let d = (open --raw $data | from json)
+# Reads the pi section, writes auth.json and models.json into OUT, then links them when asked.
+def render [out: string, data_path: string, tmpl: string] {
+    let d = (open $data_path)
     let have = ($d | describe | str starts-with "record") and ("keys" in ($d | columns)) and ("base_urls" in ($d | columns))
-    if not $have { error make {msg: "pi section must have keys and base_urls"} }
+    if not $have { error make {msg: "pi secrets must have keys and base_urls"} }
 
     # auth.json: the shape pi reads (provider -> {type, key}).
     let keys = ($d | get keys)
@@ -40,27 +40,24 @@ def render [out: string, data: string, secrets: string, tmpl: string] {
 }
 
 def main [out_arg?: string] {
+    let home = ($env | get -o HOME | default "")
     let out = if $out_arg != null { $out_arg } else {
         let runtime = ($env | get -o XDG_RUNTIME_DIR | default "")
-        if $runtime == "" {
-            print -e "XDG_RUNTIME_DIR is not set"
-            exit 1
-        }
-        $"($runtime)/pi"
+        if $runtime != "" { $"($runtime)/pi" } else { $"($home)/.local/state/pi" }
     }
-    let home = ($env | get -o HOME | default "")
-    let secrets = ($env | get -o PI_SECRETS_FILE | default $"($home)/nixos-secrets/secrets/users/glom.yaml")
+    let secrets = ($env | get -o PI_SECRETS_FILE | default "/run/secrets/pi/apikey.json")
     let tmpl = ($env | get -o PI_MODELS_TEMPLATE | default $"($home)/nixos-config/dotfiles/pi/agent/models.json.tmpl")
 
+    if not ($secrets | path exists) {
+        print -e $"no pi secrets at ($secrets)"
+        exit 1
+    }
     ^mkdir -p $out
     ^chmod 700 $out
-    let data = (^mktemp -p $out .render.XXXXXX | str trim)
-    let status = (try { render $out $data $secrets $tmpl; 0 } catch {|e|
+    try { render $out $secrets $tmpl } catch {|e|
         print -e $e.msg
-        1
-    })
-    ^rm -f $data
-    if $status != 0 { exit $status }
+        exit 1
+    }
 
     # Optional: point the agent directory at the fresh copies. A failed render never reaches
     # this point, so the previous links stay in place.

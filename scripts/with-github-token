@@ -2,8 +2,10 @@
 # Runs a command with a GitHub read token in NIX_CONFIG, so private flake inputs can be fetched.
 # Usage: with-github-token -- COMMAND [ARGUMENT ...]
 # The "--" is required: without it nushell reads the command's flags (such as --impure) as its own.
-# The token comes from a read-only token file (NIX_GITHUB_TOKEN_FILE, or ~/.config/nixos/github-read-token),
-# or from `gh auth token` as a migration fallback. The token is never printed.
+# The token comes from sops-nix (/run/secrets/nix/github-read-token, decrypted from nixos-secrets
+# shared/token.yaml with this host's own key), a read-only token file (NIX_GITHUB_TOKEN_FILE, or
+# ~/.config/nixos/github-read-token) that overrides it, or `gh auth token` as a migration fallback.
+# The token is never printed.
 
 def main [...command: string] {
     if ($command | is-empty) {
@@ -12,15 +14,25 @@ def main [...command: string] {
     }
 
     let configured = ($env | get -o NIX_GITHUB_TOKEN_FILE | default "")
+    let xdg = ($env | get -o XDG_CONFIG_HOME | default "")
+    let config_home = if $xdg == "" { $env.HOME | path join ".config" } else { $xdg }
+    let user_file = ($config_home | path join "nixos" "github-read-token")
+    # Activation writes the sops file as root with mode 0400; it is a symlink into /run/secrets.d,
+    # so it is opened rather than inspected. An explicit NIX_GITHUB_TOKEN_FILE or a user file
+    # still wins, and both keep the mode check below.
+    let sops_file = "/run/secrets/nix/github-read-token"
     let token_file = if $configured != "" {
         $configured
+    } else if ($user_file | path exists) {
+        $user_file
     } else {
-        let xdg = ($env | get -o XDG_CONFIG_HOME | default "")
-        let config_home = if $xdg == "" { $env.HOME | path join ".config" } else { $xdg }
-        $config_home | path join "nixos" "github-read-token"
+        $sops_file
     }
 
-    if (($token_file | path exists) or ($configured != "")) {
+    if ($token_file == $sops_file) and ($sops_file | path exists) {
+        let token = (open --raw $sops_file | str replace -r '\n+$' '')
+        finish-with $token $command
+    } else if (($token_file | path exists) or ($configured != "")) {
         # The file must be an owned regular file (not a symlink) with mode 0600. Read with nushell's ls rather
         # than stat, whose flags differ between GNU (Linux) and BSD (macOS).
         let entry = (try { ls -l $token_file | get -o 0 } catch { null })

@@ -27,6 +27,10 @@
     ./mihomo.nix
     ./graalvm.nix
     ./frpc.nix
+    # The model API keys and the GitHub read token, shared with the laptop, and the render that
+    # turns them into pi's auth.json and models.json at login.
+    ../../../modules/shared/sops-pi.nix
+    ./pi-render-secrets.nix
   ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -45,6 +49,9 @@
 
   system.primaryUser = username;
   users.users.${username}.home = "/Users/${username}";
+
+  # Home Manager modules for this host only (the macOS nushell config directory).
+  home-manager.users.${username}.imports = [./home.nix];
 
   # Download macOS updates but never install them by themselves. FileVault is on, so an
   # unattended update restart leaves the Mac at the login screen with cloudflared, sshd and

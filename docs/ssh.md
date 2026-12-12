@@ -9,8 +9,19 @@ Home Manager enables `gpg-agent`'s SSH socket and exports `SSH_AUTH_SOCK` to
 shells, systemd user services, and D-Bus. Other configured SSH agents remain
 disabled. `~/.ssh/config` selects `~/.ssh/yubikey-openpgp.pub` with
 `IdentitiesOnly yes`; the matching private-key operation goes through the card.
-Agent forwarding is disabled. Mac mini uses the same card identity, so
-connections there also require the card (PIN plus touch).
+Agent forwarding is disabled.
+
+The Mac mini takes a software key as well. `~/.ssh/id_ed25519_macmini` is
+generated on the laptop with no passphrase, and `Host macmini mac-mini` sets
+`IdentityAgent none` beside it: ssh offers agent keys before file keys, so
+listing the key first was not enough and every connection still stopped for a
+card touch. Administering the Mac therefore needs no card; the card stays
+available through `ssh -o IdentityAgent=$SSH_AUTH_SOCK -i
+~/.ssh/yubikey-openpgp.pub mac-mini`, and the Mac authorizes the software key
+from the home LAN and the tailnet only (`from=` in its `authorized_keys`).
+Every other host keeps the card identity alone. Any process running as `glom`
+on the laptop can therefore reach the Mac without a touch: the key's value is
+the laptop's own login, not the card.
 
 ## Activate and enroll remote accounts
 

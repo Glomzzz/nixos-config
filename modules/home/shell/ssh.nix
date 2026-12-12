@@ -44,7 +44,14 @@ in {
       # The Mac mini entry is for reaching it from Linux; its proxy helper uses glibc getent and iproute2.
       // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         "macmini mac-mini" = {
-          # YubiKey OpenPGP authentication key: PIN plus touch per connection.
+          # Unattended administration from the laptop. The agent is switched off for this host
+          # because ssh offers agent keys before file keys, so with the agent on it authenticates
+          # with the YubiKey and waits for a touch even though this key is listed first.
+          # The Mac authorizes the key from the home LAN and the tailnet only. To reach the Mac
+          # with the card instead, override the setting: `ssh -o IdentityAgent=$SSH_AUTH_SOCK
+          # -i ~/.ssh/yubikey-openpgp.pub mac-mini`.
+          identityAgent = "none";
+          identityFile = ["~/.ssh/id_ed25519_macmini"];
           hostname = "mac-mini";
           proxyCommand = "${pkgs.ssh-proxy-mac-mini}/bin/ssh-proxy-mac-mini %p %h";
           serverAliveInterval = 30;

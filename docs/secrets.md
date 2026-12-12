@@ -187,8 +187,19 @@ table and the steps for adding a host key):
   nixos` has run. mihomo declares those secrets only when the key exists.
 - `secrets/hosts/geekpro.yaml`: geekpro's tunnel and StepAI values. Only the
   YubiKey can decrypt it until geekpro's host key is added; nothing reads it yet.
-- `secrets/hosts/macmini.yaml` (not created yet): the Mac mini's tunnel token,
-  for its own host key. The Mac's cloudflared service stays off until it exists.
+- `secrets/hosts/macmini.yaml`: the Mac mini's own values (the frp token and the
+  Cloudflare tunnel token), for its host key.
+- `secrets/shared/apikey.yaml`: the model provider keys and base URLs behind pi.
+  Both hosts decrypt it with their own host key, and the pi render turns
+  `/run/secrets/pi/apikey.json` into `auth.json` and `models.json` at login.
+- `secrets/shared/token.yaml`: the GitHub read token that `scripts/with-github-token`
+  passes to Nix for the private flake input, so neither host needs the YubiKey to
+  evaluate or deploy. Both hosts are recipients.
+
+Moving the pi keys and the GitHub token out of `users/glom.yaml` is what lets the
+Mac mini run pi and update Nix at all: nothing on that host holds the YubiKey. The
+trade is deliberate: both values now open with a host key, which is readable by
+root on those machines, instead of only with the card.
 
 The optional saved user PIN uses its own host-only file. Existing user
 credentials, including the phone and iPad WARP registrations, remain excluded

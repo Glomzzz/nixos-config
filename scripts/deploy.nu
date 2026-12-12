@@ -270,8 +270,10 @@ def --wrapped main [...args: string] {
     let product = (try { open --raw /sys/class/dmi/id/product_name | str trim } catch { "" })
     say ("machine: " + $vendor + " / " + $product)
 
-    # Same read-only GitHub token as the Justfile, used only when it is provisioned.
-    let token_file = (if (($env | get -o NIX_GITHUB_TOKEN_FILE | default "") != "") { $env.NIX_GITHUB_TOKEN_FILE } else { ($env | get -o XDG_CONFIG_HOME | default ($env.HOME | path join ".config")) | path join "nixos" "github-read-token" })
+    # Same read-only GitHub token as the Justfile: sops-nix installs it at
+    # /run/secrets/nix/github-read-token, NIX_GITHUB_TOKEN_FILE overrides that, and the older
+    # per-user file is still honoured.
+    let token_file = (if (($env | get -o NIX_GITHUB_TOKEN_FILE | default "") != "") { $env.NIX_GITHUB_TOKEN_FILE } else if ("/run/secrets/nix/github-read-token" | path exists) { "/run/secrets/nix/github-read-token" } else { ($env | get -o XDG_CONFIG_HOME | default ($env.HOME | path join ".config")) | path join "nixos" "github-read-token" })
     let wrap = (if (($token_file | path exists) or (($env | get -o NIX_GITHUB_TOKEN_FILE | default "") != "")) { [($dir | path join "scripts" "with-github-token"), "--"] } else { [] })
 
     say "sudo is needed to route nix-daemon, read the secrets checkout, and build"
