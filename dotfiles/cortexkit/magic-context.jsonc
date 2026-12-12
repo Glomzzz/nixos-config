@@ -2,25 +2,26 @@
   "$schema": "https://raw.githubusercontent.com/cortexkit/magic-context/master/assets/magic-context.schema.json",
   "enabled": true,
 
-  // Historian：高频后台压缩与记忆提取，优先速度与跨通道容灾
+  // Historian：高频压缩与记忆提取，Flash 不可用时先用 Haiku，再换通道
   "historian": {
     "pi": {
-      "model": "s2a-cld/claude-haiku-5-5",
-      "thinking_level": "medium",
+      "model": "s2a-opg/deepseek-v4.1-flash",
+      "thinking_level": "high",
       "fallback_models": [
-        "skillw/gemini-4-hydrogen",
+        { "model": "s2a-cld/claude-haiku-5-5", "thinking_level": "high" },
+        { "model": "skillw/deepseek-v4.1-flash", "thinking_level": "high" },
       ],
     },
   },
 
-  // Dreamer：闲时校验与整合长期记忆，优先推理质量，配双层兜底
+  // Dreamer：闲时校验与整合长期记忆，主备模型都用最高推理档位
   "dreamer": {
     "pi": {
-      "model": "skillw/gemini-4-neon",
-      "thinking_level": "high",
+      "model": "s2a-opg/deepseek-v4.1-flash",
+      "thinking_level": "max",
       "fallback_models": [
-        "s2a-cld/claude-haiku-5-5",
-        "skillw/gemini-4-hydrogen",
+        { "model": "s2a-cld/claude-sonnet-5-5", "thinking_level": "max" },
+        { "model": "skillw/deepseek-v4.1-flash", "thinking_level": "max" },
       ],
     },
   },

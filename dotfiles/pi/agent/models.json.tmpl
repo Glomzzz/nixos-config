@@ -318,11 +318,11 @@
           "reasoning": true,
           "thinkingLevelMap": {
             "off": "none",
-            "minimal": null,
+            "minimal": "low",
             "low": "low",
-            "medium": null,
+            "medium": "high",
             "high": "high",
-            "xhigh": null,
+            "xhigh": "high",
             "max": "max"
           },
           "input": [
@@ -332,7 +332,9 @@
           "contextWindow": 1048576,
           "maxTokens": 384000,
           "compat": {
-            "supportsDeveloperRole": false
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "deepseek",
+            "requiresReasoningContentOnAssistantMessages": true
           }
         }
       ]
