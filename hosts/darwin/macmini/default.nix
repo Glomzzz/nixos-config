@@ -27,6 +27,7 @@
     ./mihomo.nix
     ./graalvm.nix
     ./frpc.nix
+    ./plannotator-inbox.nix
     # The model API keys and the GitHub read token, shared with the laptop, and the render that
     # turns them into pi's auth.json and models.json at login.
     ../../../modules/shared/sops-pi.nix

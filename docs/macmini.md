@@ -82,11 +82,39 @@ with `chsh`, using the path listed there.
   `/Library/LaunchDaemons/com.frp.frpc.plist`; frpc logs to
   `~/Library/Logs/frpc.log` and rotates there.
 - **Plannotator**: the same `plannotator` CLI, from the aarch64-darwin release asset
-  in `pkgs/plannotator.nix`. The Linux session variables (`PLANNOTATOR_REMOTE` and
-  `PLANNOTATOR_PORT`) are not set, so the review servers stay on loopback: no port on
-  the Mac is opened for them, and remote devices use the laptop's review servers and
-  Inbox. The Inbox itself (`plannotator inbox`) and its LAN socket proxy are systemd
-  units and remain Linux-only. `plannotator-paste` is Linux-only as well.
+  in `pkgs/plannotator.nix`, with the same session variables as the laptop, so the
+  review servers (plan review, code review, annotate) listen on
+  `0.0.0.0:19432-19439` and the Inbox runs here too
+  (`hosts/darwin/macmini/plannotator-inbox.nix`).
+
+  The Inbox always binds loopback and picks a new port at every start, so
+  `plannotator-inbox-lan` (`socat`, launchd agent) forwards port 34802 to it and
+  `plannotator-inbox-connect` reads the current port per connection. Reaching either
+  from another machine:
+
+  | What | Address |
+  | --- | --- |
+  | Inbox, home LAN or tailnet | `http://192.168.1.4:34802/` or `http://mac-mini:34802/` |
+  | Inbox, through WARP | `http://mac.route.glomzzz.com:34802/` |
+  | review servers, through WARP | `http://mac.route.glomzzz.com:<port>` (the port the CLI prints) |
+
+  The Zero Trust route `mac.route.glomzzz.com` dials the Mac's LAN address and keeps
+  the requested port, so a review server on 19432 arrives on 19432. Its DNS answer
+  comes from Gateway, so the laptop needs `mihomo` sending that name and
+  `172.64.128.0/20` to `warp` (`modules/shared/mihomo/base.nix`), which it already
+  does.
+
+  macOS has no per-port firewall: the application firewall in
+  `/usr/libexec/ApplicationFirewall/socketfilterfw` decides per binary and silently
+  drops connections to a Nix store binary nobody allowed (checked: the same
+  listener reachable from the Mac itself refused every connection from the laptop).
+  Activation therefore runs `--add` and `--unblockapp` for `socat` and for
+  `plannotator`'s own Bun binary; a new version of either brings a new store path, so
+  the list keeps the old entries, which name paths nothing runs any more.
+
+  The Inbox's log is `~/Library/Logs/plannotator-inbox.log`; a clean
+  `plannotator inbox stop` is not restarted at login, a crash is.
+  `plannotator-paste` is Linux-only.
 - **ffmpeg**: 9.1 on both hosts, by two routes, without touching `pkgs.ffmpeg`.
   Linux builds it from source (`pkgs/ffmpeg.nix` overrides nixpkgs' 9.0.2 recipe
   with the 9.1 tarball and drops the patches and configure flags that 9.1 no longer
@@ -142,7 +170,7 @@ tools, foot, fuzzel, the Wayland dotfiles, mail, the systemd user services
 (`pi-render-secrets`, the Emacs daemon, the PIN relay), YubiKey commit signing,
 the Linux GUI apps (`communication.nix`, `multimedia.nix`), Android tools,
 ix, cockpit-tools,
-plannotator's Inbox and paste service,
+plannotator-paste,
 logisim-evolution, nix-alien and sysstat. Elsewhere the Mac skips packages without a
 macOS build: `scrollback-word-broker` (it calls `prctl`, so the kitty scrollback
 viewer has no Chinese word motion), valgrind, the WebKitGTK libraries for Rust, and
