@@ -25,7 +25,7 @@
 # boot), then the cache unlocked by the unlock command. With neither, the proxy runs on the VLESS nodes alone.
 
 # Names that subscription nodes must not take: our groups, our VLESS nodes, and mihomo's built-in names.
-const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "us-routes" "antigravity" "vless-hk" "vless-sg" "vless-us" "warp" "warp-upstream" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
+const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "us-routes" "antigravity" "vless-hk" "vless-sg" "vless-us" "warp" "warp-upstream" "tailscale" "tailnet" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
 const PROXY_TYPES = ["vless" "trojan" "anytls"]
 # Fingerprints accepted by mihomo's client-fingerprint option.
 const CLIENT_FINGERPRINTS = {chrome: "chrome", firefox: "firefox", safari: "safari", ios: "iOS", android: "android", edge: "edge", "360": "360", qq: "qq", random: "random"}
@@ -442,8 +442,68 @@ def warp-routes [base: record, warp: any]: nothing -> record {
     $base | upsert dns ($dns | upsert "nameserver-policy" $policy) | upsert rules (($rules | take $at) ++ $added ++ ($rules | skip $at))
 }
 
-def render-config [base: record, nodes: list, vless: record, warp: any, clash_secret: string]: nothing -> record {
+# The phone has no system tailscaled, so mihomo's tailscale outbound (tsnet) carries the tailnet. base-android.nix
+# marks the profile with x-tailnet; this builds the node from that mark. The name is fixed: mihomo registers proxies
+# and groups in one map, so a user-chosen name could collide with DIRECT or a group, and a name holding "/" would
+# desync the DNS transport lookup from the node. Without an auth key file the node logs in with an interactive URL,
+# which is the preferred route: no key ends up in the profile. The key file exists for when the client's log does not
+# show that URL; like every other secret here it arrives as a 0600 file, never as an argument.
+def tailnet-node [spec: record, hostname: string, auth_key_file: string]: nothing -> record {
+    let auth_key = (if $auth_key_file == "" { "" } else { read-value $auth_key_file })
+    {name: "tailscale", type: "tailscale"}
+    | merge ($spec | get -o proxy | default {})
+    | merge (if $hostname == "" { {} } else { {hostname: $hostname} })
+    | merge (if $auth_key == "" { {} } else { {"auth-key": $auth_key} })
+}
+
+# The tailnet ranges and names go to the tailscale node instead of DIRECT, and the tailnet's own names resolve through
+# it (MagicDNS) rather than the system resolver, which knows nothing about the tailnet on the phone. The key is removed
+# in every case; without it the profile is unchanged. warp-routes runs first: it places the private warp routes after
+# the tailnet DIRECT rules, so those rules still say DIRECT when it looks for them.
+def tailnet-range? [rule: string]: nothing -> bool {
+    $rule =~ '^IP-CIDR6?,(100\.64\.0\.0/10|fd7a:115c:a1e0::/48)(,|$)'
+}
+
+def tailnet-name? [rule: string, domains: list]: nothing -> bool {
+    let parts = ($rule | split row ',')
+    (($parts | length) >= 2) and ($parts.0 == "DOMAIN-SUFFIX") and ($parts.1 in $domains)
+}
+
+# A bare tailnet host name. The tailnet ranges carry no-resolve, so a name alone never matches them: it needs a rule
+# that names it, which is also why the host needs its own resolver entry below.
+def tailnet-host? [rule: string, hosts: list]: nothing -> bool {
+    let parts = ($rule | split row ',')
+    (($parts | length) >= 2) and ($parts.0 == "DOMAIN") and ($parts.1 in $hosts)
+}
+
+def tailnet-routes [base: record, hostname: string]: nothing -> record {
+    let spec = ($base | get -o "x-tailnet")
+    let base = ($base | reject -o "x-tailnet")
+    if $spec == null { return $base }
+    let group = ($spec | get -o group | default "tailnet")
+    let domains = ($spec | get -o domains | default ["ts.net"])
+    let hosts = ($spec | get -o hosts | default [])
+    let rules = ($base | get -o rules | default [])
+    # base.nix keeps the ts.net rule with the local names, well below the tailnet ranges. The names are rebuilt inside
+    # the tailnet block instead: first match wins, so a second, dead DIRECT rule further down would only mislead.
+    let kept = ($rules | where {|rule| not (tailnet-name? $rule $domains) and not (tailnet-host? $rule $hosts) })
+    let indexes = ($kept | enumerate | where {|rule| tailnet-range? $rule.item } | get index)
+    if ($indexes | is-empty) { fail "x-tailnet: the rules have no tailnet range to redirect" }
+    let ranges = ($kept | each {|rule| if (tailnet-range? $rule) { $rule | str replace ",DIRECT" $",($group)" } else { $rule } })
+    let at = (($indexes | math max) + 1)
+    let named = (($domains | each {|domain| $"DOMAIN-SUFFIX,($domain),($group)" }) ++ ($hosts | each {|host| $"DOMAIN,($host),($group)" }))
+    let dns = ($base | get -o dns | default {})
+    let suffix_policy = ($domains | reduce -f ($dns | get -o "nameserver-policy" | default {}) {|domain, acc| $acc | upsert $"+.($domain)" ["ts://tailscale"] })
+    let policy = ($hosts | reduce -f $suffix_policy {|host, acc| $acc | upsert $host ["ts://tailscale"] })
+    $base
+    | upsert rules (($ranges | take $at) ++ $named ++ ($ranges | skip $at))
+    | upsert dns ($dns | upsert "nameserver-policy" $policy)
+}
+
+def render-config [base: record, nodes: list, vless: record, warp: any, clash_secret: string, tailnet_hostname: string, tailnet_auth_key_file: string]: nothing -> record {
     let base = (warp-routes $base $warp)
+    let tailnet = ($base | get -o "x-tailnet")
+    let base = (tailnet-routes $base $tailnet_hostname)
     let names = ($nodes | each {|node| $node.name })
     let auto_candidates = ($names | where {|name| ($name =~ $AUTO_REGION) and not ($name =~ $AUTO_EXCLUDE) })
     let auto_names = (if ($auto_candidates | is-empty) { $names } else { $auto_candidates })
@@ -459,6 +519,7 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
                 $proxy
             }
         }
+        | append (if $tailnet == null { [] } else { [(tailnet-node $tailnet $tailnet_hostname $tailnet_auth_key_file)] })
         | append (if $warp == null { [] } else { [$warp] })
     )
     let warp_choice = (if $warp == null { [] } else { ["warp"] })
@@ -492,6 +553,11 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
         # through warp never connects. vless-hk stays selectable for when that is fixed. Either way the exit
         # address is Cloudflare's.
         $groups = ($groups | append {name: "warp-upstream", "type": "select", proxies: ["DIRECT" "vless-hk"]})
+    }
+    if $tailnet != null {
+        # Only the tailnet ranges and ts.net names point here, and DIRECT stays selectable for the home LAN. The
+        # node is not in the proxy group: without an exit node it cannot carry general traffic at all.
+        $groups = ($groups | append {name: ($tailnet | get -o group | default "tailnet"), "type": "select", proxies: ["tailscale" "DIRECT"]})
     }
     # The phone profile has no clash secret: the controller belongs to the client app.
     let with_secret = (if $clash_secret == "" { $base } else { $base | upsert secret $clash_secret })
@@ -602,6 +668,10 @@ def main [
     --warp-ipv4-file: string
     --warp-ipv6-file: string
     --no-subscription
+    # The tailnet device name for the phone profile's tailscale node; empty leaves tsnet's default.
+    --tailnet-hostname: string = ""
+    # The tailscale auth key, as a file. Empty means the node logs in with an interactive URL instead.
+    --tailscale-auth-key-file: string = ""
     --timeout: float = 30.0
 ] {
     let opts = {
@@ -686,7 +756,7 @@ def main [
             }
         }
     }
-    let config = (render-config $inputs.base $nodes $inputs.vless $inputs.warp $inputs.clash)
+    let config = (render-config $inputs.base $nodes $inputs.vless $inputs.warp $inputs.clash $tailnet_hostname $tailscale_auth_key_file)
     write-atomic $opts.output $config
     print -e $"mihomo-render: ($nodes | length) subscription nodes, skipped ($skipped) unsupported; VLESS nodes: vless-hk, vless-sg, vless-us(if $inputs.warp == null { '' } else { '; WARP node: warp' })"
 }

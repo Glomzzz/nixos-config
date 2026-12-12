@@ -5,6 +5,11 @@
 # subscription nodes. When the device has a WARP registration (warp.<device>.* in users/glom.yaml, from
 # warp-register), it also gets that device's warp node; each device has its own registration, so they do not share
 # keys. Both files need the YubiKey; users/glom.yaml is decrypted only when the device is registered there.
+# The phone has no system tailscaled, so the profile also carries mihomo's own tailscale node (x-tailnet in
+# base-android.nix), named after the device in the tailnet: the tailnet ranges and the names listed there
+# reach it, the rest of the rules are untouched. It logs in with an interactive URL once, and no auth key goes
+# into the profile; set
+# TAILSCALE_AUTHKEY=tskey-... in the environment only if that URL never shows up in the client's log.
 # mihomo -t checks it, then qrcp serves it on TCP 9001 of the chosen interface. The device scans the QR code,
 # downloads mihomo-<device>.yaml and imports it. Press q or Ctrl+C once the download is done; the server also
 # stops after 10 minutes. The profile holds UUIDs and keys, so it stays in the runtime directory (tmpfs) and is
@@ -122,7 +127,17 @@ def main [
                 $flags = ($flags ++ [$"--warp-($field | str replace -a '_' '-')-file" $path])
             }
         }
-        let rendered = (^$RENDER --no-subscription --base $PHONE_BASE ...$flags --output $out | complete)
+        # Interactive login is the default: no key is stored anywhere. TAILSCALE_AUTHKEY skips it, and the key then
+        # reaches the renderer as a 0600 file in the temporary directory, never on the command line.
+        mut tailnet = ["--tailnet-hostname" $device]
+        let authKey = ($env | get -o TAILSCALE_AUTHKEY | default "")
+        if $authKey != "" {
+            let keyPath = ($dir | path join "tailscale-auth-key")
+            $authKey | save -f --raw $keyPath
+            ^chmod 600 $keyPath
+            $tailnet = ($tailnet ++ ["--tailscale-auth-key-file" $keyPath])
+        }
+        let rendered = (^$RENDER --no-subscription --base $PHONE_BASE ...$flags ...$tailnet --output $out | complete)
         if $rendered.exit_code != 0 {
             error make {msg: ($rendered.stderr | str trim)}
         }
