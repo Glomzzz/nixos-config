@@ -91,13 +91,17 @@ in {
   #
   # nix-darwin runs only the activation scripts it names, so this hangs off postActivation: a
   # script of its own name is dropped silently.
+  #
+  # A failure prints what socketfilterfw said. Measured on the Mac: socat is blocked until its
+  # entry exists, while the review server already answers without one, so an entry that will not
+  # add is worth seeing rather than hiding.
   system.activationScripts.postActivation.text = lib.mkAfter ''
     if /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>/dev/null | grep -q "enabled"; then
       for app in "${socat}" "${reviewServer}"; do
         if ! /usr/libexec/ApplicationFirewall/socketfilterfw --listapps 2>/dev/null | grep -qF "$app"; then
           echo "plannotator: allowing incoming connections for $app"
-          /usr/libexec/ApplicationFirewall/socketfilterfw --add "$app" || true
-          /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$app" || true
+          add=$(/usr/libexec/ApplicationFirewall/socketfilterfw --add "$app" 2>&1) || echo "plannotator: --add failed: $add"
+          unblock=$(/usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$app" 2>&1) || echo "plannotator: --unblockapp failed: $unblock"
         fi
       done
     fi
