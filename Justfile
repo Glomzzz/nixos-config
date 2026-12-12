@@ -38,9 +38,10 @@ deploy:
 check-mac:
   {{gh}} nix eval --raw ".#darwinConfigurations.macmini.system.drvPath"
 
-# Mac mini. Until mihomo runs on the Mac, its 127.0.0.1:20172 is this laptop's mihomo, forwarded
-# over ssh by `just mac-tunnel` (run on the laptop). build, deploy and mac-bootstrap on the Mac keep
-# the proxy variables above, so they need that tunnel.
+# Mac mini. mihomo runs on the Mac itself (hosts/darwin/macmini/mihomo.nix), so 127.0.0.1:20172
+# there is its own proxy and build, deploy and mac-bootstrap on the Mac use it directly. The two
+# tunnel recipes below are only for a first activation or a rollback, when the Mac has no working
+# mihomo yet: they forward this laptop's mihomo to the same port over ssh.
 mac_host := env_var_or_default("MAC_HOST", "192.168.1.4")
 mac_tunnel_socket := "/tmp/macmini-tunnel.sock"
 preserve_proxy := "--preserve-env=NIX_CONFIG,http_proxy,https_proxy,HTTP_PROXY,HTTPS_PROXY,no_proxy,NO_PROXY"

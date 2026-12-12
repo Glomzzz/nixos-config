@@ -101,9 +101,8 @@
   };
 
   # Fixed-output downloads (GitHub sources) run in the nix-daemon, which reads only its launchd
-  # environment. Until mihomo runs on the Mac, 127.0.0.1:20172 is the laptop's mihomo forwarded by
-  # `just mac-tunnel`; without the tunnel, downloads that do not go to selector4nix or the USTC
-  # mirror fail. selector4nix itself stays direct (modules/shared/selector4nix.nix).
+  # environment. mihomo runs on the Mac and listens on 127.0.0.1:20172, so these settings reach it
+  # there; selector4nix itself stays direct (modules/shared/selector4nix.nix).
   launchd.daemons.nix-daemon.serviceConfig.EnvironmentVariables =
     import ../../../modules/shared/nix-proxy-env.nix {inherit lib;};
 

@@ -144,16 +144,18 @@ the SSH entry for the Mac mini itself.
 ## Commands on the Mac
 
 The Mac cannot reach GitHub directly (github.com times out; the USTC mirror and
-cache.nixos.org answer). The Mac host config enables a local mihomo on
-`127.0.0.1:20172`. Before its first activation, or after rolling back, the laptop
-can forward its own mihomo to that same port. On the laptop:
+cache.nixos.org answer). The Mac host config runs mihomo on `127.0.0.1:20172`, so
+the recipes that run there have their proxy without help from the laptop.
+
+Only a first activation or a rollback, when the Mac has no working mihomo, needs the
+laptop's proxy. On the laptop, before such a run:
 
 ```bash
 just mac-tunnel        # background ssh -R 20172:127.0.0.1:20172 (one key touch)
-just mac-tunnel-stop   # close it
+just mac-tunnel-stop   # close it again afterwards
 ```
 
-The other recipes run in `~/nixos-config` on the Mac and keep the Justfile's proxy
+The recipes run in `~/nixos-config` on the Mac and keep the Justfile's proxy
 variables (`http://127.0.0.1:20172`, the USTC mirror and private ranges direct).
 They use whichever proxy is listening there. Fetching the private `nixos-secrets`
 input needs the GitHub
