@@ -12,7 +12,7 @@
   username,
   ...
 }: let
-  keyNames = ["skillw" "s2a-cld" "s2a-agy" "s2a-mnm" "opc-go" "deepseek"];
+  keyNames = ["skillw" "s2a-cld" "s2a-agy" "s2a-mnm" "s2a-opg" "s2a-oai"];
   urlNames = ["skillw" "sub2api"];
   fromApiKey = {
     sopsFile = secretFiles.shared.apikey;

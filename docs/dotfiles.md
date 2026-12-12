@@ -22,6 +22,6 @@ Program configuration is versioned in this repository under `dotfiles/`. Home Ma
 - `scan-secrets` on this repository: one false positive (public OpenPGP fingerprint), ignored.
 - The emacs configuration repository has committed pi runtime state (`.pi/fabric/mesh/state.json`, commits `26f84fa`, `338e237`). It is excluded from the dotfiles import, but remains in that repository's public history. Its values are unclassified and need review before the rotation step.
 
-## Pi credentials (planned)
+## Pi credentials
 
-Provider keys and base URLs are stored under `pi` in `secrets/users/glom.yaml`. Activation will decrypt them with the YubiKey and render `auth.json` and `models.json` into `$XDG_RUNTIME_DIR/pi`, with symlinks from `~/.pi/agent`. This is not implemented yet.
+Provider keys and base URLs are stored under `pi` in `nixos-secrets` `secrets/shared/apikey.yaml`, which both hosts decrypt with their own SSH host key. `modules/shared/sops-pi.nix` installs them as sops secrets, and `scripts/pi-render-secrets.nu` renders `auth.json` and `models.json` into `$XDG_RUNTIME_DIR/pi` at login, with symlinks from `~/.pi/agent`. See `docs/secrets.md`.

@@ -18,8 +18,8 @@ def render [out: string, data_path: string, tmpl: string] {
         "s2a-cld": {type: "api_key", key: ($keys | get -o "s2a-cld")},
         "s2a-agy-cld": {type: "api_key", key: ($keys | get -o "s2a-agy")},
         "s2a-mnm": {type: "api_key", key: ($keys | get -o "s2a-mnm")},
-        "opencode-go": {type: "api_key", key: ($keys | get -o "opc-go")},
-        deepseek: {type: "api_key", key: ($keys | get -o deepseek)},
+        "s2a-opg": {type: "api_key", key: ($keys | get -o "s2a-opg")},
+        "s2a-oai": {type: "api_key", key: ($keys | get -o "s2a-oai")},
     }
     # models.json: the tracked template with the two base URLs filled in (no argv secrets).
     let urls = ($d | get base_urls)
@@ -29,7 +29,10 @@ def render [out: string, data_path: string, tmpl: string] {
         | upsert providers.skillw.baseUrl ($urls | get -o skillw)
         | upsert providers."s2a-cld".baseUrl $s2a
         | upsert providers."s2a-agy-cld".baseUrl $"($s2a)/antigravity"
-        | upsert providers."s2a-mnm".baseUrl $s2a)
+        | upsert providers."s2a-mnm".baseUrl $s2a
+        # OpenAI-compatible clients append /chat/completions, so sub2api's OpenAI surface needs /v1.
+        | upsert providers."s2a-opg".baseUrl $"($s2a)/v1"
+        | upsert providers."s2a-oai".baseUrl $"($s2a)/v1")
 
     $auth | to json -i 2 | save -f $"($out)/auth.json.tmp"
     $models | to json -i 2 | save -f $"($out)/models.json.tmp"
