@@ -99,7 +99,13 @@ with `chsh`, using the path listed there.
   | review servers, through WARP | `http://mac.route.glomzzz.com:<port>` (the port the CLI prints) |
 
   The Zero Trust route `mac.route.glomzzz.com` dials the Mac's LAN address and keeps
-  the requested port, so a review server on 19432 arrives on 19432. Its DNS answer
+  the requested port, so a review server on 19432 arrives on 19432. A review server
+  refuses a Host it was not told about (`403 host_not_allowed`), and the address the
+  CLI prints is loopback, so `PLANNOTATOR_ALLOWED_HOSTS` in
+  `modules/home/programs/dev/plannotator.nix` admits the names a device uses:
+  hostname, `<hostname>.local`, `.ts.net` and `.glomzzz.com`. Private addresses
+  need no entry. Measured: 19432 over the route answered 403 before that entry and
+  200 after it. Its DNS answer
   comes from Gateway, so the laptop needs `mihomo` sending that name and
   `172.64.128.0/20` to `warp` (`modules/shared/mihomo/base.nix`), which it already
   does.

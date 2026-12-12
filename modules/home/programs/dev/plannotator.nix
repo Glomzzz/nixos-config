@@ -10,14 +10,32 @@
 # both and stays on 127.0.0.1. Remote mode also turns off live app annotation (annotating a
 # running http://localhost app); --static snapshots still work.
 #
+# A review server refuses a Host it was not told about (403 host_not_allowed): the address the
+# CLI prints is loopback, so a device opens the review under another name and that name has to be
+# admitted here. Private addresses go through without this; these are the names they arrive
+# under. `.glomzzz.com` covers mac.route.glomzzz.com, the Zero Trust route to the Mac.
+#
 # The Linux firewall opens this range only on the tailnet and the approved home LAN, in
 # hosts/nixos/zephyrus/nixos/core/networking.nix, which reads PLANNOTATOR_PORT from here.
-{pkgs, ...}: {
+{
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}: let
+  allowedHosts = [
+    osConfig.networking.hostName # MagicDNS short name
+    "${osConfig.networking.hostName}.local" # mDNS on the home LAN
+    ".ts.net" # MagicDNS full name
+    ".glomzzz.com" # the Zero Trust hostnames, such as mac.route.glomzzz.com
+  ];
+in {
   home.packages = [pkgs.plannotator];
 
   home.sessionVariables = {
     PLANNOTATOR_REMOTE = "1";
     # Starts at 19432, upstream's remote-mode default port.
     PLANNOTATOR_PORT = "19432-19439";
+    PLANNOTATOR_ALLOWED_HOSTS = lib.concatStringsSep "," allowedHosts;
   };
 }
