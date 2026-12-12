@@ -88,11 +88,17 @@ in {
   # when the path is already listed, and the firewall may be off, in which case there is nothing
   # to add. A new plannotator or socat version brings a new store path, so the list keeps the old
   # entries; they name paths nothing runs any more.
-  system.activationScripts.plannotatorFirewall.text = ''
+  #
+  # nix-darwin runs only the activation scripts it names, so this hangs off postActivation: a
+  # script of its own name is dropped silently.
+  system.activationScripts.postActivation.text = lib.mkAfter ''
     if /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>/dev/null | grep -q "enabled"; then
       for app in "${socat}" "${reviewServer}"; do
-        /usr/libexec/ApplicationFirewall/socketfilterfw --add "$app" >/dev/null 2>&1 || true
-        /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$app" >/dev/null 2>&1 || true
+        if ! /usr/libexec/ApplicationFirewall/socketfilterfw --listapps 2>/dev/null | grep -qF "$app"; then
+          echo "plannotator: allowing incoming connections for $app"
+          /usr/libexec/ApplicationFirewall/socketfilterfw --add "$app" || true
+          /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$app" || true
+        fi
       done
     fi
   '';
