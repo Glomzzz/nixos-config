@@ -16,7 +16,6 @@ def render [out: string, data_path: string, tmpl: string] {
     let auth = {
         skillw: {type: "api_key", key: ($keys | get -o skillw)},
         "s2a-cld": {type: "api_key", key: ($keys | get -o "s2a-cld")},
-        "s2a-agy-cld": {type: "api_key", key: ($keys | get -o "s2a-agy")},
         "s2a-mnm": {type: "api_key", key: ($keys | get -o "s2a-mnm")},
         "s2a-opg": {type: "api_key", key: ($keys | get -o "s2a-opg")},
         "s2a-oai": {type: "api_key", key: ($keys | get -o "s2a-oai")},
@@ -25,14 +24,25 @@ def render [out: string, data_path: string, tmpl: string] {
     let urls = ($d | get base_urls)
     # pi's Anthropic client appends /v1/messages itself; the Google client uses its base as given.
     let s2a = ($urls | get sub2api | str trim --right --char '/')
-    let models = (open --raw $tmpl | from json
-        | upsert providers.skillw.baseUrl ($urls | get -o skillw)
-        | upsert providers."s2a-cld".baseUrl $s2a
-        | upsert providers."s2a-agy-cld".baseUrl $"($s2a)/antigravity"
-        | upsert providers."s2a-mnm".baseUrl $s2a
+    # Only providers the template still declares get a base URL: an upsert on a missing path would
+    # recreate a provider the template dropped, with a base URL and no models.
+    let base = {
+        skillw: ($urls | get -o skillw)
+        "s2a-cld": $s2a
+        "s2a-mnm": $s2a
         # OpenAI-compatible clients append /chat/completions, so sub2api's OpenAI surface needs /v1.
-        | upsert providers."s2a-opg".baseUrl $"($s2a)/v1"
-        | upsert providers."s2a-oai".baseUrl $"($s2a)/v1")
+        "s2a-opg": $"($s2a)/v1"
+        "s2a-oai": $"($s2a)/v1"
+    }
+    let doc = (open --raw $tmpl | from json)
+    let provs = ($base | columns | reduce -f $doc.providers {|name, acc|
+        if ($name in ($acc | columns)) {
+            $acc | upsert $name ($acc | get $name | upsert baseUrl ($base | get $name))
+        } else {
+            $acc
+        }
+    })
+    let models = ($doc | upsert providers $provs)
 
     $auth | to json -i 2 | save -f $"($out)/auth.json.tmp"
     $models | to json -i 2 | save -f $"($out)/models.json.tmp"
