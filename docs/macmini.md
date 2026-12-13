@@ -312,7 +312,7 @@ until someone logs in. Nothing below needs a reboot.
 1. **Disk**: check `df -h /`. A dry run on 2026-12-11 showed 2461 paths to fetch
    (5.5 GiB download, 28.7 GiB unpacked) and 923 derivations to build, about ten of
    them real compiles that no cache has (the patched nushell, jujutsu, jj-bond,
-   mandible, rtk, fff-emacs-helper, selector4nix, pi-lsp,
+   mandible, fff-emacs-helper, selector4nix, pi-lsp,
    chinese-word-segmentation). Keep 40 GiB or more free.
 2. **Tailscale**: from the Mac's keyboard or over the home network
    (`192.168.1.4`), not over Tailscale: quit and delete `Tailscale.app` and remove
