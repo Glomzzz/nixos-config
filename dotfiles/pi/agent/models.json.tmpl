@@ -362,7 +362,25 @@
             "image"
           ],
           "contextWindow": 1050000,
-          "maxTokens": 128000
+          "maxTokens": 128000,
+          "compat": {
+            "supportsStrictMode": true,
+            "supportsDeveloperRole": true,
+            "supportsMidConvoSystemMessages": true,
+            "promptCacheKeyMode": "enabled"
+          },
+          "inputLimits": {
+            "maxRequestBytes": 536870912,
+            "images": {
+              "maxPerRequest": 1500,
+              "resize": {
+                "maxWidth": 2000,
+                "maxHeight": 2000,
+                "maxBytes": 4718592,
+                "jpegQuality": 80
+              }
+            }
+          }
         },
         {
           "id": "gpt-6.2-sol",
