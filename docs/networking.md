@@ -11,6 +11,14 @@ socket (port 34802, `modules/services/home/plannotator-inbox.nix`), are limited 
   IPv4 sources in `192.168.50.0/24` or `192.168.1.0/24`, or IPv6 link-local
   sources.
 
+The Plannotator half is split: `modules/services/nixos/plannotator-firewall.nix`
+admits the review range and the Inbox port on `tailscale0` on every NixOS host,
+and only the approved-profile half is this laptop's
+(`hosts/nixos/zephyrus/nixos/core/networking.nix`). A host that opens the Inbox
+by address rather than by name states that address in
+`plannotator.inbox.extraAllowedHosts`: the Inbox answers exact names and
+`.suffix` patterns, and `*` would turn the check off.
+
 The approved UUIDs are declared in `modules/nixos/core/networking.nix`:
 
 - `77cdd16f-65e8-4dec-80cc-72ceb2b1700b`: home Wi-Fi, `sudo connect-me`;

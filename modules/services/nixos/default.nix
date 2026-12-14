@@ -5,6 +5,7 @@ _: {
     ./mac-mini-backup.nix
     ./mihomo.nix
     ./openssh.nix
+    ./plannotator-firewall.nix
     ./printing.nix
     ./selector4nix.nix
     ../../shared/tailscale.nix

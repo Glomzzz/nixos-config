@@ -17,6 +17,7 @@
     ./home/desktop/niri/outputs.nix
     ./home/programs/documents.nix
     ./home/programs/gaming
+    ./services/home/plannotator-inbox.nix
     ./services/home/power-alerts.nix
   ];
 }
