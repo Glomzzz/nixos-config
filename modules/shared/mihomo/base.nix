@@ -71,12 +71,16 @@
     "dota2"
     "wine"
     "wine64"
+    # Tailscale's transport keeps its own path. With the TUN carrying IPv6, a proxied tailscaled
+    # has its UDP swallowed and the tailnet drops to a relay. The Mac listed it in
+    # darwinDirectProcesses for the same reason; both platforms now share this entry.
+    "tailscaled"
   ];
 
   # Mac mini only: its long-lived outbound links keep the direct path they had before mihomo ran there.
-  # cloudflared (Homebrew, later Nix) is the Cloudflare Tunnel connector, frpc the frp client, and
-  # tailscaled sends its own WireGuard and DERP traffic.
-  darwinDirectProcesses = ["cloudflared" "frpc" "tailscaled"];
+  # cloudflared (Homebrew, later Nix) is the Cloudflare Tunnel connector and frpc the frp client;
+  # tailscaled is in directProcesses for both platforms.
+  darwinDirectProcesses = ["cloudflared" "frpc"];
 
   # The home router, which answers for LAN names. The Mac mini's network is 192.168.1.0/24.
   lanResolver =
@@ -110,14 +114,15 @@
     proxy = "default";
   };
 
-  # Claude (geosite-anthropic) exits through vless-sg (the Singapore server). Its names resolve
-  # through vless-sg as well, so no domestic resolver answers for them.
+  # Claude and ChatGPT (geosite-anthropic, geosite-openai) exit through vless-sg (the Singapore
+  # server). Their names resolve through vless-sg as well, so no domestic resolver answers for
+  # them. OpenAI is served in Singapore, so the us node is not needed for it.
   # vless-sg dials through vless-hk, so when either is down, these connections fail.
-  aiSets = ["geosite-anthropic"];
+  aiSets = ["geosite-anthropic" "geosite-openai"];
   aiNameserver = ["https://1.1.1.1/dns-query#vless-sg"];
-  # ChatGPT, Gemini and all Google exit through vless-us (dialed via vless-hk). Their names
-  # resolve through vless-us too. With no fallback, they fail when vless-us or vless-hk is down.
-  usSets = ["geosite-openai" "geosite-google-gemini" "geosite-google"];
+  # Gemini and all Google exit through vless-us (dialed via vless-hk). Their names resolve
+  # through vless-us too. With no fallback, they fail when vless-us or vless-hk is down.
+  usSets = ["geosite-google-gemini" "geosite-google"];
   usNameserver = ["https://1.1.1.1/dns-query#vless-us"];
 
   privateCidrs = [
@@ -148,7 +153,10 @@ in {
     }
   ];
   allow-lan = false;
-  ipv6 = false;
+  # IPv6 is captured like IPv4 instead of left outside the TUN (plans/mihomo-ipv6.md). mihomo
+  # answers AAAA and takes IPv6 destinations into the same rules; the tun block below gives the TUN
+  # its own v6 address so auto-route installs the v6 routes too.
+  ipv6 = true;
   # Rule mode only: mihomo's global and direct modes skip every rule below.
   mode = "rule";
   # Temporary: info names the outbound in connection errors. Revert to "warn" after diagnosis.
@@ -178,6 +186,10 @@ in {
       stack = "gvisor";
       device = "mihomo0";
       mtu = 1500;
+      # The TUN's own v6 address. Without it mihomo installs no v6 routes at all, however
+      # auto-route is set, and the host's router-advertised address keeps talking to the internet
+      # outside every rule below.
+      inet6-address = ["fdfe:dcba:9876::1/126"];
       auto-route = true;
       # Off: with auto-redirect, mihomo 1.19.33 fails at start ("netlink receive: file exists")
       # when it builds its nftables address sets, and the TUN never comes up. auto-route alone
@@ -192,7 +204,7 @@ in {
       # Local, tailnet and IPv6-only ranges stay off the TUN, as in sing-box.
       route-exclude-address =
         ["127.0.0.0/8" "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "169.254.0.0/16" "100.64.0.0/10" "224.0.0.0/4"]
-        ++ ["::1/128" "fc00::/7" "fe80::/10" "ff00::/8"];
+        ++ ["::1/128" "fc00::/7" "fe80::/10" "ff00::/8" "fd7a:115c:a1e0::/48"];
       exclude-interface = ["tailscale0"];
     } (
       if darwin
@@ -216,7 +228,9 @@ in {
 
   dns = {
     enable = true;
-    ipv6 = false;
+    # AAAA from the same resolvers that answer A. Without this, mihomo hands applications no v6
+    # address to leak, which only hides the problem: a client with its own DoH still gets one.
+    ipv6 = true;
     # Real addresses, so geoip-cn and the proxyCidrs rules see the destination an
     # application actually uses. Fake-IP made every unlisted mainland site look foreign.
     enhanced-mode = "redir-host";

@@ -4,7 +4,7 @@
 # Proxy sources:
 # - vless-hk, vless-sg and vless-us: REALITY nodes from secrets (vless.<region>.*). They do not depend on the subscription.
 #   vless-us dials through vless-hk, like vless-sg.
-#   General traffic uses the vless-pool group (both nodes; the faster one wins). The ai group (Claude) uses
+#   General traffic uses the vless-pool group (both nodes; the faster one wins). The ai group (Claude, ChatGPT) uses
 #   vless-sg only, with no fallback. The us-routes and antigravity groups use vless-us only, with no fallback. Singapore nodes (vless-sg and subscription nodes named SG, Singapore or 新加坡)
 #   dial through vless-hk as a mid-point hop.
 # - warp: optional Cloudflare WARP node (MASQUE), from one device's registration (warp.<device>.* in secrets,
@@ -541,10 +541,10 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
     $groups = ($groups ++ [
         # DNS follows the same order as traffic: VLESS first, the subscription pool as fallback.
         {name: "dns-auto", "type": "fallback", proxies: $pool, url: $TEST_URL, interval: 60},
-        # Claude (geosite-anthropic): vless-sg only, no fallback.
+        # Claude and ChatGPT (geosite-anthropic, geosite-openai): vless-sg only, no fallback.
         {name: "ai", "type": "select", proxies: ["vless-sg"]},
         {name: "us-routes", "type": "select", proxies: ["vless-us"]},
-        # ChatGPT, Gemini, all Google and the Antigravity listener: vless-us only, no fallback.
+        # Gemini, all Google and the Antigravity listener: vless-us only, no fallback.
         {name: "antigravity", "type": "select", proxies: ["vless-us"]},
     ])
     if $warp != null {

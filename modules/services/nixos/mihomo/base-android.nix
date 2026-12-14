@@ -27,6 +27,10 @@ in
   builtins.removeAttrs desktop desktopOnlyKeys
   // {
     rules = builtins.filter (rule: !desktopOnlyRule rule) desktop.rules;
+    # The phone stays IPv4-only: capturing IPv6 there changes what ClashMetaForAndroid's own TUN
+    # does on every network, which is a separate decision (plans/mihomo-ipv6.md).
+    ipv6 = false;
+    dns = desktop.dns // {ipv6 = false;};
     # No system tailscaled on the phone, so mihomo's own tailscale outbound (tsnet) is the only way into the
     # tailnet: the tailnet ranges and ts.net names go to it instead of DIRECT. render.nu turns this into the
     # proxy node, the group the tailnet rules point at, and the MagicDNS policy for those names. The node logs
