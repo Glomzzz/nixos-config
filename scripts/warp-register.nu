@@ -9,9 +9,10 @@
 # takes it as an argument (--jwt), so it is visible in this machine's process list while usque runs. Afterwards
 # the script asks Cloudflare for the registration and refuses to store it unless the account type is "team"; if
 # that request fails it stores the record and says the type was not confirmed.
-# Devices are named by host name. The result goes under warp.<device>: nixos (this laptop) in hosts/nixos.yaml,
-# which the laptop's key decrypts at boot for mihomo; redmi (the Android phone) and ipad in users/glom.yaml, which
-# only the YubiKey decrypts (mihomo-android reads it there):
+# Devices are named by host name. The result goes under warp.<device>. A machine that runs mihomo (nixos, the
+# laptop; geekpro, the desktop) gets its registration in its own hosts/<host>.yaml, which that host's key decrypts
+# at boot. redmi (the Android phone) and ipad have no host file, so they go in users/glom.yaml, which only the
+# YubiKey decrypts (mihomo-android reads it there):
 #   private_key  the device's EC private key (base64 DER)
 #   public_key   Cloudflare's endpoint public key (base64 DER, from usque's PEM)
 #   server       the MASQUE endpoint address
@@ -23,7 +24,9 @@
 # are printed.
 # Usage: warp-register DEVICE [--team] [--file SECRETS.yaml] [--force]
 
-const DEVICES = ["nixos" "redmi" "ipad"]
+# The devices without a host file of their own. Every other device name is a host, and its registration goes in
+# hosts/<device>.yaml.
+const PERSONAL_DEVICES = ["redmi" "ipad"]
 const FIELDS = ["private_key" "public_key" "server" "ipv4" "ipv6"]
 # The registration API path and client headers usque itself uses.
 const REG_API = "https://api.cloudflareclient.com/v0a4471/reg"
@@ -47,15 +50,18 @@ def pem-body [pem: string]: nothing -> string {
 }
 
 def main [
-    device: string # nixos (this laptop's mihomo), redmi or ipad (mihomo-android --device)
-    --file: string # secrets file; default hosts/nixos.yaml (nixos) or users/glom.yaml (redmi, ipad) in ~/nixos-secrets/secrets
+    device: string # a host that runs mihomo (nixos, geekpro), or redmi/ipad (mihomo-android --device)
+    --file: string # secrets file; default hosts/<device>.yaml, or users/glom.yaml (redmi, ipad) in ~/nixos-secrets/secrets
     --force # replace an existing registration for the device
     --team # enroll in the Zero Trust organization with a team token (asked for, not echoed)
 ] {
-    if $device not-in $DEVICES {
-        error make {msg: $"device must be one of: ($DEVICES | str join ', ')"}
+    # A host's registration belongs in the file that host's mihomo reads warp.<hostname> from at boot, so the
+    # device name has to be that host's hostname; the check also rejects a mistyped device.
+    let host_file = ($env.HOME | path join "nixos-secrets/secrets/hosts" $"($device).yaml")
+    if ($device not-in $PERSONAL_DEVICES) and not ($host_file | path exists) {
+        error make {msg: $"device must be one of: ($PERSONAL_DEVICES | str join ', '), or a host file: ($host_file)"}
     }
-    let default_file = (if $device == "nixos" { "hosts/nixos.yaml" } else { "users/glom.yaml" })
+    let default_file = (if ($host_file | path exists) { $"hosts/($device).yaml" } else { "users/glom.yaml" })
     let secrets = (if $file == null { $"($env.HOME)/nixos-secrets/secrets/($default_file)" } else { $file })
     if not ($secrets | path exists) {
         error make {msg: $"secrets file not found: ($secrets)"}
@@ -124,8 +130,8 @@ def main [
     }
     ^rm -rf $dir
     print $"Stored warp.($device)(if $team { ' (team)' } else { '' }): ($FIELDS | str join ', ')"
-    if $device == "nixos" {
-        print "Next: commit and push nixos-secrets, run `nix flake update nixos-secrets` here, then deploy."
+    if $device not-in $PERSONAL_DEVICES {
+        print $"Next: commit and push nixos-secrets, update the nixos-secrets pin in ($device)'s flake, then deploy there."
     } else {
         print $"Next: commit and push nixos-secrets, then mihomo-android --interface IFACE --device ($device)"
     }

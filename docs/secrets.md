@@ -185,8 +185,10 @@ table and the steps for adding a host key):
 - `secrets/hosts/nixos.yaml`: values only this laptop's services use, at
   present only its WARP registration (`warp.nixos`) once `warp-register
   nixos` has run. mihomo declares those secrets only when the key exists.
-- `secrets/hosts/geekpro.yaml`: geekpro's tunnel and StepAI values. Only the
-  YubiKey can decrypt it until geekpro's host key is added; nothing reads it yet.
+- `secrets/hosts/geekpro.yaml`: geekpro's Cloudflare tunnel token and StepAI
+  values, and its WARP registration (`warp.geekpro`) once `warp-register geekpro`
+  has run. Geekpro's host key is a recipient, so its cloudflared service, its StepAI
+  templates and its mihomo read the file at boot.
 - `secrets/hosts/macmini.yaml`: the Mac mini's own values (the frp token and the
   Cloudflare tunnel token), for its host key.
 - `secrets/shared/apikey.yaml`: the model provider keys and base URLs behind pi.
@@ -209,10 +211,12 @@ removes the need to type their card PIN.
 The manual helpers read the same files with the YubiKey: `vless-url` and
 `serve-secret-once` default to `shared/nodes.yaml` (pass `--file` for another
 file), and `mihomo-android` reads nodes from `shared/nodes.yaml` and the
-device's WARP registration from `users/glom.yaml`. `warp-register` writes
-`nixos` to `hosts/nixos.yaml` and `redmi`/`ipad` to `users/glom.yaml`; devices are
-named by host name. `warp-register DEVICE --team` enrolls the device in the Zero
-Trust organization instead of a free account; that identity is what reaches the
+device's WARP registration from `users/glom.yaml`. `warp-register` writes a
+host's registration to that host's own file (`nixos` to `hosts/nixos.yaml`,
+`geekpro` to `hosts/geekpro.yaml`) and `redmi`/`ipad` to `users/glom.yaml`, because
+those two have no host file; devices are named by host name. `warp-register
+DEVICE --team` enrolls the device in the Zero Trust organization instead of a
+free account; that identity is what reaches the
 private hostnames behind the Mac mini's tunnel (`*.route.glomzzz.com`, see
 `x-warp-routes` in `modules/shared/mihomo/base.nix`). The team token comes
 from `https://<team>.cloudflareaccess.com/warp`: after logging in, the browser
