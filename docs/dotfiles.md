@@ -25,3 +25,13 @@ Program configuration is versioned in this repository under `dotfiles/`. Home Ma
 ## Pi credentials
 
 Provider keys and base URLs are stored under `pi` in `nixos-secrets` `secrets/shared/apikey.yaml`, which both hosts decrypt with their own SSH host key. `modules/shared/sops-pi.nix` installs them as sops secrets, and `scripts/pi-render-secrets.nu` renders `auth.json` and `models.json` into `$XDG_RUNTIME_DIR/pi` at login, with symlinks from `~/.pi/agent`. See `docs/secrets.md`.
+
+## Pi provider APIs
+
+Use `"api": "openai-responses"` wherever a provider or model supports the OpenAI Responses API, instead of `openai-completions`. sub2api's chat-completions conversion can fold replayed reasoning into literal `<thinking>` content; native Responses keeps reasoning in thinking blocks with signatures.
+
+Current assignment in `dotfiles/pi/agent/models.json.tmpl`:
+
+- `s2a-oai` and `s2a-opg` use `openai-responses` at provider level.
+- `skillw` keeps `openai-completions` as its provider default; `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon` and `gpt-6.2-sol` override `"api": "openai-responses"` per model. `gemini-4-argon` stays on `openai-completions`.
+- `s2a-cld` and `s2a-mnm` stay on `anthropic-messages` for their Anthropic endpoints.
