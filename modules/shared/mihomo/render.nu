@@ -3,9 +3,10 @@
 #
 # Proxy sources:
 # - vless-hk, vless-sg and vless-us: REALITY nodes from secrets (vless.<region>.*). They do not depend on the subscription.
-#   vless-us dials through vless-hk, like vless-sg.
-#   General traffic uses the vless-pool group (both nodes; the faster one wins). The ai group (Claude, ChatGPT) uses
-#   vless-sg only, with no fallback. The us-routes and antigravity groups use vless-us only, with no fallback. Singapore nodes (vless-sg and subscription nodes named SG, Singapore or 新加坡)
+#   vless-us dials through vless-hk, like vless-sg; vless-sg-direct is a same-exit backup for vless-sg without the relay.
+#   General traffic uses the vless-pool group (both nodes; the faster one wins). The ai group (Anthropic, OpenAI,
+#   Google/Gemini and the Antigravity listener) is a fallback group: vless-sg first, vless-sg-direct second.
+#   Singapore nodes (vless-sg and subscription nodes named SG, Singapore or 新加坡)
 #   dial through vless-hk as a mid-point hop.
 # - warp: optional Cloudflare WARP node (MASQUE), from one device's registration (warp.<device>.* in secrets,
 #   written by warp-register). It is only a manual choice in the proxy group. It dials Cloudflare through the
@@ -25,21 +26,21 @@
 # boot), then the cache unlocked by the unlock command. With neither, the proxy runs on the VLESS nodes alone.
 
 # Names that subscription nodes must not take: our groups, our VLESS nodes, and mihomo's built-in names.
-const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "us-routes" "antigravity" "skillw-api" "vless-hk" "vless-sg" "vless-us" "warp" "warp-upstream" "tailscale" "tailnet" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
+const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "skillw-api" "vless-hk" "vless-sg" "vless-sg-direct" "vless-us" "warp" "warp-upstream" "tailscale" "tailnet" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
 const PROXY_TYPES = ["vless" "trojan" "anytls"]
 # Fingerprints accepted by mihomo's client-fingerprint option.
 const CLIENT_FINGERPRINTS = {chrome: "chrome", firefox: "firefox", safari: "safari", ios: "iOS", android: "android", edge: "edge", "360": "360", qq: "qq", random: "random"}
 const REALITY_FINGERPRINT = "chrome"
 # Sent with the subscription request. Not yet tested against the provider with another value.
 const USER_AGENT = "v2rayA"
-const TEST_URL = "https://www.gstatic.com/generate_204"
+const TEST_URL = "https://cp.cloudflare.com/generate_204"
 # Subscription info entries are not servers ("剩余 13.21GB 流量", "将在 11-12 恢复", ...).
 const INFO_NODE = '剩余|将在|订阅更新'
 # Automatic selection tests only these exit regions; the manual selector keeps all.
 const AUTO_REGION = '(?i)\b(HK|TW|JP|SG|KR|US|UK|AU|MY|PH|VN)\b|Hong Kong|Taiwan|Japan|California|新加坡|香港|台湾|日本|韩国|美国|英国|澳大利亚|马来西亚|菲律宾|越南'
 # Turkey exits, and nodes the subscription marks as failing, stay manual-only.
 const AUTO_EXCLUDE = '土耳其|故障'
-# vless-us and Singapore nodes dial through vless-hk (dialer-proxy). Singapore is slow direct; vless-us is relayed by choice.
+# vless-sg, vless-us and subscription SG nodes dial through vless-hk (dialer-proxy); vless-sg-direct stays direct. Singapore is slow direct; vless-us is relayed by choice.
 const SG_REGION = '(?i)\bSG\b|Singapore|新加坡'
 const RELAY = "vless-hk"
 const UUID_RE = '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
@@ -509,11 +510,12 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
     let auto_names = (if ($auto_candidates | is-empty) { $names } else { $auto_candidates })
     let vless_hk = ($vless | get "vless-hk")
     let vless_sg = ($vless | get "vless-sg")
+    let vless_sg_direct = ($vless_sg | upsert name "vless-sg-direct")
     let vless_us = ($vless | get "vless-us")
     let proxies = (
-        ([$vless_hk $vless_sg $vless_us] ++ $nodes)
+        ([$vless_hk $vless_sg $vless_sg_direct $vless_us] ++ $nodes)
         | each {|proxy|
-            if ($proxy.name == "vless-sg") or ($proxy.name == "vless-us") or ($proxy.name =~ $SG_REGION) {
+            if ($proxy.name != "vless-sg-direct") and (($proxy.name == "vless-sg") or ($proxy.name == "vless-us") or ($proxy.name =~ $SG_REGION)) {
                 $proxy | upsert "dialer-proxy" $RELAY
             } else {
                 $proxy
@@ -541,11 +543,9 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
     $groups = ($groups ++ [
         # DNS follows the same order as traffic: VLESS first, the subscription pool as fallback.
         {name: "dns-auto", "type": "fallback", proxies: $pool, url: $TEST_URL, interval: 60},
-        # Claude and ChatGPT (geosite-anthropic, geosite-openai): vless-sg only, no fallback.
-        {name: "ai", "type": "select", proxies: ["vless-sg"]},
-        {name: "us-routes", "type": "select", proxies: ["vless-us"]},
-        # Gemini, all Google and the Antigravity listener: vless-us only, no fallback.
-        {name: "antigravity", "type": "select", proxies: ["vless-us"]},
+        # Anthropic, OpenAI, Google/Gemini and the Antigravity listener: vless-sg through
+        # vless-hk first, then the direct SG backup while the HK path or vless-sg is unhealthy.
+        {name: "ai", "type": "fallback", proxies: ["vless-sg" "vless-sg-direct"], url: $TEST_URL, interval: 60},
     ])
     # The Skillw API relays (skillw.com rules): fixed order, first healthy wins. vless-hk, then
     # vless-sg, then the subscription pool when subscription nodes exist. DIRECT was tried first and
@@ -767,5 +767,5 @@ def main [
     }
     let config = (render-config $inputs.base $nodes $inputs.vless $inputs.warp $inputs.clash $tailnet_hostname $tailscale_auth_key_file)
     write-atomic $opts.output $config
-    print -e $"mihomo-render: ($nodes | length) subscription nodes, skipped ($skipped) unsupported; VLESS nodes: vless-hk, vless-sg, vless-us(if $inputs.warp == null { '' } else { '; WARP node: warp' })"
+    print -e $"mihomo-render: ($nodes | length) subscription nodes, skipped ($skipped) unsupported; VLESS nodes: vless-hk, vless-sg, vless-sg-direct, vless-us(if $inputs.warp == null { '' } else { '; WARP node: warp' })"
 }

@@ -1,6 +1,6 @@
 # mihomo base configuration. render.nu adds the proxies, the proxy groups and the API
 # secret at start. The rules and DNS policy below refer to the groups render.nu
-# defines (proxy, default, dns-auto, ai, antigravity).
+# defines (proxy, default, dns-auto, ai).
 #
 # Shared by NixOS (modules/services/nixos/mihomo.nix) and the Mac mini (hosts/darwin/macmini/mihomo.nix).
 # `platform` changes only the parts that differ on macOS; the "linux" result is what NixOS has always used.
@@ -99,7 +99,7 @@
 
   # Antigravity (Google's agentic IDE) reaches the proxy through its own loopback listener, not
   # by process name, so no process lookup is needed. Apps send traffic here with HTTPS_PROXY
-  # (see the agy function in dotfiles/nushell/functions/agy.nu). Routed to the antigravity group.
+  # (see the agy function in dotfiles/nushell/functions/agy.nu). Routed to the ai group.
   antigravityPort = 20174;
 
   # MetaCubeX geo lists. Each file lives under the home directory so the NixOS module
@@ -114,16 +114,11 @@
     proxy = "default";
   };
 
-  # Claude and ChatGPT (geosite-anthropic, geosite-openai) exit through vless-sg (the Singapore
-  # server). Their names resolve through vless-sg as well, so no domestic resolver answers for
-  # them. OpenAI is served in Singapore, so the us node is not needed for it.
-  # vless-sg dials through vless-hk, so when either is down, these connections fail.
-  aiSets = ["geosite-anthropic" "geosite-openai"];
-  aiNameserver = ["https://1.1.1.1/dns-query#vless-sg"];
-  # Gemini and all Google exit through vless-us (dialed via vless-hk). Their names resolve
-  # through vless-us too. With no fallback, they fail when vless-us or vless-hk is down.
-  usSets = ["geosite-google-gemini" "geosite-google"];
-  usNameserver = ["https://1.1.1.1/dns-query#vless-us"];
+  # Anthropic, OpenAI, Google/Gemini and the Antigravity listener exit through the ai group:
+  # vless-sg through vless-hk first, then the direct vless-sg-direct backup when that path is
+  # unhealthy. Their names resolve through ai as well, so no domestic resolver answers for them.
+  aiSets = ["geosite-anthropic" "geosite-openai" "geosite-google-gemini" "geosite-google"];
+  aiNameserver = ["https://1.1.1.1/dns-query#ai"];
 
   privateCidrs = [
     "0.0.0.0/8"
@@ -241,16 +236,11 @@ in {
     proxy-server-nameserver = ["https://223.5.5.5/dns-query#DIRECT"];
     direct-nameserver = ["https://223.5.5.5/dns-query#DIRECT"];
     nameserver-policy =
-      builtins.listToAttrs ((map (set: {
+      builtins.listToAttrs (map (set: {
             name = "rule-set:${set}";
             value = aiNameserver;
           })
           aiSets)
-        ++ (map (set: {
-            name = "rule-set:${set}";
-            value = usNameserver;
-          })
-          usSets))
       // {
         # Two resolvers, queried in parallel with the first answer used. AliDNS goes direct; the
         # proxy resolver answers while a DIRECT dial fails during a default-interface change
@@ -321,7 +311,6 @@ in {
         else []
       ))
     ++ map (set: "RULE-SET,${set},ai") aiSets
-    ++ map (set: "RULE-SET,${set},us-routes") usSets
     ++ map (cidr: "IP-CIDR,${cidr},DIRECT,no-resolve") privateCidrs
     ++ map (cidr: "IP-CIDR6,${cidr},DIRECT,no-resolve") privateCidrs6
     ++ [
@@ -334,7 +323,7 @@ in {
       # connections whose domain is sniffed or known from DNS, as the process rules cannot.
       "RULE-SET,geosite-steam,DIRECT"
     ]
-    ++ ["IN-NAME,antigravity,antigravity"]
+    ++ ["IN-NAME,antigravity,ai"]
     # The Skillw API relays, both under skillw.com and served through Cloudflare. A fixed-order
     # fallback group (vless-hk, vless-sg, subscription), so a long streaming response never rides a
     # url-test group that reswitches. DIRECT is not in it: the name times out direct from here.
