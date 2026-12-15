@@ -25,7 +25,7 @@
 # boot), then the cache unlocked by the unlock command. With neither, the proxy runs on the VLESS nodes alone.
 
 # Names that subscription nodes must not take: our groups, our VLESS nodes, and mihomo's built-in names.
-const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "us-routes" "antigravity" "vless-hk" "vless-sg" "vless-us" "warp" "warp-upstream" "tailscale" "tailnet" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
+const RESERVED = ["proxy" "default" "vless-pool" "auto" "dns-auto" "ai" "us-routes" "antigravity" "skillw-api" "vless-hk" "vless-sg" "vless-us" "warp" "warp-upstream" "tailscale" "tailnet" "DIRECT" "direct" "REJECT" "reject" "GLOBAL" "global"]
 const PROXY_TYPES = ["vless" "trojan" "anytls"]
 # Fingerprints accepted by mihomo's client-fingerprint option.
 const CLIENT_FINGERPRINTS = {chrome: "chrome", firefox: "firefox", safari: "safari", ios: "iOS", android: "android", edge: "edge", "360": "360", qq: "qq", random: "random"}
@@ -547,6 +547,13 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
         # Gemini, all Google and the Antigravity listener: vless-us only, no fallback.
         {name: "antigravity", "type": "select", proxies: ["vless-us"]},
     ])
+    # The Skillw API relays (skillw.com rules): fixed order, first healthy wins. DIRECT first, then
+    # the VLESS nodes, then the subscription pool when subscription nodes exist.
+    $groups = ($groups | append {
+        name: "skillw-api", "type": "fallback",
+        proxies: (["DIRECT" "vless-hk" "vless-sg"] ++ (if ($nodes | is-empty) { [] } else { ["auto"] })),
+        url: $TEST_URL, interval: 60
+    })
     if $warp != null {
         # How warp reaches Cloudflare. DIRECT first: through vless-hk (VLESS XUDP) the MASQUE QUIC connection is
         # torn down by "quic: transport closed: short buffer" every few seconds (MetaCubeX/mihomo#3574), so TCP

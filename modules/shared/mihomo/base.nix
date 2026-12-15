@@ -259,6 +259,9 @@ in {
         # Steam and Valve domains resolve through AliDNS, sent direct. mihomo cannot tell Steam's
         # queries apart by process: systemd-resolved relays every query from the host.
         "rule-set:geosite-steam" = ["https://223.5.5.5/dns-query#DIRECT"];
+        # The Skillw API relays (api.skillw.com, sub2api.skillw.com): resolve through the same
+        # fallback chain the traffic uses, so DNS never takes a different path.
+        "+.skillw.com" = ["https://1.1.1.1/dns-query#skillw-api"];
         # LAN names: the home router, sent direct.
         "+.local" = [lanResolver];
         "+.lan" = [lanResolver];
@@ -332,6 +335,9 @@ in {
       "RULE-SET,geosite-steam,DIRECT"
     ]
     ++ ["IN-NAME,antigravity,antigravity"]
+    # The Skillw API relays, both under skillw.com and served through Cloudflare. A fixed-order
+    # fallback group, so a long streaming response never rides a url-test group that reswitches.
+    ++ ["DOMAIN-SUFFIX,skillw.com,skillw-api"]
     ++ localRules "geosite-geolocation-not-cn"
     ++ map (cidr: "IP-CIDR,${cidr},proxy,no-resolve") proxyCidrs
     ++ map (d: "DOMAIN-SUFFIX,${d},proxy") proxyDomainSuffixes
