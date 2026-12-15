@@ -547,11 +547,13 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
         # Gemini, all Google and the Antigravity listener: vless-us only, no fallback.
         {name: "antigravity", "type": "select", proxies: ["vless-us"]},
     ])
-    # The Skillw API relays (skillw.com rules): fixed order, first healthy wins. DIRECT first, then
-    # the VLESS nodes, then the subscription pool when subscription nodes exist.
+    # The Skillw API relays (skillw.com rules): fixed order, first healthy wins. vless-hk, then
+    # vless-sg, then the subscription pool when subscription nodes exist. DIRECT was tried first and
+    # dropped: from this network the Cloudflare-proxied name times out direct (and so does the DoH
+    # resolver 1.1.1.1, which took the domain's DNS down with it until the health check failed).
     $groups = ($groups | append {
         name: "skillw-api", "type": "fallback",
-        proxies: (["DIRECT" "vless-hk" "vless-sg"] ++ (if ($nodes | is-empty) { [] } else { ["auto"] })),
+        proxies: (["vless-hk" "vless-sg"] ++ (if ($nodes | is-empty) { [] } else { ["auto"] })),
         url: $TEST_URL, interval: 60
     })
     if $warp != null {
