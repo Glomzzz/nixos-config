@@ -6,6 +6,7 @@
 !keybindings.json
 !settings.json
 !mcp.json
+!web-search.json
 !models.json.tmpl
 !extensions/
 extensions/*

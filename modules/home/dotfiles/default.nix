@@ -18,6 +18,14 @@ in {
     force = true;
   };
 
+  # pi-web-access reads $XDG_CONFIG_HOME/pi/web-search.json when XDG_CONFIG_HOME is set
+  # (the NixOS hosts) and ~/.pi/agent/web-search.json when it is not (the Mac mini), so
+  # link the tracked file for the first path; the agent-directory link above covers the second.
+  xdg.configFile."pi/web-search.json" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${repo}/pi/agent/web-search.json";
+    force = true;
+  };
+
   # Loaded by the nu_scripts dynamic-load hook as the overlay ".nu" (modules/home/shell/nushell.nix).
   home.file.".nu" = {
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/nushell/overlay";
