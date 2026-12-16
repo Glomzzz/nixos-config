@@ -191,7 +191,7 @@
                         (isearch-exit)))
           ;; Default Backspace would only undo the repeated-search step.
           (execute-kbd-macro
-           (vconcat (kbd "C-s") "foo" (kbd "C-s DEL <f12>")))
+           (vconcat (kbd "C-f") "foo" (kbd "C-s DEL <f12>")))
           (should (equal query "fo"))
           (should (equal (buffer-string) "foo foo food\n")))
       (when (buffer-live-p buffer)
@@ -235,13 +235,13 @@
 
 (ert-deftest config-test/isearch-enter-follows-initial-and-reversed-direction ()
   ;; C-M-r starts a backward search; C-p reverses (C-r is replace in the standard).
-  (dolist (fixture '(("C-s foo RET <f12> <escape>" 8 t)
-                     ("C-s foo <return> <f12> <escape>" 8 t)
+  (dolist (fixture '(("C-f foo RET <f12> <escape>" 8 t)
+                     ("C-f foo <return> <f12> <escape>" 8 t)
                      ("C-M-r foo RET <f12> <escape>" 9 nil)
-                     ("C-s foo RET C-p RET <f12> <escape>" 1 nil)
+                     ("C-f foo RET C-p RET <f12> <escape>" 1 nil)
                      ("C-M-r foo RET C-s RET <f12> <escape>" 16 t)
                      ;; The next session must use its own initial direction.
-                     ("C-M-r foo <escape> M-I C-s foo RET <f12> <escape>" 8 t)))
+                     ("C-M-r foo <escape> M-I C-f foo RET <f12> <escape>" 8 t)))
     (pcase-let ((`(,keys ,expected-point ,forward) fixture))
       (config-test/with-browser-isearch
         (when (string-prefix-p "C-M-r" keys) (goto-char (point-max)))
@@ -265,7 +265,7 @@
              (cons (lambda () (setq-local isearch-allow-prefix t))
                    isearch-mode-hook)))
         (execute-kbd-macro
-         (vconcat (kbd (if forward "C-s" "C-M-r"))
+         (vconcat (kbd (if forward "C-f" "C-M-r"))
                   "foo" (kbd "C-u 2 RET <escape>")))
         (should (= (point) (if forward 12 5)))
         (should-not isearch-mode)))))
@@ -276,28 +276,28 @@
       (let ((search-nonincremental-instead t))
         (cl-letf (((symbol-function 'isearch-edit-string)
                    (lambda () (ert-fail "Exit opened a search prompt"))))
-          (execute-kbd-macro (vconcat (kbd "C-s") (kbd key)))
+          (execute-kbd-macro (vconcat (kbd "C-f") (kbd key)))
           (should-not isearch-mode)
           (should (= (point) (point-min)))
           (should search-nonincremental-instead))))))
 
 (ert-deftest config-test/isearch-meta-enter-finishes-at-current-match ()
   (config-test/with-browser-isearch
-    (execute-kbd-macro (kbd "C-s foo RET M-RET"))
+    (execute-kbd-macro (kbd "C-f foo RET M-RET"))
     (should (= (point) 8))
     (should-not isearch-mode)))
 
 (ert-deftest config-test/isearch-enter-retains-empty-query-history-and-wrap ()
   (config-test/with-browser-isearch
     (let ((search-ring '("foo")))
-      (execute-kbd-macro (kbd "C-s RET <escape>"))
+      (execute-kbd-macro (kbd "C-f RET <escape>"))
       (should (= (point) 4))
       (should-not isearch-mode)))
   (config-test/with-browser-isearch
     ;; With the existing wrap pause, the first repeat fails at end of buffer;
     ;; another Enter wraps to the first match, just as another C-s would.
     (goto-char 13)
-    (execute-kbd-macro (kbd "C-s foo RET RET <escape>"))
+    (execute-kbd-macro (kbd "C-f foo RET RET <escape>"))
     (should (= (point) 4))
     (should-not isearch-mode)))
 

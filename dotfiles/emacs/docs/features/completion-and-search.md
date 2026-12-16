@@ -26,21 +26,24 @@ an exact snapshot of files, buffers, or an old working directory.
 
 ## Incremental Search
 
-`C-s` / `C-r` start built-in Isearch forward/backward.  **Enter** (`RET` or
-graphical Return) repeats in the current direction without ending the search;
-`C-s` / `C-r` during search retain their normal direction-switching behavior,
-and subsequent Enter presses follow that direction.  The wrapper uses
-Isearch's own direction state, not an extra variable or advice.  Numeric
-prefixes follow the built-in repeat commands when `isearch-allow-prefix`
-is enabled; this configuration does not change that option.  The existing
-wrap pause remains: after reaching the last match, repeat again to wrap.
+`C-f` starts built-in Isearch forward, following the shared motion keys.
+**Enter** (`RET` or graphical Return) repeats in the current direction without
+ending the search; `C-n` and `C-p` repeat forward and backward, and subsequent
+Enter presses follow the current direction.  `C-r` starts replacement
+(`keys/replace`, with TAB switching to regexp in its prompt), and
+`C-n` / `C-p` outside a search step through the last search or location list.
+The wrapper uses Isearch's own direction state, not an extra variable or
+advice.  Numeric prefixes follow the built-in repeat commands when
+`isearch-allow-prefix` is enabled; this configuration does not change that
+option.  The existing wrap pause remains: after reaching the last match, repeat
+again to wrap.
 
 **Esc** (the graphical `<escape>` event) finishes at the current match,
 including when the query is empty.  `C-g` retains normal Isearch cancellation
 behavior.  The terminal `ESC` character remains a Meta prefix so `M-e` and
-`M-s` still work; terminals that send only this character for Escape can use
-`M-RET` to finish at the current match instead.  Empty-query Enter uses search
-history just like `C-s`, rather than opening a nonincremental search prompt.
+`M-s` still work inside Isearch; terminals that send only this character for
+Escape can use `M-RET` to finish at the current match instead.  Empty-query
+Enter uses search history, rather than opening a nonincremental search prompt.
 
 Backspace deletes the last character of the search query (`isearch-del-char`),
 even after repeating a search, instead of undoing the last search/navigation

@@ -459,6 +459,12 @@ although Dirvish marks its side bar `no-other-window'; other such windows
   "Actions bound only in the global map, so the minibuffer, Corfu, and Isearch
 keep their own keys on these chords.")
 
+(defconst keys/mode-overriding-global-actions '(cut)
+  "Global actions that must also win over mode maps.
+Cut has to beat mode prefixes such as Org's C-x n and diff-hl's C-x v.
+Completion and search keys are left out so Corfu, Vertico, and Isearch keep
+their own C-n, C-p, and C-g bindings.")
+
 (defun keys/read-motion-file ()
   "Return the actions in `keys/motion-file'.
 Each entry is (ACTION . ((STATE . KEYS) ...)), with symbols for names and lists of
@@ -511,7 +517,9 @@ key strings for KEYS."
                (global-set-key (kbd key) motion)
                (define-key keys/motion-map (kbd key) motion))
               (global
-               (global-set-key (kbd key) global)))))))
+               (global-set-key (kbd key) global)
+               (when (memq (car action) keys/mode-overriding-global-actions)
+                 (define-key keys/motion-map (kbd key) global))))))))
 
 (keys/apply-motion-keys)
 
@@ -540,6 +548,29 @@ key strings for KEYS."
 (with-eval-after-load 'vertico
   (define-key vertico-map (kbd "C-n") 'vertico-next)
   (define-key vertico-map (kbd "C-p") 'vertico-previous))
+
+;; Emacs' own default keys for actions the standard already provides.
+;; Drop them so each feature has one chord from keys.json.
+(dolist (key '("C-b"                  ; M-h char-left
+               "C-d"                  ; M-f delete-char-forward
+               "C-e"                  ; M-O line-end
+               "C-s"                  ; C-f search
+               "C-w"                  ; C-x cut
+               "M-w"                  ; C-c copy
+               "M-v"                  ; M-i page-up
+               "M-<"                  ; M-I buffer-start
+               "M->"                  ; M-U buffer-end
+               "M-m"                  ; M-H line-indent-start
+               "M-%"                  ; C-r replace
+               "M-!"                  ; M-A shell-command
+               "M-x"                  ; M-a palette
+               "M-X"                  ; M-a palette
+               "M-,"                  ; M-[ location-back
+               "C-M-n"                ; M-0 bracket-group-forward
+               "C-M-p"                ; M-9 bracket-group-backward
+               "C-M-u"                ; M-( bracket-out
+               "C-M-%"))              ; C-r replace with regexp
+  (keymap-global-unset key))
 
 ;; Keys outside the standard.  RET makes a line with indent, C-RET one without,
 ;; and C-o an electric newline.  C-y is unset.  C-g stays keyboard-quit, which

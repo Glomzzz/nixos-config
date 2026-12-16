@@ -161,7 +161,7 @@ Search from the source directory for paths starting with ./, otherwise
 from the Typst root.  Try directly, then under statements/, appending
 .typ unless already present.  If neither file exists, offer to create the
 direct path and its parent directories; declining leaves point unchanged.
-Record successful jumps for `xref-go-back' (M-,).  With a prefix argument,
+Record successful jumps for `xref-go-back' (M-[).  With a prefix argument,
 or outside a file string, use normal definition lookup."
   (interactive)
   (if-let* (((not current-prefix-arg))

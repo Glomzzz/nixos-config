@@ -268,9 +268,9 @@
 
 (ert-deftest config-test/eldoc-scroll-keys-are-local-to-hover-buffers ()
   (require 'eldoc-box)
-  ;; C-y is unset (plan D10); C-e is line end, so the popup has no scroll keys.
+  ;; C-y and C-e are unset (plan D10), so the popup has no scroll keys.
   (should-not (config-test/normal-key "C-y"))
-  (should (eq (config-test/normal-key "C-e") #'move-end-of-line))
+  (should-not (config-test/normal-key "C-e"))
   (should-not (eq (config-test/normal-key "M-n") #'completion/eldoc-scroll-forward))
   (should-not (eq (config-test/normal-key "M-p") #'completion/eldoc-scroll-backward)))
 

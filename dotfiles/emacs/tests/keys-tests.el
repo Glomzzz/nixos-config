@@ -412,6 +412,25 @@ wrapping at the ends; C-h shows the directory with point on the file (decision 0
     (should (eq (key-binding (kbd "C-c")) #'keys/copy))
     (should (eq (key-binding (kbd "C-x")) #'keys/cut))))
 
+(ert-deftest config-test/cut-wins-over-major-mode-prefixes ()
+  "C-x is cut even in modes whose maps bind a C-x prefix."
+  (should (eq (lookup-key keys/motion-map (kbd "C-x")) #'keys/cut))
+  (require 'org)
+  (with-temp-buffer
+    (org-mode)
+    (should (eq (key-binding (kbd "C-x")) #'keys/cut)))
+  (require 'markdown-mode)
+  (with-temp-buffer
+    (markdown-mode)
+    (should (eq (key-binding (kbd "C-x")) #'keys/cut))))
+
+(ert-deftest config-test/duplicate-emacs-keys-are-unset ()
+  "Emacs defaults that duplicate keys.json actions are unset."
+  (dolist (key '("C-b" "C-d" "C-e" "C-s" "C-w" "M-w" "M-v" "M-<" "M->"
+                 "M-m" "M-%" "M-!" "M-x" "M-X" "M-," "C-M-n" "C-M-p"
+                 "C-M-u" "C-M-%"))
+    (should-not (config-test/global-key key))))
+
 (ert-deftest config-test/copy-cut-keys-in-lisp-buffers ()
   "Lisp buffers copy and cut with C-c and C-x; their C-c commands sit under C-SPC ,."
   (with-temp-buffer

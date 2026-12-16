@@ -35,7 +35,7 @@ When CREATE is non-nil, confirm creation and check the file exists on disk."
           (should (eq prompted (and create t)))
           (when create
             (should (zerop (file-attribute-size (file-attributes file)))))
-          (call-interactively (key-binding (kbd "M-,")))
+          (call-interactively (key-binding (kbd "M-[")))
           (should (eq (current-buffer) source))
           (should (= (point) position)))
       (xref-clear-marker-stack)

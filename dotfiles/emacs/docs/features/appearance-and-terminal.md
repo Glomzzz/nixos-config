@@ -94,8 +94,8 @@ use `SPC SPC eldoc-doc-buffer` to read complete documentation in a window.
 `xclip-mode` supplies local desktop clipboard access for terminal frames,
 without replacing GUI frames' clipboard backend.  It prefers `wl-copy` and
 `wl-paste` on Wayland, honors a saved `xclip-method`, and is not enabled when
-no supported local clipboard tools are available.  Normal `M-w`, `C-w`, and
-`C-y` use the clipboard.  Headless installations keep their existing terminal
+no supported local clipboard tools are available.  Normal `C-c`, `C-x`, and
+`C-v` use the clipboard.  Headless installations keep their existing terminal
 backend; clipboard reading through a remote terminal is not promised.
 
 Fonts are controlled by the terminal, **not** `appearance/apply-fonts` or
