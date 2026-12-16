@@ -9,6 +9,7 @@
     "@plannotator/pi-extension": "^0.29.29",
     "@quintinshaw/pi-dynamic-workflows": "^3.16.1",
     "@spences10/pi-skills": "^0.0.37",
+    "@tduyng/pi-cost": "^0.0.7",
     "@zeroclover/pi-tps": "^0.3.3",
     "pi-anycopy": "^0.3.7",
     "pi-context-view": "^0.10.0",
