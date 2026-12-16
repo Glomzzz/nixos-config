@@ -21,7 +21,8 @@
     },
     "npm:pi-mcp-extension",
     "npm:pi-workspace-history",
-    "npm:@quintinshaw/pi-dynamic-workflows"
+    "npm:@quintinshaw/pi-dynamic-workflows",
+    "npm:@zeroclover/pi-tps"
   ],
   "extensions": [
     "-builtin:mcp"
@@ -42,7 +43,8 @@
     "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0",
     "{\"source\":\"npm:pi-extmgr\",\"scope\":\"user\"}": "0.5.0",
     "{\"source\":\"npm:pi-tool-display\",\"scope\":\"user\"}": "0.5.0",
-    "{\"source\":\"npm:pi-workspace-history\",\"scope\":\"user\"}": "0.5.3"
+    "{\"source\":\"npm:pi-workspace-history\",\"scope\":\"user\"}": "0.5.3",
+    "{\"source\":\"npm:@zeroclover/pi-tps\",\"scope\":\"user\"}": "0.3.3"
   },
   "hideThinkingBlock": true,
   "collapseChangelog": true,

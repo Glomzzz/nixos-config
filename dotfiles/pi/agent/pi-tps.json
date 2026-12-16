@@ -1,0 +1,508 @@
+{
+  "tps": {
+    "mode": "relative",
+    "relative": [
+      {
+        "min": 0,
+        "color": "error"
+      },
+      {
+        "min": 40,
+        "color": "warning"
+      },
+      {
+        "min": 75,
+        "color": "success"
+      }
+    ],
+    "absolute": [
+      {
+        "min": 0,
+        "color": "error"
+      },
+      {
+        "min": 30,
+        "color": "warning"
+      },
+      {
+        "min": 60,
+        "color": "success"
+      }
+    ]
+  },
+  "ttft": {
+    "mode": "relative",
+    "relative": [
+      {
+        "min": 0,
+        "color": "error"
+      },
+      {
+        "min": 40,
+        "color": "warning"
+      },
+      {
+        "min": 75,
+        "color": "success"
+      }
+    ],
+    "absolute": [
+      {
+        "min": 0,
+        "color": "success"
+      },
+      {
+        "min": 5,
+        "color": "warning"
+      },
+      {
+        "min": 10,
+        "color": "error"
+      }
+    ]
+  },
+  "overrides": {
+    "s2a-cld/claude-fable-5-1": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 43,
+            "color": "warning"
+          },
+          {
+            "min": 80,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 3.2,
+            "color": "warning"
+          },
+          {
+            "min": 6,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "s2a-cld/claude-fable-5-2": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 53,
+            "color": "warning"
+          },
+          {
+            "min": 100,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 3.1,
+            "color": "warning"
+          },
+          {
+            "min": 5.8,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "s2a-cld/claude-haiku-5-5": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 52,
+            "color": "warning"
+          },
+          {
+            "min": 98,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 2.4,
+            "color": "warning"
+          },
+          {
+            "min": 4.5,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "s2a-cld/claude-opus-5-5": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 44,
+            "color": "warning"
+          },
+          {
+            "min": 83,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 3.3,
+            "color": "warning"
+          },
+          {
+            "min": 6.3,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "s2a-cld/claude-sonnet-5-5": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 52,
+            "color": "warning"
+          },
+          {
+            "min": 98,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 3.1,
+            "color": "warning"
+          },
+          {
+            "min": 5.8,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "s2a-mnm/minimax-m4": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 32,
+            "color": "warning"
+          },
+          {
+            "min": 60,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 2.1,
+            "color": "warning"
+          },
+          {
+            "min": 4,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "s2a-opg/deepseek-v4.1-flash": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 52,
+            "color": "warning"
+          },
+          {
+            "min": 98,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 5.1,
+            "color": "warning"
+          },
+          {
+            "min": 9.5,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "s2a-oai/gpt-6.3-astra": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 26,
+            "color": "warning"
+          },
+          {
+            "min": 49,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 8,
+            "color": "warning"
+          },
+          {
+            "min": 15,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "skillw/gemini-4-argon": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 15,
+            "color": "warning"
+          },
+          {
+            "min": 28,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 16.5,
+            "color": "warning"
+          },
+          {
+            "min": 31,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "skillw/gemini-4-carbon": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 24,
+            "color": "warning"
+          },
+          {
+            "min": 45,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 12,
+            "color": "warning"
+          },
+          {
+            "min": 22.5,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "skillw/gemini-4-hydrogen": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 32,
+            "color": "warning"
+          },
+          {
+            "min": 59,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 7.7,
+            "color": "warning"
+          },
+          {
+            "min": 14.5,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "skillw/gemini-4-neon": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 24,
+            "color": "warning"
+          },
+          {
+            "min": 45,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 7.5,
+            "color": "warning"
+          },
+          {
+            "min": 14,
+            "color": "error"
+          }
+        ]
+      }
+    },
+    "skillw/gpt-6.2-sol": {
+      "tps": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "error"
+          },
+          {
+            "min": 16,
+            "color": "warning"
+          },
+          {
+            "min": 30,
+            "color": "success"
+          }
+        ]
+      },
+      "ttft": {
+        "absolute": [
+          {
+            "min": 0,
+            "color": "success"
+          },
+          {
+            "min": 5.3,
+            "color": "warning"
+          },
+          {
+            "min": 10,
+            "color": "error"
+          }
+        ]
+      }
+    }
+  }
+}
