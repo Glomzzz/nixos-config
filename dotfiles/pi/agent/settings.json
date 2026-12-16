@@ -22,7 +22,6 @@
     "npm:pi-mcp-extension",
     "npm:pi-workspace-history",
     "npm:@quintinshaw/pi-dynamic-workflows",
-    "npm:@tduyng/pi-cost",
     "npm:@zeroclover/pi-tps"
   ],
   "extensions": [
