@@ -12,23 +12,17 @@
   ...
 }: {
   imports = [
-    # Overlays (local pkgs, the patched nushell, rust-overlay) and allowUnfree, shared with NixOS.
-    ../../../modules/shared/overlays.nix
-    ../../../modules/shared/home-manager
+    # What NixOS shares with this host: overlays (local pkgs, the patched nushell, rust-overlay) and allowUnfree,
+    # Nix settings, the login shell, the Cachix client, Tailscale, the tailnet-serve and Plannotator Inbox
+    # options, the Home Manager wiring, and the sops host key and model API keys.
+    ../../../modules/shared
     # Substituters: selector4nix picks between USTC and cache.nixos.org, as on NixOS. It uses no
     # proxy until mihomo runs on the Mac, then goes through it as on NixOS. Plus the Cachix caches.
     inputs.selector4nix.darwinModules.selector4nix
     ../../../modules/shared/selector4nix.nix
     ../../../cachix.nix
-    ../../../modules/shared/cachix-client.nix
-    ../../../modules/shared/tailnet-serve/options.nix
-    ../../../modules/shared/tailscale.nix
-    ../../../modules/shared/plannotator-inbox.nix
-    ../../../modules/shared/nix-base.nix
-    ../../../modules/shared/login-shell.nix
     # Every sops secret on this Mac (cloudflared, concord, mihomo, frpc, pi) decrypts with its own SSH host key.
     inputs.sops-nix.darwinModules.sops
-    ../../../modules/shared/sops-host-key.nix
     ./tailnet-serve.nix
     ./docker.nix
     ./cloudflared.nix
@@ -37,9 +31,8 @@
     ./graalvm.nix
     ./frpc.nix
     ./plannotator-inbox.nix
-    # The model API keys and the GitHub read token, shared with the laptop, and the render that
-    # turns them into pi's auth.json and models.json at login.
-    ../../../modules/shared/sops-pi.nix
+    # The render that turns the model API keys and the GitHub read token (modules/shared/sops-pi.nix) into pi's
+    # auth.json and models.json at login.
     ./pi-render-secrets.nix
   ];
 

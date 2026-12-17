@@ -1,8 +1,6 @@
 _: {
   # Experimental features, the trusted-user set and the age-based GC (automatic, 30 days) are shared
   # with the Mac mini: modules/shared/nix-base.nix. Only the schedule is set here.
-  imports = [../../shared/nix-base.nix];
-
   nix.gc = {
     dates = "weekly";
     randomizedDelaySec = "45min";

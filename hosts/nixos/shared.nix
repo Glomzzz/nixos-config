@@ -6,7 +6,6 @@
   ...
 }: {
   imports = [
-    ../../modules/shared/overlays.nix
     ../../modules/nixos
     (../../users + "/${username}")
     ../../cachix.nix

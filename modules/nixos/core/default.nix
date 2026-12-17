@@ -13,6 +13,5 @@ _: {
     ./locale.nix
     ./networking.nix
     ./nix.nix
-    ../../shared/login-shell.nix
   ];
 }
