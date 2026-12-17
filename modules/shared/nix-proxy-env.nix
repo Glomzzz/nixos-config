@@ -1,6 +1,6 @@
 # Proxy environment for Nix downloads: mihomo's mixed listener on 127.0.0.1:20172, with the
 # USTC mirror and private ranges direct so they never take the proxy hop. Used by the NixOS
-# nix-daemon and selector4nix (modules/services/nixos/selector4nix.nix) and by the Mac's
+# nix-daemon and selector4nix (modules/nixos/services/selector4nix.nix) and by the Mac's
 # nix-daemon (hosts/darwin/macmini). Keep the list in sync with no_proxy_list in the Justfile.
 {lib}: let
   proxy = "http://127.0.0.1:20172";

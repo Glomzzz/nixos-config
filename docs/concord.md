@@ -6,7 +6,7 @@ runs mihomo. Nothing here is activated by a build: a switch changes the live net
 
 ## Which core runs
 
-- NixOS: `services.proxyCore = "mihomo" | "concord"` (modules/services/nixos/concord.nix). Only the chosen unit is
+- NixOS: `services.proxyCore = "mihomo" | "concord"` (modules/nixos/services/concord.nix). Only the chosen unit is
   wanted at boot; the units conflict because both bind 20170-20172, 20174, 9090 and the TUN device `mihomo0`.
 - Mac mini: `services.macmini-concord` is on and `services.macmini-mihomo` off; to go back, swap them (hosts/darwin/macmini/concord.nix;
   an assertion refuses both).

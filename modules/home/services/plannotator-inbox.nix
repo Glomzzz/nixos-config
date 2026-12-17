@@ -54,7 +54,7 @@ in {
     '';
 
     # The Inbox from other devices: port 34802 on every address, forwarded to the Inbox's
-    # loopback port. The tailnet is opened by modules/services/nixos/plannotator-firewall.nix
+    # loopback port. The tailnet is opened by modules/nixos/services/plannotator-firewall.nix
     # on every host, and the approved home LAN by hosts/nixos/zephyrus/nixos/core/networking.nix.
     systemd.user.sockets.plannotator-inbox-lan = {
       Unit.Description = "Plannotator Inbox on the LAN and tailnet";

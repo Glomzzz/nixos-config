@@ -40,7 +40,6 @@ Mirror the child path and drop the `hosts/nixos/<machine>/` prefix:
 | --- | --- | --- |
 | `hosts/nixos/<m>/nixos/<rest>` | `modules/nixos/<rest>` | the `default.nix` that already imports its neighbours |
 | `hosts/nixos/<m>/home/<rest>` | `modules/home/<rest>` | the `default.nix` that already imports its neighbours |
-| `hosts/nixos/<m>/services/<k>/<rest>` | `modules/services/<k>/<rest>` | the `default.nix` that already imports its neighbours |
 | hardware-level file (driver, firmware, kernel, input, power) | `hardware/common/<topic>.nix` | `hardware/common/default.nix` |
 
 `hardware/common` is exported as `nixosModules.hardware-common` and imported by every hardware directory. The `modules/` tree reaches every host through `hosts/nixos/shared.nix` and `users/glom/home.nix`. Both count as common.

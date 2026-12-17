@@ -1,4 +1,4 @@
-# Deletes the mihomo-killswitch nftables table (modules/services/nixos/mihomo.nix): the rules that reject host egress
+# Deletes the mihomo-killswitch nftables table (modules/nixos/services/mihomo.nix): the rules that reject host egress
 # while neither proxy core is running. Use it when a core cannot start and the host has no network. Needs root, so it
 # calls sudo. Only that table is removed; nixos-fw and the other tables stay. The table comes back at the next
 # firewall load: nixos-rebuild switch, systemctl reload nftables, or a reboot. Start a core first when you can: with

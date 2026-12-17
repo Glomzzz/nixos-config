@@ -5,7 +5,7 @@
     ./dotfiles
     ./programs
     ./shell
-    ../services/home
+    ./services
   ];
 
   home.username = username;

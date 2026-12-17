@@ -3,7 +3,7 @@
 #
 # The services are shared, so their ports are the same everywhere: modules/home/programs/dev/plannotator.nix
 # sets PLANNOTATOR_REMOTE=1 and PLANNOTATOR_PORT for every host, which binds the review servers on
-# 0.0.0.0, and modules/services/home/plannotator-inbox.nix publishes the loopback Inbox through a
+# 0.0.0.0, and modules/home/services/plannotator-inbox.nix publishes the loopback Inbox through a
 # socket on 34802. modules/nixos/core/networking.nix forces allowedTCPPorts and allowedUDPPorts to
 # [], so this rule is what admits them.
 #

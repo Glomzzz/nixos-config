@@ -11,7 +11,7 @@ socket (port 34802, `services.plannotator-inbox.lanPort` in `modules/shared/plan
   IPv4 sources in `192.168.50.0/24` or `192.168.1.0/24`, or IPv6 link-local
   sources.
 
-The Plannotator half is split: `modules/services/nixos/plannotator-firewall.nix`
+The Plannotator half is split: `modules/nixos/services/plannotator-firewall.nix`
 admits the review range and the Inbox port on `tailscale0` on every NixOS host,
 and only the approved-profile half is this laptop's
 (`hosts/nixos/zephyrus/nixos/core/networking.nix`). A host that opens the Inbox

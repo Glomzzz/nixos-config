@@ -1,4 +1,4 @@
-# Options for the Plannotator Inbox that the NixOS wrapper (modules/services/home/plannotator-inbox.nix,
+# Options for the Plannotator Inbox that the NixOS wrapper (modules/home/services/plannotator-inbox.nix,
 # the laptop's user units) and the nix-darwin wrapper (hosts/darwin/macmini/plannotator-inbox.nix, launchd
 # agents) both read: the LAN port it is published on, and the Host names it answers to.
 {

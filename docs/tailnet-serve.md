@@ -53,7 +53,7 @@ launchd job runs `tailscale set --operator`. Set it to `null` to leave the opera
 
 ## How it runs
 
-- NixOS (`modules/services/nixos/tailnet-serve.nix`): the oneshot unit `tailnet-serve.service`, after
+- NixOS (`modules/nixos/services/tailnet-serve.nix`): the oneshot unit `tailnet-serve.service`, after
   `tailscaled.service`, at boot and on every switch that changes the entries. Logs: `journalctl -u tailnet-serve`.
 - Mac mini (`hosts/darwin/macmini/tailnet-serve.nix`): the launchd job `org.nixos.tailnet-serve`. Log:
   `/var/log/tailnet-serve.log`.

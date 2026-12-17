@@ -20,7 +20,7 @@
     ./programs/mail
     ./programs/multimedia.nix
     ./shell/foot.nix
-    ../services/home/linux.nix
+    ./services/linux.nix
   ];
 
   home.homeDirectory = lib.mkForce "/home/${username}";

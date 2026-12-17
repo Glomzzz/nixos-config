@@ -10,14 +10,14 @@
     ./nixos/programs/android.nix
     ./nixos/programs/steam.nix
     ./nixos/programs/vr.nix
-    ./services/nixos/plannotator-inbox.nix
-    ./services/nixos/wivrn.nix
+    ./nixos/services/plannotator-inbox.nix
+    ./nixos/services/wivrn.nix
   ];
 
   home-manager.users.${username}.imports = [
     ./home/desktop/niri/outputs.nix
     ./home/programs/documents.nix
     ./home/programs/gaming
-    ./services/home/power-alerts.nix
+    ./home/services/power-alerts.nix
   ];
 }

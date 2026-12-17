@@ -6,6 +6,6 @@ _: {
     ./desktop
     ./programs
     ./security
-    ../services/nixos
+    ./services
   ];
 }

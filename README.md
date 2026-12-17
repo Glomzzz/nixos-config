@@ -17,10 +17,10 @@ modules/nixos/core/               baseline NixOS settings
 modules/nixos/desktop/            login manager and niri compositor settings
 modules/nixos/programs/           optional system integrations and tools
 modules/nixos/security/           authentication and sops-nix wiring
-modules/services/nixos/           system services
+modules/nixos/services/           system services
 modules/home/                     Home Manager programs and shell shared by every host
 modules/home/linux.nix            Linux-only Home Manager modules (desktop, systemd units)
-modules/services/home/            Home Manager services (linux.nix: Linux-only ones)
+modules/home/services/            Home Manager services (linux.nix: Linux-only ones)
 modules/shared/                   NixOS and nix-darwin settings: Cachix, Docker CLI, selector4nix, Tailscale
 modules/shared/home-manager/      Home Manager wiring shared by NixOS and nix-darwin
 users/glom/                       NixOS and Home Manager user entrypoints
@@ -68,9 +68,9 @@ activating.
 ### Machine-specific sub-modules
 
 A sub-module that only one machine uses lives under `hosts/nixos/<machine>/` at the
-path of the shared module it extends: `nixos/...` for `modules/nixos/...`,
-`home/...` for `modules/home/...`, and `services/{nixos,home}/...` for
-`modules/services/...`. The host's `default.nix` integrates them explicitly: NixOS
+path of the shared module it extends: `nixos/...` for `modules/nixos/...` and
+`home/...` for `modules/home/...`, services included (`nixos/services/...`,
+`home/services/...`). The host's `default.nix` integrates them explicitly: NixOS
 modules in `imports`, Home Manager modules in
 `home-manager.users.${username}.imports`.
 

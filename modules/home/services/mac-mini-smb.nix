@@ -6,7 +6,7 @@
   ...
 }: let
   mountPoint = "${config.home.homeDirectory}/mnt/mac-mini";
-  credentials = import ../../home/programs/dev/credentials/package.nix {
+  credentials = import ../programs/dev/credentials/package.nix {
     inherit pkgs;
     secretsFile = secretFiles.users.${config.home.username};
   };

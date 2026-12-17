@@ -1,5 +1,5 @@
 # The manifest of declared entries and the program that applies it, built the same way on NixOS
-# (modules/services/nixos/tailnet-serve.nix) and nix-darwin (hosts/darwin/macmini/tailnet-serve.nix). The
+# (modules/nixos/services/tailnet-serve.nix) and nix-darwin (hosts/darwin/macmini/tailnet-serve.nix). The
 # wrappers only decide how the program is started.
 {
   lib,
