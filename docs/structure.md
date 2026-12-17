@@ -1,0 +1,79 @@
+# Repository structure
+
+This file says where each kind of thing lives and where a new file goes. [packaging.md](packaging.md) covers the package rules; [AGENTS.md](../AGENTS.md) is the short version for coding agents.
+
+The layout below is the target. The repository is moving to it in phases, and [Migration status](#migration-status) says which parts are done. Until a row is done, the old location applies and the old README description is still true.
+
+## Layout
+
+```text
+flake.nix  flake.lock  Justfile  README.md  AGENTS.md
+cachix.nix  cachix/        written by `cachix use`; leave them in place
+docs/                      documentation, one topic per file
+hosts/
+  nixos/zephyrus/          the Zephyrus laptop: only what is specific to this machine
+  darwin/macmini/          the Mac mini: only what is specific to this machine
+hardware/
+  common/                  hardware-independent modules every hardware directory imports
+  zephyrus/                boot, disk, GPU, kernel, firmware guard
+modules/
+  shared/                  NixOS and nix-darwin, one entry point: modules/shared/default.nix
+  nixos/                   core, desktop, programs, security, services
+  darwin/                  nix-darwin services and settings
+  home/                    Home Manager, every host; linux.nix adds the Linux-only parts; services/
+overlays/                  default.nix composes the overlay; one file per concern
+pkgs/
+  by-name/<name>/package.nix   one package per directory, with its patches and sources
+  variants.nix             parameterised variants of one package
+lib/                       Nix helpers (mkNuDerivation, writeNuApplication)
+scripts/                   tools that a person runs by hand
+tests/                     tests, one directory per area, each with run.nu
+dotfiles/                  program configuration linked from the working tree
+users/                     the user's account and keys
+assets/                    images
+```
+
+## Where does a new thing go?
+
+1. **Logic that does not depend on the platform** (option declarations, rendering a profile, building a manifest): `modules/shared/<topic>/`. The platform's wrapper around it (a systemd unit, a launchd daemon) goes in `modules/nixos/services/` or `modules/darwin/`.
+2. **NixOS only**: `modules/nixos/{core,desktop,programs,security,services}`.
+3. **nix-darwin only**: `modules/darwin/`.
+4. **Home Manager**: `modules/home/` when it works on both platforms. Linux-only modules and packages are imported from `modules/home/linux.nix`; a package that macOS cannot build never goes in the shared package list (`modules/home/programs/cli/packages.nix`), because `just check-mac` fails on it. Linux-only command-line packages go in `modules/home/programs/cli/linux.nix`.
+5. **One machine only**: `hosts/<platform>/<machine>/`, at the same relative path as the module it extends (`nixos/...`, `home/...`). A shared module never branches on the host name.
+6. **Hardware**: `hardware/`. A host imports the hardware directory of its machine.
+7. **A package or an overlay**: see [packaging.md](packaging.md).
+8. **A script**: next to the module that runs it. `scripts/` is only for tools a person runs by hand (deploy, signing, update, secret helpers).
+9. **A patch**: next to the package or module that applies it. There is no top-level `patches/`.
+10. **A program's configuration file**: `dotfiles/<program>/`, linked by `modules/home/dotfiles/`. No Nix logic in `dotfiles/`; the Nix module installs the program and the file configures it.
+11. **A test**: `tests/<area>/run.nu`, and an entry in the flake's `checks` once that output exists.
+12. **Documentation**: `docs/<topic>.md`, in English, one topic per file. Link it from README.md.
+
+## Conventions
+
+**Shared and platform modules.** A module in `modules/shared/` must evaluate on NixOS and on nix-darwin. It contains no `systemd.*` and no `launchd.*`. It declares options and computes values; the NixOS and darwin wrappers read them. Options are named for the service, not for the host: `services.mihomo`, not `services.macmini-mihomo`. The host decides with `enable`.
+
+**Imports.** A directory's `default.nix` only lists the files and directories next to it. Hosts import `modules/shared` once, not each file in it. Prefer importing a directory to reaching into another directory's files.
+
+**Hosts.** `hosts/<platform>/<machine>/default.nix` lists what the machine runs and sets values that only it has (addresses, outputs, enable flags). Reusable logic does not stay in a host directory.
+
+**Overlays.** `overlays/default.nix` is the only overlay the flake exports and both hosts use. Each file in it is one concern with a header that says why it exists.
+
+**Flake.** Every input has a comment that says why it is there. Inputs follow the main `nixpkgs` unless the comment gives a reason not to (selector4nix keeps its own so that its cache entries match). A pinned revision states the condition for removing the pin. The flake exports `packages`, `overlays`, `checks`, `devShells`, `formatter` and the `update-pkgs` app. Nix only sees files that Git tracks; in this colocated jj repository any jj command snapshots a new file, which is enough.
+
+**Names.** Files are lower-case with hyphens, one concern each. A Nushell script is `name.nu` next to the Nix file that wraps it.
+
+**Comments.** Explain why, in full sentences, in English. A comment that names a measurement says what was measured.
+
+**Secrets.** No plaintext key, token, password or PIN in any file. Encrypted values live in the private `nixos-secrets` flake; see [secrets.md](secrets.md).
+
+## Migration status
+
+Each phase is approved separately and ends with both hosts evaluating (`just check-mac` for the Mac mini). A change that only moves files must leave both hosts' toplevel derivation paths unchanged.
+
+| Phase | Content | Status |
+|---|---|---|
+| 0 | `docs/packaging.md`, `docs/structure.md`, `AGENTS.md` | done |
+| 1 | `pkgs/by-name/` and discovery, flake `packages`, `pkgs.writeNuApplication` added to the overlay, remove copies of nixpkgs packages | pending |
+| 2 | Move shared logic into `modules/shared/` (replace the per-file `nu-application.nix` imports with `pkgs.writeNuApplication`, sops host key, mihomo and concord profile, tailnet-serve manifest, Plannotator Inbox options, Nix settings, login shells, shared entry point and `overlays/`) | pending |
+| 3 | `modules/services/*` into `modules/nixos/services` and `modules/home/services`, Mac mini modules into `modules/darwin/`, scripts and patches next to their users | pending |
+| 4 | Flake inputs and outputs (`checks`, `devShells`), tools and package replacements | pending |

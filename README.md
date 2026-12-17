@@ -28,6 +28,10 @@ pkgs/                             local package definitions and overlays
 scripts/                          helpers wired into services and wrappers
 ```
 
+Where a new file goes is described in [docs/structure.md](docs/structure.md), which also tracks the
+migration to a cleaner layout. The rules for packages and overlays are in
+[docs/packaging.md](docs/packaging.md). Coding agents start from [AGENTS.md](AGENTS.md).
+
 `flake.nix` names each host. `nixosConfigurations.nixos` (hostname `nixos`) is the
 Zephyrus laptop, built from `hosts/nixos/zephyrus`. That file imports
 `hosts/nixos/shared.nix`, which holds the shared NixOS modules, the user module, and
