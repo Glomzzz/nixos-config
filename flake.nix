@@ -22,7 +22,7 @@
     selector4nix.url = "github:StarryReverie/selector4nix";
     nix-alien-source.url = "github:thiagokokada/nix-alien";
     # Current stable Rust toolchains. nixpkgs' rustc lags stable, and some crates (jj-bond's
-    # ratzgo) need a newer one. Used by pkgs/jj-bond.nix through the overlay below.
+    # ratzgo) need a newer one. Used by pkgs/by-name/jj-bond through the overlay below.
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -106,12 +106,14 @@
       };
     });
 
-    # Linux only: the phono packages are an fcitx5 input method.
-    packages = nixpkgs.lib.genAttrs ["x86_64-linux"] (system: let
-      pkgs = (pkgsFor system).extend (import ./pkgs);
-    in {
-      inherit (pkgs) phono-core phono-fcitx5-addon;
-    });
+    # Every package this repository defines (pkgs/by-name and pkgs/variants.nix) that is available on the system,
+    # so `nix build .#<name>` builds one without a host configuration.
+    packages = forAllSystems (system: let
+      pkgs = (pkgsFor system).extend inputs.self.overlays.default;
+      inherit (pkgs) lib;
+      names = builtins.attrNames ((import ./pkgs) pkgs pkgs);
+    in
+      lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform) (lib.genAttrs names (name: pkgs.${name})));
 
     # Shared host modules for other flakes that bring their own hardware. `shared` is
     # the NixOS host settings every machine uses (hosts/nixos/shared.nix, without the
