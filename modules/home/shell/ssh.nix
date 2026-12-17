@@ -56,6 +56,9 @@ in {
           proxyCommand = "${pkgs.ssh-proxy-mac-mini}/bin/ssh-proxy-mac-mini %p %h";
           serverAliveInterval = 30;
           serverAliveCountMax = 3;
+          # Forward gpg-agent requests to the laptop's restricted socket for YubiKey commit signing.
+          exitOnForwardFailure = false;
+          remoteForward = "/Users/glom/.gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra";
         };
         geekpro = {
           # Unattended administration from the laptop, for the same reason as mac-mini. The

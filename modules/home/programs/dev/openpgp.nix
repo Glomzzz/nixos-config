@@ -1,7 +1,7 @@
 # OpenPGP card (YubiKey) setup shared by every host: gpg with the public certificate, scdaemon
-# over PC/SC, and gpg-agent with SSH support. Commit signing and the saved-PIN relay are Linux-only
-# (openpgp-linux.nix). Commits are signed only with the YubiKey; on the Mac mini that will go through
-# SSH forwarding from the laptop, which is not set up yet.
+# over PC/SC, gpg-agent with SSH support, and commit signing configuration. The saved-PIN relay
+# and its pinentry are Linux-only (openpgp-linux.nix). Commits are signed only with the YubiKey;
+# remote hosts reach it through the laptop's SSH-forwarded extra socket.
 {
   config,
   lib,
@@ -11,6 +11,7 @@
 }: let
   identity = import (../../../../users + "/${username}/openpgp.nix");
   signingReady = identity.signingKey != null && identity.publicKeyFile != null;
+  gpg = lib.getExe config.programs.gpg.package;
 in {
   programs.gpg = {
     enable = true;
@@ -40,6 +41,30 @@ in {
     noAllowExternalCache = true;
     # macOS asks with the native dialog; Linux uses the saved-PIN provider (openpgp-linux.nix).
     pinentry.package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin pkgs.pinentry_mac;
+  };
+
+  # Do not enable broken signing or select an unrelated software key by email
+  # before the public certificate and exact card signing subkey are configured.
+  # Commits and tags stay unsigned; `git commit -S` signs one explicitly.
+  # Plain `git push` never signs (git has no push-time batch signing);
+  # `jj git push` does, via revsets.git-sign-on-push below.
+  programs.git.signing = lib.mkIf signingReady {
+    format = "openpgp";
+    key = identity.signingKey;
+    signer = gpg;
+    signByDefault = false;
+  };
+
+  programs.jujutsu.settings = lib.mkIf signingReady {
+    signing = {
+      backend = "gpg";
+      key = identity.signingKey;
+      backends.gpg.program = gpg;
+      # Create and rewrite unsigned; sign at push so the card touch is batched.
+      behavior = "drop";
+    };
+    # Sign unsigned outgoing mutable commits authored by us, at push time.
+    revsets.git-sign-on-push = "~signed() & mine()";
   };
 
   # Home Manager starts gpg-agent on macOS as `gpg-agent --supervised` with launchd sockets, but

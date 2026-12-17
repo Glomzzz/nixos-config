@@ -74,11 +74,16 @@
   # sees only sshd's /usr/bin:/bin:/usr/sbin:/sbin (no git-receive-pack, nix-store or brew). sshd
   # applies SetEnv after its default PATH; checked with a temporary sshd on the Mac. The value is
   # the login PATH: Home Manager's session dirs, then nix-darwin's systemPath for this user.
+  # StreamLocalBindUnlink lets the laptop's RemoteForward replace the local ~/.gnupg/S.gpg-agent
+  # socket when sshd binds the YubiKey forwarding path.
   services.openssh.extraConfig = let
     home = config.users.users.${username}.home;
     systemPath = lib.replaceStrings ["$HOME" "$USER"] [home username] config.environment.systemPath;
     sessionPath = config.home-manager.users.${username}.home.sessionPath;
-  in "SetEnv PATH=${lib.concatStringsSep ":" (sessionPath ++ [systemPath])}";
+  in ''
+    SetEnv PATH=${lib.concatStringsSep ":" (sessionPath ++ [systemPath])}
+    StreamLocalBindUnlink yes
+  '';
 
   # Homebrew stays for the tools Nix does not install (docs/macmini.md). Its bin dirs sit after the
   # Nix profiles (order 1000) and before /usr/local/bin and the system dirs (order 1200): a tool

@@ -53,8 +53,12 @@ with `chsh`, using the path listed there.
   `from="192.168.1.0/24,100.64.0.0/10,127.0.0.1"` in `~/.ssh/authorized_keys`; the YubiKey
   entry next to it remains for other machines, and reaching the Mac with the card means
   `ssh -o IdentityAgent=$SSH_AUTH_SOCK -i ~/.ssh/yubikey-openpgp.pub mac-mini`.
-- **Commit signing**: not configured yet. Commits are signed only with the YubiKey;
-  on the Mac that will go through SSH forwarding from the laptop.
+- **Commit signing**: configured in the shared `openpgp.nix` (Git
+  `user.signingkey`/`gpg.format`, `commit.gpgsign = false`, and Jujutsu's
+  signing-on-push settings). Commits are signed only with the YubiKey; on the Mac
+  the signature requests travel through the laptop's SSH `RemoteForward` to its
+  restricted extra socket (`docs/yubikey.md`). The forward replaces
+  `~/.gnupg/S.gpg-agent` while the SSH connection is open.
 - **Cloudflare tunnel**: `hosts/darwin/macmini/cloudflared.nix` runs the tunnel
   connector with the Nix cloudflared, as the `_cloudflared` service account rather
   than root, with `--token-file` so the token stays out of the process list. The

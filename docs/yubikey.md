@@ -562,22 +562,34 @@ identity; it does not depend on the removable key.
 
 ## SSH forwarding for YubiKey signing on remote hosts
 
-The laptop can lend its YubiKey to a remote host without copying a key or
-exposing the main agent socket. `Host geekpro` in `modules/home/shell/ssh.nix`
-forwards the laptop's restricted extra socket to the remote agent socket:
+The laptop can lend its YubiKey to remote hosts without copying a key or
+exposing the main agent socket. The `geekpro` and `macmini mac-mini` entries in
+`modules/home/shell/ssh.nix` forward the laptop's restricted extra socket to the
+remote agent socket:
 
+    # geekpro
     exitOnForwardFailure no
     identityAgent none
     identityFile ~/.ssh/id_ed25519_geekpro
     remoteForward /run/user/1000/gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra
+
+    # macmini mac-mini
+    exitOnForwardFailure no
+    identityAgent none
+    identityFile ~/.ssh/id_ed25519_macmini
+    remoteForward /Users/glom/.gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra
 
 `identityAgent none` keeps SSH login on the software key; only GPG signing
 requests reach the card. The laptop enables the extra socket in
 `modules/home/programs/dev/openpgp.nix` with
 `services.gpg-agent.enableExtraSocket = true;`. On geekpro,
 `hosts/nixos/geekpro/services/nixos/openssh.nix` sets
-`services.openssh.settings.StreamLocalBindUnlink = "yes";`, so sshd unlinks a
-stale or local gpg-agent socket before binding the forward.
+`services.openssh.settings.StreamLocalBindUnlink = "yes";`; on the Mac mini,
+`hosts/darwin/macmini/default.nix` adds `StreamLocalBindUnlink yes` to
+`services.openssh.extraConfig`. In both cases sshd unlinks a stale or local
+gpg-agent socket before binding the forward. Linux uses
+`/run/user/1000/gnupg/S.gpg-agent`; macOS keeps its standard
+`~/.gnupg/S.gpg-agent` sockets (see [docs/macmini.md](macmini.md)).
 
 ### Deploying
 
@@ -597,27 +609,37 @@ stale or local gpg-agent socket before binding the forward.
    `gpgconf --list-dirs agent-extra-socket` (normally
    `/run/user/1000/gnupg/S.gpg-agent.extra`).
 
-2. On geekpro, deploy its host configuration (normally through the repository's
-   `just deploy` / `scripts/deploy.nu --switch` wrapper). Confirm
-   `StreamLocalBindUnlink` in `/etc/ssh/sshd_config` and that sshd is active.
+2. Deploy the remote host configuration:
 
-3. Make the public key and trust available on the remote (export never includes
-   the private key):
+   - On geekpro, use the repository's `just deploy` / `scripts/deploy.nu --switch`
+     wrapper and confirm `StreamLocalBindUnlink` in `/etc/ssh/sshd_config`.
+   - On the Mac mini, sync the changed checkout to `~/nixos-config` on the Mac
+     (the Mac may not reach GitHub directly; transfer the files over SSH or via a
+     pushed commit), run `just build` and then `just deploy` on the Mac (see
+     [docs/macmini.md](macmini.md)). Confirm `StreamLocalBindUnlink yes` appears in
+     `/etc/ssh/sshd_config.d/100-nix-darwin.conf`.
 
-        gpg --export --armor <signing-key-fingerprint> | ssh geekpro gpg --import
-        gpg --export-ownertrust | ssh geekpro gpg --import-ownertrust
+3. Make the public key and trust available on the remote (`gpg --export` never
+   includes the private key; the Mac already imports it through
+   `programs.gpg.publicKeys`):
 
-   Ensure the remote Git configuration uses the signing subkey fingerprint, for
-   example `user.signingkey = <fingerprint>!` and `gpg.format = openpgp`.
-   Geekpro's global `commit.gpgsign` remains off; pass `-S` for a single commit
-   or use the repository's Jujutsu signing-on-push flow.
+        gpg --export --armor <signing-key-fingerprint> | ssh <host> gpg --import
+        gpg --export-ownertrust | ssh <host> gpg --import-ownertrust
+
+   The shared `openpgp.nix` module configures Git and Jujutsu signing on every
+   host: `user.signingkey = <signing-subkey-fingerprint>!`,
+   `gpg.format = openpgp`, `commit.gpgsign = false`, and Jujutsu's
+   `signing.behavior = "drop"` with `revsets.git-sign-on-push`. Pass `-S` for a
+   single Git commit or use the Jujutsu signing-on-push flow; plain `git push`
+   does not sign.
 
 ### Using and verifying on the remote host
 
 Keep the SSH connection that carries the `RemoteForward` open while signing.
-Run `ssh geekpro` (or a non-interactive `ssh geekpro <command>`) and invoke the
-signing command in that session; the YubiKey prompts for touch (and PIN if not
-already supplied by the laptop) when the remote asks gpg-agent to sign.
+Run `ssh geekpro` or `ssh macmini` (or a non-interactive
+`ssh <host> <command>`) and invoke the signing command in that session; the
+YubiKey prompts for touch (and PIN if not already supplied by the laptop) when
+the remote asks gpg-agent to sign.
 
 Useful checks from the remote side (with the forwarded connection open):
 
@@ -635,9 +657,12 @@ the supported checks.
 - The forward lives only as long as the SSH connection; a disconnected session
   leaves no working forward on the remote.
 - If the remote has a stale or local gpg-agent holding the socket, disconnect
-  first, run `gpgconf --kill gpg-agent` on geekpro, then reconnect;
+  first, run `gpgconf --kill gpg-agent` on the remote, then reconnect;
   `StreamLocalBindUnlink yes` also clears a stale socket before sshd binds the
-  forward.
+  forward. On the Mac mini, sshd unlinks the local `~/.gnupg/S.gpg-agent` while
+  the forward is active; if local Mac gpg usage is needed between SSH sessions,
+  run `gpgconf --launch gpg-agent` after disconnecting (the launchd job only
+  starts the agent at login).
 - Never forward the standard `S.gpg-agent` socket; the extra socket is
   restricted to signing/decryption/card queries and refuses state-changing agent
   commands. Remote code can request signatures while the forward is open.

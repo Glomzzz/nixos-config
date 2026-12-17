@@ -16,7 +16,6 @@
   saveYubikeyPin = import ./yubikey-pin/provision.nix {
     inherit pkgs hostname username;
   };
-  gpg = lib.getExe config.programs.gpg.package;
 in {
   imports = [(import ./yubikey-pin/relay.nix {inherit pkgs; inherit (identity) cardSerial;})];
   home.packages = [saveYubikeyPin];
@@ -39,33 +38,8 @@ in {
     }
   ];
 
-  programs = {
-    gpg.settings = lib.mkIf signingReady {
-      default-key = identity.signingKey;
-    };
-
-    # Do not enable broken signing or select an unrelated software key by email
-    # before the public certificate and exact card signing subkey are configured.
-    # Commits and tags stay unsigned; `git commit -S` signs one explicitly.
-    # Plain `git push` never signs (git has no push-time batch signing);
-    # `jj git push` does, via revsets.git-sign-on-push below.
-    git.signing = lib.mkIf signingReady {
-      format = "openpgp";
-      key = identity.signingKey;
-      signer = gpg;
-      signByDefault = false;
-    };
-    jujutsu.settings = lib.mkIf signingReady {
-      signing = {
-        backend = "gpg";
-        key = identity.signingKey;
-        backends.gpg.program = gpg;
-        # Create and rewrite unsigned; sign at push so the card touch is batched.
-        behavior = "drop";
-      };
-      # Sign unsigned outgoing mutable commits authored by us, at push time.
-      revsets.git-sign-on-push = "~signed() & mine()";
-    };
+  programs.gpg.settings = lib.mkIf signingReady {
+    default-key = identity.signingKey;
   };
 
   # Explicit opt-in saved-PIN provider; all unrelated prompts fall back to Qt.
