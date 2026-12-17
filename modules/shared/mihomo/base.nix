@@ -325,8 +325,9 @@ in {
     ]
     ++ ["IN-NAME,antigravity,ai"]
     # The Skillw API relays, both under skillw.com and served through Cloudflare. A fixed-order
-    # fallback group (vless-hk, vless-sg, subscription), so a long streaming response never rides a
-    # url-test group that reswitches. DIRECT is not in it: the name times out direct from here.
+    # fallback group (DIRECT, vless-hk, vless-sg, subscription), so a long streaming response never
+    # rides a url-test group that reswitches. DIRECT is first, and the proxies take over when its health
+    # check fails: the name has timed out direct from this network before.
     ++ ["DOMAIN-SUFFIX,skillw.com,skillw-api"]
     ++ localRules "geosite-geolocation-not-cn"
     ++ map (cidr: "IP-CIDR,${cidr},proxy,no-resolve") proxyCidrs

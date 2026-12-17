@@ -577,13 +577,14 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
         # vless-hk first, then the direct SG backup while the HK path or vless-sg is unhealthy.
         {name: "ai", "type": "fallback", proxies: ["vless-sg" "vless-sg-direct"], url: $TEST_URL, interval: 60},
     ])
-    # The Skillw API relays (skillw.com rules): fixed order, first healthy wins. vless-hk, then
-    # vless-sg, then the subscription pool when subscription nodes exist. DIRECT was tried first and
-    # dropped: from this network the Cloudflare-proxied name times out direct (and so does the DoH
+    # The Skillw API relays (skillw.com rules): fixed order, first healthy wins. DIRECT first, then
+    # vless-hk, vless-sg and the subscription pool when subscription nodes exist, so the proxies
+    # take over whenever the direct path fails its health check. Direct was once dropped from the
+    # group: from this network the Cloudflare-proxied name times out direct (and so does the DoH
     # resolver 1.1.1.1, which took the domain's DNS down with it until the health check failed).
     $groups = ($groups | append {
         name: "skillw-api", "type": "fallback",
-        proxies: (["vless-hk" "vless-sg"] ++ (if ($nodes | is-empty) { [] } else { ["auto"] })),
+        proxies: (["DIRECT" "vless-hk" "vless-sg"] ++ (if ($nodes | is-empty) { [] } else { ["auto"] })),
         url: $TEST_URL, interval: 60
     })
     if $warp != null {
