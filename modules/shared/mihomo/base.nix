@@ -249,9 +249,11 @@ in {
         # Steam and Valve domains resolve through AliDNS, sent direct. mihomo cannot tell Steam's
         # queries apart by process: systemd-resolved relays every query from the host.
         "rule-set:geosite-steam" = ["https://223.5.5.5/dns-query#DIRECT"];
-        # The Skillw API relays (api.skillw.com, sub2api.skillw.com): resolve through the same
-        # fallback chain the traffic uses, so DNS never takes a different path.
-        "+.skillw.com" = ["https://1.1.1.1/dns-query#skillw-api"];
+        # The Skillw API relays (api.skillw.com, sub2api.skillw.com): resolve through dns-auto, never
+        # through skillw-api. That group starts with DIRECT, and 1.1.1.1 does not answer direct from this
+        # network: until its health check fails (about three minutes after a restart) every lookup of
+        # these names timed out, which surfaced as EAI_AGAIN in the clients.
+        "+.skillw.com" = ["https://1.1.1.1/dns-query#dns-auto"];
         # LAN names: the home router, sent direct.
         "+.local" = [lanResolver];
         "+.lan" = [lanResolver];
