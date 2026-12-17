@@ -10,16 +10,16 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "cloudflared";
-  version = "2026.12.0";
+  version = "2026.12.1";
 
   src = fetchFromGitHub {
     owner = "cloudflare";
     repo = "cloudflared";
     tag = finalAttrs.version;
-    hash = "sha256-06z8iVUYyfOAkdmeqoQ2ZAmG48mk9meQ6HcSM0BXtwQ=";
+    hash = "sha256-TWTKb3hoUYVq98/abIlWfZl58ALByAYJ7hFWPjzI2N0=";
   };
 
-  vendorHash = "sha256-8iIdMCwcVZBdSEZOJDkFTZ5kDNS5ikzxinRZyIqRCkE=";
+  vendorHash = "sha256-EL2tO5TddKnezZKDU9xkIeQH0POcsC0rGgu7q5AriDs=";
 
   ldflags = [
     "-s"

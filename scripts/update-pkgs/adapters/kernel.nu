@@ -21,6 +21,7 @@ def main [repo: string] {
     let file = $"($repo)/hardware/zephyrus/kernel.nix"
     if not ($file | path exists) { exit 0 }
     let cur = (first-version $file)
+    if $cur == "" { exit 0 }
     let fetch = (^timeout 120 curl -sSfL https://www.kernel.org/releases.json | complete)
     let latest = if $fetch.exit_code == 0 { newest-73 $fetch.stdout } else { "" }
     if $latest == "" {

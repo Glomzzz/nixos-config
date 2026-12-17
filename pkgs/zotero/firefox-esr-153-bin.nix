@@ -19,14 +19,14 @@
   adwaita-icon-theme,
   patchelfUnstable, # needed for --no-clobber-old-sections (Firefox relrhack)
 }: let
-  version = "153.8.0esr";
+  version = "153.9.0esr";
 
   binaryName = "firefox";
 
   # Hash from https://archive.mozilla.org/pub/firefox/releases/${version}/SHA256SUMS
   src = fetchurl {
     url = "mirror://mozilla/firefox/releases/${version}/linux-x86_64/en-US/firefox-${version}.tar.xz";
-    hash = "sha256-olLIPnm1Ug1FLG1JkXxKs0grqfNfhWR3tsVF78XEk6w=";
+    hash = "sha256-WdMkVpKrRSK6xQqP4G1V5Xg/lf4LrpQWvJOxE9PYvJk=";
   };
 
   pname = "firefox-esr-153-bin-unwrapped";

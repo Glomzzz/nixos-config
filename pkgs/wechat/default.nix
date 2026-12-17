@@ -26,13 +26,13 @@
   sources = let
     # https://dldir1.qq.com/weixin/mac/mac-release.xml
     any-darwin = let
-      version = "4.2.1.96-270688";
+      version = "4.2.1.100-270692";
       version' = lib.replaceString "-" "_" version;
     in {
       inherit version;
       src = fetchurl {
         url = "https://dldir1v6.qq.com/weixin/Universal/Mac/xWeChatMac_universal_${version'}.dmg";
-        hash = "sha256-NBD6C+/gZuXqwhlntotqTQ05UdHsv3UmELkBhhiQrUc=";
+        hash = "sha256-l8fojAEzE2J+oUNyPRdmJBrpZA0MJwdKwjQ2Tegbh/k=";
       };
     };
   in {

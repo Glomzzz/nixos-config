@@ -23,7 +23,7 @@
   xdg-utils,
 }: let
   inherit (stdenv.hostPlatform) system isLinux;
-  version = "0.29.26";
+  version = "0.29.38";
 
   # In the outer scope, not an attribute of the derivation: mkDerivation exports every
   # attribute as an environment variable, which would pull the Linux paste binary into
@@ -71,14 +71,18 @@ in
     nativeInstallCheckInputs = [versionCheckHook];
     doInstallCheck = true;
 
-    passthru.sources = {
-      x86_64-linux = fetchurl {
-        url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-linux-x64";
-        hash = "sha256-psSuCzskc4uszrSsv3yf9fftgtB9qZO9SxEFMYJ0LyQ=";
-      };
-      aarch64-darwin = fetchurl {
-        url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-darwin-arm64";
-        hash = "sha256-4SBQPRrT+stqNO5hKFiJJ7HcSKSe8C5Iz2eOna1wyxw=";
+    passthru = {
+      # Exposed for nix-update --custom-dep pasteSrc; passthru is not exported to the builder env.
+      inherit pasteSrc;
+      sources = {
+        x86_64-linux = fetchurl {
+          url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-linux-x64";
+          hash = "sha256-xpBjLH9cZ0ftacefmLkRzgDfIEtQAl5WwD21oim3jmQ=";
+        };
+        aarch64-darwin = fetchurl {
+          url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-darwin-arm64";
+          hash = "sha256-qIWY8LxgTmuOTzV/1XHyqxm1U0f/L5948oV6Phcu6LQ=";
+        };
       };
     };
 

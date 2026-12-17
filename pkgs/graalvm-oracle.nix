@@ -11,8 +11,8 @@
 }: let
   releases = {
     "21" = {
-      version = "21.0.8";
-      hash = "sha256-PeQEnSVN08BP1lpmvpBNbPSQ3KTs4uK1/N+pHTR2D08=";
+      version = "21.0.12";
+      hash = "sha256-qYlIw6GtA3/i3eXICwayFKX4DBINj8JFPRVVCM9ne+s=";
     };
     "25" = {
       version = "25.0.4";
