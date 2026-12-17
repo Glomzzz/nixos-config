@@ -13,38 +13,19 @@
   ...
 }: let
   cfg = config.services.macmini-concord;
-  shared = ../../../modules/shared/mihomo;
+  # The renderer, the rule lists, the secret names and the profile are the same as on NixOS.
+  common = import ../../../modules/shared/mihomo/common.nix {inherit lib pkgs;};
   # Shared with mihomo: the clash secret and the encrypted node cache outlive a core switch.
-  stateDir = "/var/lib/mihomo";
+  inherit (common) nuApplication stateDir seeds renderer;
   runDir = "/var/run/concord";
   concord = lib.getExe pkgs.concord;
-  nuApplication = import ../../../modules/home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
+  extra = common.concordExtra;
+  base = common.concordBaseFile {
+    base = common.base "darwin";
+    extra = cfg.extra;
+    profile = cfg.profile;
   };
-  extra = import (shared + "/concord-extra.nix") {inherit lib;};
-  desktopBase = import (shared + "/base.nix") {
-    dashboard = pkgs.metacubexd;
-    platform = "darwin";
-  };
-  base = pkgs.writeText "concord-base.json" (builtins.toJSON (lib.recursiveUpdate (extra.extend desktopBase cfg.extra) cfg.profile));
-  seeds = import (shared + "/rulesets.nix") {inherit pkgs;};
-  renderer = nuApplication {
-    name = "mihomo-render";
-    runtimeInputs = [pkgs.coreutils];
-    file = shared + "/render.nu";
-  };
-  check = nuApplication {
-    name = "concord-check";
-    file = shared + "/concord-check.nu";
-  };
-  subscription = "v2raya/subscription";
-  credentials = lib.concatMap (region:
-    map (field: {
-      name = "vless/${region}/${field}";
-      flag = "--vless-${region}-${lib.replaceStrings ["_"] ["-"] field}-file";
-    }) ["host" "port" "uuid" "public_key" "short_id" "sni"])
-  ["hk" "sg" "us"];
+  check = common.concordCheck;
   secretPath = name: config.sops.secrets.${name}.path;
   start = nuApplication {
     name = "concord-start";
@@ -59,12 +40,10 @@
       "@concord@" = concord;
       "@dashboardPort@" = toString cfg.dashboardPort;
       "@gpg@" = lib.getExe pkgs.gnupg;
-      "@yubikeyPub@" = "${shared + "/yubikey.pub"}";
+      "@yubikeyPub@" = "${common.yubikeyPub}";
+      "@gpgRecipient@" = common.gpgRecipient;
       "@seeds@" = builtins.toJSON (lib.mapAttrs (_: seed: "${seed}") seeds);
-      "@credentials@" = builtins.toJSON (
-        ["--subscription-file" (secretPath subscription)]
-        ++ lib.concatMap (cred: [cred.flag (secretPath cred.name)]) credentials
-      );
+      "@credentials@" = builtins.toJSON (common.secretFileArgs secretPath);
     };
   };
 in {
@@ -92,7 +71,7 @@ in {
     ];
 
     sops = {
-      secrets = lib.genAttrs ([subscription] ++ map (cred: cred.name) credentials) (_: {
+      secrets = lib.genAttrs common.nodeSecretNames (_: {
         sopsFile = secretFiles.shared.nodes;
         format = "yaml";
         group = "wheel";

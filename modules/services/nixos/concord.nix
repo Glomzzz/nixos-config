@@ -19,7 +19,7 @@
 }: let
   cfg = config.services.concord;
   common = import ./mihomo/common.nix {inherit config lib pkgs hostname secretFiles;};
-  inherit (common) stateDir base renderer seeds yubikeyPub path vlessArgs vlessLoadCredential warpArgs warpLoadCredential tunDns;
+  inherit (common) stateDir gpgRecipient base renderer seeds yubikeyPub path vlessArgs vlessLoadCredential warpArgs warpLoadCredential tunDns;
   check = common.concordCheck;
 
   concord = pkgs.concord;
@@ -28,8 +28,12 @@
   unlockedFile = "/run/mihomo/unlocked-nodes.json";
   capabilities = ["CAP_NET_ADMIN"] ++ lib.optionals cfg.processLookup ["CAP_SYS_PTRACE" "CAP_DAC_READ_SEARCH"];
 
-  extra = import (common.shared + "/concord-extra.nix") {inherit lib;};
-  baseFile = pkgs.writeText "concord-base.json" (builtins.toJSON (lib.recursiveUpdate (extra.extend base cfg.extra) cfg.profile));
+  extra = common.concordExtra;
+  baseFile = common.concordBaseFile {
+    inherit base;
+    extra = cfg.extra;
+    profile = cfg.profile;
+  };
 
   # The rule lists are read from the home directory, which starts empty on every boot. They are seeded the same way
   # as mihomo's, only when missing, so a provider update survives a restart of the service. Concord refuses a provider
@@ -106,7 +110,7 @@ in {
           ExecStartPre = [
             "${pkgs.coreutils}/bin/mkdir -p ${runDir}/ruleset"
             "${pkgs.coreutils}/bin/cp -rnTL --no-preserve=mode ${seedDir} ${runDir}/ruleset"
-            "${renderer}/bin/mihomo-render --core concord --dashboard-port ${toString cfg.dashboardPort} --base ${baseFile} --subscription-file %d/subscription ${vlessArgs} ${warpArgs} --clash-secret-file ${stateDir}/clash-secret --cache-file ${stateDir}/nodes.gpg --unlocked-file ${unlockedFile} --gpg ${pkgs.gnupg}/bin/gpg --gpg-home ${runDir}/gnupg --gpg-keyring ${yubikeyPub} --gpg-recipient 33563CF7FB3FA0495B923B61267A09581BF0FA83 --output ${runDir}/profile.json"
+            "${renderer}/bin/mihomo-render --core concord --dashboard-port ${toString cfg.dashboardPort} --base ${baseFile} --subscription-file %d/subscription ${vlessArgs} ${warpArgs} --clash-secret-file ${stateDir}/clash-secret --cache-file ${stateDir}/nodes.gpg --unlocked-file ${unlockedFile} --gpg ${pkgs.gnupg}/bin/gpg --gpg-home ${runDir}/gnupg --gpg-keyring ${yubikeyPub} --gpg-recipient ${gpgRecipient} --output ${runDir}/profile.json"
             "${check}/bin/concord-check ${runDir}/profile.json --concord ${lib.getExe concord}"
           ];
           # The core copies the profile into its home as config.yaml and re-reads this file on SIGHUP. It stays JSON

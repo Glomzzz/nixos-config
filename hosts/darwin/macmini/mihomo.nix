@@ -7,31 +7,12 @@
   ...
 }: let
   cfg = config.services.macmini-mihomo;
-  shared = ../../../modules/shared/mihomo;
-  stateDir = "/var/lib/mihomo";
+  # The renderer, the rule lists, the secret names and the profile are the same as on NixOS.
+  common = import ../../../modules/shared/mihomo/common.nix {inherit lib pkgs;};
+  inherit (common) nuApplication stateDir seeds renderer;
   runDir = "/var/run/mihomo";
   mihomo = lib.getExe pkgs.mihomo;
-  nuApplication = import ../../../modules/home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-  base = pkgs.writeText "mihomo-base.json" (builtins.toJSON (import (shared + "/base.nix") {
-    dashboard = pkgs.metacubexd;
-    platform = "darwin";
-  }));
-  seeds = import (shared + "/rulesets.nix") {inherit pkgs;};
-  renderer = nuApplication {
-    name = "mihomo-render";
-    runtimeInputs = [pkgs.coreutils];
-    file = shared + "/render.nu";
-  };
-  subscription = "v2raya/subscription";
-  credentials = lib.concatMap (region:
-    map (field: {
-      name = "vless/${region}/${field}";
-      flag = "--vless-${region}-${lib.replaceStrings ["_"] ["-"] field}-file";
-    }) ["host" "port" "uuid" "public_key" "short_id" "sni"])
-  ["hk" "sg" "us"];
+  base = pkgs.writeText "mihomo-base.json" (builtins.toJSON (common.base "darwin"));
   secretPath = name: config.sops.secrets.${name}.path;
   start = nuApplication {
     name = "mihomo-start";
@@ -44,12 +25,10 @@
       "@renderer@" = lib.getExe renderer;
       "@mihomo@" = mihomo;
       "@gpg@" = lib.getExe pkgs.gnupg;
-      "@yubikeyPub@" = "${shared + "/yubikey.pub"}";
+      "@yubikeyPub@" = "${common.yubikeyPub}";
+      "@gpgRecipient@" = common.gpgRecipient;
       "@seeds@" = builtins.toJSON (lib.mapAttrs (_: seed: "${seed}") seeds);
-      "@credentials@" = builtins.toJSON (
-        ["--subscription-file" (secretPath subscription)]
-        ++ lib.concatMap (cred: [cred.flag (secretPath cred.name)]) credentials
-      );
+      "@credentials@" = builtins.toJSON (common.secretFileArgs secretPath);
     };
   };
 in {
@@ -59,7 +38,7 @@ in {
     # The host key is in modules/shared/sops-host-key.nix. Keep the per-secret source explicit so
     # mihomo and cloudflared can use different documents.
     sops = {
-      secrets = lib.genAttrs ([subscription] ++ map (cred: cred.name) credentials) (_: {
+      secrets = lib.genAttrs common.nodeSecretNames (_: {
         sopsFile = secretFiles.shared.nodes;
         format = "yaml";
         group = "wheel";

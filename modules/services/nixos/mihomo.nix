@@ -8,7 +8,7 @@
   ...
 }: let
   common = import ./mihomo/common.nix {inherit config lib pkgs hostname secretFiles;};
-  inherit (common) nuApplication stateDir runDir shared baseFile renderer seeds yubikeyPub path vlessEntries vlessSecretName vlessLoadCredential vlessArgs warpRegistered warpSecretName warpFields warpLoadCredential warpArgs tunDns concordCheck;
+  inherit (common) nuApplication stateDir runDir gpgRecipient baseFile renderer seeds yubikeyPub path vlessEntries vlessSecretName vlessLoadCredential vlessArgs warpRegistered warpSecretName warpFields warpLoadCredential warpArgs tunDns concordCheck;
   # The phone profile: the same routes and VLESS nodes without the desktop-only keys (base-android.nix).
   phoneBaseFile = pkgs.writeText "mihomo-android-base.json" (builtins.toJSON (import ./mihomo/base-android.nix {
     inherit lib;
@@ -130,7 +130,7 @@ in {
       Group = "mihomo";
       LoadCredential = ["subscription:${path "v2raya/subscription"}"] ++ vlessLoadCredential ++ warpLoadCredential;
       ExecStartPre = [
-        "${renderer}/bin/mihomo-render --base ${baseFile} --subscription-file %d/subscription ${vlessArgs} ${warpArgs} --clash-secret-file ${stateDir}/clash-secret --cache-file ${stateDir}/nodes.gpg --unlocked-file ${runDir}/unlocked-nodes.json --gpg ${pkgs.gnupg}/bin/gpg --gpg-home ${runDir}/gnupg --gpg-keyring ${yubikeyPub} --gpg-recipient 33563CF7FB3FA0495B923B61267A09581BF0FA83 --output ${runDir}/config.json"
+        "${renderer}/bin/mihomo-render --base ${baseFile} --subscription-file %d/subscription ${vlessArgs} ${warpArgs} --clash-secret-file ${stateDir}/clash-secret --cache-file ${stateDir}/nodes.gpg --unlocked-file ${runDir}/unlocked-nodes.json --gpg ${pkgs.gnupg}/bin/gpg --gpg-home ${runDir}/gnupg --gpg-keyring ${yubikeyPub} --gpg-recipient ${gpgRecipient} --output ${runDir}/config.json"
         "${lib.getExe pkgs.mihomo} -t -d ${stateDir} -f ${runDir}/config.json"
       ];
       ExecStart = "${lib.getExe pkgs.mihomo} -d ${stateDir} -f ${runDir}/config.json";

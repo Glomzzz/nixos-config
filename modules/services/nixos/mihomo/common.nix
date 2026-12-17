@@ -8,34 +8,14 @@
   hostname,
   secretFiles,
 }: let
-  nuApplication = import ../../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-  stateDir = "/var/lib/mihomo";
+  # Shared with the Mac mini: the renderer, the rule lists, the secret names and the base profile
+  # (modules/shared/mihomo/common.nix).
+  proxy = import ../../../shared/mihomo/common.nix {inherit lib pkgs;};
+  inherit (proxy) nuApplication stateDir gpgRecipient renderer seeds yubikeyPub vlessEntries vlessSecretName vlessCredential concordCheck;
   runDir = "/run/mihomo";
-  # base.nix, rulesets.nix, render.nu and yubikey.pub are shared with the Mac mini (modules/shared/mihomo).
-  shared = ../../../shared/mihomo;
-  base = import (shared + "/base.nix") {dashboard = pkgs.metacubexd;};
+  base = proxy.base "linux";
   baseFile = pkgs.writeText "mihomo-base.json" (builtins.toJSON base);
-  # Needs coreutils on PATH: the systemd unit's PATH is minimal, and the script calls mktemp, install and mv.
-  renderer = nuApplication {
-    name = "mihomo-render";
-    runtimeInputs = [pkgs.coreutils];
-    file = shared + "/render.nu";
-  };
-  seeds = import (shared + "/rulesets.nix") {inherit pkgs;};
-  # Public encryption subkey of the YubiKey. Encrypting needs only this file;
-  # decrypting needs the card (PIN and touch), see mihomo-unlock below.
-  yubikeyPub = shared + "/yubikey.pub";
   path = name: config.sops.secrets.${name}.path;
-  # VLESS+REALITY inputs: one sops secret per field, vless.<region>.<field> in nixos-secrets.
-  vlessRegions = ["hk" "sg" "us"];
-  vlessFields = ["host" "port" "uuid" "public_key" "short_id" "sni"];
-  vlessEntries = lib.concatMap (region: map (field: {inherit region field;}) vlessFields) vlessRegions;
-  vlessSecretName = region: field: "vless/${region}/${field}";
-  # Credential and argument names use dashes: vless-hk-public-key.
-  vlessCredential = region: field: "vless-${region}-${builtins.replaceStrings ["_"] ["-"] field}";
   vlessLoadCredential = map ({
     region,
     field,
@@ -65,12 +45,6 @@
   warpCredential = field: "warp-${builtins.replaceStrings ["_"] ["-"] field}";
   warpLoadCredential = lib.optionals warpRegistered (map (field: "${warpCredential field}:${path (warpSecretName field)}") warpFields);
   warpArgs = lib.optionalString warpRegistered (lib.concatMapStringsSep " " (field: "--${warpCredential field}-file %d/${warpCredential field}") warpFields);
-  # Fails a start, or a phone profile, on anything above `info` in `concord -t`: Concord skips what it does not
-  # support with a warning and still runs.
-  concordCheck = nuApplication {
-    name = "concord-check";
-    file = shared + "/concord-check.nu";
-  };
   # systemd-resolved sticks to whichever link answered last, so names could drift
   # to the LAN router, which returns no records for AI domains. While mihomo runs,
   # make the TUN DNS preferred for every name. The link and this setting both vanish
@@ -89,7 +63,7 @@ in {
     nuApplication
     stateDir
     runDir
-    shared
+    gpgRecipient
     base
     baseFile
     renderer
@@ -108,4 +82,5 @@ in {
     tunDns
     concordCheck
     ;
+  inherit (proxy) concordExtra concordBaseFile;
 }

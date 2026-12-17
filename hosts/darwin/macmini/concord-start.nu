@@ -57,7 +57,7 @@ try {
 } catch { stop 'state-setup-failed' }
 
 try {
-    let rendered = (^@renderer@ --core concord --dashboard-port @dashboardPort@ --base @base@ ...$credentials --clash-secret-file "@stateDir@/clash-secret" --cache-file "@stateDir@/nodes.gpg" --unlocked-file "@runDir@/unlocked-nodes.json" --gpg @gpg@ --gpg-home "@runDir@/gnupg" --gpg-keyring @yubikeyPub@ --gpg-recipient 33563CF7FB3FA0495B923B61267A09581BF0FA83 --output $candidate | complete)
+    let rendered = (^@renderer@ --core concord --dashboard-port @dashboardPort@ --base @base@ ...$credentials --clash-secret-file "@stateDir@/clash-secret" --cache-file "@stateDir@/nodes.gpg" --unlocked-file "@runDir@/unlocked-nodes.json" --gpg @gpg@ --gpg-home "@runDir@/gnupg" --gpg-keyring @yubikeyPub@ --gpg-recipient @gpgRecipient@ --output $candidate | complete)
     if $rendered.exit_code != 0 {
         ^rm -f $candidate
         stop 'render-failed'
