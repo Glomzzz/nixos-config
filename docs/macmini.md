@@ -292,6 +292,15 @@ Once port 20172 is free, run `just mac-tunnel` on the laptop and verify a GitHub
 request through `http://127.0.0.1:20172` on the Mac. Do not run `just deploy`
 from the mihomo-enabled checkout again until the failure has been diagnosed.
 
+## Concord instead of mihomo
+
+`services.macmini-concord` (hosts/darwin/macmini/concord.nix) runs the same profile on Concord. It is off, and it
+refuses to be enabled together with `services.macmini-mihomo`: both own `127.0.0.1:20172` and the TUN. To cut over,
+follow "First switch to local mihomo" above with these changes: the daemon is `org.nixos.concord`, the startup log
+is still `/var/lib/mihomo/startup.log` (`launching-concord`), the home directory is `/var/run/concord`, and the
+dashboard is `http://127.0.0.1:9091` (backend `127.0.0.1:9090`). To go back, `sudo launchctl bootout
+system/org.nixos.concord`, set the two enables back and switch. Differences and checks: [docs/concord.md](concord.md).
+
 ## First deployment
 
 For a reinstall that still needs the laptop forward, keep

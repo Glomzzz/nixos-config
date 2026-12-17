@@ -1,0 +1,99 @@
+# Concord as the proxy core
+
+The proxy core is mihomo by default. Concord (https://github.com/concord-net/concord, the core of FlClash) can replace
+it on the NixOS hosts, the Mac mini and the Android phone. The iPad has no Concord build and stays on Clash Mi, which
+runs mihomo. Nothing here is activated by a build: a switch changes the live network and needs your decision.
+
+## Which core runs
+
+- NixOS: `services.proxyCore = "mihomo" | "concord"` (modules/services/nixos/concord.nix). Only the chosen unit is
+  wanted at boot; the units conflict because both bind 20170-20172, 20174, 9090 and the TUN device `mihomo0`.
+- Mac mini: enable `services.macmini-concord` and disable `services.macmini-mihomo` (hosts/darwin/macmini/concord.nix;
+  an assertion refuses both).
+- Phone: `mihomo-android --device redmi --core concord`, imported into FlClash. `--core concord --device ipad` is refused.
+
+Both cores render the same profile (modules/shared/mihomo/render.nu, `--core` picks the dialect) from the same secrets,
+under the same system user (UID 982), so the nftables kill switch needs no change.
+
+## What differs
+
+| | mihomo | Concord |
+|---|---|---|
+| Dashboard | served at `:9090/ui` | `external-ui` is not read. A static server serves metacubexd/zashboard on `127.0.0.1:9091`; enter the backend `127.0.0.1:9090` and the secret once. |
+| `/restart`, `/upgrade` | work | answer 501. Use `systemctl restart concord` (polkit allows it for your user) or `systemctl reload concord` (SIGHUP). |
+| `PATCH /configs` | most keys | mode, log-level, ipv6, allow-lan, tun and a few more; other keys answer 400. |
+| TUN | gvisor stack | its own stack; `tun.stack` and `tun.inet6-address` are dropped (the IPv6 address `fdfe:dcba:9876::1/126` is added by Concord itself). |
+| Tailscale on the phone | a `tailscale` proxy and `ts://` DNS | top-level `mesh.tailscale`, the built-in `TAILSCALE` outbound, MagicDNS resolved by the core. The proxy's `ip-version` and `udp` keys have no counterpart. |
+| State | `/var/lib/mihomo` | home `/run/concord` (tmpfs); `clash-secret` and `nodes.gpg` stay in `/var/lib/mihomo` for both. A reboot forgets manual group picks. |
+| Process names | read for `PROCESS-NAME` rules | read too, but not inside a mount namespace (see `filesystemSandbox`). |
+
+`concord-check` (modules/shared/mihomo/concord-check.nu) runs `concord -t` at every start and on every phone profile and
+refuses anything above `info`: Concord skips unsupported nodes and keys with a warning and still starts.
+
+## Switching
+
+Build first; nothing below runs without you:
+
+```
+nixos-rebuild build --flake .#nixos
+sudo nixos-rebuild switch --flake .#nixos        # with services.proxyCore = "concord"
+```
+
+Without a rebuild, between the two installed units: `sudo systemctl stop mihomo && sudo systemctl start concord`.
+The kill switch rejects host egress while neither runs, so do not leave a gap: start the second unit right after stopping
+the first. geekpro builds from GitHub: push first, and add any new nixos-config input to its flake's `follows`.
+
+## Rollback
+
+- `sudo systemctl stop concord && sudo systemctl start mihomo` (both units stay installed).
+- `sudo nixos-rebuild switch --rollback`.
+- A boot entry for the other core exists (`services.concord.alternateBootEntry`, a specialisation named after it).
+- Mac mini: `sudo launchctl bootout system/org.nixos.concord`, set the two enables back, `darwin-rebuild switch`.
+- Phone: re-import the mihomo profile (`mihomo-android --device redmi`) into ClashMetaForAndroid.
+
+## Self-check after a switch
+
+1. `systemctl status concord concord-dashboard`; the journal shows `[INFO] started` and no `[WARNING]` that `concord-check` did not already print.
+2. `sudo systemctl show concord -p ExecMainStatus,NRestarts`; `ls -l /run/concord`: directory `0700`, files `0600`, owner `mihomo`.
+3. Listeners: `ss -ltnp | rg '2017[0-4]|9090|9091'`.
+4. HTTP, SOCKS, mixed, TUN: `curl -x http://127.0.0.1:20172 https://api.github.com`, `curl -x socks5h://127.0.0.1:20170 …`, and a plain `curl` through the TUN; the exit address must be the proxy's, not the home one.
+5. DNS: `resolvectl status mihomo0` shows `198.18.0.2` and `~.`; `resolvectl query github.com` answers a 198.18/15 address.
+6. IPv6: `ip -6 route show dev mihomo0` has the TUN routes; `curl -6 https://ipv6.icanhazip.com` must show the proxy's address or fail, never the CN one (plans/mihomo-ipv6.md).
+7. Groups and rules: dashboard at http://127.0.0.1:9091 → `default` = `vless-pool`, `ai` = `vless-sg`; `curl -s -H "Authorization: Bearer $(sudo cat /var/lib/mihomo/clash-secret)" 127.0.0.1:9090/rules | jq '.rules | length'` equals the number of rules in the rendered profile (`jq '.rules | length' /run/concord/profile.json`).
+8. Process rules: open a download from a Steam process and compare `/connections` `metadata.process` with what mihomo reported. If mihomo names the process and Concord shows it empty, give the unit `CAP_SYS_PTRACE` (ambient and bounding) and re-check; it is not granted by default.
+9. Kill switch: `sudo systemctl stop concord`, `curl -m 5 https://example.com` must fail; start it again.
+10. Secrets: nothing under `/nix/store` contains node credentials (`rg -l <uuid> /nix/store/*concord*` finds nothing); `/run/secrets` modes unchanged.
+
+## Memory and CPU against mihomo
+
+Same workload for both (for example `curl -o /dev/null -x http://127.0.0.1:20172 <1 GB file>`), then:
+
+```
+systemctl show <unit> -p MemoryCurrent,MemoryPeak,CPUUsageNSec
+ps -o rss,cputime,nlwp -p $(systemctl show <unit> -p MainPID --value)
+```
+
+Take the numbers at idle after 10 minutes, during the transfer, and after it. Concord's own opt-in watchdog
+(`services.concord.extra.memoryWatchdog`) bounds its process if it grows.
+
+## Opt-in features
+
+All are off. They are options under `services.concord.extra` (and `services.macmini-concord.extra`), merged into the
+profile before rendering and checked by `concord-check`. Enable one at a time.
+
+| Option | Use here | Cost |
+|---|---|---|
+| `congestionController = "bbr"` | The TUN stack's own TCP is the first hop to a far VLESS node over a lossy home link; BBR v1 keeps throughput up there. | Concord's userspace stack only (not the nodes' own TCP); BBR v1 is aggressive against other flows on a shared LAN. Measure with the transfer above. |
+| `memoryWatchdog` | The service is long-running and holds a large rule-set cache (geosite-cn has 110k entries). | It closes connections under pressure; `limitMiB` too low causes visible drops. |
+| `mitm` + `modules` | Rewrite or block specific AI-client endpoints that the `ai` group already carries (ads, telemetry) with a Surge/Loon module. | Needs a CA that each client trusts (how a headless `concord run` creates and stores it was not exercised here, only that the profile keys pass `concord -t`); that CA key becomes a root of trust, and HTTPS for the listed hostnames is decrypted. Only list hostnames you accept that for. |
+| `listeners` | A server inbound (for example anytls on a home port) to reach this host's proxy from the phone without the tailnet. | Opens a port; needs a firewall rule and a certificate, and `allow-lan` semantics change. |
+| `filesystemSandbox` | Hardens the unit (ProtectSystem=strict, PrivateTmp, ProtectKernel*). | Measured: in a mount namespace Concord does not name the process behind a connection, so `PROCESS-NAME` rules (Steam) stop matching. Only enable if you drop those rules. |
+| `mesh.tailscale` (profile key) | Would replace the separate `tailscaled` for this host. | The build here omits the Go library `libconcord_tsnet.so`; do not use it on the NixOS hosts without packaging it. |
+
+## Known gaps
+
+- Concord is v0.1.0+3. Mihomo stays the default until the self-check above has passed on the host you switch.
+- TUN, DNS and IPv6 behaviour were not exercised on a live network: they need root and are part of the self-check.
+- A listener or profile key that Concord ignores is reported by `concord-check`; `tun.auto-redirect` is dropped when it is false and kept when you set it.
+- The Mac mini has no tmpfs, so Concord's home `/var/run/concord` is a root-only directory on disk (as mihomo's rendered config already was). The dashboard there is a launchd daemon on `127.0.0.1:9091`.
+- FlClash on Android: the APK ships `libconcord_tsnet.so`, so `mesh.tailscale` can work; confirm it on the device. Enable "Allow IPv6" in FlClash's VPN options as in ClashMetaForAndroid.
