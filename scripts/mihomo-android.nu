@@ -1,6 +1,7 @@
 #!/usr/bin/env -S nu --no-config-file
 # mihomo-android: renders the phone profile and serves it once over the Wi-Fi for a mihomo client
-# (ClashMetaForAndroid on the phone, Clash Mi on the iPad).
+# (ClashMetaForAndroid on the phone, Clash Mi on the iPad), or, with --core concord, for FlClash (Concord core) on
+# the Android phone. There is no Concord build for iOS, so the iPad stays on the mihomo profile.
 # The profile has the host's routes and the three VLESS nodes (hk, sg, us, from shared/nodes.yaml), without
 # subscription nodes. When the device has a WARP registration (warp.<device>.* in users/glom.yaml, from
 # warp-register), it also gets that device's warp node; each device has its own registration, so they do not share
@@ -10,16 +11,20 @@
 # reach it, the rest of the rules are untouched. It logs in with an interactive URL once, and no auth key goes
 # into the profile; set
 # TAILSCALE_AUTHKEY=tskey-... in the environment only if that URL never shows up in the client's log.
-# mihomo -t checks it, then qrcp serves it on TCP 9001 of the chosen interface. The device scans the QR code,
-# downloads mihomo-<device>.yaml and imports it. Press q or Ctrl+C once the download is done; the server also
+# mihomo -t (concord -t --android for --core concord, which also refuses any warning above info) checks it, then
+# qrcp serves it on TCP 9001 of the chosen interface. The device scans the QR code,
+# downloads mihomo-<device>.yaml (concord-<device>.yaml) and imports it. Press q or Ctrl+C once the download is done; the server also
 # stops after 10 minutes. The profile holds UUIDs and keys, so it stays in the runtime directory (tmpfs) and is
 # deleted.
-# Usage: mihomo-android --interface IFACE [--device redmi|ipad] [--port 9001] [--nodes-file NODES.yaml]
-#        [--user-file USER.yaml]
+# Usage: mihomo-android --interface IFACE [--device redmi|ipad] [--core mihomo|concord] [--port 9001]
+#        [--nodes-file NODES.yaml] [--user-file USER.yaml]
 
 const RENDER = "@render@"
 const PHONE_BASE = "@phoneBase@"
 const MIHOMO = "@mihomo@"
+const CONCORD_CHECK = "@concordCheck@"
+const CONCORD = "@concord@"
+const CORES = ["mihomo" "concord"]
 const QRCP = "@qrcp@"
 const SOPS = "@sops@"
 const REGIONS = ["hk" "sg" "us"]
@@ -71,6 +76,7 @@ def decrypt [file: string]: nothing -> record {
 def main [
     --interface: string # Wi-Fi interface to serve on, for example wlp4s0 (required)
     --device: string = "redmi" # redmi (the Android phone) or ipad: picks the device's WARP registration and the file name
+    --core: string = "mihomo" # mihomo (ClashMetaForAndroid, Clash Mi) or concord (FlClash; not for the iPad)
     --port: int = 9001 # TCP port for qrcp; the host must accept it on that interface
     --nodes-file: string # VLESS nodes; default ~/nixos-secrets/secrets/shared/nodes.yaml
     --user-file: string # WARP registrations of the phone and iPad; default ~/nixos-secrets/secrets/users/glom.yaml
@@ -80,6 +86,12 @@ def main [
     }
     if $device not-in $DEVICES {
         error make {msg: $"--device must be one of: ($DEVICES | str join ', ')"}
+    }
+    if $core not-in $CORES {
+        error make {msg: $"--core must be one of: ($CORES | str join ', ')"}
+    }
+    if ($core == "concord") and ($device == "ipad") {
+        error make {msg: "Concord has no iOS build: the ipad stays on --core mihomo (Clash Mi)"}
     }
     if ($port < 1) or ($port > 65535) {
         error make {msg: "--port must be between 1 and 65535"}
@@ -99,7 +111,7 @@ def main [
     }
     let ip = (ipv4-of $interface)
     let dir = ($runtime | path join "mihomo-android")
-    let out = ($dir | path join $"mihomo-($device).yaml")
+    let out = ($dir | path join $"($core)-($device).yaml")
 
     # Leftovers from an interrupted run go first. The directory is private to this user.
     ^rm -rf $dir
@@ -137,16 +149,23 @@ def main [
             ^chmod 600 $keyPath
             $tailnet = ($tailnet ++ ["--tailscale-auth-key-file" $keyPath])
         }
-        let rendered = (^$RENDER --no-subscription --base $PHONE_BASE ...$flags ...$tailnet --output $out | complete)
+        let rendered = (^$RENDER --core $core --no-subscription --base $PHONE_BASE ...$flags ...$tailnet --output $out | complete)
         if $rendered.exit_code != 0 {
             error make {msg: ($rendered.stderr | str trim)}
         }
-        let checked = (^$MIHOMO -t -d $dir -f $out | complete)
-        if $checked.exit_code != 0 {
-            error make {msg: $"mihomo rejected the profile: ($checked.stdout | str trim)"}
+        if $core == "concord" {
+            let checked = (^$CONCORD_CHECK $out --concord $CONCORD --android | complete)
+            if $checked.exit_code != 0 {
+                error make {msg: $"concord rejected the profile: ($checked.stderr | str trim)"}
+            }
+        } else {
+            let checked = (^$MIHOMO -t -d $dir -f $out | complete)
+            if $checked.exit_code != 0 {
+                error make {msg: $"mihomo rejected the profile: ($checked.stdout | str trim)"}
+            }
         }
         print $"Serving the profile on http://($ip):($port) for a phone on this Wi-Fi."
-        print $"Scan the QR code. Press q or Ctrl+C once the ($device) has downloaded mihomo-($device).yaml."
+        print $"Scan the QR code. Press q or Ctrl+C once the ($device) has downloaded ($core)-($device).yaml."
         # --foreground keeps qrcp in the terminal's foreground process group. Without it, qrcp is stopped
         # (SIGTTIN) on its first keyboard read, and the server stops answering.
         do -i { ^timeout --foreground $WAIT_SECONDS $QRCP send --interface $interface --bind $ip --port $port $out }
