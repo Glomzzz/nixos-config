@@ -294,9 +294,13 @@ from the mihomo-enabled checkout again until the failure has been diagnosed.
 
 ## Concord instead of mihomo
 
-`services.macmini-concord` (hosts/darwin/macmini/concord.nix) runs the same profile on Concord. It is off, and it
-refuses to be enabled together with `services.macmini-mihomo`: both own `127.0.0.1:20172` and the TUN. To cut over,
-follow "First switch to local mihomo" above with these changes: the daemon is `org.nixos.concord`, the startup log
+The Mac's local proxy is Concord now. Where this document says mihomo for it, the ports (`127.0.0.1:20172`), the state
+directory `/var/lib/mihomo`, the startup log and the cutover steps are the same; only the daemon name differs.
+
+
+`services.macmini-concord` (hosts/darwin/macmini/concord.nix) runs the same profile on Concord, and the host config
+enables it with `services.macmini-mihomo` off: they both own `127.0.0.1:20172` and the TUN, so an assertion refuses
+the two together. The first switch follows "First switch to local mihomo" above with these changes: the daemon is `org.nixos.concord`, the startup log
 is still `/var/lib/mihomo/startup.log` (`launching-concord`), the home directory is `/var/run/concord`, and the
 dashboard is `http://127.0.0.1:9091` (backend `127.0.0.1:9090`). To go back, `sudo launchctl bootout
 system/org.nixos.concord`, set the two enables back and switch. Differences and checks: [docs/concord.md](concord.md).

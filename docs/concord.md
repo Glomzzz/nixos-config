@@ -1,6 +1,6 @@
 # Concord as the proxy core
 
-The proxy core is mihomo by default. Concord (https://github.com/concord-net/concord, the core of FlClash) can replace
+On the NixOS hosts and the Mac mini the proxy core is Concord by default; the iPad stays on mihomo. Concord (https://github.com/concord-net/concord, the core of FlClash) can replace
 it on the NixOS hosts, the Mac mini and the Android phone. The iPad has no Concord build and stays on Clash Mi, which
 runs mihomo. Nothing here is activated by a build: a switch changes the live network and needs your decision.
 
@@ -8,7 +8,7 @@ runs mihomo. Nothing here is activated by a build: a switch changes the live net
 
 - NixOS: `services.proxyCore = "mihomo" | "concord"` (modules/services/nixos/concord.nix). Only the chosen unit is
   wanted at boot; the units conflict because both bind 20170-20172, 20174, 9090 and the TUN device `mihomo0`.
-- Mac mini: enable `services.macmini-concord` and disable `services.macmini-mihomo` (hosts/darwin/macmini/concord.nix;
+- Mac mini: `services.macmini-concord` is on and `services.macmini-mihomo` off; to go back, swap them (hosts/darwin/macmini/concord.nix;
   an assertion refuses both).
 - Phone: `mihomo-android --device redmi --core concord`, imported into FlClash. `--core concord --device ipad` is refused.
 
@@ -88,11 +88,11 @@ profile before rendering and checked by `concord-check`. Enable one at a time.
 | `mitm` + `modules` | Rewrite or block specific AI-client endpoints that the `ai` group already carries (ads, telemetry) with a Surge/Loon module. | Needs a CA that each client trusts (how a headless `concord run` creates and stores it was not exercised here, only that the profile keys pass `concord -t`); that CA key becomes a root of trust, and HTTPS for the listed hostnames is decrypted. Only list hostnames you accept that for. |
 | `listeners` | A server inbound (for example anytls on a home port) to reach this host's proxy from the phone without the tailnet. | Opens a port; needs a firewall rule and a certificate, and `allow-lan` semantics change. |
 | `filesystemSandbox` | Hardens the unit (ProtectSystem=strict, PrivateTmp, ProtectKernel*). | Measured: in a mount namespace Concord does not name the process behind a connection, so `PROCESS-NAME` rules (Steam) stop matching. Only enable if you drop those rules. |
-| `mesh.tailscale` (profile key) | Would replace the separate `tailscaled` for this host. | The build here omits the Go library `libconcord_tsnet.so`; do not use it on the NixOS hosts without packaging it. |
+| `mesh.tailscale` (profile key) | Gives the core its own tailnet node, so a profile can reach tailnet peers through `TAILSCALE` without `tailscaled`. | A second device on the tailnet next to the host's `tailscaled`; it cannot take inbound connections or advertise routes (upstream lists both as unsupported), so it does not replace `tailscaled` for serving. The library is packaged (`pkgs/concord-tsnet.nix`) and sits beside the binary. |
 
 ## Known gaps
 
-- Concord is v0.1.0+3. Mihomo stays the default until the self-check above has passed on the host you switch.
+- Concord is v0.1.0+3. The NixOS default is Concord because the migration asks for it; a host with a failing self-check sets `services.proxyCore = "mihomo"`, and dropping the commit that flipped the default restores mihomo for every host. The same holds for the Mac mini (`services.macmini-concord` and `services.macmini-mihomo`).
 - TUN, DNS and IPv6 behaviour were not exercised on a live network: they need root and are part of the self-check.
 - A listener or profile key that Concord ignores is reported by `concord-check`; `tun.auto-redirect` is dropped when it is false and kept when you set it.
 - The Mac mini has no tmpfs, so Concord's home `/var/run/concord` is a root-only directory on disk (as mihomo's rendered config already was). The dashboard there is a launchd daemon on `127.0.0.1:9091`.

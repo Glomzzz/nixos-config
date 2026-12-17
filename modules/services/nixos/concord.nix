@@ -41,7 +41,7 @@
 in {
   options.services.proxyCore = lib.mkOption {
     type = lib.types.enum ["mihomo" "concord"];
-    default = "mihomo";
+    default = "concord";
     description = ''
       The proxy core this host runs. The other core's unit stays installed and can be started by hand
       (systemctl stop mihomo; systemctl start concord, or the reverse); it is not started at boot.

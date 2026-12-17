@@ -42,8 +42,10 @@
   networking.hostName = hostname;
   networking.computerName = hostname;
 
-  # Serve the existing loopback proxy locally; see docs/macmini.md for the first cutover.
-  services.macmini-mihomo.enable = true;
+  # Serve the loopback proxy locally on Concord; see docs/macmini.md for the cutover and for going back to
+  # mihomo (services.macmini-mihomo.enable = true, this one off: they share 127.0.0.1:20172 and the TUN).
+  services.macmini-mihomo.enable = false;
+  services.macmini-concord.enable = true;
 
   # The Cloudflare Tunnel connector that carries mac.route.glomzzz.com. Its token lives in
   # nixos-secrets hosts/macmini.yaml (cloudflare/tunnel/token), decrypted with the Mac's own SSH
