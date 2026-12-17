@@ -11,17 +11,18 @@ disabled. `~/.ssh/config` selects `~/.ssh/yubikey-openpgp.pub` with
 `IdentitiesOnly yes`; the matching private-key operation goes through the card.
 Agent forwarding is disabled.
 
-The Mac mini takes a software key as well. `~/.ssh/id_ed25519_macmini` is
-generated on the laptop with no passphrase, and `Host macmini mac-mini` sets
-`IdentityAgent none` beside it: ssh offers agent keys before file keys, so
-listing the key first was not enough and every connection still stopped for a
-card touch. Administering the Mac therefore needs no card; the card stays
-available through `ssh -o IdentityAgent=$SSH_AUTH_SOCK -i
-~/.ssh/yubikey-openpgp.pub mac-mini`, and the Mac authorizes the software key
+The Mac mini and geekpro take software keys as well.
+`~/.ssh/id_ed25519_macmini` and `~/.ssh/id_ed25519_geekpro` are generated on
+the laptop with no passphrase, and `Host macmini mac-mini` and `Host geekpro`
+set `IdentityAgent none` beside them: ssh offers agent keys before file keys,
+so listing the key first was not enough and every connection still stopped
+for a card touch. Administering those hosts therefore needs no card; the card
+stays available through `ssh -o IdentityAgent=$SSH_AUTH_SOCK -i
+~/.ssh/yubikey-openpgp.pub HOST`, and each host authorizes its software key
 from the home LAN and the tailnet only (`from=` in its `authorized_keys`).
 Every other host keeps the card identity alone. Any process running as `glom`
-on the laptop can therefore reach the Mac without a touch: the key's value is
-the laptop's own login, not the card.
+on the laptop can therefore reach the Mac or geekpro without a touch: the
+keys' value is the laptop's own login, not the card.
 
 ## Activate and enroll remote accounts
 

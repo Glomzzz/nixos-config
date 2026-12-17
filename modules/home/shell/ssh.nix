@@ -57,6 +57,12 @@ in {
           serverAliveInterval = 30;
           serverAliveCountMax = 3;
         };
+        geekpro = {
+          # Unattended administration from the laptop, for the same reason as mac-mini. The
+          # desktop authorizes the key from the home LAN and the tailnet only.
+          identityAgent = "none";
+          identityFile = ["~/.ssh/id_ed25519_geekpro"];
+        };
       };
   };
 
