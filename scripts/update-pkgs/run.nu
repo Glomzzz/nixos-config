@@ -10,14 +10,13 @@
 # reads that workspace as a git worktree (git+file).
 
 # Packages nix-update can handle directly.
-const AUTO = ["bun", "ix", "phono-core", "mandible", "jujutsu", "phono-fcitx5-addon", "plannotator", "logisim-evolution", "wivrn", "cloudflare-warp", "cloudflared"]
+const AUTO = ["bun", "ix", "phono-core", "mandible", "phono-fcitx5-addon", "plannotator", "cloudflare-warp", "cloudflared"]
 # Packages that need an adapter or a passthru before they can be automated.
 # clipferry: nix-update crashes in its own git diff when the version is unchanged.
 # cockpit-tools: the export is a symlinkJoin without src, so adapters/cockpit-tools.nu reports newer releases instead.
-# frp: darwin-only release binaries, so the Linux host that runs the checks cannot evaluate the package.
 # ffmpeg91: pinned to the 9.1 source tarball, with its hashes in pkgs/by-name/ffmpeg91/package.nix.
-# ffmpeg-prebuilt: darwin-only release binaries, like frp.
-const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "frp", "chinese-word-segmentation", "zotero"]
+# ffmpeg-prebuilt: darwin-only release binaries, so the Linux host that runs the checks cannot evaluate the package.
+const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "chinese-word-segmentation", "zotero"]
 
 def is-dir [path: string]: nothing -> bool {
     ($path | path exists) and (($path | path type) == "dir")
@@ -49,7 +48,6 @@ def flags-of [pkg: string]: nothing -> list<string> {
     match $pkg {
         "bun" => ["-vr", "bun-v(.*)"],
         "plannotator" => ["--custom-dep", "pasteSrc"],
-        "wivrn" => ["--custom-dep", "monadoSrc"],
         _ => [],
     }
 }
@@ -114,7 +112,8 @@ def refresh-other-systems [repo: string, pkg: string, here: string]: nothing -> 
 }
 
 # Realises a package's source in the store first. nix-update evaluates the package with its custom deps, and
-# monadoSrc is read from wivrn's own source, which must be valid before nix-update runs.
+# a custom dep such as plannotator's pasteSrc is read from the package's own source, which must be valid before
+# nix-update runs.
 def realise-src [checkout: string, pkg: string, here: string]: nothing -> record {
     let drv = (with-env {UPDATE_REPO: $checkout, UPDATE_PKG: $pkg} {
         ^nix eval --impure --raw --expr $"import ($here)/source-drv.nix {}" | complete

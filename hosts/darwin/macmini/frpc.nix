@@ -27,7 +27,7 @@
       exit 1
     fi
     export FRP_TOKEN
-    exec ${lib.getExe pkgs.frp} -c "${configFile}"
+    exec ${lib.getExe' pkgs.frp "frpc"} -c "${configFile}"
   '';
 in {
   # cloudflared.nix already imports the Darwin sops module. Keep the per-secret source explicit so

@@ -74,8 +74,8 @@ with `chsh`, using the path listed there.
   `$GRAALVM_21_HOME/bin/java` or `$GRAALVM_25_HOME/bin/native-image`; the same JDKs
   are linked as `~/.local/share/graalvm/21` and `~/.local/share/graalvm/25`.
   `native-image` needs Apple's Command Line Tools, which this Mac does not have.
-- **frp**: `hosts/darwin/macmini/frpc.nix` runs `frpc` from `pkgs/by-name/frp/package.nix` (frp
-  0.72.1 release binaries) as a launchd daemon (`org.nixos.frpc`, user `glom`,
+- **frp**: `hosts/darwin/macmini/frpc.nix` runs `frpc` from nixpkgs' `frp`
+  (0.72.1, from the binary cache) as a launchd daemon (`org.nixos.frpc`, user `glom`,
   KeepAlive, RunAtLoad). The configuration is `frpc-config.nix` rendered to
   `frpc.json`; the auth token comes from nixos-secrets
   `secrets/hosts/macmini.yaml` (`frp/token`) and reaches frpc through the
@@ -328,9 +328,9 @@ until someone logs in. Nothing below needs a reboot.
 
 1. **Disk**: check `df -h /`. A dry run on 2026-12-11 showed 2461 paths to fetch
    (5.5 GiB download, 28.7 GiB unpacked) and 923 derivations to build, about ten of
-   them real compiles that no cache has (the patched nushell, jujutsu, jj-bond,
+   them real compiles that no cache has (the patched nushell, jj-bond,
    mandible, fff-emacs-helper, selector4nix, pi-lsp,
-   chinese-word-segmentation). Keep 40 GiB or more free.
+   chinese-word-segmentation; jujutsu was on this list until it moved to nixpkgs' cached build). Keep 40 GiB or more free.
 2. **Tailscale**: from the Mac's keyboard or over the home network
    (`192.168.1.4`), not over Tailscale: quit and delete `Tailscale.app` and remove
    its network extension, `brew uninstall tailscale`, and delete the old `mac-mini`

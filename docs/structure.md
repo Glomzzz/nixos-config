@@ -77,7 +77,7 @@ Each phase is approved separately and ends with both hosts evaluating (`just che
 | 0 | `docs/packaging.md`, `docs/structure.md`, `AGENTS.md` | done |
 | 1a | `pkgs/by-name/` with discovery (`pkgs/default.nix`, `pkgs/variants.nix`), update-pkgs reads the new layout, flake `packages` exports every available package | done |
 | 1b | Merged into phase 2 (S1): the helper needs a home in `lib/` and the same edits to every caller | merged |
-| 1c | Audit and remove the copies of nixpkgs packages (jujutsu, frp, wivrn, and so on) | pending |
+| 1c | Removed the copies of nixpkgs packages that had caught up (jujutsu, frp, wivrn, logisim-evolution). bun, wechat, cloudflared, cloudflare-warp, metacubexd and zotero stay because they differ on purpose or are newer | done |
 | 2 | Move shared logic into `modules/shared/` (replace the per-file `nu-application.nix` imports with `pkgs.writeNuApplication`, sops host key, mihomo and concord profile, tailnet-serve manifest, Plannotator Inbox options, Nix settings, login shells, shared entry point and `overlays/`) | pending |
 | 3 | `modules/services/*` into `modules/nixos/services` and `modules/home/services`, Mac mini modules into `modules/darwin/`, scripts and patches next to their users | pending |
 | 4 | Flake inputs and outputs (`checks`, `devShells`), tools and package replacements | pending |
