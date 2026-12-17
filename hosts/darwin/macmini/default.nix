@@ -21,7 +21,9 @@
     ../../../modules/shared/selector4nix.nix
     ../../../cachix.nix
     ../../../modules/shared/cachix-client.nix
+    ../../../modules/shared/tailnet-serve/options.nix
     ../../../modules/shared/tailscale.nix
+    ./tailnet-serve.nix
     ./docker.nix
     ./cloudflared.nix
     ./mihomo.nix

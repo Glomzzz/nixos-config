@@ -9,6 +9,8 @@ _: {
     ./plannotator-firewall.nix
     ./printing.nix
     ./selector4nix.nix
+    ./tailnet-serve.nix
+    ../../shared/tailnet-serve/options.nix
     ../../shared/tailscale.nix
     ./udisks2.nix
   ];

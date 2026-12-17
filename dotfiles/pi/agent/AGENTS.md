@@ -19,3 +19,11 @@ In a `:::question` block, keep the choices in their natural order and never move
 ## Commit Signing
 - Do not run `jj sign` on a commit on its own, and do not sign when creating a commit.
 - If a commit matches the signing email, `jj git push` signs the commits together through `jjsp` (`dotfiles/nushell/functions/jjsp.nu`, which runs `scripts/jj-sign-push.nu`).
+
+## Exposing a service on the tailnet
+- Permanent: declare it on the host with `services.tailnet-serve.entries.<name> = { port = 443; target = "http://127.0.0.1:3000"; };` (`kind` is `https` by default; `http`, `tcp` and `tls-terminated-tcp` also exist). The host config is `hosts/nixos/zephyrus/default.nix` or `hosts/darwin/macmini/default.nix`; geekpro sets the same option in its own flake. Reference: `docs/tailnet-serve.md`.
+- Temporary: use the `tailscale serve` CLI directly, for example `sudo tailscale serve --bg --http=8080 http://127.0.0.1:3000` or `--tcp=2222 tcp://127.0.0.1:22`, check with `tailscale serve status`, remove with `sudo tailscale serve --yes --http=8080 off`. It needs `sudo` until the host has switched to a config that sets the tailscale operator. Entries made by hand are left alone by the module, unless one has the same kind and port as a declared entry.
+- The service itself listens on `127.0.0.1`; tailscaled forwards to it. Who may connect is decided by the tailnet ACL, which is not in this repo.
+- Never use `tailscale funnel` (public internet), and never expose the proxy core's controller (9090) or dashboard.
+- Changing a live host's serve configuration needs the user's approval. Remove any temporary entry you added, and leave `tailscale serve status` as you found it.
+- Concord's `mesh.tailscale` cannot host services (outbound only); do not use it for this.
