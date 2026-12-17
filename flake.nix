@@ -76,12 +76,8 @@
   in {
     formatter = forAllSystems (system: (pkgsFor system).alejandra);
 
-    # Package overlay for other flakes: the packages under ./pkgs on top of nixpkgs.
-    overlays.default = nixpkgs.lib.composeManyExtensions [
-      inputs.rust-overlay.overlays.default
-      (import ./overlays/write-nu-application.nix)
-      (import ./pkgs)
-    ];
+    # Package overlay for other flakes: the packages under ./pkgs on top of nixpkgs (overlays/default.nix).
+    overlays.default = (import ./overlays {inherit inputs;}).default;
 
     # Check or update the pinned packages declared in this repository, or in another
     # repository through -C. See scripts/update-pkgs/run.nu.

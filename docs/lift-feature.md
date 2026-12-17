@@ -112,7 +112,7 @@ Some features are two files: a package entry in `pkgs/` and a Home Manager or Ni
 - Package: copy the file to `pkgs/by-name/<name>/package.nix` unchanged, with any companion files (patches, lock files, scripts) beside it. `pkgs/default.nix` finds the directory by itself, so there is no line to add. A package that needs arguments is listed in `pkgs/variants.nix` instead (docs/packaging.md).
 - Module: copy the module to its mirror path under `modules/` and import it from the neighbour `default.nix`.
 - Child removal: the child still registers its package by hand, so remove its overlay line before deleting the package file. The overlay line calls the file, so deleting only the file breaks evaluation.
-- Overlay application needs no child change: `hosts/nixos/shared.nix` imports `hosts/nixos/overlays.nix`, which applies `pkgs/` to every host.
+- Overlay application needs no child change: `hosts/nixos/shared.nix` imports `modules/shared/overlays.nix`, which applies `overlays/default.nix` (including `pkgs/`) to every host.
 
 Worked example: plannotator (`pkgs/by-name/plannotator/package.nix` and `modules/home/programs/dev/plannotator.nix`).
 

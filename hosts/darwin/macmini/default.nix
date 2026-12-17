@@ -13,7 +13,7 @@
 }: {
   imports = [
     # Overlays (local pkgs, the patched nushell, rust-overlay) and allowUnfree, shared with NixOS.
-    ../../nixos/overlays.nix
+    ../../../modules/shared/overlays.nix
     ../../../modules/shared/home-manager
     # Substituters: selector4nix picks between USTC and cache.nixos.org, as on NixOS. It uses no
     # proxy until mihomo runs on the Mac, then goes through it as on NixOS. Plus the Cachix caches.

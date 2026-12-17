@@ -16,8 +16,8 @@ with `chsh`, using the path listed there.
 ## Shared with the Linux hosts
 
 - Inputs: the same `flake.lock`, so `just update` moves both platforms together.
-- Overlays: `hosts/nixos/overlays.nix` (local packages, the patched nushell,
-  rust-overlay, allowUnfree).
+- Overlays: `modules/shared/overlays.nix` applies `overlays/default.nix` (local packages, the patched nushell,
+  rust-overlay, the anydesk and howdy overrides) and allowUnfree.
 - Home Manager: `modules/shared/home-manager` and the cross-platform
   `modules/home`, but not `modules/home/linux.nix`. Dotfiles are linked from
   `~/nixos-config/dotfiles`, so the Mac needs a checkout at `~/nixos-config`.
