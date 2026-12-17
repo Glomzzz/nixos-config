@@ -57,8 +57,8 @@ the first. geekpro builds from GitHub: push first, and add any new nixos-config 
 2. `sudo systemctl show concord -p ExecMainStatus,NRestarts`; `ls -l /run/concord`: directory `0700`, files `0600`, owner `mihomo`.
 3. Listeners: `ss -ltnp | rg '2017[0-4]|9090|9091'`.
 4. HTTP, SOCKS, mixed, TUN: `curl -x http://127.0.0.1:20172 https://api.github.com`, `curl -x socks5h://127.0.0.1:20170 …`, and a plain `curl` through the TUN; the exit address must be the proxy's, not the home one.
-5. DNS: `resolvectl status mihomo0` shows `198.18.0.2` and `~.`; `resolvectl query github.com` answers a 198.18/15 address.
-6. IPv6: `ip -6 route show dev mihomo0` has the TUN routes; `curl -6 https://ipv6.icanhazip.com` must show the proxy's address or fail, never the CN one (plans/mihomo-ipv6.md).
+5. DNS: `resolvectl status mihomo0` shows `198.18.0.2` and `~.`; `resolvectl query github.com` answers a real address from `mihomo0` (the profile uses `enhanced-mode: redir-host`, so there is no 198.18/15 fake address; the TUN's own address is 198.18.0.1).
+6. IPv6: `ip -6 route show table 2022` has the TUN routes (`ip -6 route show dev mihomo0` only lists the kernel ones) and `ip -6 rule` sends lookups through table 2022; `curl -6 https://ipv6.icanhazip.com` must show the proxy's address or fail, never the CN one (plans/mihomo-ipv6.md).
 7. Groups and rules: dashboard at http://127.0.0.1:9091 → `default` = `vless-pool`, `ai` = `vless-sg`; `curl -s -H "Authorization: Bearer $(sudo cat /var/lib/mihomo/clash-secret)" 127.0.0.1:9090/rules | jq '.rules | length'` equals the number of rules in the rendered profile (`jq '.rules | length' /run/concord/profile.json`).
 8. Process rules: open a download from a Steam process and compare `/connections` `metadata.process` with what mihomo reported. If mihomo names the process and Concord shows it empty, give the unit `CAP_SYS_PTRACE` (ambient and bounding) and re-check; it is not granted by default.
 9. Kill switch: `sudo systemctl stop concord`, `curl -m 5 https://example.com` must fail; start it again.
@@ -93,7 +93,7 @@ profile before rendering and checked by `concord-check`. Enable one at a time.
 ## Known gaps
 
 - Concord is v0.1.0+3. The NixOS default is Concord because the migration asks for it; a host with a failing self-check sets `services.proxyCore = "mihomo"`, and dropping the commit that flipped the default restores mihomo for every host. The same holds for the Mac mini (`services.macmini-concord` and `services.macmini-mihomo`).
-- TUN, DNS and IPv6 behaviour were not exercised on a live network: they need root and are part of the self-check.
+- TUN, DNS and IPv6 were exercised on geekpro after the switch: proxy, SOCKS and TUN IPv4 exits agree, IPv6 is captured into the TUN and leaves from the HK server's address, and `resolvectl` shows `198.18.0.2` with `~.` on `mihomo0`. Items 7 to 10 of the self-check need root and have not been run.
 - A listener or profile key that Concord ignores is reported by `concord-check`; `tun.auto-redirect` is dropped when it is false and kept when you set it.
 - The Mac mini has no tmpfs, so Concord's home `/var/run/concord` is a root-only directory on disk (as mihomo's rendered config already was). The dashboard there is a launchd daemon on `127.0.0.1:9091`.
 - FlClash on Android: the APK ships `libconcord_tsnet.so`, so `mesh.tailscale` can work; confirm it on the device. Enable "Allow IPv6" in FlClash's VPN options as in ClashMetaForAndroid.
