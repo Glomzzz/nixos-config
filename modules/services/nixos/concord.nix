@@ -26,6 +26,7 @@
   runDir = "/run/concord";
   # mihomo's runtime directory also holds mihomo-unlock's decrypted node cache, which both cores read.
   unlockedFile = "/run/mihomo/unlocked-nodes.json";
+  capabilities = ["CAP_NET_ADMIN"] ++ lib.optionals cfg.processLookup ["CAP_SYS_PTRACE" "CAP_DAC_READ_SEARCH"];
 
   extra = import (common.shared + "/concord-extra.nix") {inherit lib;};
   baseFile = pkgs.writeText "concord-base.json" (builtins.toJSON (lib.recursiveUpdate (extra.extend base cfg.extra) cfg.profile));
@@ -58,6 +59,20 @@ in {
       '';
     };
     filesystemSandbox = lib.mkEnableOption "mount-namespace sandboxing of the service (ProtectSystem=strict, ProtectHome, PrivateTmp, ProtectKernel*, ProtectControlGroups, ProtectClock, ProtectHostname); it stops Concord from naming the process behind a connection, so PROCESS-NAME rules (the Steam list in base.nix) stop matching";
+    processLookup = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Let Concord name the process behind a connection, which the PROCESS-NAME rules (nix-daemon, tailscaled and the
+        Steam list in base.nix) need. It adds CAP_SYS_PTRACE and CAP_DAC_READ_SEARCH to the unit. Concord finds the
+        owner by reading /proc/<pid>/fd of the socket's owner: that directory is mode 0500 and owned by the target
+        process, so the user mihomo needs CAP_DAC_READ_SEARCH to open it and CAP_SYS_PTRACE to read the links (measured
+        with systemd-run as UID 982: neither one alone works).
+
+        The price: CAP_DAC_READ_SEARCH lets this network-facing process read any file on the host, including
+        /run/secrets and ssh keys. Set it to false to keep only CAP_NET_ADMIN; the PROCESS-NAME rules then never match.
+      '';
+    };
     alternateBootEntry = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -112,9 +127,10 @@ in {
           LimitCORE = 0;
 
           # The TUN and its routes need CAP_NET_ADMIN. No raw socket: ICMP through the TUN uses an unprivileged
-          # datagram socket. No privileged port: every listener is above 1023.
-          AmbientCapabilities = ["CAP_NET_ADMIN"];
-          CapabilityBoundingSet = ["CAP_NET_ADMIN"];
+          # datagram socket. No privileged port: every listener is above 1023. processLookup adds the two capabilities
+          # that reading another user's /proc/<pid>/fd takes (see its description).
+          AmbientCapabilities = capabilities;
+          CapabilityBoundingSet = capabilities;
           NoNewPrivileges = true;
           LockPersonality = true;
           RestrictRealtime = true;
