@@ -1,5 +1,5 @@
 # Plannotator (`plannotator`): visual plan and code review for coding agents. Installed
-# on every host, one build per platform (pkgs/plannotator.nix).
+# on every host, one build per platform (pkgs/by-name/plannotator/package.nix).
 #
 # Remote mode binds the review servers (plan review, code review, annotate) on 0.0.0.0 instead
 # of 127.0.0.1, so another device can open them: on the home LAN, the tailnet, and on the Mac

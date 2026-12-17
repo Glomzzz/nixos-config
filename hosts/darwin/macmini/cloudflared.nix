@@ -55,7 +55,7 @@ in {
     users.knownGroups = [user];
 
     launchd.daemons.cloudflared.serviceConfig = {
-      # --no-autoupdate: the version comes from pkgs/cloudflared.nix, not from cloudflared itself.
+      # --no-autoupdate: the version comes from pkgs/by-name/cloudflared/package.nix, not from cloudflared itself.
       # --token-file keeps the token out of the process list.
       ProgramArguments = [
         (lib.getExe pkgs.cloudflared)

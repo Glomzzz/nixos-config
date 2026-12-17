@@ -325,7 +325,7 @@ Docker runs in a colima VM instead (see [docs/macmini.md](docs/macmini.md)).
 
 ### Ix codebase graph
 
-`pkgs/ix.nix` pins the official Ix release bundle, including its native parsers
+`pkgs/by-name/ix/package.nix` pins the official Ix release bundle, including its native parsers
 and Compass UI. `modules/home/programs/dev/ix.nix` installs the CLI through Home
 Manager. Node.js 22 and command-line dependencies are provided by the package;
 rootless Docker is configured through the system module and the user's manager.
@@ -341,6 +341,6 @@ ix view
 State stays in `~/.ix` (or `$IX_HOME`). The backend is downloaded and run by
 rootless Docker on first start; it is not built by Nix. No containers are
 started or MCP clients modified during activation. Update the version and hash
-in `pkgs/ix.nix` and rebuild rather than running `ix upgrade`, which manages a
+in `pkgs/by-name/ix/package.nix` and rebuild rather than running `ix upgrade`, which manages a
 separate, non-Nix installation. Automatic upstream update notices are disabled
 by default.

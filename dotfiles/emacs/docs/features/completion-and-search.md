@@ -85,7 +85,7 @@ are cached under `$XDG_CACHE_HOME/fff-emacs`.
 | `C-c F` | `fff-find-file` | fuzzy project file finder |
 | `C-c S` | `consult-ripgrep` | ripgrep, always |
 
-- The helper binary is `fff-emacs-helper`, built from `pkgs/fff-emacs-helper.nix`
+- The helper binary is `fff-emacs-helper`, built from `pkgs/by-name/fff-emacs-helper/package.nix`
   in the system flake and installed on the session PATH.  The Elisp client is
   upstream `Cbeck527/fff-emacs`, declared with `packages/declare-vc`.  Both are
   pinned to the same commit, because the JSON Lines protocol connects them.

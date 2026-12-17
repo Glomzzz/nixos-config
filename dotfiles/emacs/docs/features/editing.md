@@ -155,7 +155,7 @@ Unlike Fingertip, evil-mc has no build step to hook it into.
 [kanglmf/emacs-chinese-word-segmentation](https://github.com/kanglmf/emacs-chinese-word-segmentation)
 through `packages/declare-vc`, so `SPC SPC packages/bootstrap` installs it like the
 other VC packages.  Its segmenter, `cnws`, comes from NixOS
-(`pkgs/chinese-word-segmentation.nix`, installed by `modules/home/programs/emacs/packages.nix`).
+(`pkgs/by-name/chinese-word-segmentation/package.nix`, installed by `modules/home/programs/emacs/packages.nix`).
 The Jieba dictionaries live beside it under `share/chinese-word-segmentation/dict/`,
 and the module finds them from the `cnws` location; nothing is configured by hand.
 

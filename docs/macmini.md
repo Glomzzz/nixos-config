@@ -67,14 +67,14 @@ with `chsh`, using the path listed there.
   `services.macmini-cloudflared.enable` switches it on. The Homebrew daemon is
   removed after the first deploy that runs the Nix one (see the Homebrew step).
 - **Emacs**: the Cocoa build of the same release instead of pgtk.
-- **GraalVM**: Oracle GraalVM 21 and 25 from `pkgs/graalvm-oracle.nix`, wired up in
+- **GraalVM**: Oracle GraalVM 21 and 25 from `pkgs/by-name/graalvm-oracle/package.nix`, wired up in
   `hosts/darwin/macmini/graalvm.nix`. They stay off PATH: GraalVM and the JDK that
   jdt-language-server runs on all ship `bin/java`, and macOS refuses to build one
   profile with two equal-priority packages that ship the same file. Use
   `$GRAALVM_21_HOME/bin/java` or `$GRAALVM_25_HOME/bin/native-image`; the same JDKs
   are linked as `~/.local/share/graalvm/21` and `~/.local/share/graalvm/25`.
   `native-image` needs Apple's Command Line Tools, which this Mac does not have.
-- **frp**: `hosts/darwin/macmini/frpc.nix` runs `frpc` from `pkgs/frp.nix` (frp
+- **frp**: `hosts/darwin/macmini/frpc.nix` runs `frpc` from `pkgs/by-name/frp/package.nix` (frp
   0.72.1 release binaries) as a launchd daemon (`org.nixos.frpc`, user `glom`,
   KeepAlive, RunAtLoad). The configuration is `frpc-config.nix` rendered to
   `frpc.json`; the auth token comes from nixos-secrets
@@ -86,7 +86,7 @@ with `chsh`, using the path listed there.
   `/Library/LaunchDaemons/com.frp.frpc.plist`; frpc logs to
   `~/Library/Logs/frpc.log` and rotates there.
 - **Plannotator**: the same `plannotator` CLI, from the aarch64-darwin release asset
-  in `pkgs/plannotator.nix`, with the same session variables as the laptop, so the
+  in `pkgs/by-name/plannotator/package.nix`, with the same session variables as the laptop, so the
   review servers (plan review, code review, annotate) listen on
   `0.0.0.0:19432-19439` and the Inbox runs here too
   (`hosts/darwin/macmini/plannotator-inbox.nix`).
@@ -126,11 +126,11 @@ with `chsh`, using the path listed there.
   `plannotator inbox stop` is not restarted at login, a crash is.
   `plannotator-paste` is Linux-only.
 - **ffmpeg**: 9.1 on both hosts, by two routes, without touching `pkgs.ffmpeg`.
-  Linux builds it from source (`pkgs/ffmpeg.nix` overrides nixpkgs' 9.0.2 recipe
+  Linux builds it from source (`pkgs/by-name/ffmpeg91/package.nix` overrides nixpkgs' 9.0.2 recipe
   with the 9.1 tarball and drops the patches and configure flags that 9.1 no longer
   takes). The Mac cannot compile it (no Command Line Tools, and nixpkgs' toolchain
   does not run there), so the command-line `ffmpeg` and `ffprobe` come from
-  `pkgs/ffmpeg-prebuilt.nix`, the static arm64 release build.
+  `pkgs/by-name/ffmpeg-prebuilt/package.nix`, the static arm64 release build.
   The package is exposed as `ffmpeg91`, not as `ffmpeg`: the package lists a person
   runs (`modules/home/programs/cli/packages.nix` and `multimedia.nix`) take 9.1,
   while `pkgs.ffmpeg` stays nixpkgs' 9.0.2 everywhere, because `ffmpegthumbnailer`
@@ -438,5 +438,5 @@ another installed formula depends on, so remove the top-level formulae first and
 - `just update-pkgs update PKG`: after the package builds on Linux and passes its
   gate, update-pkgs evaluates it for `aarch64-darwin` (packages without macOS
   support are skipped) and reverts the update if that fails. For packages that pin a
-  download per platform (`pkgs/bun.nix`), it first downloads the other platforms'
+  download per platform (`pkgs/by-name/bun/package.nix`), it first downloads the other platforms'
   files at the new version and replaces their hashes.

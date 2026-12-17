@@ -1,4 +1,4 @@
-# Oracle GraalVM 21 and 25 on the Mac mini (pkgs/graalvm-oracle.nix). They stay off PATH: GraalVM and
+# Oracle GraalVM 21 and 25 on the Mac mini (pkgs/by-name/graalvm-oracle/package.nix). They stay off PATH: GraalVM and
 # the JDK that jdt-language-server runs on all ship bin/java, and macOS refuses to build one profile
 # with two equal-priority packages that ship the same file. Each JDK is linked under
 # ~/.local/share/graalvm/<jdk> and named by GRAALVM_<jdk>_HOME instead, so

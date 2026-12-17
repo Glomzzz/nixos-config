@@ -12,7 +12,7 @@
 
 def main [--bin: string = ""] {
     let repo = ($env.FILE_PWD | path join ../.. | path expand)
-    let exe = (if $bin == "" { $env.FILE_PWD | path join ../../pkgs/yubikey-pin-relay/target/debug/yubikey-pin-relay | path expand } else { $bin })
+    let exe = (if $bin == "" { $env.FILE_PWD | path join ../../pkgs/by-name/yubikey-pin-relay/target/debug/yubikey-pin-relay | path expand } else { $bin })
     let fake = ($env.FILE_PWD | path join fixtures fake-pinentry | path expand)
     let work = (^mktemp -d | str trim)
     let specs = [

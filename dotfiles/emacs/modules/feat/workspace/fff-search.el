@@ -5,7 +5,7 @@
 (declare-function consult-ripgrep "consult" (&optional dir initial))
 
 ;; The Elisp client and Consult frontend come from upstream Git, pinned to the
-;; commit that `pkgs/fff-emacs-helper.nix' in the system flake builds into
+;; commit that `pkgs/by-name/fff-emacs-helper/package.nix' in the system flake builds into
 ;; `fff-emacs-helper'.  The JSON Lines protocol is the contract between them:
 ;; move both pins together.
 (packages/declare-vc

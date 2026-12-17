@@ -4,8 +4,8 @@ Instructions for coding agents in this repository. People should start with [REA
 
 ## Read before you change anything
 
-- **Where a file goes:** [docs/structure.md](docs/structure.md). It describes the target layout and says, per migration phase, which parts are already done. Until a phase is done, the old location applies.
-- **Packages and overlays:** [docs/packaging.md](docs/packaging.md). You **must** read it and follow it before you create or edit anything under `pkgs/` or `overlays/`, or add any derivation that is not a one-off script in a module. If a task needs a rule broken, say so in the file header and in your summary.
+- **Layout and conventions:** [docs/structure.md](docs/structure.md). You **must** read it and follow it before you add, move or rename any file, and before you decide where new code goes. It describes the target layout and says, per migration phase, which parts are already done. Until a phase is done, the old location applies.
+- **Packages and overlays:** [docs/packaging.md](docs/packaging.md). You **must** read it, together with docs/structure.md, and follow it before you create or edit anything under `pkgs/` or `overlays/`, or add any derivation that is not a one-off script in a module. If a task needs a rule broken, say so in the file header and in your summary.
 
 ## Commands
 
@@ -41,7 +41,7 @@ The shell is Nushell. Use its structured commands for files and data, `^` before
 ## Safety
 
 - Secrets: never write a plaintext key, token, password or PIN to any file. Test output that touches a token prints only booleans or redacted text. WARP team tokens are typed by the user in their own terminal and never shared with an agent.
-- Security-sensitive areas: the YubiKey PIN relay (`pkgs/yubikey-pin-relay`, `modules/home/programs/dev/yubikey-pin`) is not merged to main until the user's security review has passed, and the agent never merges it. The motion-remap daemon never logs, stores or prints key identities or typed text.
+- Security-sensitive areas: the YubiKey PIN relay (`pkgs/by-name/yubikey-pin-relay`, `modules/home/programs/dev/yubikey-pin`) is not merged to main until the user's security review has passed, and the agent never merges it. The motion-remap daemon never logs, stores or prints key identities or typed text.
 - Linux-only packages and programs go in `modules/home/programs/cli/linux.nix`, not in the shared `packages.nix`.
 - Do not take over the existing macOS `glom` account in the nix-darwin configuration.
 - Do not expose a service on the tailnet, or change a live host's serve configuration, without approval. Never use `tailscale funnel`.

@@ -23,7 +23,7 @@ def main [--impl: string = "python", --record, --only: string = "", --bin: strin
         golden: ($env.FILE_PWD | path join golden.json),
         serial: "12345678",
         impl: $impl,
-        bin: (if $bin == "" { $env.FILE_PWD | path join ../../pkgs/yubikey-pin-relay/target/debug/yubikey-pin-relay | path expand } else { $bin }),
+        bin: (if $bin == "" { $env.FILE_PWD | path join ../../pkgs/by-name/yubikey-pin-relay/target/debug/yubikey-pin-relay | path expand } else { $bin }),
     }
     let golden = if $record { [] } else { open $ctx.golden }
     let work = (^mktemp -d | str trim)

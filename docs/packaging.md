@@ -4,7 +4,7 @@ This is the rule set for every derivation this repository defines itself: packag
 
 **MUST** rules are checked at review. **SHOULD** rules may be broken for a reason; write the reason in the file header.
 
-> Migration note. The `pkgs/by-name/` layout and automatic discovery arrive in migration phase 1 (see [Migration status](structure.md#migration-status)). Until then a package is a flat file under `pkgs/` that is registered by hand in `pkgs/default.nix`. Every other rule applies now.
+> Migration note. Packages live in `pkgs/by-name/` and `pkgs/default.nix` finds them (migration phase 1a, see [Migration status](structure.md#migration-status)). `pkgs.writeNuApplication` (with the shared-module work in phase 2) and the removal of copies of nixpkgs packages (phase 1c) are still to come, and the overrides in `overlays/` arrive in phase 3. Until phase 3, `pkgs/nushell.nix` and `pkgs/yubikey-touch-detector/` stay where they are. They are not packages: one is a function over another nixpkgs and the other overrides a nixpkgs package.
 
 ## 1. Where a package lives
 
@@ -16,9 +16,11 @@ This is the rule set for every derivation this repository defines itself: packag
 | A generated text file such as shell completions | in the module that uses it | `mkNuDerivation` (`lib/mk-nu-derivation.nix`) or `pkgs.runCommand` |
 | A change to a package nixpkgs already has | `overlays/` | `overrideAttrs`, see section 2 |
 
-The attribute name, the directory name and `pname` are the same string. One package per directory. Everything the package needs (patches, lock files, wrapper scripts, a vendored header) goes in that directory and nowhere else.
+The attribute name, the directory name and `pname` are the same string. One package per directory, and `pkgs/default.nix` makes every directory that holds a `package.nix` an attribute by calling it with `callPackage` and no arguments. Nothing is registered by hand. Everything the package needs (patches, lock files, wrapper scripts, a vendored header) goes in that directory and nowhere else.
 
-A parameterised variant of one package (`graalvm-oracle-21` and `graalvm-oracle-25`, `ffmpeg91`) is declared in `pkgs/variants.nix` with `callPackage` and its arguments. It points at the same `package.nix`; do not copy the file.
+Two packages that build from one source (`concord` and `concord-tsnet`) share it through a helper file in the first package's directory (`pkgs/by-name/concord/src.nix`), which the second reads with `callPackage ../concord/src.nix {}`. The source is not an attribute of its own.
+
+A package whose `package.nix` needs an argument (`graalvm-oracle` takes the JDK release, `ffmpeg91` takes `ffmpeg` from the layer below) is declared in `pkgs/variants.nix` with `callPackage` and its arguments, and its directory name is listed in `bases` there so that discovery skips it. Several variants point at the same `package.nix`; do not copy the file.
 
 A package that is only a source, a hash or a helper for another package is not a package. Keep it in a `let` binding or in `passthru` of the package that needs it.
 
@@ -125,7 +127,7 @@ A package that pins a hash per platform is also listed in `other-systems`. `just
 ## 8. Checks before you commit
 
 1. `just format` leaves no diff.
-2. The package builds: `just build` for the laptop. From migration phase 1 on, `nix build .#<name>` builds it alone.
+2. The package builds: `nix build .#<name>` builds it alone (the flake exports every package that is available on the system), and `just build` builds the laptop.
 3. Anything that reaches a shared module or a package with `darwin` in `meta.platforms`: `just check-mac`.
 4. `just update-pkgs check <name>` runs without error for the package.
 5. A new source-built package builds twice with the same result (`nix build --rebuild`), or the header says why it does not.

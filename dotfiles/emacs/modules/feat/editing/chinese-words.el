@@ -5,7 +5,7 @@
 
 ;; `cns.el' is Elisp from upstream Git, declared like the other VC packages.
 ;; The segmenter is a native helper supplied by NixOS:
-;; `pkgs/chinese-word-segmentation.nix' in the system flake installs `cnws'
+;; `pkgs/by-name/chinese-word-segmentation/package.nix' in the system flake installs `cnws'
 ;; and its Jieba dictionaries.
 (packages/declare-vc
  'cns
