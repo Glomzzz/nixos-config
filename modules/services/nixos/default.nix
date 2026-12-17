@@ -4,6 +4,7 @@ _: {
     ./maintenance-alerts.nix
     ./mac-mini-backup.nix
     ./mihomo.nix
+    ./concord.nix
     ./openssh.nix
     ./plannotator-firewall.nix
     ./printing.nix
