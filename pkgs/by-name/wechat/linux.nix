@@ -14,7 +14,7 @@
   writeShellScript,
   writeTextFile,
 }: let
-  nuApplication = import ../../modules/home/shell/nu-application.nix {
+  nuApplication = import ../../../modules/home/shell/nu-application.nix {
     pkgs = {inherit lib writeTextFile;};
     inherit nushell;
   };

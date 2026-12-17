@@ -2,7 +2,7 @@
   lib,
   makeRustPlatform,
   rust-bin,
-  concord-src,
+  callPackage,
   concord-tsnet,
   cmake,
   git,
@@ -22,7 +22,7 @@ in
     # Release tag v0.1.0+3. Nix versions cannot carry "+", so the rebuild number follows a dot.
     version = "0.1.0.3";
 
-    src = concord-src;
+    src = callPackage ./src.nix {};
 
     # Every patched dependency is vendored in the tree, so the lock file has no git sources.
     cargoLock.lockFile = "${finalAttrs.src}/Cargo.lock";

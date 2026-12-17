@@ -1,6 +1,6 @@
 # cloudflared, newer than nixpkgs: the Cloudflare Tunnel connector, also the client for `cloudflared access`.
 # Based on nixpkgs' pkgs/by-name/cl/cloudflared/package.nix, without its passthru tests. The overlay in
-# default.nix makes this pkgs.cloudflared on NixOS and the Mac mini. update-pkgs bumps version and both hashes.
+# pkgs/default.nix makes this pkgs.cloudflared on NixOS and the Mac mini. update-pkgs bumps version and both hashes.
 {
   lib,
   stdenv,

@@ -2,7 +2,7 @@
   lib,
   stdenv,
   buildGoModule,
-  concord-src,
+  callPackage,
 }:
 # Concord's Tailscale node (crates/tsnet/go), a Go c-shared library that the core loads only when
 # mesh.tailscale runs. The upstream build script (crates/tsnet/build.rs) refuses any Go other than
@@ -12,7 +12,7 @@ buildGoModule (finalAttrs: {
   pname = "concord-tsnet";
   version = "0.1.0.3";
 
-  src = concord-src;
+  src = callPackage ../concord/src.nix {};
   modRoot = "crates/tsnet/go";
   # The module replaces github.com/metacubex/tailscale with vendor/tailscale in the same tree.
   vendorHash = "sha256-2W893GAgI+5rIuS+hetBhY9vzkMVoRgl67eAbywpE00=";

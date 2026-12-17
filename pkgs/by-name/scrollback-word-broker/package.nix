@@ -1,16 +1,21 @@
-{ lib, rustPlatform, makeWrapper, chinese-word-segmentation }:
+{
+  lib,
+  rustPlatform,
+  makeWrapper,
+  chinese-word-segmentation,
+}:
 rustPlatform.buildRustPackage {
   pname = "scrollback-word-broker";
   version = "0.1.0";
   src = lib.fileset.toSource {
-    root = ./scrollback-word-broker;
+    root = ./.;
     fileset = lib.fileset.unions [
-      ./scrollback-word-broker/Cargo.toml
-      ./scrollback-word-broker/Cargo.lock
-      ./scrollback-word-broker/src
+      ./Cargo.toml
+      ./Cargo.lock
+      ./src
     ];
   };
-  cargoLock.lockFile = ./scrollback-word-broker/Cargo.lock;
+  cargoLock.lockFile = ./Cargo.lock;
   nativeBuildInputs = [makeWrapper];
   postInstall = ''
     wrapProgram "$out/bin/scrollback-word-broker" \

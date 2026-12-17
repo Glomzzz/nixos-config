@@ -10,7 +10,7 @@
 # On darwin this returns nixpkgs' ffmpeg unchanged. The Mac has no Apple Command Line Tools and
 # nixpkgs' toolchain does not work there, so a source build is not possible; and packages such as
 # ffmpegthumbnailer (in the shared Emacs package list) need ffmpeg's libraries, which the prebuilt
-# binaries in ./ffmpeg-prebuilt.nix do not provide. The Mac's command-line ffmpeg is
+# binaries in ../ffmpeg-prebuilt/package.nix do not provide. The Mac's command-line ffmpeg is
 # pkgs.ffmpeg-prebuilt, see modules/home/programs/cli/packages.nix.
 {
   lib,

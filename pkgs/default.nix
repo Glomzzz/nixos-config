@@ -1,35 +1,23 @@
-final: _prev: {
-  cherry-studio = final.callPackage ./cherry-studio.nix {};
-  cherry-studio-with-desktop = final.callPackage ./cherry-studio-with-desktop.nix {};
-  chinese-word-segmentation = final.callPackage ./chinese-word-segmentation.nix {};
-  clipferry = final.callPackage ./clipferry.nix {};
-  cloudflare-warp = final.callPackage ./cloudflare-warp.nix {};
-  cloudflared = final.callPackage ./cloudflared.nix {};
-  cockpit-tools = final.callPackage ./cockpit-tools.nix {};
-  concord-src = final.callPackage ./concord-src.nix {};
-  concord = final.callPackage ./concord.nix {};
-  concord-tsnet = final.callPackage ./concord-tsnet.nix {};
-  bun = final.callPackage ./bun.nix {};
-  fff-emacs-helper = final.callPackage ./fff-emacs-helper.nix {};
-  ffmpeg91 = final.callPackage ./ffmpeg.nix {ffmpeg = _prev.ffmpeg;};
-  ffmpeg-prebuilt = final.callPackage ./ffmpeg-prebuilt.nix {};
-  frp = final.callPackage ./frp.nix {};
-  graalvm-oracle-21 = final.callPackage ./graalvm-oracle.nix {jdk = "21";};
-  graalvm-oracle-25 = final.callPackage ./graalvm-oracle.nix {jdk = "25";};
-  ix = final.callPackage ./ix.nix {};
-  jj-bond = final.callPackage ./jj-bond.nix {};
-  jujutsu = final.callPackage ./jujutsu.nix {};
-  logisim-evolution = final.callPackage ./logisim-evolution {};
-  mandible = final.callPackage ./mandible.nix {};
-  metacubexd = final.callPackage ./metacubexd.nix {};
-  pi-lsp = final.callPackage ./pi-lsp.nix {};
-  phono-core = final.callPackage ./phono-core.nix {};
-  phono-fcitx5-addon = final.callPackage ./phono-fcitx5-addon.nix {};
-  plannotator = final.callPackage ./plannotator.nix {};
-  scrollback-word-broker = final.callPackage ./scrollback-word-broker.nix {};
-  ssh-proxy-mac-mini = final.callPackage ./ssh-proxy-mac-mini.nix {};
-  wechat = final.callPackage ./wechat {};
-  wivrn = final.callPackage ./wivrn.nix {};
-  zotero = final.callPackage ./zotero {};
-  yubikey-pin-relay = final.callPackage ./yubikey-pin-relay.nix {};
-}
+# The overlay for the packages this repository defines. Every directory under by-name/ that holds a package.nix is one
+# package: its name is the directory name and it is built with callPackage and no arguments, so nothing is registered by
+# hand. variants.nix covers the few files that need arguments.
+#
+# Not packages, so not here: nushell.nix (a function over the nushell input's nixpkgs, called from
+# modules/nushell-package.nix) and yubikey-touch-detector/ (an override of a nixpkgs package, imported by path).
+# See docs/packaging.md.
+final: prev: let
+  # The names of the attributes cannot depend on `final`, so lib comes from the layer below.
+  inherit (prev) lib;
+  variants = import ./variants.nix;
+  byName =
+    lib.mapAttrs
+    (name: _: final.callPackage (./by-name + "/${name}/package.nix") {})
+    (lib.filterAttrs
+      (name: type:
+        type
+        == "directory"
+        && !(builtins.elem name variants.bases)
+        && builtins.pathExists (./by-name + "/${name}/package.nix"))
+      (builtins.readDir ./by-name));
+in
+  byName // variants.make final prev

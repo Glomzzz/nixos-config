@@ -1,5 +1,5 @@
 # metacubexd, newer than nixpkgs: the Clash/mihomo web dashboard that concord-dashboard.service (Concord) and
-# external-ui (mihomo) serve. Based on nixpkgs' pkgs/by-name/me/metacubexd/package.nix. The overlay in default.nix
+# external-ui (mihomo) serve. Based on nixpkgs' pkgs/by-name/me/metacubexd/package.nix. The overlay in pkgs/default.nix
 # makes this pkgs.metacubexd for every module that uses it. update-pkgs bumps version, src hash and pnpmDeps hash.
 {
   lib,

@@ -7,7 +7,7 @@
   nushell,
   stdenv,
 }: let
-  mkNuDerivation = import ../lib/mk-nu-derivation.nix {
+  mkNuDerivation = import ../../../lib/mk-nu-derivation.nix {
     inherit lib nushell;
     system = stdenv.hostPlatform.system;
   };

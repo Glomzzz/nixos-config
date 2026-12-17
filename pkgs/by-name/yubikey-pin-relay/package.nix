@@ -7,15 +7,15 @@ rustPlatform.buildRustPackage {
   version = "0.1.0";
 
   src = lib.fileset.toSource {
-    root = ./yubikey-pin-relay;
+    root = ./.;
     fileset = lib.fileset.unions [
-      ./yubikey-pin-relay/Cargo.toml
-      ./yubikey-pin-relay/Cargo.lock
-      ./yubikey-pin-relay/src
+      ./Cargo.toml
+      ./Cargo.lock
+      ./src
     ];
   };
 
-  cargoLock.lockFile = ./yubikey-pin-relay/Cargo.lock;
+  cargoLock.lockFile = ./Cargo.lock;
 
   meta = {
     description = "Saved card PIN relay for gpg-agent, served by a user service";
