@@ -1,0 +1,8 @@
+// Zellij configuration. This file is linked from the repository by modules/home/dotfiles/default.nix,
+// so an edit takes effect the next time Zellij starts, with no rebuild. Layouts go in layouts/ and
+// themes in themes/ next to it.
+
+// nushell is the login shell on every host.
+default_shell "nu"
+
+show_startup_tips false

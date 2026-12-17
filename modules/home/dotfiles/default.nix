@@ -73,4 +73,11 @@ in {
     source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/tmux/tmux.conf");
     force = true;
   };
+
+  # The whole directory, so layouts/ and themes/ added there need no Nix change. Zellij looks in
+  # ~/.config/zellij first on Linux and macOS. programs.zellij writes no file of its own here.
+  xdg.configFile."zellij" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${repo}/zellij";
+    force = true;
+  };
 }

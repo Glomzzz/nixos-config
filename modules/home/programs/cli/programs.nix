@@ -11,6 +11,11 @@ _: {
     # modules/home/dotfiles/default.nix. Nix only installs tmux.
     tmux.enable = true;
 
+    # The Zellij config is dotfiles/zellij/, linked from the repo in modules/home/dotfiles/default.nix.
+    # Nix only installs zellij (nixpkgs' build, which is the newest upstream release). Zellij builds on
+    # macOS, so it stays in this shared list.
+    zellij.enable = true;
+
     bat = {
       enable = true;
       config = {
