@@ -6,16 +6,12 @@
   username,
   ...
 }: let
-  nuApplication = import ../../../shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-  removeNixTokens = nuApplication {
+  removeNixTokens = pkgs.writeNuApplication {
     name = "remove-nix-access-tokens";
     runtimeInputs = [pkgs.coreutils];
     file = ../../../../../scripts/remove-nix-access-tokens.nu;
   };
-  removeLegacySmbCache = nuApplication {
+  removeLegacySmbCache = pkgs.writeNuApplication {
     name = "remove-legacy-smb-credential-cache";
     file = ./remove-legacy-smb-credential-cache.nu;
     substitutions = {

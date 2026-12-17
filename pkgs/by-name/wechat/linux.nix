@@ -8,17 +8,10 @@
   gnutar,
   kdePackages,
   libsForQt5,
-  lib,
-  nushell,
   runCommand,
+  writeNuApplication,
   writeShellScript,
-  writeTextFile,
 }: let
-  nuApplication = import ../../../modules/home/shell/nu-application.nix {
-    pkgs = {inherit lib writeTextFile;};
-    inherit nushell;
-  };
-
   appimageContents = appimageTools.extract {inherit pname version src;};
 
   # AppRun installs this payload under /opt with pkexec and AppArmor, which this NixOS host does not use.
@@ -43,7 +36,7 @@
       '';
     });
 
-  launcher = nuApplication {
+  launcher = writeNuApplication {
     name = "wechat";
     file = ./launcher.nu;
     substitutions = {

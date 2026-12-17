@@ -1,12 +1,8 @@
 {pkgs, ...}: let
-  nuApplication = import ../../../../../modules/home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   # Use `steam-game-laptop %command%` as a game's Steam launch option when it
   # needs a fullscreen surface sized for the laptop panel. Dota 2 runs directly
   # on the desktop Xwayland display for Fcitx; other games use Gamescope.
-  steamGameLaptop = nuApplication {
+  steamGameLaptop = pkgs.writeNuApplication {
     name = "steam-game-laptop";
     runtimeInputs = [pkgs.coreutils];
     file = ./steam-game-laptop.nu;
@@ -22,7 +18,7 @@
   # start; the client reads it once at startup and writes the same value back
   # on exit, so a single successful start keeps it in place.
   steamWithUiScale = steam: let
-    seedSteamUiScale = nuApplication {
+    seedSteamUiScale = pkgs.writeNuApplication {
       name = "steam-ui-scale";
       runtimeInputs = [pkgs.coreutils];
       file = ./steam-ui-scale.nu;

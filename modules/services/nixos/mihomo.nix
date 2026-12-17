@@ -8,7 +8,7 @@
   ...
 }: let
   common = import ./mihomo/common.nix {inherit config lib pkgs hostname secretFiles;};
-  inherit (common) nuApplication stateDir runDir gpgRecipient baseFile renderer seeds yubikeyPub path vlessEntries vlessSecretName vlessLoadCredential vlessArgs warpRegistered warpSecretName warpFields warpLoadCredential warpArgs tunDns concordCheck;
+  inherit (common) stateDir runDir gpgRecipient baseFile renderer seeds yubikeyPub path vlessEntries vlessSecretName vlessLoadCredential vlessArgs warpRegistered warpSecretName warpFields warpLoadCredential warpArgs tunDns concordCheck;
   # The phone profile: the same routes and VLESS nodes without the desktop-only keys (base-android.nix).
   phoneBaseFile = pkgs.writeText "mihomo-android-base.json" (builtins.toJSON (import ./mihomo/base-android.nix {
     inherit lib;
@@ -28,14 +28,14 @@
     inherit restartUnits;
   };
   # Registers one device with WARP and stores its MASQUE keys in the secrets file (scripts/warp-register.nu).
-  warpRegister = nuApplication {
+  warpRegister = pkgs.writeNuApplication {
     name = "warp-register";
     runtimeInputs = [pkgs.coreutils pkgs.curl pkgs.usque pkgs.sops];
     file = ../../../scripts/warp-register.nu;
   };
   # Decrypts the node cache with the YubiKey into tmpfs, so the next start can use it
   # while the subscription is unreachable. Plaintext never touches the disk.
-  unlockCache = nuApplication {
+  unlockCache = pkgs.writeNuApplication {
     name = "mihomo-unlock";
     runtimeInputs = [pkgs.gnupg pkgs.coreutils];
     file = ./mihomo/unlock-cache.nu;
@@ -45,7 +45,7 @@
     };
   };
   # Renders the phone profile and serves it once over the Wi-Fi with qrcp (scripts/mihomo-android.nu).
-  phoneProfile = nuApplication {
+  phoneProfile = pkgs.writeNuApplication {
     name = "mihomo-android";
     runtimeInputs = [pkgs.coreutils pkgs.iproute2 pkgs.gnupg];
     file = ../../../scripts/mihomo-android.nu;

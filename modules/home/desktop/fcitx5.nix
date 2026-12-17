@@ -8,11 +8,7 @@
     nushell = pkgs.nushell;
     system = pkgs.stdenv.hostPlatform.system;
   };
-  nuApplication = import ../shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-  removeObsoletePinyin = nuApplication {
+  removeObsoletePinyin = pkgs.writeNuApplication {
     name = "remove-obsolete-fcitx-pinyin";
     file = ./remove-obsolete-fcitx-pinyin.nu;
   };

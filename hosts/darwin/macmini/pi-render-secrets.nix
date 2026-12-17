@@ -10,15 +10,11 @@
   ...
 }: let
   home = config.users.users.${username}.home;
-  render =
-    (import ../../../modules/home/shell/nu-application.nix {
-      inherit pkgs;
-      nushell = pkgs.nushell;
-    }) {
-      name = "pi-render-secrets";
-      runtimeInputs = [pkgs.coreutils];
-      file = ../../../scripts/pi-render-secrets.nu;
-    };
+  render = pkgs.writeNuApplication {
+    name = "pi-render-secrets";
+    runtimeInputs = [pkgs.coreutils];
+    file = ../../../scripts/pi-render-secrets.nu;
+  };
 in {
   launchd.user.agents.pi-render-secrets.serviceConfig = {
     ProgramArguments = ["${render}/bin/pi-render-secrets"];

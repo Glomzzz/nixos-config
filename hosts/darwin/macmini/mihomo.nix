@@ -9,12 +9,12 @@
   cfg = config.services.macmini-mihomo;
   # The renderer, the rule lists, the secret names and the profile are the same as on NixOS.
   common = import ../../../modules/shared/mihomo/common.nix {inherit lib pkgs;};
-  inherit (common) nuApplication stateDir seeds renderer;
+  inherit (common) stateDir seeds renderer;
   runDir = "/var/run/mihomo";
   mihomo = lib.getExe pkgs.mihomo;
   base = pkgs.writeText "mihomo-base.json" (builtins.toJSON (common.base "darwin"));
   secretPath = name: config.sops.secrets.${name}.path;
-  start = nuApplication {
+  start = pkgs.writeNuApplication {
     name = "mihomo-start";
     runtimeInputs = [pkgs.coreutils];
     file = ./mihomo-start.nu;

@@ -4,11 +4,6 @@
   pkgs,
   ...
 }: let
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-
   # The Inbox always binds 127.0.0.1. It refuses requests that carry a non-loopback
   # X-Forwarded-For, so an HTTP reverse proxy cannot front it. A plain TCP forwarder
   # passes the browser's own Host and Origin through, and the names in
@@ -22,14 +17,14 @@
   lanPort = toString inbox.lanPort;
   inherit (inbox) allowedHosts;
 
-  lanProxy = nuApplication {
+  lanProxy = pkgs.writeNuApplication {
     name = "plannotator-inbox-lan";
     runtimeInputs = [pkgs.plannotator];
     file = ./plannotator-inbox/lan-proxy.nu;
     substitutions = {"@proxyd@" = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd";};
   };
 
-  followPackage = nuApplication {
+  followPackage = pkgs.writeNuApplication {
     name = "plannotator-inbox-follow";
     runtimeInputs = [pkgs.plannotator pkgs.systemd];
     file = ./plannotator-inbox/follow-package.nu;

@@ -5,10 +5,6 @@
   username,
   ...
 }: let
-  nuApplication = import ../../../../../modules/home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   # Steam's compositor launcher is user-owned and mutable (Steam updates it
   # in place). A file capability makes the dynamic loader enter secure-exec
   # mode, where it ignores the Nix library path and cannot load libcap.so.2.
@@ -53,7 +49,7 @@
       return 127;
     }
   '';
-  steamVrClearCapability = nuApplication {
+  steamVrClearCapability = pkgs.writeNuApplication {
     name = "steamvr-clear-cap-sys-nice";
     file = ./steamvr-clear-cap-sys-nice.nu;
     substitutions = {

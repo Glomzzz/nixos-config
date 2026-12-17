@@ -4,12 +4,8 @@
   pkgs,
   ...
 }: let
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   niri = lib.getExe config.programs.niri.package;
-  greeterSession = nuApplication {
+  greeterSession = pkgs.writeNuApplication {
     name = "regreet-session";
     file = ./regreet-session.nu;
     substitutions = {

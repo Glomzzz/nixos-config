@@ -79,6 +79,7 @@
     # Package overlay for other flakes: the packages under ./pkgs on top of nixpkgs.
     overlays.default = nixpkgs.lib.composeManyExtensions [
       inputs.rust-overlay.overlays.default
+      (import ./overlays/write-nu-application.nix)
       (import ./pkgs)
     ];
 

@@ -11,7 +11,7 @@
   # Shared with the Mac mini: the renderer, the rule lists, the secret names and the base profile
   # (modules/shared/mihomo/common.nix).
   proxy = import ../../../shared/mihomo/common.nix {inherit lib pkgs;};
-  inherit (proxy) nuApplication stateDir gpgRecipient renderer seeds yubikeyPub vlessEntries vlessSecretName vlessCredential concordCheck;
+  inherit (proxy) stateDir gpgRecipient renderer seeds yubikeyPub vlessEntries vlessSecretName vlessCredential concordCheck;
   runDir = "/run/mihomo";
   base = proxy.base "linux";
   baseFile = pkgs.writeText "mihomo-base.json" (builtins.toJSON base);
@@ -50,7 +50,7 @@
   # make the TUN DNS preferred for every name. The link and this setting both vanish
   # when the TUN goes away, so DNS returns to the LAN. Failures are ignored, so they
   # never stop mihomo.
-  tunDns = nuApplication {
+  tunDns = pkgs.writeNuApplication {
     name = "mihomo-tun-dns";
     file = ./tun-dns.nu;
     substitutions = {
@@ -60,7 +60,6 @@
   };
 in {
   inherit
-    nuApplication
     stateDir
     runDir
     gpgRecipient

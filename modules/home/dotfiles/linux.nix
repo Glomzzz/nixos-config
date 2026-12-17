@@ -10,11 +10,7 @@
   ...
 }: let
   repo = "${config.home.homeDirectory}/nixos-config/dotfiles";
-  nuApplication = import ../shell/nu-application.nix {
-    inherit pkgs;
-    nushell = config.programs.nushell.package;
-  };
-  renderPi = nuApplication {
+  renderPi = pkgs.writeNuApplication {
     name = "pi-render-secrets";
     runtimeInputs = [pkgs.coreutils];
     file = ../../../scripts/pi-render-secrets.nu;

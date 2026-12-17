@@ -6,10 +6,6 @@
   lib,
   pkgs,
 }: let
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   concordExtra = import ./concord-extra.nix {inherit lib;};
 
   # The subscription, and the VLESS+REALITY inputs: one sops secret per field, vless/<region>/<field> in
@@ -22,7 +18,7 @@
   # Credential and argument names use dashes: vless-hk-public-key.
   vlessCredential = region: field: "vless-${region}-${builtins.replaceStrings ["_"] ["-"] field}";
 in {
-  inherit nuApplication concordExtra subscription vlessEntries vlessSecretName vlessCredential;
+  inherit concordExtra subscription vlessEntries vlessSecretName vlessCredential;
 
   # The clash secret and the encrypted node cache live here on both platforms, and outlive a core switch.
   stateDir = "/var/lib/mihomo";
@@ -41,14 +37,14 @@ in {
   seeds = import ./rulesets.nix {inherit pkgs;};
 
   # Needs coreutils on PATH: a service's PATH is minimal, and the script calls mktemp, install and mv.
-  renderer = nuApplication {
+  renderer = pkgs.writeNuApplication {
     name = "mihomo-render";
     runtimeInputs = [pkgs.coreutils];
     file = ./render.nu;
   };
   # Fails a start, or a phone profile, on anything above `info` in `concord -t`: Concord skips what it does not
   # support with a warning and still runs.
-  concordCheck = nuApplication {
+  concordCheck = pkgs.writeNuApplication {
     name = "concord-check";
     file = ./concord-check.nu;
   };

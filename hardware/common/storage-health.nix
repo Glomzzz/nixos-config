@@ -8,11 +8,7 @@
   # Match the declared root instead of probing a different mounted device.
   uuid = lib.removePrefix "/dev/disk/by-uuid/" config.fileSystems."/".device;
   uid = toString config.users.users.${username}.uid;
-  nuApplication = import ../../modules/home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-  btrfsMonitor = nuApplication {
+  btrfsMonitor = pkgs.writeNuApplication {
     name = "btrfs-allocation-monitor";
     runtimeInputs = [pkgs.coreutils];
     file = ../../scripts/btrfs-allocation-monitor.nu;

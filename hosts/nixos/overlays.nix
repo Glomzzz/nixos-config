@@ -6,6 +6,7 @@
   nixpkgs.overlays = [
     # Provides rust-bin, used by pkgs/by-name/jj-bond/package.nix for a current stable rustc.
     inputs.rust-overlay.overlays.default
+    (import ../../overlays/write-nu-application.nix)
     (import ../../pkgs)
     # Every pkgs.nushell wrapper (NixOS, pkgs/ and Home Manager) gets the interactive build.
     (final: _prev: {

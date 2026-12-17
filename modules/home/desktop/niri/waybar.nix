@@ -1,11 +1,6 @@
-{
-  config,
-  pkgs,
-  ...
-}: let
+{pkgs, ...}: let
   helpers = import ./waybar/helpers.nix {
     inherit pkgs;
-    nushell = config.programs.nushell.package;
   };
 in {
   # The bar's config is dotfiles/waybar/config and its style is dotfiles/waybar/style.css,

@@ -16,7 +16,7 @@
   # The renderer, the rule lists, the secret names and the profile are the same as on NixOS.
   common = import ../../../modules/shared/mihomo/common.nix {inherit lib pkgs;};
   # Shared with mihomo: the clash secret and the encrypted node cache outlive a core switch.
-  inherit (common) nuApplication stateDir seeds renderer;
+  inherit (common) stateDir seeds renderer;
   runDir = "/var/run/concord";
   concord = lib.getExe pkgs.concord;
   extra = common.concordExtra;
@@ -27,7 +27,7 @@
   };
   check = common.concordCheck;
   secretPath = name: config.sops.secrets.${name}.path;
-  start = nuApplication {
+  start = pkgs.writeNuApplication {
     name = "concord-start";
     runtimeInputs = [pkgs.coreutils];
     file = ./concord-start.nu;

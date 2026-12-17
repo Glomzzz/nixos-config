@@ -19,15 +19,10 @@
   username,
   ...
 }: let
-  nuApplication = import ../../../modules/home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-
   inbox = config.services.plannotator-inbox;
   lanPort = toString inbox.lanPort;
 
-  connect = nuApplication {
+  connect = pkgs.writeNuApplication {
     name = "plannotator-inbox-connect";
     runtimeInputs = [pkgs.plannotator pkgs.socat];
     file = ./plannotator-inbox-connect.nu;

@@ -5,17 +5,13 @@
   secretFiles,
   ...
 }: let
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   mountPoint = "${config.home.homeDirectory}/mnt/mac-mini";
   credentials = import ../../home/programs/dev/credentials/package.nix {
     inherit pkgs;
     secretsFile = secretFiles.users.${config.home.username};
   };
 
-  macMiniSmbMount = nuApplication {
+  macMiniSmbMount = pkgs.writeNuApplication {
     name = "mac-mini-smb-mount";
     runtimeInputs = with pkgs; [
       coreutils
@@ -33,7 +29,7 @@
     };
   };
 
-  macMiniConnect = nuApplication {
+  macMiniConnect = pkgs.writeNuApplication {
     name = "mac-mini-connect";
     runtimeInputs = with pkgs; [
       coreutils
@@ -49,7 +45,7 @@
     };
   };
 
-  macMiniDisconnect = nuApplication {
+  macMiniDisconnect = pkgs.writeNuApplication {
     name = "mac-mini-disconnect";
     runtimeInputs = [pkgs.systemd];
     file = ./mac-mini-smb/disconnect.nu;

@@ -5,13 +5,8 @@
   lib,
   pkgs,
   cfg,
-}: let
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-in {
-  apply = nuApplication {
+}: {
+  apply = pkgs.writeNuApplication {
     name = "tailnet-serve-apply";
     runtimeInputs = [pkgs.coreutils];
     file = ./apply.nu;

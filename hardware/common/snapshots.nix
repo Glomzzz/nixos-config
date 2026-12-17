@@ -4,11 +4,7 @@
   pkgs,
   ...
 }: let
-  nuApplication = import ../../modules/home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-  prepareSnapshots = nuApplication {
+  prepareSnapshots = pkgs.writeNuApplication {
     name = "prepare-root-snapshots";
     runtimeInputs = [pkgs.btrfs-progs pkgs.coreutils];
     file = ./prepare-root-snapshots.nu;

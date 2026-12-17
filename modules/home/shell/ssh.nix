@@ -5,10 +5,6 @@
   ...
 }: let
   identity = import (../../../users + "/${username}/openpgp.nix");
-  nuApplication = import ./nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   # The OpenSSH client with a POSIX SHELL for the remote session, as nushell's ssh. Written from Nix because the
   # shell is a store path. The rest argument names the completer in dotfiles/nushell/completions.nu: a def hides its
   # command from nushell's completers, so the wrapper has to name one.
@@ -17,7 +13,7 @@
         with-env {SHELL: "${pkgs.runtimeShell}"} { ^ssh ...$rest }
     }
   '';
-  installPrivateSshConfig = nuApplication {
+  installPrivateSshConfig = pkgs.writeNuApplication {
     name = "install-private-ssh-config";
     runtimeInputs = [pkgs.coreutils];
     file = ./install-private-ssh-config.nu;

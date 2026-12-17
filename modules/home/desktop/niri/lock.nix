@@ -7,12 +7,8 @@
   # `swaylock`. Plain swaylock does NOT understand screenshots/effect-blur/
   # clock/indicator, so those settings below require this package.
   swaylockPackage = pkgs.swaylock-effects;
-  nuApplication = import ../../shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   # The one entry point for locking: swayidle, Mod+Escape and the lid switch all use it.
-  lockScreen = nuApplication {
+  lockScreen = pkgs.writeNuApplication {
     name = "lock-screen";
     file = ./lock-screen.nu;
     runtimeInputs = [pkgs.coreutils];

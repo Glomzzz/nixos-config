@@ -14,11 +14,7 @@
   notifyArgs = lib.concatMapStringsSep " " notifyFolder notifiedFolders;
   # The launcher behind the email shortcut; a click opens mu4e in a new frame.
   emc = "${config.home.homeDirectory}/.local/bin/emc";
-  nuApplication = import ../../shell/nu-application.nix {
-    inherit pkgs;
-    nushell = config.programs.nushell.package;
-  };
-  maildirPrivacy = nuApplication {
+  maildirPrivacy = pkgs.writeNuApplication {
     name = "private-maildir";
     runtimeInputs = [pkgs.coreutils];
     file = ./private-maildir.nu;
@@ -28,11 +24,11 @@
     };
   };
   # Announces new mail after each sync. It only reads headers, and talks to systemd-run, notify-send and emc by absolute path.
-  notifier = nuApplication {
+  notifier = pkgs.writeNuApplication {
     name = "mail-notify";
     file = ./notify.nu;
   };
-  credential = nuApplication {
+  credential = pkgs.writeNuApplication {
     name = "infomaniak-password";
     file = ./credential.nu;
     runtimeInputs = [pkgs.coreutils];

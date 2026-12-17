@@ -5,10 +5,6 @@
   username,
   ...
 }: let
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   cfg = config.services.mac-mini-backup;
   credentialRoot = "/var/lib/nixos-backup";
   credentials = [
@@ -18,7 +14,7 @@
   ];
   repository = "sftp:${username}@mac-mini:/Users/${username}/Backups/nixos-restic";
   home = config.users.users.${username}.home;
-  ssh = nuApplication {
+  ssh = pkgs.writeNuApplication {
     name = "restic-mac-mini-ssh";
     file = ./mac-mini-backup/ssh.nu;
     substitutions = {
@@ -28,7 +24,7 @@
     };
   };
   sftpOption = "sftp.command=${ssh}/bin/restic-mac-mini-ssh";
-  restic = nuApplication {
+  restic = pkgs.writeNuApplication {
     name = "restic-mac-mini";
     file = ./mac-mini-backup/restic.nu;
     substitutions = {
@@ -37,7 +33,7 @@
       "@sftpOption@" = sftpOption;
     };
   };
-  maintenance = nuApplication {
+  maintenance = pkgs.writeNuApplication {
     name = "nixos-backup";
     runtimeInputs = [pkgs.coreutils];
     file = ./mac-mini-backup/maintenance.nu;

@@ -3,10 +3,6 @@
   pkgs,
   ...
 }: let
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   # Approved current home connections, not every interface with an RFC1918 IP.
   homeProfiles = [
     "77cdd16f-65e8-4dec-80cc-72ceb2b1700b" # home Wi-Fi 2.4 GHz: sudo connect-me
@@ -14,11 +10,11 @@
     "72d3039f-b16e-3e34-8f8c-450eea674357" # Wired connection 1 (home adapter)
     "3de52b45-b0a6-4271-a1d0-03b956fb002b" # GoJonnyGoGo Wi-Fi (192.168.1.0/24)
   ];
-  reconcile = nuApplication {
+  reconcile = pkgs.writeNuApplication {
     name = "reconcile-home-firewall";
     file = ../../../scripts/sync-home-firewall.nu;
   };
-  sync = nuApplication {
+  sync = pkgs.writeNuApplication {
     name = "sync-home-firewall";
     runtimeInputs = [pkgs.util-linux];
     file = ./sync-home-firewall.nu;
@@ -29,7 +25,7 @@
       "@profiles@" = lib.concatMapStringsSep " " (uuid: "\"${uuid}\"") homeProfiles;
     };
   };
-  dispatcher = nuApplication {
+  dispatcher = pkgs.writeNuApplication {
     name = "home-firewall-dispatcher";
     file = ./home-firewall-dispatcher.nu;
     substitutions = {"@sync@" = "${sync}/bin/sync-home-firewall";};

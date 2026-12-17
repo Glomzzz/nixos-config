@@ -8,12 +8,8 @@
   pkgs,
   ...
 }: let
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   userRoot = ../../../users + "/${username}";
-  backup = nuApplication {
+  backup = pkgs.writeNuApplication {
     name = "home-manager-backup";
     runtimeInputs = [pkgs.coreutils];
     file = ./home-manager-backup.nu;

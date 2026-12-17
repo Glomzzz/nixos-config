@@ -4,17 +4,13 @@
   pkgs,
   ...
 }: let
-  nuApplication = import ../../shell/nu-application.nix {
-    inherit pkgs;
-    nushell = config.programs.nushell.package;
-  };
-  screenshotAnnotate = nuApplication {
+  screenshotAnnotate = pkgs.writeNuApplication {
     name = "screenshot-annotate";
     runtimeInputs = [pkgs.coreutils pkgs.grim pkgs.slurp pkgs.satty pkgs.wl-clipboard];
     file = ./scripts/screenshot-annotate.nu;
   };
   androidMountPoint = "${config.home.homeDirectory}/mnt/android";
-  androidPhone = nuApplication {
+  androidPhone = pkgs.writeNuApplication {
     name = "android-phone";
     runtimeInputs = with pkgs; [
       android-file-transfer

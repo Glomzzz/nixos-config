@@ -4,11 +4,7 @@
   pkgs,
   ...
 }: let
-  nuApplication = import ../../shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-  androidEmulatorFeatures = nuApplication {
+  androidEmulatorFeatures = pkgs.writeNuApplication {
     name = "android-emulator-features";
     runtimeInputs = [pkgs.coreutils pkgs.findutils];
     file = ./android-emulator-features.nu;

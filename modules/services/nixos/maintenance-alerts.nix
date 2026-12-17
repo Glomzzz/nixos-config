@@ -4,13 +4,9 @@
   username,
   ...
 }: let
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
   uid = toString config.users.users.${username}.uid;
   runtime = "/run/user/${uid}";
-  alert = nuApplication {
+  alert = pkgs.writeNuApplication {
     name = "maintenance-failure-alert";
     runtimeInputs = [pkgs.libnotify pkgs.coreutils];
     file = ./maintenance-failure-alert.nu;
