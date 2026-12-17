@@ -477,7 +477,7 @@ def tailnet-host? [rule: string, hosts: list]: nothing -> bool {
     (($parts | length) >= 2) and ($parts.0 == "DOMAIN") and ($parts.1 in $hosts)
 }
 
-def tailnet-routes [base: record, hostname: string]: nothing -> record {
+def tailnet-routes [base: record, core: string]: nothing -> record {
     let spec = ($base | get -o "x-tailnet")
     let base = ($base | reject -o "x-tailnet")
     if $spec == null { return $base }
@@ -493,18 +493,48 @@ def tailnet-routes [base: record, hostname: string]: nothing -> record {
     let ranges = ($kept | each {|rule| if (tailnet-range? $rule) { $rule | str replace ",DIRECT" $",($group)" } else { $rule } })
     let at = (($indexes | math max) + 1)
     let named = (($domains | each {|domain| $"DOMAIN-SUFFIX,($domain),($group)" }) ++ ($hosts | each {|host| $"DOMAIN,($host),($group)" }))
+    let routed = ($base | upsert rules (($ranges | take $at) ++ $named ++ ($ranges | skip $at)))
+    # Concord answers MagicDNS names and split-DNS suffixes itself once mesh.tailscale is on, and skips ts:// servers.
+    if $core == "concord" { return $routed }
     let dns = ($base | get -o dns | default {})
     let suffix_policy = ($domains | reduce -f ($dns | get -o "nameserver-policy" | default {}) {|domain, acc| $acc | upsert $"+.($domain)" ["ts://tailscale"] })
     let policy = ($hosts | reduce -f $suffix_policy {|host, acc| $acc | upsert $host ["ts://tailscale"] })
-    $base
-    | upsert rules (($ranges | take $at) ++ $named ++ ($ranges | skip $at))
-    | upsert dns ($dns | upsert "nameserver-policy" $policy)
+    $routed | upsert dns ($dns | upsert "nameserver-policy" $policy)
 }
 
-def render-config [base: record, nodes: list, vless: record, warp: any, clash_secret: string, tailnet_hostname: string, tailnet_auth_key_file: string]: nothing -> record {
+# Concord joins a tailnet as a device-level mesh, not as a proxy node, and reserves the outbound name TAILSCALE for it.
+# The spec's proxy keys (ip-version, udp) belong to mihomo's node and have no counterpart here. As with the mihomo node,
+# no auth key means an interactive login URL.
+def tailnet-mesh [hostname: string, auth_key_file: string]: nothing -> record {
+    let auth_key = (if $auth_key_file == "" { "" } else { read-value $auth_key_file })
+    {enable: true}
+    | merge (if $hostname == "" { {} } else { {hostname: $hostname} })
+    | merge (if $auth_key == "" { {} } else { {"auth-key": $auth_key} })
+}
+
+# What Concord does not read or does differently, removed so that its check stays free of warnings and so that nothing
+# in the profile promises behaviour the core does not have: it never serves external-ui (the dashboard is a separate
+# static server, whose origin joins the controller's CORS list), has one TUN stack of its own, adds the IPv6 TUN address
+# itself when ipv6 is on and the host has IPv6, and only runs auto-redirect through nftables when it is asked for.
+def concord-profile [config: record, tailnet: any, hostname: string, auth_key_file: string, dashboard_port: int]: nothing -> record {
+    let tun = ($config | get -o tun)
+    let config = ($config | reject -o "external-ui")
+    let config = (if $tun == null { $config } else {
+        let kept = ($tun | reject -o stack "inet6-address")
+        $config | upsert tun (if ($tun | get -o "auto-redirect") == true { $kept } else { $kept | reject -o "auto-redirect" })
+    })
+    let cors = ($config | get -o "external-controller-cors")
+    let config = (if ($cors == null) or ($dashboard_port == 0) { $config } else {
+        let origins = ($cors | get -o "allow-origins" | default [])
+        $config | upsert "external-controller-cors" ($cors | upsert "allow-origins" ($origins ++ [$"http://127.0.0.1:($dashboard_port)" $"http://localhost:($dashboard_port)"]))
+    })
+    if $tailnet == null { $config } else { $config | upsert mesh {tailscale: (tailnet-mesh $hostname $auth_key_file)} }
+}
+
+def render-config [base: record, nodes: list, vless: record, warp: any, clash_secret: string, tailnet_hostname: string, tailnet_auth_key_file: string, core: string, dashboard_port: int]: nothing -> record {
     let base = (warp-routes $base $warp)
     let tailnet = ($base | get -o "x-tailnet")
-    let base = (tailnet-routes $base $tailnet_hostname)
+    let base = (tailnet-routes $base $core)
     let names = ($nodes | each {|node| $node.name })
     let auto_candidates = ($names | where {|name| ($name =~ $AUTO_REGION) and not ($name =~ $AUTO_EXCLUDE) })
     let auto_names = (if ($auto_candidates | is-empty) { $names } else { $auto_candidates })
@@ -521,7 +551,7 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
                 $proxy
             }
         }
-        | append (if $tailnet == null { [] } else { [(tailnet-node $tailnet $tailnet_hostname $tailnet_auth_key_file)] })
+        | append (if ($tailnet == null) or ($core == "concord") { [] } else { [(tailnet-node $tailnet $tailnet_hostname $tailnet_auth_key_file)] })
         | append (if $warp == null { [] } else { [$warp] })
     )
     let warp_choice = (if $warp == null { [] } else { ["warp"] })
@@ -566,11 +596,12 @@ def render-config [base: record, nodes: list, vless: record, warp: any, clash_se
     if $tailnet != null {
         # Only the tailnet ranges and ts.net names point here, and DIRECT stays selectable for the home LAN. The
         # node is not in the proxy group: without an exit node it cannot carry general traffic at all.
-        $groups = ($groups | append {name: ($tailnet | get -o group | default "tailnet"), "type": "select", proxies: ["tailscale" "DIRECT"]})
+        $groups = ($groups | append {name: ($tailnet | get -o group | default "tailnet"), "type": "select", proxies: [(if $core == "concord" { "TAILSCALE" } else { "tailscale" }) "DIRECT"]})
     }
     # The phone profile has no clash secret: the controller belongs to the client app.
     let with_secret = (if $clash_secret == "" { $base } else { $base | upsert secret $clash_secret })
-    $with_secret | upsert proxies $proxies | upsert "proxy-groups" $groups
+    let rendered = ($with_secret | upsert proxies $proxies | upsert "proxy-groups" $groups)
+    if $core == "concord" { concord-profile $rendered $tailnet $tailnet_hostname $tailnet_auth_key_file $dashboard_port } else { $rendered }
 }
 
 def write-atomic [path: string, config: record]: nothing -> nothing {
@@ -681,8 +712,16 @@ def main [
     --tailnet-hostname: string = ""
     # The tailscale auth key, as a file. Empty means the node logs in with an interactive URL instead.
     --tailscale-auth-key-file: string = ""
+    # The proxy core the profile is for: mihomo, or concord (plans/concord-migration.md).
+    --core: string = "mihomo"
+    # Concord only: the loopback port of the static dashboard server, added to the controller's CORS origins. 0 adds none.
+    --dashboard-port: int = 0
     --timeout: float = 30.0
 ] {
+    if not ($core in ["mihomo" "concord"]) {
+        print -e $"mihomo-render: --core must be mihomo or concord, got ($core)"
+        exit 2
+    }
     let opts = {
         base: $base,
         subscription_file: $subscription_file,
@@ -765,7 +804,7 @@ def main [
             }
         }
     }
-    let config = (render-config $inputs.base $nodes $inputs.vless $inputs.warp $inputs.clash $tailnet_hostname $tailscale_auth_key_file)
+    let config = (render-config $inputs.base $nodes $inputs.vless $inputs.warp $inputs.clash $tailnet_hostname $tailscale_auth_key_file $core $dashboard_port)
     write-atomic $opts.output $config
     print -e $"mihomo-render: ($nodes | length) subscription nodes, skipped ($skipped) unsupported; VLESS nodes: vless-hk, vless-sg, vless-sg-direct, vless-us(if $inputs.warp == null { '' } else { '; WARP node: warp' })"
 }
