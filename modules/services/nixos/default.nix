@@ -12,6 +12,7 @@ _: {
     ./tailnet-serve.nix
     ../../shared/tailnet-serve/options.nix
     ../../shared/tailscale.nix
+    ../../shared/plannotator-inbox.nix
     ./udisks2.nix
   ];
 }

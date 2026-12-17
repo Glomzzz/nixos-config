@@ -8,19 +8,7 @@
   ...
 }: let
   cfg = config.services.tailnet-serve;
-  nuApplication = import ../../home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-  apply = nuApplication {
-    name = "tailnet-serve-apply";
-    runtimeInputs = [pkgs.coreutils];
-    file = ../../shared/tailnet-serve/apply.nu;
-  };
-  manifest = pkgs.writeText "tailnet-serve.json" (builtins.toJSON {
-    inherit (cfg) rebuildAll;
-    entries = lib.mapAttrsToList (name: entry: {inherit name;} // {inherit (entry) kind port target;}) cfg.entries;
-  });
+  inherit (import ../../shared/tailnet-serve/manifest.nix {inherit lib pkgs cfg;}) apply manifest;
 in {
   config = lib.mkIf config.services.tailscale.enable {
     # tailscaled's own set step applies the operator, so it needs no code here.

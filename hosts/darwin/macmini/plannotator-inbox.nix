@@ -24,18 +24,8 @@
     nushell = pkgs.nushell;
   };
 
-  lanPort = "34802";
-
-  # Host headers the Inbox accepts; it refuses every other name (DNS rebinding). The laptop's
-  # module hard-codes its own addresses the same way.
-  allowedHosts = [
-    "192.168.1.4" # the Mac on the home LAN, and the address the tunnel route dials
-    "mac-mini" # MagicDNS short name
-    "mac-mini.local" # mDNS on the home LAN
-    ".ts.net" # MagicDNS full name
-    "100.91.84.121" # this machine's tailnet IPv4 address
-    "mac.route.glomzzz.com" # the Zero Trust route name
-  ];
+  inbox = config.services.plannotator-inbox;
+  lanPort = toString inbox.lanPort;
 
   connect = nuApplication {
     name = "plannotator-inbox-connect";
@@ -52,6 +42,15 @@
   reviewServer = "${pkgs.plannotator}/bin/.plannotator-wrapped";
   socat = lib.getExe' pkgs.socat "socat";
 in {
+  # The machine's own names (mac-mini, mac-mini.local, .ts.net) come from
+  # modules/shared/plannotator-inbox.nix. The Inbox refuses every other Host (DNS rebinding), so the
+  # addresses it is opened by are listed here.
+  services.plannotator-inbox.extraAllowedHosts = [
+    "192.168.1.4" # the Mac on the home LAN, and the address the tunnel route dials
+    "100.91.84.121" # this machine's tailnet IPv4 address
+    "mac.route.glomzzz.com" # the Zero Trust route name
+  ];
+
   # The window itself. A clean stop (its Settings, or `plannotator inbox stop`) is respected:
   # KeepAlive restarts it only after a crash.
   launchd.user.agents.plannotator-inbox = {
@@ -60,7 +59,7 @@ in {
       EnvironmentVariables = {
         # The agent configs belong to Home Manager, so the Inbox must not rewrite them.
         PLANNOTATOR_INBOX_CONNECT = "0";
-        PLANNOTATOR_ALLOWED_HOSTS = lib.concatStringsSep "," allowedHosts;
+        PLANNOTATOR_ALLOWED_HOSTS = lib.concatStringsSep "," inbox.allowedHosts;
       };
       RunAtLoad = true;
       KeepAlive.SuccessfulExit = false;

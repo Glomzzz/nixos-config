@@ -10,6 +10,7 @@
     ./nixos/programs/android.nix
     ./nixos/programs/steam.nix
     ./nixos/programs/vr.nix
+    ./services/nixos/plannotator-inbox.nix
     ./services/nixos/wivrn.nix
   ];
 
@@ -17,7 +18,6 @@
     ./home/desktop/niri/outputs.nix
     ./home/programs/documents.nix
     ./home/programs/gaming
-    ./services/home/plannotator-inbox.nix
     ./services/home/power-alerts.nix
   ];
 }

@@ -8,19 +8,7 @@
   ...
 }: let
   cfg = config.services.tailnet-serve;
-  nuApplication = import ../../../modules/home/shell/nu-application.nix {
-    inherit pkgs;
-    nushell = pkgs.nushell;
-  };
-  apply = nuApplication {
-    name = "tailnet-serve-apply";
-    runtimeInputs = [pkgs.coreutils];
-    file = ../../../modules/shared/tailnet-serve/apply.nu;
-  };
-  manifest = pkgs.writeText "tailnet-serve.json" (builtins.toJSON {
-    inherit (cfg) rebuildAll;
-    entries = lib.mapAttrsToList (name: entry: {inherit name;} // {inherit (entry) kind port target;}) cfg.entries;
-  });
+  inherit (import ../../../modules/shared/tailnet-serve/manifest.nix {inherit lib pkgs cfg;}) apply manifest;
 in {
   config = lib.mkIf config.services.tailscale.enable {
     launchd.daemons.tailnet-serve.serviceConfig = {

@@ -23,6 +23,7 @@
     ../../../modules/shared/cachix-client.nix
     ../../../modules/shared/tailnet-serve/options.nix
     ../../../modules/shared/tailscale.nix
+    ../../../modules/shared/plannotator-inbox.nix
     ../../../modules/shared/nix-base.nix
     ../../../modules/shared/login-shell.nix
     # Every sops secret on this Mac (cloudflared, concord, mihomo, frpc, pi) decrypts with its own SSH host key.

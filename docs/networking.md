@@ -4,7 +4,7 @@ The NixOS nftables rules no longer treat every private-address network as home.
 The streaming/discovery ports previously allowed for WiVRn/Steam/mDNS, and the
 Plannotator review servers' port range (`PLANNOTATOR_PORT` in
 `modules/home/programs/dev/plannotator.nix`), and the Plannotator Inbox LAN
-socket (port 34802, `modules/services/home/plannotator-inbox.nix`), are limited to:
+socket (port 34802, `services.plannotator-inbox.lanPort` in `modules/shared/plannotator-inbox.nix`), are limited to:
 
 - `tailscale0`, with tailnet access policy still administered in Tailscale;
 - interfaces currently using the approved home NetworkManager profiles, with
@@ -16,7 +16,7 @@ admits the review range and the Inbox port on `tailscale0` on every NixOS host,
 and only the approved-profile half is this laptop's
 (`hosts/nixos/zephyrus/nixos/core/networking.nix`). A host that opens the Inbox
 by address rather than by name states that address in
-`plannotator.inbox.extraAllowedHosts`: the Inbox answers exact names and
+`services.plannotator-inbox.extraAllowedHosts`: the Inbox answers exact names and
 `.suffix` patterns, and `*` would turn the check off.
 
 The approved UUIDs are declared in `modules/nixos/core/networking.nix`:

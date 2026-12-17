@@ -12,8 +12,8 @@
   hm = config.home-manager.users.${username};
   # The port range the review servers bind; modules/home/programs/dev/plannotator.nix sets it.
   plannotatorPorts = hm.home.sessionVariables.PLANNOTATOR_PORT;
-  # The Inbox's LAN socket; modules/services/home/plannotator-inbox.nix sets it.
-  plannotatorInboxPort = hm.systemd.user.sockets.plannotator-inbox-lan.Socket.ListenStream;
+  # The Inbox's LAN port, from modules/shared/plannotator-inbox.nix.
+  plannotatorInboxPort = toString config.services.plannotator-inbox.lanPort;
   serviceTCPPorts = "{ 9757, 27036, 27037 }";
   # The same set plus the Plannotator ports, which only the approved home profiles get from
   # this host: the tailnet grant is shared and lives in modules/services/nixos/plannotator-firewall.nix.

@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   osConfig,
   pkgs,
@@ -12,22 +11,16 @@
 
   # The Inbox always binds 127.0.0.1. It refuses requests that carry a non-loopback
   # X-Forwarded-For, so an HTTP reverse proxy cannot front it. A plain TCP forwarder
-  # passes the browser's own Host and Origin through, and the names below admit those
-  # Hosts; a host opened by address adds that address through
-  # plannotator.inbox.extraAllowedHosts, because the list matches exact names and .suffix
-  # patterns, not addresses. The Inbox keeps its other checks: cross-site writes and
+  # passes the browser's own Host and Origin through, and the names in
+  # services.plannotator-inbox.allowedHosts (modules/shared/plannotator-inbox.nix) admit those
+  # Hosts. The Inbox keeps its other checks: cross-site writes and
   # unknown Host names (DNS rebinding) are refused, and /mcp and the agent door answer
   # only a loopback Host. There is no login, though: anyone who reaches this port (the
   # firewall allows the tailnet, plus the approved home LAN on the laptop) can read
   # threads and reply to agents.
-  lanPort = "34802";
-  allowedHosts =
-    [
-      osConfig.networking.hostName # MagicDNS short name
-      "${osConfig.networking.hostName}.local" # mDNS on the home LAN
-      ".ts.net" # MagicDNS full name
-    ]
-    ++ config.plannotator.inbox.extraAllowedHosts;
+  inbox = osConfig.services.plannotator-inbox;
+  lanPort = toString inbox.lanPort;
+  inherit (inbox) allowedHosts;
 
   lanProxy = nuApplication {
     name = "plannotator-inbox-lan";
@@ -42,13 +35,6 @@
     file = ./plannotator-inbox/follow-package.nu;
   };
 in {
-  options.plannotator.inbox.extraAllowedHosts = lib.mkOption {
-    type = lib.types.listOf lib.types.str;
-    default = [];
-    example = ["100.64.0.1"];
-    description = "Extra Host names, or .suffix patterns, the Inbox answers on, such as this machine's tailnet IPv4 address when the Inbox is opened by address instead of by name.";
-  };
-
   config = {
     # The Inbox writes its own unit file (plannotator-inbox.service, with the data directory and login item),
     # and rewrites it when it runs. Home Manager therefore does not define the unit. It adds only a drop-in,
