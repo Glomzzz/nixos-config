@@ -6,6 +6,9 @@ final: _prev: {
   cloudflare-warp = final.callPackage ./cloudflare-warp.nix {};
   cloudflared = final.callPackage ./cloudflared.nix {};
   cockpit-tools = final.callPackage ./cockpit-tools.nix {};
+  concord-src = final.callPackage ./concord-src.nix {};
+  concord = final.callPackage ./concord.nix {};
+  concord-tsnet = final.callPackage ./concord-tsnet.nix {};
   bun = final.callPackage ./bun.nix {};
   fff-emacs-helper = final.callPackage ./fff-emacs-helper.nix {};
   ffmpeg91 = final.callPackage ./ffmpeg.nix {ffmpeg = _prev.ffmpeg;};
