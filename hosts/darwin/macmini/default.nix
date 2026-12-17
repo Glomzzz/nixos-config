@@ -25,6 +25,7 @@
     ./docker.nix
     ./cloudflared.nix
     ./mihomo.nix
+    ./concord.nix
     ./graalvm.nix
     ./frpc.nix
     ./plannotator-inbox.nix
