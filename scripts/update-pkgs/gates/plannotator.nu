@@ -10,7 +10,7 @@ def first-version [file: string]: nothing -> string {
 }
 
 def main [repo: string] {
-    let file = $"($repo)/pkgs/plannotator.nix"
+    let file = $"($repo)/pkgs/by-name/plannotator/package.nix"
     let version = (first-version $file)
     let base = $"https://github.com/backnotprop/plannotator/releases/download/v($version)"
     mut failed = false

@@ -10,7 +10,7 @@ def first-version [file: string]: nothing -> string {
 }
 
 def main [repo: string] {
-    let file = $"($repo)/pkgs/wechat/default.nix"
+    let file = $"($repo)/pkgs/by-name/wechat/package.nix"
     if not ($file | path exists) { exit 0 }
     let cur = (first-version $file | split row "-" | first)
     let fetch = (^timeout 60 curl -sSfL https://dldir1.qq.com/weixin/mac/mac-release.xml | complete)

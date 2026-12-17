@@ -1,6 +1,6 @@
 #!/usr/bin/env -S nu --no-config-file
 # Report-only check for the Firefox ESR runtime used by Zotero. Reads the pinned
-# version from REPO/pkgs/zotero/firefox-esr-153-bin.nix and the newest 153 ESR in
+# version from REPO/pkgs/by-name/zotero/firefox-esr-153-bin.nix and the newest 153 ESR in
 # the Mozilla release index. Writes nothing. Exit 0 when up to date or not
 # declared, 10 when newer, 1 on error.
 
@@ -19,7 +19,7 @@ def newest-esr [body: string]: nothing -> string {
 }
 
 def main [repo: string] {
-    let file = $"($repo)/pkgs/zotero/firefox-esr-153-bin.nix"
+    let file = $"($repo)/pkgs/by-name/zotero/firefox-esr-153-bin.nix"
     if not ($file | path exists) { exit 0 }
     let cur = (first-version $file)
     let fetch = (^timeout 120 curl -sSfL https://archive.mozilla.org/pub/firefox/releases/ | complete)

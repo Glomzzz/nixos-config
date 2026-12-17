@@ -15,7 +15,7 @@ const AUTO = ["bun", "ix", "phono-core", "mandible", "jujutsu", "phono-fcitx5-ad
 # clipferry: nix-update crashes in its own git diff when the version is unchanged.
 # cockpit-tools: the export is a symlinkJoin without src, so adapters/cockpit-tools.nu reports newer releases instead.
 # frp: darwin-only release binaries, so the Linux host that runs the checks cannot evaluate the package.
-# ffmpeg91: pinned to the 9.1 source tarball, with its hashes in pkgs/ffmpeg.nix.
+# ffmpeg91: pinned to the 9.1 source tarball, with its hashes in pkgs/by-name/ffmpeg91/package.nix.
 # ffmpeg-prebuilt: darwin-only release binaries, like frp.
 const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "frp", "chinese-word-segmentation", "zotero"]
 
@@ -27,14 +27,22 @@ def last-or [items: list<string>, fallback: string]: nothing -> string {
     if ($items | is-empty) { $fallback } else { $items | last }
 }
 
-# Repo-relative declaration of a package: a single file, or a directory with default.nix.
+# Repo-relative declaration of a package: its pkgs/by-name/NAME directory, else a directory with default.nix, else a
+# single file (the layout of repositories that have not moved to by-name). The directory form lets a revert or a diff
+# cover a package's patches and lock files too.
 def pkg-path [repo: string, pkg: string]: nothing -> string {
-    if (is-dir $"($repo)/pkgs/($pkg)") { $"pkgs/($pkg)" } else { $"pkgs/($pkg).nix" }
+    if (is-dir $"($repo)/pkgs/by-name/($pkg)") { $"pkgs/by-name/($pkg)" } else if (is-dir $"($repo)/pkgs/($pkg)") { $"pkgs/($pkg)" } else { $"pkgs/($pkg).nix" }
 }
 
 # The file nix-update edits inside a checkout for a package.
 def pkg-ovr [checkout: string, pkg: string]: nothing -> string {
-    if (is-dir $"($checkout)/pkgs/($pkg)") { $"($checkout)/pkgs/($pkg)/default.nix" } else { $"($checkout)/pkgs/($pkg).nix" }
+    if (is-dir $"($checkout)/pkgs/by-name/($pkg)") {
+        $"($checkout)/pkgs/by-name/($pkg)/package.nix"
+    } else if (is-dir $"($checkout)/pkgs/($pkg)") {
+        $"($checkout)/pkgs/($pkg)/default.nix"
+    } else {
+        $"($checkout)/pkgs/($pkg).nix"
+    }
 }
 
 def flags-of [pkg: string]: nothing -> list<string> {
@@ -79,7 +87,7 @@ def other-systems [pkg: string]: nothing -> list<string> {
 # file. The fetch is a plain download, so it runs here without a macOS builder. Returns a complete-style
 # record.
 def refresh-other-systems [repo: string, pkg: string, here: string]: nothing -> record {
-    let file = $"($repo)/(pkg-path $repo $pkg)"
+    let file = (pkg-ovr $repo $pkg)
     for sys in (other-systems $pkg) {
         let info = (with-env {UPDATE_REPO: $repo, UPDATE_PKG: $pkg, UPDATE_SYSTEM: $sys} {
             ^nix eval --impure --raw --expr $"import ($here)/source-info.nix {}" | complete

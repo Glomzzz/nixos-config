@@ -1,7 +1,7 @@
 #!/usr/bin/env -S nu --no-config-file
 # Report-only check for cherry-studio. Its version and URL sit in a let binding and the
 # exported package is a symlinkJoin without src, so nix-update cannot rewrite them.
-# Reads the pinned version from REPO/pkgs/cherry-studio.nix and the latest GitHub
+# Reads the pinned version from REPO/pkgs/by-name/cherry-studio/package.nix and the latest GitHub
 # release. Writes nothing. Exit 0: up to date or not declared. 10: newer. 1: error.
 
 def first-version [file: string]: nothing -> string {
@@ -11,7 +11,7 @@ def first-version [file: string]: nothing -> string {
 }
 
 def main [repo: string] {
-    let file = $"($repo)/pkgs/cherry-studio.nix"
+    let file = $"($repo)/pkgs/by-name/cherry-studio/package.nix"
     if not ($file | path exists) { exit 0 }
     let cur = (first-version $file)
     let fetch = (^timeout 60 curl -sSfL https://api.github.com/repos/CherryHQ/cherry-studio/releases/latest | complete)

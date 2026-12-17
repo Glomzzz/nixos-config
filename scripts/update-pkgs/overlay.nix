@@ -1,5 +1,5 @@
 # The overlay a target repository exports, which default.nix and discover.nix both evaluate through. It is
-# overlays.default when the flake exports it (rust-overlay plus the packages under pkgs/, which pkgs/jj-bond.nix
+# overlays.default when the flake exports it (rust-overlay plus the packages under pkgs/, which pkgs/by-name/jj-bond/package.nix
 # needs), else the only overlay the flake exports.
 {repo}: let
   flake = builtins.getFlake ("git+file://" + repo);
