@@ -32,6 +32,9 @@ in {
     # Home Manager exports the socket to shells, systemd and D-Bus. The card's
     # authentication key is exposed automatically after card discovery.
     enableSshSupport = true;
+    # The restricted extra socket is the SSH RemoteForward target for remote
+    # hosts that sign through this machine's card.
+    enableExtraSocket = true;
     # Keep generic desktop/password-manager caching off. On Linux the saved card PIN
     # is a deliberate exception, supplied only by the serial-scoped helper.
     noAllowExternalCache = true;

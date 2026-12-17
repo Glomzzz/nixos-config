@@ -62,6 +62,9 @@ in {
           # desktop authorizes the key from the home LAN and the tailnet only.
           identityAgent = "none";
           identityFile = ["~/.ssh/id_ed25519_geekpro"];
+          # Forward gpg-agent requests to the laptop's restricted socket for YubiKey commit signing.
+          exitOnForwardFailure = false;
+          remoteForward = "/run/user/1000/gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra";
         };
       };
   };

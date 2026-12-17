@@ -559,3 +559,85 @@ signing commands as root or broaden permissions to unrelated polkit actions.
 Private backups and revocation material must remain secure and available even
 once daily signing works. System SOPS decryption continues using the host SSH
 identity; it does not depend on the removable key.
+
+## SSH forwarding for YubiKey signing on remote hosts
+
+The laptop can lend its YubiKey to a remote host without copying a key or
+exposing the main agent socket. `Host geekpro` in `modules/home/shell/ssh.nix`
+forwards the laptop's restricted extra socket to the remote agent socket:
+
+    exitOnForwardFailure no
+    identityAgent none
+    identityFile ~/.ssh/id_ed25519_geekpro
+    remoteForward /run/user/1000/gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra
+
+`identityAgent none` keeps SSH login on the software key; only GPG signing
+requests reach the card. The laptop enables the extra socket in
+`modules/home/programs/dev/openpgp.nix` with
+`services.gpg-agent.enableExtraSocket = true;`. On geekpro,
+`hosts/nixos/geekpro/services/nixos/openssh.nix` sets
+`services.openssh.settings.StreamLocalBindUnlink = "yes";`, so sshd unlinks a
+stale or local gpg-agent socket before binding the forward.
+
+### Deploying
+
+1. On the laptop, build/activate the NixOS and Home Manager configuration:
+
+        just deploy
+
+   If `gpg-agent-extra.socket` was added while `gpg-agent.service` was already
+   running, systemd logs "Socket service gpg-agent.service already active,
+   refusing". Restart the agent and start the extra socket:
+
+        systemctl --user stop gpg-agent.service
+        systemctl --user reset-failed gpg-agent-extra.socket
+        systemctl --user start gpg-agent-extra.socket
+
+   Check it with `systemctl --user is-active gpg-agent-extra.socket` and
+   `gpgconf --list-dirs agent-extra-socket` (normally
+   `/run/user/1000/gnupg/S.gpg-agent.extra`).
+
+2. On geekpro, deploy its host configuration (normally through the repository's
+   `just deploy` / `scripts/deploy.nu --switch` wrapper). Confirm
+   `StreamLocalBindUnlink` in `/etc/ssh/sshd_config` and that sshd is active.
+
+3. Make the public key and trust available on the remote (export never includes
+   the private key):
+
+        gpg --export --armor <signing-key-fingerprint> | ssh geekpro gpg --import
+        gpg --export-ownertrust | ssh geekpro gpg --import-ownertrust
+
+   Ensure the remote Git configuration uses the signing subkey fingerprint, for
+   example `user.signingkey = <fingerprint>!` and `gpg.format = openpgp`.
+   Geekpro's global `commit.gpgsign` remains off; pass `-S` for a single commit
+   or use the repository's Jujutsu signing-on-push flow.
+
+### Using and verifying on the remote host
+
+Keep the SSH connection that carries the `RemoteForward` open while signing.
+Run `ssh geekpro` (or a non-interactive `ssh geekpro <command>`) and invoke the
+signing command in that session; the YubiKey prompts for touch (and PIN if not
+already supplied by the laptop) when the remote asks gpg-agent to sign.
+
+Useful checks from the remote side (with the forwarded connection open):
+
+    gpg-connect-agent -S "$(gpgconf --list-dirs agent-socket)" "SCD SERIALNO" /bye
+    gpg --batch --yes --local-user <fingerprint>! --detach-sign --output /tmp/test.sig /tmp/test
+    gpg --verify /tmp/test.sig /tmp/test
+
+The first command should print the OpenPGP card serial number. Do not use
+`gpg --card-status` as the forwarding check: the restricted extra socket rejects
+its `LEARN` command with `Forbidden`; `SCD SERIALNO` and actual signatures are
+the supported checks.
+
+### Cleanup and troubleshooting
+
+- The forward lives only as long as the SSH connection; a disconnected session
+  leaves no working forward on the remote.
+- If the remote has a stale or local gpg-agent holding the socket, disconnect
+  first, run `gpgconf --kill gpg-agent` on geekpro, then reconnect;
+  `StreamLocalBindUnlink yes` also clears a stale socket before sshd binds the
+  forward.
+- Never forward the standard `S.gpg-agent` socket; the extra socket is
+  restricted to signing/decryption/card queries and refuses state-changing agent
+  commands. Remote code can request signatures while the forward is open.
