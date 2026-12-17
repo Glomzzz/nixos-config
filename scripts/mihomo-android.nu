@@ -166,6 +166,11 @@ def main [
         }
         print $"Serving the profile on http://($ip):($port) for a phone on this Wi-Fi."
         print $"Scan the QR code. Press q or Ctrl+C once the ($device) has downloaded ($core)-($device).yaml."
+        if $core == "concord" {
+            # FlClash drops the profile's mesh section and uses its own Tailscale settings; without them the tailnet
+            # group's TAILSCALE member is unknown and the profile fails to load.
+            print "FlClash ignores the profile's tailnet settings: turn on Tailscale in the app (enable, device name, sign in) before starting this profile."
+        }
         # --foreground keeps qrcp in the terminal's foreground process group. Without it, qrcp is stopped
         # (SIGTTIN) on its first keyboard read, and the server stops answering.
         do -i { ^timeout --foreground $WAIT_SECONDS $QRCP send --interface $interface --bind $ip --port $port $out }
