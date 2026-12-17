@@ -361,6 +361,14 @@ registers `nix` with Tree-sitter, starts `nixd` for both `nix-ts-mode` and
 Apheleia fallback.  It does not register a Dape configuration because this
 configuration does not currently provide a Nix debug adapter.
 
+`nushell.el` owns `.nu` files.  It registers `nu` with Tree-sitter; the
+`treesit-auto` recipe remaps the grammar-free `nushell-mode` fallback to
+`nushell-ts-mode` once the grammar is installed.  Both modes start
+`nu --lsp` through Eglot.  Nushell's language server does not advertise
+formatting, so Apheleia formats saves with `nufmt --stdin`.  The module also
+registers a launch-only Dape configuration, `nushell`, which starts
+`nu --dap` for the current buffer's file.
+
 `c.el`, `cpp.el`, and `rust.el` follow the same shape: clangd and
 rust-analyzer are registered for both the Tree-sitter and fallback modes,
 clang-format and rustfmt own the Apheleia side, and Dape's built-in
@@ -535,8 +543,8 @@ limitations described above.
 `treesit-auto` is enabled globally for languages registered by their feature
 modules and asks before installing a missing grammar.  The current
 configuration registers `c`, `cpp`, `javascript`, `typescript`, `tsx`, `nix`,
-`rust`, and `typst`, which keeps the recipe/grammar scan limited to those
-languages.
+`nu`, `rust`, and `typst`, which keeps the recipe/grammar scan limited to
+those languages.
 When a grammar source is needed, run
 `SPC SPC treesit-install-language-grammar` and choose the language, or evaluate
 `(treesit-install-language-grammar 'foo)`.  The shared advice places
@@ -667,7 +675,7 @@ grammars for actual `.ts`/`.tsx`/`.typ` file-opening tests, suppresses grammar
 installation prompts, and tests grammar-free fallbacks.  It does not install
 packages, start language servers, or change the running daemon.
 Set `EMACS_TEST_REQUIRE_GRAMMARS=1` to fail rather than skip parser tests when
-the TypeScript, TSX, or Typst grammar is missing.  For an isolated network
+the TypeScript, TSX, Typst, or Nushell grammar is missing.  For an isolated network
 installation plus normal offline startup, run `nu --no-config-file tests/cold-bootstrap.nu`.
 `nu --no-config-file tests/launcher-tests.nu` checks launcher argument forwarding with mocked
 binaries, without starting a real daemon.  Tests cover
@@ -682,6 +690,9 @@ Xref return history, and normal-lookup fallbacks in both Typst modes.
 `tests/typst-editing-tests.el` types math delimiters through the real command
 loop to check indentation preservation in ordinary/nested lists, buffer-local
 trigger settings, fallback insertion, and unchanged explicit/newline indentation.
+`tests/nushell-tests.el` checks Nushell fallback/grammar file opening, the
+grammar installation prompt, safe fallback association after package loading,
+and Eglot, Apheleia, and Dape registration.
 `tests/reading-tests.el` uses a small bilingual EPUB fixture to check lazy
 loading, buffer-local reading layout, theme colors on the first and subsequent
 renders, width changes across multiple windows, link navigation, contents

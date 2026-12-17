@@ -789,6 +789,8 @@ nix-ts-mode-map	R3	-
 nov-button-map	R2	-
 nov-mode-map	R2	-
 nov-mode-menu	R2	-
+nushell-mode-map	R3	-
+nushell-ts-mode-map	R3	-
 objc-mode-map	R2	-
 occur-edit-mode-map	R2	-
 occur-menu-map	R2	-

@@ -9,6 +9,7 @@ _: {
     ./kotlin.nix
     ./markdown.nix
     ./nix.nix
+    ./nushell.nix
     ./ocaml.nix
     ./python.nix
     ./rust.nix

@@ -7,6 +7,7 @@
    "javascript.el"
    "markdown.el"
    "nix.el"
+   "nushell.el"
    "rust.el"
    "typst.el"))
 
