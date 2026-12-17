@@ -92,8 +92,6 @@ in {
     ];
 
     sops = {
-      age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
-      gnupg.sshKeyPaths = [];
       secrets = lib.genAttrs ([subscription] ++ map (cred: cred.name) credentials) (_: {
         sopsFile = secretFiles.shared.nodes;
         format = "yaml";

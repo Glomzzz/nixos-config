@@ -7,7 +7,6 @@
 # connector is off until that file exists and services.macmini-cloudflared.enable is set.
 {
   config,
-  inputs,
   lib,
   pkgs,
   secretFiles,
@@ -20,8 +19,6 @@
   token = "cloudflare/tunnel/token";
   log = "${home}/cloudflared.log";
 in {
-  imports = [inputs.sops-nix.darwinModules.sops];
-
   options.services.macmini-cloudflared.enable = lib.mkEnableOption "the Mac mini's Cloudflare Tunnel connector";
 
   # hosts/macmini.yaml also carries the frp token, so the file existing no longer means the tunnel token is
@@ -30,9 +27,6 @@ in {
     sops = {
       defaultSopsFile = secretFiles.hosts.macmini;
       defaultSopsFormat = "yaml";
-      age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
-      # The RSA host key is not a recipient, so GnuPG is not used.
-      gnupg.sshKeyPaths = [];
       secrets.${token} = {
         owner = user;
         group = user;

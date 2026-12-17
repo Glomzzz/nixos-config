@@ -30,12 +30,10 @@
     exec ${lib.getExe' pkgs.frp "frpc"} -c "${configFile}"
   '';
 in {
-  # cloudflared.nix already imports the Darwin sops module. Keep the per-secret source explicit so
-  # frpc and cloudflared can use the same document without a default.
+  # The host key is in modules/shared/sops-host-key.nix. Keep the per-secret source explicit so frpc
+  # and cloudflared can use the same document without a default.
   config = lib.mkIf (secretFiles.hosts ? macmini) {
     sops = {
-      age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
-      gnupg.sshKeyPaths = [];
       secrets.${token} = {
         sopsFile = secretFiles.hosts.macmini;
         format = "yaml";

@@ -56,11 +56,9 @@ in {
   options.services.macmini-mihomo.enable = lib.mkEnableOption "the Mac mini's local mihomo proxy";
 
   config = lib.mkIf cfg.enable {
-    # cloudflared.nix already imports the Darwin sops module. Keep the per-secret
-    # source explicit so mihomo and cloudflared can use different documents.
+    # The host key is in modules/shared/sops-host-key.nix. Keep the per-secret source explicit so
+    # mihomo and cloudflared can use different documents.
     sops = {
-      age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
-      gnupg.sshKeyPaths = [];
       secrets = lib.genAttrs ([subscription] ++ map (cred: cred.name) credentials) (_: {
         sopsFile = secretFiles.shared.nodes;
         format = "yaml";

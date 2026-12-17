@@ -3,9 +3,7 @@
   username,
   ...
 }: {
-  # The login shell must be listed in /etc/shells for login programs that check it.
-  environment.shells = [pkgs.nushell];
-
+  # nushell is listed in /etc/shells by modules/shared/login-shell.nix.
   users.users.${username} = {
     isNormalUser = true;
     description = username;

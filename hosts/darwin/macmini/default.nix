@@ -23,6 +23,11 @@
     ../../../modules/shared/cachix-client.nix
     ../../../modules/shared/tailnet-serve/options.nix
     ../../../modules/shared/tailscale.nix
+    ../../../modules/shared/nix-base.nix
+    ../../../modules/shared/login-shell.nix
+    # Every sops secret on this Mac (cloudflared, concord, mihomo, frpc, pi) decrypts with its own SSH host key.
+    inputs.sops-nix.darwinModules.sops
+    ../../../modules/shared/sops-host-key.nix
     ./tailnet-serve.nix
     ./docker.nix
     ./cloudflared.nix
@@ -64,11 +69,13 @@
   # Tailscale down until someone logs in at the machine. Security responses still install.
   system.defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
 
-  # Lists nushell in /etc/shells so chsh accepts it, and installs it in the system profile so
-  # that listed path exists: sshd refuses every login ("shell ... does not exist") when the
+  # nushell is listed in /etc/shells by modules/shared/login-shell.nix so chsh accepts it. Installing it in the
+  # system profile makes that listed path exist: sshd refuses every login ("shell ... does not exist") when the
   # login shell is missing. Same package as Home Manager's nushell.
-  environment.shells = [pkgs.nushell];
   environment.systemPackages = [pkgs.nushell];
+
+  # The RSA host key is not a recipient of any secrets file, so GnuPG is not used for decryption here.
+  sops.gnupg.sshKeyPaths = [];
 
   # A one-shot `ssh mac-mini CMD` runs `nu -c CMD`, which skips env.nu, so without this the command
   # sees only sshd's /usr/bin:/bin:/usr/sbin:/sbin (no git-receive-pack, nix-store or brew). sshd
@@ -102,14 +109,6 @@
 
   # nix.package stays nix-darwin's default, pkgs.nix, the same Nix as NixOS. The first switch
   # replaces the Lix that the installer put on the Mac.
-  nix.settings = {
-    experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
-    # Keep the normal account out of the root-equivalent trusted-user set, as on NixOS.
-    trusted-users = ["root"];
-  };
 
   # Fixed-output downloads (GitHub sources) run in the nix-daemon, which reads only its launchd
   # environment. mihomo runs on the Mac and listens on 127.0.0.1:20172, so these settings reach it
@@ -117,15 +116,14 @@
   launchd.daemons.nix-daemon.serviceConfig.EnvironmentVariables =
     import ../../../modules/shared/nix-proxy-env.nix {inherit lib;};
 
-  # Rollback generations: weekly, keep 30 days, as on NixOS (modules/nixos/core/nix.nix).
+  # Rollback generations: weekly, as on NixOS (modules/nixos/core/nix.nix). Keeping 30 days comes from
+  # modules/shared/nix-base.nix.
   nix.gc = {
-    automatic = true;
     interval = {
       Weekday = 0;
       Hour = 3;
       Minute = 0;
     };
-    options = "--delete-older-than 30d";
   };
 
   # nix-darwin compatibility baseline, not a release number; see docs/state-version.md.
