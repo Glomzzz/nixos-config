@@ -14,7 +14,7 @@ just build           # build this machine's system without activating it
 just check-mac       # evaluate the Mac mini (it cannot be built here); run after any change to a shared module
 just format          # alejandra, in place
 just update-pkgs check [PKG]
-just scan-staged     # credential scan of git's staged changes (jj stages nothing, see docs/dotfiles.md)
+just scan-jj [REV]   # credential scan of a jj revision's changes (default: the working-copy change)
 nix flake check      # the self-contained tests under tests/ (Linux only)
 nix develop          # a shell with just, nu, gitleaks, statix, deadnix and nixd
 ```

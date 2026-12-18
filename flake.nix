@@ -83,7 +83,7 @@
     formatter = forAllSystems (system: (pkgsFor system).alejandra);
 
     # `nix develop`: the tools this repository's recipes and hooks call, from the locked nixpkgs. The Justfile runs
-    # under nu, and gitleaks is the secret scanner of the pre-commit hook and `just scan-secrets`.
+    # under nu, and gitleaks is the secret scanner behind `just scan-jj` and `just scan-secrets`.
     devShells = forAllSystems (system: let
       pkgs = pkgsFor system;
     in {

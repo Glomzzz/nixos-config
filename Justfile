@@ -93,13 +93,10 @@ gc:
 scan-secrets:
   nix run --inputs-from . nixpkgs#gitleaks -- git --redact --no-banner --log-opts=--all --exit-code 1 .
 
-# Scan only staged changes, the same check as the pre-commit hook.
-scan-staged:
-  nix run --inputs-from . nixpkgs#gitleaks -- git --redact --no-banner --staged --exit-code 1 .
-
-# Use the versioned hooks in .githooks (run once per clone).
-hooks:
-  git config core.hooksPath .githooks
+# Scan the changes of a jj revision (default: the working-copy change) for credentials; values are redacted. jj runs no
+# hooks and stages nothing in git, so this is the check to run before `jj commit`. A range works too: `just scan-jj 'master..@'`.
+scan-jj REV="@":
+  jj diff --git --context 0 -r "{{REV}}" | nix run --inputs-from . nixpkgs#gitleaks -- stdin --redact --no-banner --exit-code 1
 
 # Pin only after this running generation has been verified on the hardware.
 pin-known-good:
