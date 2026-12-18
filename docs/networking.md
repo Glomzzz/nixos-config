@@ -14,10 +14,11 @@ socket (port 34802, `services.plannotator-inbox.lanPort` in `modules/shared/plan
 The Plannotator half is split: `modules/nixos/services/plannotator-firewall.nix`
 admits the review range and the Inbox port on `tailscale0` on every NixOS host,
 and only the approved-profile half is this laptop's
-(`hosts/nixos/zephyrus/nixos/core/networking.nix`). A host that opens the Inbox
-by address rather than by name states that address in
-`services.plannotator-inbox.extraAllowedHosts`: the Inbox answers exact names and
-`.suffix` patterns, and `*` would turn the check off.
+(`hosts/nixos/zephyrus/nixos/core/networking.nix`). A host that opens
+Plannotator by a tailnet short name or by address rather than by its full name
+states that name or address in `services.plannotator-inbox.extraAllowedHosts`:
+the Inbox and the review servers answer exact names and `.suffix` patterns, and
+`*` would turn the check off.
 
 The approved UUIDs are declared in `modules/nixos/core/networking.nix`:
 

@@ -13,7 +13,9 @@
 # A review server refuses a Host it was not told about (403 host_not_allowed): the address the
 # CLI prints is loopback, so a device opens the review under another name and that name has to be
 # admitted here. Private addresses go through without this; these are the names they arrive
-# under. `.glomzzz.com` covers mac.route.glomzzz.com, the Zero Trust route to the Mac.
+# under. `.glomzzz.com` covers mac.route.glomzzz.com, the Zero Trust route to the Mac. The
+# host-specific extraAllowedHosts (such as the tailnet MagicDNS short name "zephyrus") is shared
+# with the Inbox so the two Plannotator servers admit the same names.
 #
 # The Linux firewall opens this range only on the tailnet and the approved home LAN, in
 # hosts/nixos/zephyrus/nixos/core/networking.nix, which reads PLANNOTATOR_PORT from here.
@@ -23,12 +25,14 @@
   pkgs,
   ...
 }: let
-  allowedHosts = [
-    osConfig.networking.hostName # MagicDNS short name
-    "${osConfig.networking.hostName}.local" # mDNS on the home LAN
-    ".ts.net" # MagicDNS full name
-    ".glomzzz.com" # the Zero Trust hostnames, such as mac.route.glomzzz.com
-  ];
+  allowedHosts =
+    [
+      osConfig.networking.hostName # the machine's own hostname
+      "${osConfig.networking.hostName}.local" # mDNS on the home LAN
+      ".ts.net" # MagicDNS full name
+      ".glomzzz.com" # the Zero Trust hostnames, such as mac.route.glomzzz.com
+    ]
+    ++ osConfig.services.plannotator-inbox.extraAllowedHosts; # tailnet short name and addresses
 in {
   home.packages = [pkgs.plannotator];
 

@@ -19,7 +19,7 @@ in {
       type = lib.types.listOf lib.types.str;
       default = [];
       example = ["100.64.0.1"];
-      description = "Extra Host names, or .suffix patterns, the Inbox answers on, such as this machine's tailnet IPv4 address when the Inbox is opened by address instead of by name. The list matches exact names and .suffix patterns, not address ranges.";
+      description = "Extra Host names, or .suffix patterns, Plannotator answers on (the Inbox and the review servers), such as this machine's tailnet MagicDNS short name or tailnet IPv4 address. The list matches exact names and .suffix patterns, not address ranges.";
     };
 
     allowedHosts = lib.mkOption {

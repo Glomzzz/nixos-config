@@ -16,6 +16,7 @@
     "dismissed": false
   },
   "agentTool": true,
+  "inboxTailscale": true,
   "inboxMarkReadWarning": false,
   "urlHost": "plannotator.localhost",
   "inboxTextSize": 14,
