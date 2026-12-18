@@ -57,4 +57,6 @@ symlinkJoin {
     icon
   ];
   inherit (app) meta;
+  # nix-update (scripts/update-pkgs) reads the version and the download from here; passthru does not change the derivation.
+  passthru = { inherit pname version src; };
 }
