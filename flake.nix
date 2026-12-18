@@ -44,11 +44,6 @@
       url = "github:nushell/nu_scripts";
       flake = false;
     };
-    niri = {
-      url = "github:sodiboo/niri-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nixpkgs-stable.follows = "nixpkgs";
-    };
     # Pinned to PR #452, which adds compositor-side scaling for X11 clients.
     # Release 0.8.2 in nixpkgs derives one X-wide scale as the *minimum* of all
     # output scales and then positions each XRandR output at niri's logical

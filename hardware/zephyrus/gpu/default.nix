@@ -140,6 +140,6 @@
 
   # WLR_NO_HARDWARE_CURSORS is deliberately absent: it is a wlroots variable,
   # and niri is built on Smithay, so it has no effect here. niri's equivalent
-  # knob is `debug.disable-cursor-plane` in programs.niri.settings, which is
+  # knob is `debug.disable-cursor-plane` in dotfiles/niri/config.kdl, which is
   # only needed if the cursor actually misbehaves on this GPU.
 }

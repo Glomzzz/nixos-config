@@ -81,11 +81,8 @@ in
     force = true;
   };
 
-  # niri-flake writes its own copy from programs.niri.settings, which is unset here,
-  # so its entry is disabled. Force this link to be the only definition of the file.
   xdg.configFile."niri/config.kdl" = {
-    enable = lib.mkForce true;
-    source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/niri/config.kdl");
+    source = config.lib.file.mkOutOfStoreSymlink "${repo}/niri/config.kdl";
     force = true;
   };
 }

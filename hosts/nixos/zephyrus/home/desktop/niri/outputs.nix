@@ -2,9 +2,8 @@
 # monitor on HDMI-A-1 to its right. Split from the shared niri config because
 # eDP-1 exists only on the Zephyrus laptop.
 #
-# Written as host KDL (programs.niri.hostConfig) rather than programs.niri.settings:
-# setting niri-flake's settings makes it generate a second niri/config.kdl, which
-# conflicts with the file linked from dotfiles/niri/config.kdl.
+# Written as host KDL (programs.niri.hostConfig, modules/home/desktop/niri/host.nix): niri's config is the file
+# linked from dotfiles/niri/config.kdl, which includes the generated host.kdl.
 {
   # niri has no X11-style "primary output" flag. The two things that decide
   # which screen behaves as primary are where each output sits in the global

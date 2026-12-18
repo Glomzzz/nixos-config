@@ -22,8 +22,8 @@ let
 in
 {
   # swaylock draws the lock screen; swayidle decides when to show it.
-  # The NixOS-side PAM service for swaylock is provided by niri-flake's module
-  # (security.pam.services.swaylock), without which unlocking always fails.
+  # The NixOS-side PAM service for swaylock (security.pam.services.swaylock) is defined in
+  # modules/nixos/security/yubikey.nix and howdy.nix; without it unlocking always fails.
   # The lock screen config is dotfiles/swaylock/config, linked from the repo in
   # modules/home/dotfiles/default.nix. Nix only installs swaylock-effects; the
   # package path below is what the locker commands use.

@@ -1,5 +1,4 @@
 {
-  inputs,
   lib,
   pkgs,
   username,
@@ -21,23 +20,15 @@ let
   };
 in
 {
-  imports = [
-    inputs.niri.nixosModules.niri
-  ];
-
-  # niri-flake's NixOS module replaces the nixpkgs `programs.niri` module and
-  # pulls in the pieces a bare compositor does not provide on its own:
-  # xdg portals (screencast), polkit, gnome-keyring, dconf and the session
-  # entry for the session. The user-level config is dotfiles/niri/config.kdl;
-  # modules/home/desktop/niri/host.nix generates its per-host include.
-  # nixpkgs' own niri (26.04) is used rather than niri-flake's niri-stable:
-  # the flake pins niri 25.08, which still builds against libdisplay-info_0_2,
-  # and that package was removed from nixpkgs. nixpkgs' niri ships
-  # niri-session, the systemd user units, the wayland session entry and the
-  # portal config, which is everything this module wires up.
+  # nixpkgs' `programs.niri` module installs niri with niri-session, its systemd user units, the Wayland session
+  # entry and the portal config, and turns on polkit, gnome-keyring and dconf. The user-level config is
+  # dotfiles/niri/config.kdl; modules/home/desktop/niri/host.nix generates its per-host include.
   programs.niri = {
     enable = true;
     package = pkgs.niri;
+    # Nautilus is the module's default file chooser, and installing it adds a GNOME file manager. The portal config
+    # below keeps the gtk file chooser, so it is not needed.
+    useNautilus = false;
   };
   home-manager.users.${username}.programs.nushell.commandCompletions.niri.file = niriCompletions;
 
