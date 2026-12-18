@@ -16,7 +16,9 @@ const AUTO = ["bun", "ix", "phono-core", "mandible", "phono-fcitx5-addon", "plan
 # cockpit-tools: the export is a symlinkJoin without src, so adapters/cockpit-tools.nu reports newer releases instead.
 # ffmpeg91: pinned to the 9.1 source tarball, with its hashes in pkgs/by-name/ffmpeg91/package.nix.
 # ffmpeg-prebuilt: darwin-only release binaries, so the Linux host that runs the checks cannot evaluate the package.
-const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "chinese-word-segmentation", "zotero"]
+# concord, concord-tsnet: the version is the release tag with its + written as a dot, and the source is in concord/src.nix,
+# which nix-update cannot edit, so adapters/concord.nu compares the tags instead.
+const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "concord", "concord-tsnet", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "chinese-word-segmentation", "zotero"]
 
 def is-dir [path: string]: nothing -> bool {
     ($path | path exists) and (($path | path type) == "dir")
@@ -54,10 +56,12 @@ def flags-of [pkg: string]: nothing -> list<string> {
 
 # The version nix-update is asked for. "stable" makes it read the source's own releases; cloudflare-warp ships
 # from Cloudflare's apt repository, which nix-update cannot read, so its newest GA version comes from the package
-# index there. An empty string means the index could not be read.
+# index there. An empty string means the index could not be read. pi-lsp follows its branch (its version is
+# 0.1.0-unstable-DATE and its passthru.updateScript asks for the branch), so a release tag would be a false update.
 def version-of [pkg: string]: nothing -> string {
     match $pkg {
         "cloudflare-warp" => (latest-apt-version "https://pkg.cloudflareclient.com/dists/noble/main/binary-amd64/Packages"),
+        "pi-lsp" => "branch",
         _ => "stable",
     }
 }
@@ -162,6 +166,19 @@ def drop-workspace [repo: string, name: string] {
     ^jj -R $repo workspace forget --quiet $name
 }
 
+# The last lines of the build log named by an error such as "Cannot build '/nix/store/...drv'": the cause (a Go version
+# that is too old, a hash mismatch) is in that log, not in the error line. Empty when the line names no derivation.
+def build-log-tail [msg: string]: nothing -> list<string> {
+    let drvs = ($msg | split row "'" | where {|s| ($s | str starts-with "/nix/store/") and ($s | str ends-with ".drv") })
+    if ($drvs | is-empty) { return [] }
+    let log = (^nix log ($drvs | first) | complete)
+    if $log.exit_code != 0 { return [] }
+    $log.stdout
+    | lines
+    | where {|l| (($l | str trim) != "") and not ($l | str starts-with "@nix") and not ($l | str starts-with "got build log") and not ($l | str starts-with "Running phase") }
+    | last 3
+}
+
 # Checks one package in a temporary jj workspace at the last commit (@-), so the repository's own working
 # copy is not changed. Returns 0, 10 or 1.
 def check-one [repo: string, pkg: string, here: string]: nothing -> int {
@@ -185,6 +202,7 @@ def check-one [repo: string, pkg: string, here: string]: nothing -> int {
         let combined = ($res.stdout + $res.stderr | lines)
         let msg = (last-or ($combined | where {|l| $l =~ 'UpdateError|rror:' }) "see nix-update output")
         print $"($pkg): ERROR ($msg)"
+        for l in (build-log-tail $msg) { print $"  ($l)" }
         1
     }
     drop-workspace $repo $name
