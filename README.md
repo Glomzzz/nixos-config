@@ -102,6 +102,10 @@ just update-pkgs update plannotator
 # Format Nix files in place
 just format
 
+# nh (installed on both hosts; NH_FLAKE points at this repository) shows build progress and a closure diff.
+# It does not add the GitHub token for the private input, so call it through the wrapper:
+./scripts/with-github-token -- nh os build        # on the Mac mini: nh darwin build
+
 # Apply the configuration (nixos-rebuild here, darwin-rebuild on the Mac mini; see docs/macmini.md)
 just deploy
 

@@ -1,4 +1,5 @@
-_: {
+{ config, ... }:
+{
   programs = {
     nushell.commandCompletions = {
       bat.nuScripts = "use";
@@ -29,6 +30,15 @@ _: {
     zoxide = {
       enable = true;
       enableNushellIntegration = true;
+    };
+
+    # nh wraps the rebuild commands (nh os, nh darwin) with build progress and a closure diff. NH_FLAKE points at
+    # this repository on both hosts. nh does not add the GitHub read token that the private nixos-secrets input
+    # needs, so run it through the wrapper: ./scripts/with-github-token -- nh os build. Its clean timer stays off:
+    # nix.gc in modules/shared/nix-base.nix already collects garbage.
+    nh = {
+      enable = true;
+      flake = "${config.home.homeDirectory}/nixos-config";
     };
 
     btop.enable = true;

@@ -1,5 +1,9 @@
 # Home Manager modules for the Mac mini only: paths macOS resolves differently from Linux.
-{ lib, ... }: {
+{ config, lib, ... }: {
+  # The Mac's host name is mac-mini but its flake attribute is macmini, so nh darwin cannot derive the attribute
+  # from NH_FLAKE alone.
+  programs.nh.darwinFlake = "${config.home.homeDirectory}/nixos-config#darwinConfigurations.macmini";
+
   # nushell finds its config through $XDG_CONFIG_HOME when the variable is set, and otherwise
   # through the platform directory (~/Library/Application Support/nushell on macOS). A launchd
   # login session has no XDG_CONFIG_HOME, so both paths must lead to the same files: Home Manager
