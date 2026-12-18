@@ -583,7 +583,7 @@ remote agent socket:
 requests reach the card. The laptop enables the extra socket in
 `modules/home/programs/dev/openpgp.nix` with
 `services.gpg-agent.enableExtraSocket = true;`. On geekpro,
-`hosts/nixos/geekpro/services/nixos/openssh.nix` sets
+`hosts/nixos/geekpro/nixos/services/openssh.nix` sets
 `services.openssh.settings.StreamLocalBindUnlink = "yes";`; on the Mac mini,
 `hosts/darwin/macmini/default.nix` adds `StreamLocalBindUnlink yes` to
 `services.openssh.extraConfig`. In both cases sshd unlinks a stale or local

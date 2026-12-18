@@ -1,0 +1,9 @@
+# The Mac mini is reached with this host's own software key: ~/.ssh/id_ed25519, the key that
+# users/glom/ssh/authorized-keys.nix authorizes on every NixOS host and that the Mac's
+# authorized_keys now accepts from the tailnet. The shared modules/home/shell/ssh.nix entry
+# names ~/.ssh/id_ed25519_macmini, which exists only on the laptop, so ssh found no file
+# identity here and fell back to the YubiKey: every connection needed the card. identityAgent
+# "none" and the ssh-proxy-mac-mini ProxyCommand stay as the shared entry sets them.
+{ lib, ... }: {
+  programs.ssh.settings."macmini mac-mini".identityFile = lib.mkForce [ "~/.ssh/id_ed25519" ];
+}

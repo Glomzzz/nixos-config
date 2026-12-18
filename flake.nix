@@ -230,6 +230,33 @@
               home-manager.nixosModules.home-manager
             ];
           };
+
+        # The GeekPro-17IRR desktop. This host carries the machine's hardware and the modules that
+        # are not private; a private flake extends it through extendModules (see README).
+        geekpro =
+          let
+            system = "x86_64-linux";
+            hostname = "geekpro";
+            username = "glom";
+            sensitive = nixos-secrets.sensitive.identities.${username};
+            inherit (nixos-secrets) secretFiles;
+            specialArgs = {
+              inherit hostname;
+              inherit username;
+              inherit system;
+              inherit inputs;
+              inherit secretFiles;
+              inherit (sensitive) usernameFull email;
+            };
+          in
+          nixpkgs.lib.nixosSystem {
+            inherit specialArgs;
+            inherit system;
+            modules = [
+              ./hosts/nixos/geekpro
+              home-manager.nixosModules.home-manager
+            ];
+          };
       };
 
       darwinConfigurations = {

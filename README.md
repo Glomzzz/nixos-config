@@ -1,8 +1,8 @@
 # NixOS Configuration
 
 This is a flake-based NixOS, nix-darwin and Home Manager configuration for the
-`glom` user on two hosts: the Zephyrus laptop (`nixos`) and the Mac mini
-(`macmini`). The configuration is assembled from small modules so
+`glom` user on three hosts: the Zephyrus laptop (`nixos`), the GeekPro-17IRR
+desktop (`geekpro`) and the Mac mini (`macmini`). The configuration is assembled from small modules so
 hardware, system features, services, and user programs have clear ownership.
 
 ## Layout
@@ -10,9 +10,11 @@ hardware, system features, services, and user programs have clear ownership.
 ```text
 hosts/nixos/shared.nix            NixOS settings shared by every Linux host
 hosts/nixos/zephyrus/             Zephyrus laptop host; laptop-only sub-modules mirror modules/
+hosts/nixos/geekpro/              GeekPro-17IRR desktop host; desktop-only sub-modules mirror modules/
 hosts/darwin/macmini/             Mac mini (Apple M4) nix-darwin host
 hardware/common/                  hardware-independent modules every hardware directory imports
 hardware/zephyrus/                Zephyrus laptop hardware: boot, disk, GPU, kernel, DMI guard
+hardware/geekpro-17irr/           GeekPro desktop hardware: boot, disk, GPU
 modules/nixos/core/               baseline NixOS settings
 modules/nixos/desktop/            login manager and niri compositor settings
 modules/nixos/programs/           optional system integrations and tools
@@ -42,6 +44,12 @@ laptop-only sub-modules beside it. The Home Manager bridge in
 `modules/shared/home-manager`, which loads the user's Home Manager entrypoint
 (`users/glom/home.nix`, the cross-platform `modules/home`), and adds the
 Linux-only `modules/home/linux.nix`.
+
+`nixosConfigurations.geekpro` (hostname `geekpro`) is the GeekPro-17IRR desktop. It
+uses the same `hosts/nixos/shared.nix` entry and its own `hardware/geekpro-17irr`;
+the configuration used on that desk beyond this repository is added by a private
+flake, which extends this host with `extendModules` and supplies its own packages,
+services, and secrets. Build and deploy it from that private flake.
 
 `darwinConfigurations.macmini` (hostname `mac-mini`) is the Mac mini. It imports the same shared Home
 Manager wiring and the cross-platform `modules/home`, but not `modules/home/linux.nix`.

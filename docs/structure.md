@@ -12,10 +12,12 @@ cachix.nix  cachix/        written by `cachix use`; leave them in place
 docs/                      documentation, one topic per file
 hosts/
   nixos/zephyrus/          the Zephyrus laptop: only what is specific to this machine
+  nixos/geekpro/           the GeekPro-17IRR desktop: only what is specific to this machine
   darwin/macmini/          the Mac mini: only what is specific to this machine
 hardware/
   common/                  hardware-independent modules every hardware directory imports
   zephyrus/                boot, disk, GPU, kernel, firmware guard
+  geekpro-17irr/           GeekPro desktop: boot, disk, GPU
 modules/
   shared/                  NixOS and nix-darwin, one entry point: modules/shared/default.nix
   nixos/                   core, desktop, programs, security, services
