@@ -27,8 +27,8 @@ concordRustPlatform.buildRustPackage (finalAttrs: {
 
   src = callPackage ./src.nix { };
 
-  # Every patched dependency is vendored in the tree, so the lock file has no git sources.
-  cargoLock.lockFile = "${finalAttrs.src}/Cargo.lock";
+  # Every patched dependency is vendored in the tree, so Cargo.lock has no git sources and the hash covers every crate.
+  cargoHash = "sha256-3ZfAajPjzuE/MSh6f+NmDbclInLVYMdppEs8oF7A1B8=";
 
   cargoBuildFlags = [
     "-p"
