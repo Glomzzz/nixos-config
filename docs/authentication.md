@@ -1,8 +1,9 @@
 # Graphical login and the Login keyring
 
-TTY1 shows SDDM's sddm-astronaut login screen: the desktop wallpaper behind a
-dark Catppuccin login card, with a clock, user/session selection, and
-reboot/power controls. Select **Niri** and sign in with the account password. The
+TTY1 shows SDDM's sddm-astronaut login screen: the planet wallpaper (without its
+caption) behind a frosted-glass Catppuccin column on the left, with a clock,
+user/session selection, and reboot/power controls. The column blurs the wallpaper
+behind it (`PartialBlur`); the greeter runs at the same 1.5 scale as niri. Select **Niri** and sign in with the account password. The
 theme remembers the last authenticated user; SDDM remembers the last session.
 Autologin and empty login passwords are disabled.
 
