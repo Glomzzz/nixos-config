@@ -1,7 +1,7 @@
 { pkgs, ... }: {
   # Caps Lock is a second Ctrl everywhere. This xkb block is the source for the
-  # virtual recovery consoles (via console.useXkbConfig). The ReGreet niri
-  # compositor reads this xkb block in desktop/session.nix; the user's niri
+  # virtual recovery consoles (via console.useXkbConfig). SDDM's Weston kiosk
+  # greeter reads this xkb block in desktop/session.nix; the user's niri
   # session sets the same option in modules/home/desktop/dotfiles/niri/config.kdl
   # because a Wayland compositor does not read the X11 settings itself.
   services.xserver.xkb = {

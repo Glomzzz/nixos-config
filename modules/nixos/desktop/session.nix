@@ -1,107 +1,81 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ lib, pkgs, ... }:
 let
-  niri = lib.getExe config.programs.niri.package;
-  greeterSession = pkgs.writeNuApplication {
-    name = "regreet-session";
-    file = ./regreet-session.nu;
-    substitutions = {
-      "@regreet@" = lib.getExe config.services.displayManager.regreet.package;
-      "@niri@" = niri;
-    };
-  };
-  greeterConfig = pkgs.writeText "greeter-niri.kdl" ''
-    // Run a separate compositor as greeter, never the user's niri-session.
-    spawn-at-startup "${greeterSession}/bin/regreet-session"
-    hotkey-overlay { skip-at-startup; }
-    input {
-      keyboard {
-        xkb {
-          layout ${builtins.toJSON config.services.xserver.xkb.layout}
-          options ${builtins.toJSON config.services.xserver.xkb.options}
-        }
-      }
-      touchpad {
-        tap
-        natural-scroll
-      }
-    }
-    ${config.desktop.greeterOutputs}
-    cursor {
-      xcursor-theme "breeze_cursors"
-      xcursor-size 24
-    }
-    // Niri retains its built-in Ctrl+Alt+Fn VT switching for recovery.
-  '';
+  # sddm-astronaut theme in the same Catppuccin Mocha colours, wallpaper and font as
+  # the desktop: the wallpaper is the desktop asset, injected into the theme's
+  # Backgrounds directory. The theme defaults to a 1920x1080 canvas; the laptop panel is
+  # 2560x1600, so the canvas matches it and the greeter covers the whole screen.
+  sddmTheme =
+    (pkgs.sddm-astronaut.override {
+      embeddedTheme = "astronaut";
+      themeConfig = {
+        ScreenWidth = "2560";
+        ScreenHeight = "1600";
+        Font = "Noto Sans CJK SC";
+        FontSize = "13";
+        RoundCorners = "20";
+        HeaderText = "Welcome back, Glom";
+        Background = "Backgrounds/e022.jpg";
+        CropBackground = "true";
+        DimBackground = "0.0";
+        PartialBlur = "true";
+        HaveFormBackground = "true";
+
+        HeaderTextColor = "#cdd6f4";
+        DateTextColor = "#cdd6f4";
+        TimeTextColor = "#cdd6f4";
+        FormBackgroundColor = "#1e1e2e";
+        BackgroundColor = "#1e1e2e";
+        DimBackgroundColor = "#1e1e2e";
+        LoginFieldBackgroundColor = "#313244";
+        PasswordFieldBackgroundColor = "#313244";
+        LoginFieldTextColor = "#cdd6f4";
+        PasswordFieldTextColor = "#cdd6f4";
+        UserIconColor = "#89b4fa";
+        PasswordIconColor = "#89b4fa";
+        PlaceholderTextColor = "#a6adc8";
+        WarningColor = "#f9e2af";
+        LoginButtonTextColor = "#11111b";
+        LoginButtonBackgroundColor = "#89b4fa";
+        SystemButtonsIconsColor = "#cdd6f4";
+        SessionButtonTextColor = "#cdd6f4";
+        VirtualKeyboardButtonTextColor = "#cdd6f4";
+        DropdownTextColor = "#cdd6f4";
+        DropdownSelectedBackgroundColor = "#313244";
+        DropdownBackgroundColor = "#1e1e2e";
+        HighlightTextColor = "#cdd6f4";
+        HighlightBackgroundColor = "#313244";
+        HighlightBorderColor = "#89b4fa";
+        HoverUserIconColor = "#b4befe";
+        HoverPasswordIconColor = "#b4befe";
+        HoverSystemButtonsIconsColor = "#b4befe";
+        HoverSessionButtonTextColor = "#b4befe";
+        HoverVirtualKeyboardButtonTextColor = "#b4befe";
+      };
+    }).overrideAttrs
+      (old: {
+        installPhase = (old.installPhase or "") + ''
+          chmod u+w $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds
+          cp ${../../../assets/e022.jpg} $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/e022.jpg
+        '';
+      });
 in
 {
-  options.desktop.greeterOutputs = lib.mkOption {
-    type = lib.types.lines;
-    default = "";
-    description = ''
-      KDL output blocks for the greeter's niri compositor. Hardware profiles set
-      panel-specific outputs here; the user session's outputs are Home Manager's.
-    '';
+  # SDDM owns tty1; other VTs remain password-based recovery consoles. SDDM's PAM
+  # stack includes login, which passes the password to GNOME Keyring.
+  security.pam.services.login = {
+    allowNullPassword = lib.mkForce false;
+    enableGnomeKeyring = true;
   };
 
-  config = {
-    # ReGreet owns tty1; other VTs remain password-based recovery consoles.
-    # greetd's PAM stack includes login, which passes the password to Keyring.
-    security.pam.services.login = {
-      allowNullPassword = lib.mkForce false;
-      enableGnomeKeyring = true;
-    };
-
-    services = {
-      displayManager = {
-        regreet = {
-          enable = true;
-          theme = {
-            name = "adw-gtk3-dark";
-            package = pkgs.adw-gtk3;
-          };
-          iconTheme = {
-            name = "Papirus-Dark";
-            package = pkgs.papirus-icon-theme;
-          };
-          cursorTheme = {
-            name = "breeze_cursors";
-            package = pkgs.kdePackages.breeze;
-          };
-          font = {
-            name = "Noto Sans CJK SC";
-            package = pkgs.noto-fonts-cjk-sans;
-            size = 11;
-          };
-          settings = {
-            background = {
-              path = "${../../../assets/e022.jpg}";
-              fit = "Cover";
-            };
-            GTK.application_prefer_dark_theme = true;
-            appearance.greeting_msg = "Welcome back, Glom";
-            widget.clock = {
-              format = "%A, %d %B  ·  %H:%M";
-              resolution = "1s";
-            };
-          };
-          extraCss = ./regreet.css;
-        };
-      };
-
-      # Use the same NVIDIA-compatible compositor as the desktop rather than the
-      # module's default Cage. Do not use --session: greeter's private environment
-      # must not be imported into the user's systemd or D-Bus session.
-      greetd.settings.default_session.command = "${pkgs.dbus}/bin/dbus-run-session ${niri} --config ${greeterConfig}";
-    };
-    environment.etc."greetd/niri.kdl".source = greeterConfig;
-
-    # No tty1 auto-launch: ReGreet starts the packaged Niri desktop entry,
-    # whose niri-session script handles the login shell and session lifecycle.
-    # See docs/authentication.md for keyring setup and safe activation.
+  # SDDM runs its greeter on Wayland under Weston kiosk, matching the Wayland desktop
+  # without enabling an X server. Niri remains the default session.
+  services.displayManager.sddm = {
+    enable = true;
+    theme = "sddm-astronaut-theme";
+    wayland.enable = true;
+    wayland.compositor = "weston";
+    extraPackages = [ pkgs.kdePackages.qtmultimedia ];
   };
+
+  environment.systemPackages = [ sddmTheme ];
 }

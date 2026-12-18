@@ -6,7 +6,6 @@
     ../shared.nix
     ../../../hardware/zephyrus
     ./nixos/core/networking.nix
-    ./nixos/desktop/session.nix
     ./nixos/programs/android.nix
     ./nixos/programs/steam.nix
     ./nixos/programs/vr.nix

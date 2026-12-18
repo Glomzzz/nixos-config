@@ -1,15 +1,16 @@
 # Graphical login and the Login keyring
 
-TTY1 shows ReGreet: the desktop wallpaper behind a dark Catppuccin login card,
-with a clock, user/session selection, and reboot/power controls. Select **Niri**
-and sign in with the account password. ReGreet remembers the last authenticated
-user and their session. Autologin and empty login passwords are disabled.
+TTY1 shows SDDM's sddm-astronaut login screen: the desktop wallpaper behind a
+dark Catppuccin login card, with a clock, user/session selection, and
+reboot/power controls. Select **Niri** and sign in with the account password. The
+theme remembers the last authenticated user; SDDM remembers the last session.
+Autologin and empty login passwords are disabled.
 
-The greeter runs in its own niri compositor as the unprivileged `greeter` user.
-After authentication, it exits and greetd starts the packaged `niri-session`
-desktop entry. There is no tty1 auto-launch hook. Greetd includes the
-`login` PAM stack, which passes the account password to GNOME Keyring. Other VTs
-and SSH remain plain password/key-based recovery shells.
+The greeter runs on Wayland under the Weston kiosk compositor as the unprivileged
+`sddm` user. After authentication, SDDM starts the packaged `niri-session`
+desktop entry. There is no tty1 auto-launch hook. SDDM's `sddm` PAM service
+includes the `login` stack, which passes the account password to GNOME Keyring.
+Other VTs and SSH remain plain password/key-based recovery shells.
 
 For `sudo`, the account password is asked first. An empty Enter or a wrong
 password moves on to an enrolled YubiKey touch; if no key is present, Howdy is
@@ -54,11 +55,13 @@ separately locked GNOME Keyring, since no account password is supplied.
    camera covered and key unplugged, the correct password must unlock; incorrect
    and empty passwords must keep the screen locked. Test all of these before
    making the generation persistent. Save work and test from another VT or SSH:
-   replacing tty1's getty with greetd may end the old desktop
-   session. Test ReGreet with an incorrect password (must reject), then a correct
+   switching the display manager to SDDM may end the old desktop
+   session. Test SDDM with an incorrect password (must reject), then a correct
    password (must start Niri and unlock the Login keyring). Log out and verify
-   that ReGreet returns; check readability on the laptop panel and any docked
-   monitor. Ctrl+Alt+F2 opens a recovery console if the greeter fails.
+   that SDDM returns; check readability on the laptop panel and any docked
+   monitor. The greeter runs on Wayland under Weston; if it fails to start on
+   NVIDIA, use Ctrl+Alt+F2 to reach a recovery console and restore the previous
+   generation. Ctrl+Alt+F2 also opens a recovery console if the greeter fails.
 
 Visual appearance and hardware login still require the interactive tests above.
 

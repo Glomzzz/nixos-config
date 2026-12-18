@@ -88,8 +88,7 @@ A whole sub-module moves out of `modules/` (Steam, VR, WiVRn, `gaming/`, battery
 alerts on the laptop). A partial addition merges into a shared module (Android
 Studio, Zotero, tailnet firewall rules, panel outputs). Shared modules do not
 branch on the machine. Panel outputs are per machine:
-`eDP-1` and the greeter's panel scale are laptop-only. `desktop.greeterOutputs`
-carries the greeter's panel blocks.
+`eDP-1` and its scale are laptop-only and live in the laptop's niri host config.
 
 ## Common commands
 
@@ -203,9 +202,10 @@ before approving an update.
 
 ## Authentication
 
-TTY1 shows a wallpaper-backed, dark ReGreet login screen with a clock and
-user/session selection. Password authentication starts Niri and unlocks GNOME
-Keyring; other VTs remain recovery shells. Sudo asks for the password first, then
+TTY1 shows SDDM's sddm-astronaut login screen with the desktop wallpaper,
+Catppuccin Mocha colours, a clock and user/session selection. Password
+authentication starts Niri and unlocks GNOME Keyring; other VTs remain recovery
+shells. Sudo asks for the password first, then
 a YubiKey touch, then Howdy. Screen
 unlocking accepts **either Howdy or the password**: press Enter with no input to
 try your face, or type the account password and press Enter. Camera failure never
