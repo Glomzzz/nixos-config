@@ -26,8 +26,8 @@ in
   programs.niri = {
     enable = true;
     package = pkgs.niri;
-    # Nautilus is the module's default file chooser, and installing it adds a GNOME file manager. The portal config
-    # below keeps the gtk file chooser, so it is not needed.
+    # Nautilus is the module's default file chooser, and installing it adds a GNOME file manager. With it off the
+    # module maps the file chooser to the gtk portal, so it is not needed.
     useNautilus = false;
   };
   home-manager.users.${username}.programs.nushell.commandCompletions.niri.file = niriCompletions;
@@ -41,21 +41,4 @@ in
   environment.systemPackages = [
     pkgs.xwayland-satellite
   ];
-
-  # Screen sharing and file pickers need a portal implementation that is not
-  # tied to a full desktop environment.
-  xdg.portal = {
-    enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-    config.niri = {
-      default = [
-        "gnome"
-        "gtk"
-      ];
-      "org.freedesktop.impl.portal.Access" = [ "gtk" ];
-      "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
-      "org.freedesktop.impl.portal.Notification" = [ "gtk" ];
-      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
-    };
-  };
 }
