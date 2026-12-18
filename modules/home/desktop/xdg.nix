@@ -58,6 +58,7 @@
 
   home.packages = with pkgs; [
     xdg-utils
-    handlr
+    # handlr-regex is the maintained fork of handlr (no upstream release since 2021); the command is still handlr.
+    handlr-regex
   ];
 }
