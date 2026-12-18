@@ -4,6 +4,7 @@
 .codegraph
 result
 result-*
+target/
 secrets/
 __pycache__/
 *.pyc
