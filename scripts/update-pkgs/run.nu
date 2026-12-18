@@ -371,6 +371,9 @@ def main [--repo (-C): string = "", mode?: string, ...pkgs: string] {
                 $statuses = ($statuses | append (check-discovered $repo_dir $here))
             } else {
                 for p in $pkgs {
+                    # An adapter-only package is checked by its adapter in run-adapters below. nix-update reads a
+                    # source it does not know as an error or reports a false update.
+                    if ($p in $ADAPTED) { continue }
                     $statuses = ($statuses | append (check-one $repo_dir $p $here))
                 }
             }
