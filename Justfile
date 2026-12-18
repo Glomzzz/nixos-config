@@ -61,9 +61,10 @@ mac-tunnel-stop:
 mac-bootstrap:
   {{gh}} sudo {{preserve_proxy}} (which nix | get 0?.path | default "/nix/var/nix/profiles/default/bin/nix") run --inputs-from . "nix-darwin#darwin-rebuild" -- switch --flake ".#macmini"
 
-# Format every .nix file in place with alejandra (the flake's formatter).
+# Format every tracked .nix file in place with nixfmt, through treefmt (the flake's formatter). `nix fmt -- --fail-on-change`
+# formats the same way and also exits 1 when it had to change a file.
 format:
-  {{gh}} nix fmt -- .
+  {{gh}} nix fmt
 
 # Update all inputs, or one input: `just upgrade nixpkgs`.
 update: && check-mac

@@ -85,7 +85,7 @@ Required:
 - **SHOULD** keep `doCheck = false` out of the file. If tests cannot run in the sandbox, disable the single test and say why, as `cloudflared.nix` does.
 - **MUST NOT** download anything at build time. Fixed-output fetchers are the only network access.
 
-Format with `just format` (alejandra) before you commit. Comments explain why, in full sentences.
+Format with `just format` (nixfmt) before you commit. Comments explain why, in full sentences.
 
 ## 4. Prebuilt binaries and several platforms
 

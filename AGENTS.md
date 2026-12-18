@@ -12,7 +12,7 @@ Instructions for coding agents in this repository. People should start with [REA
 ```nu
 just build           # build this machine's system without activating it
 just check-mac       # evaluate the Mac mini (it cannot be built here); run after any change to a shared module
-just format          # alejandra, in place
+just format          # nixfmt through treefmt, in place
 just update-pkgs check [PKG]
 just scan-jj [REV]   # credential scan of a jj revision's changes (default: the working-copy change)
 nix flake check      # the self-contained tests under tests/ (Linux only)

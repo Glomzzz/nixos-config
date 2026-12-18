@@ -65,7 +65,7 @@ Both working trees must be clean. Stop if either is not.
 1. Copy the child file to its parent location. Copy, do not move: history stays in the child commit.
 2. Rewrite the header comment for a shared module.
 3. Add the import line to the parent `default.nix`.
-4. Format and parse: `alejandra <files>` and `nix-instantiate --parse <file>` for each new or edited file.
+4. Format and parse: `nix fmt -- <files>` and `nix-instantiate --parse <file>` for each new or edited file.
 5. `git add` the new file and the edited `default.nix`. New files must be tracked, or the flake does not see them.
 6. Commit with the parent message in the table below. The body gives the child path, the parent path, and any merge note.
 7. Laptop gate, before any push. Bring the local commit to the zephyrus laptop without pushing (for example `git bundle create` here, copy the bundle, and `git pull` it into the laptop's `~/nixos-config`). Then run `just build` there. Only a successful build allows the push. If it fails, amend or revert the local commit and repeat this step.

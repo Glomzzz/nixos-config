@@ -80,7 +80,23 @@
         config.allowUnfree = true;
       };
   in {
-    formatter = forAllSystems (system: (pkgsFor system).alejandra);
+    # `nix fmt` formats the tracked .nix files with nixfmt, through treefmt (nixpkgs' own wrapper, so no extra input).
+    # The walker is jj's because this repository is a jj repository: git's index does not list files jj has just added.
+    formatter = forAllSystems (system: let
+      pkgs = pkgsFor system;
+    in
+      pkgs.treefmt.withConfig {
+        runtimeInputs = [pkgs.nixfmt pkgs.jujutsu];
+        settings = {
+          tree-root-file = "flake.nix";
+          walk = "jujutsu";
+          on-unmatched = "debug";
+          formatter.nixfmt = {
+            command = "nixfmt";
+            includes = ["*.nix"];
+          };
+        };
+      });
 
     # `nix develop`: the tools this repository's recipes and hooks call, from the locked nixpkgs. The Justfile runs
     # under nu, and gitleaks is the secret scanner behind `just scan-jj` and `just scan-secrets`.
