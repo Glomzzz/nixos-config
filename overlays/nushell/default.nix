@@ -1,10 +1,10 @@
 # Every pkgs.nushell wrapper (NixOS, pkgs/ and Home Manager) gets the interactive build
-# (modules/nushell-package.nix).
+# (build.nix in this directory).
 {
   inputs,
   system,
 }: final: _prev: {
-  nushell = import ../modules/nushell-package.nix {
+  nushell = import ./build.nix {
     pkgs = final;
     inherit inputs system;
   };

@@ -2,8 +2,7 @@
 # package: its name is the directory name and it is built with callPackage and no arguments, so nothing is registered by
 # hand. variants.nix covers the few files that need arguments.
 #
-# Not packages, so not here: nushell.nix (a function over the nushell input's nixpkgs, called from
-# modules/nushell-package.nix) and yubikey-touch-detector/ (an override of a nixpkgs package, imported by path).
+# Not packages, so not here: the builds and overrides of nixpkgs packages are in overlays/ (nushell, yubikey-touch-detector).
 # See docs/packaging.md.
 final: prev: let
   # The names of the attributes cannot depend on `final`, so lib comes from the layer below.

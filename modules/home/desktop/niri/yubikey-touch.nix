@@ -5,7 +5,7 @@
   username,
   ...
 }: let
-  detector = import ../../../../pkgs/yubikey-touch-detector {inherit pkgs;};
+  detector = pkgs.yubikey-touch-detector;
 in {
   home.packages = [detector];
 

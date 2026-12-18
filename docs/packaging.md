@@ -4,7 +4,7 @@ This is the rule set for every derivation this repository defines itself: packag
 
 **MUST** rules are checked at review. **SHOULD** rules may be broken for a reason; write the reason in the file header.
 
-> Migration note. Packages live in `pkgs/by-name/` and `pkgs/default.nix` finds them (migration phase 1a, see [Migration status](structure.md#migration-status)). `pkgs.writeNuApplication` exists (phase 2, step 4), and the overrides in `overlays/` arrive in phase 3. The copies of nixpkgs packages that had caught up are already gone (phase 1c). Until phase 3, `pkgs/nushell.nix` and `pkgs/yubikey-touch-detector/` stay where they are. They are not packages: one is a function over another nixpkgs and the other overrides a nixpkgs package.
+> Migration note. Packages live in `pkgs/by-name/` and `pkgs/default.nix` finds them (migration phase 1a, see [Migration status](structure.md#migration-status)). `pkgs.writeNuApplication` exists (phase 2, step 4). The builds and overrides of nixpkgs packages that are not packages of this repository are in `overlays/`: the patched nushell (`overlays/nushell/`) and the `yubikey-touch-detector` override. The copies of nixpkgs packages that had caught up are already gone (phase 1c).
 
 ## 1. Where a package lives
 

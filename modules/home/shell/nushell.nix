@@ -8,7 +8,7 @@
 }: let
   # nixos-unstable has nushell 0.117.0, newer than the nixpkgs pin (0.116.1). system-clipboard
   # gives Ctrl+C/X/V access to the OS clipboard.
-  nushell = import ../../nushell-package.nix {inherit pkgs inputs system;};
+  nushell = import ../../../overlays/nushell/build.nix {inherit pkgs inputs system;};
   repo = "${config.home.homeDirectory}/nixos-config/dotfiles";
   # Each command's completion is declared in the module that installs the command, through the
   # programs.nushell.commandCompletions option below; this file only renders the declarations.

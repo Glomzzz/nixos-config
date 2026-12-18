@@ -18,7 +18,7 @@
   dict = "${chinese-word-segmentation}/share/chinese-word-segmentation/dict";
   # The upstream vendor tree already has all the transitive dependencies.
   # Fetch just the added crates, using the checksums in the lock patch.
-  lockPatch = ./nushell/nushell-han-lock.patch;
+  lockPatch = ./nushell-han-lock.patch;
   isPackageLine = line: lib.any (field: lib.hasPrefix "+${field} = " line) ["name" "version" "source" "checksum"];
   lockLine = line: lib.optionalString (lib.hasPrefix "+name = " line) "[[package]]\n" + lib.removePrefix "+" line;
   addedLock = "version = 4\n\n" + lib.concatMapStringsSep "\n" lockLine (
@@ -27,8 +27,8 @@
   addedCrates = (builtins.fromTOML addedLock).package;
   addedSources = rustPlatform.importCargoLock {lockFileContents = addedLock;};
   # The vendor step is a nushell builder. nuTool is the unpatched nushell from the system nixpkgs
-  # (modules/nushell-package.nix), so this adds no cycle with the overlaid nushell.
-  mkNuDerivation = import ../lib/mk-nu-derivation.nix {
+  # (build.nix in this directory), so this adds no cycle with the overlaid nushell.
+  mkNuDerivation = import ../../lib/mk-nu-derivation.nix {
     inherit lib;
     nushell = nuTool;
     system = nuTool.system;
@@ -40,7 +40,7 @@
       ^cp -rL ${nushell.cargoDeps} $env.out
       ^chmod -R u+w $env.out
       let reedline = ($env.out | path join "${reedlineDir}")
-      ^patch -d $reedline -p1 -i ${./nushell/reedline-keep-selection.patch}
+      ^patch -d $reedline -p1 -i ${./reedline-keep-selection.patch}
       for entry in [${lib.concatMapStringsSep " " (crate: "'${crate.name}-${crate.version}'") addedCrates}] {
         ^cp -rL ($'${addedSources}/($entry)') ($env.out | path join 'source-registry-0' $entry)
       }
@@ -48,10 +48,10 @@
         let path = ($reedline | path join $file)
         open --raw $path | str replace -a "\r\n" "\n" | save -f --raw $path
       }
-      ^patch -d $reedline -p1 --fuzz=0 -i ${./nushell/reedline-han-word.patch}
-      ^cp ${./nushell/reedline-han-word.rs} ($reedline | path join 'src/core_editor/han_word.rs')
+      ^patch -d $reedline -p1 --fuzz=0 -i ${./reedline-han-word.patch}
+      ^cp ${./reedline-han-word.rs} ($reedline | path join 'src/core_editor/han_word.rs')
       ^patch -d $env.out -p1 --fuzz=0 -i ${lockPatch}
-      ^${nuTool}/bin/nu --no-config-file ${./nushell/rehash.nu} $reedline
+      ^${nuTool}/bin/nu --no-config-file ${./rehash.nu} $reedline
     '';
   };
 in
@@ -59,12 +59,12 @@ in
     cargoDeps = vendor;
     NU_HAN_MAIN_DICT = "${dict}/jieba.dict.utf8";
     NU_HAN_USER_DICT = "${dict}/user.dict.utf8";
-    NU_HAN_FIXTURE = ../tests/scrollback/word-segmentation.json;
+    NU_HAN_FIXTURE = ../../tests/scrollback/word-segmentation.json;
     patches =
       (old.patches or [])
       ++ [
-        ./nushell/nushell-keep-selection.patch
-        ./nushell/nushell-han-word.patch
-        ./nushell/nushell-han-lock.patch
+        ./nushell-keep-selection.patch
+        ./nushell-han-word.patch
+        ./nushell-han-lock.patch
       ];
   })
