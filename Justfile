@@ -10,7 +10,22 @@ set shell := ["nu", "-c"]
 gh_wrapper := "./scripts/with-github-token --"
 gh_token_present := if path_exists("/run/secrets/nix/github-read-token") == "true" { "true" } else { path_exists(env("HOME") / ".config/nixos/github-read-token") }
 gh := if os() == "macos" { if gh_token_present == "true" { gh_wrapper } else { "" } } else { gh_wrapper }
-default_host := if os() == "macos" { "macmini" } else { "nixos" }
+
+# Host selection follows the hardware this Justfile runs on: macOS is the Mac mini, and on
+# Linux DMI identifies the Zephyrus laptop and the GeekPro desktop. Pass HOST explicitly on
+# any other machine.
+dmi_vendor := if os() == "linux" { trim(read("/sys/class/dmi/id/sys_vendor")) } else { "" }
+dmi_product := if os() == "linux" { trim(read("/sys/class/dmi/id/product_name")) } else { "" }
+detected_host := if os() == "macos" {
+  "macmini"
+} else if dmi_vendor == "ASUSTeK COMPUTER INC." {
+  if replace(dmi_product, "GU605", "") != dmi_product { "nixos" } else { "unknown" }
+} else if dmi_vendor == "LENOVO" {
+  if dmi_product == "90X0005RCP" { "geekpro" } else { "unknown" }
+} else {
+  "unknown"
+}
+host_error := "unsupported hardware: " + dmi_vendor + " / " + dmi_product
 
 # Non-CN fetches (cache.nixos.org, flake inputs, source tarballs) go through the local
 # mihomo listener; CN mirrors and private ranges stay direct. Set DEPLOY_PROXY to use
@@ -26,12 +41,18 @@ export NO_PROXY := no_proxy_list
 
 # Build the host without changing the active system: nixosConfigurations.HOST on Linux,
 # darwinConfigurations.HOST on macOS.
-build HOST=default_host:
+build HOST=(if detected_host == "unknown" { error(host_error) } else { detected_host }):
   {{gh}} nix build "{{ if os() == "macos" { ".#darwinConfigurations." + HOST + ".system" } else { ".#nixosConfigurations." + HOST + ".config.system.build.toplevel" } }}" --no-link
 
+# Fetch the inputs of the host's configuration as the invoking user first: the rebuild runs
+# as root, and root has no SSH identity for the private shell-tools-nix input. Once the
+# fetched sources are in the store, root reuses them instead of fetching them itself.
+prefetch HOST=(if detected_host == "unknown" { error(host_error) } else { detected_host }):
+  {{gh}} nix eval --raw "{{ if os() == "macos" { ".#darwinConfigurations." + HOST + ".system.drvPath" } else { ".#nixosConfigurations." + HOST + ".config.system.build.toplevel.drvPath" } }}" out> /dev/null
+
 # Apply the configuration: nixos-rebuild on Linux, darwin-rebuild (.#macmini) on macOS.
-deploy:
-  {{gh}} sudo {{preserve_proxy}} {{ if os() == "macos" { "/run/current-system/sw/bin/darwin-rebuild switch --flake .#macmini" } else { "nixos-rebuild switch --flake ." } }}
+deploy HOST=(if detected_host == "unknown" { error(host_error) } else { detected_host }): (prefetch HOST)
+  {{gh}} sudo {{preserve_proxy}} {{ if os() == "macos" { "/run/current-system/sw/bin/darwin-rebuild switch --flake .#" + HOST } else { "nixos-rebuild switch --flake .#" + HOST } }}
 
 # Evaluate the Mac mini (darwinConfigurations.macmini). This machine cannot build
 # darwin packages, so this catches evaluation errors only. Run after every update.
