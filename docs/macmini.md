@@ -110,7 +110,7 @@ with `chsh`, using the path listed there.
   hostname, `<hostname>.local`, `.ts.net` and `.glomzzz.com`. Private addresses
   need no entry. Measured: 19432 over the route answered 403 before that entry and
   200 after it. Its DNS answer
-  comes from Gateway, so the laptop needs `mihomo` sending that name and
+  comes from Gateway, so the laptop needs its proxy to send that name and
   `172.64.128.0/20` to `warp` (`modules/shared/mihomo/base.nix`), which it already
   does.
 
@@ -189,10 +189,10 @@ the SSH entry for the Mac mini itself.
 ## Commands on the Mac
 
 The Mac cannot reach GitHub directly (github.com times out; the USTC mirror and
-cache.nixos.org answer). The Mac host config runs mihomo on `127.0.0.1:20172`, so
+cache.nixos.org answer). The Mac host config runs Concord on `127.0.0.1:20172`, so
 the recipes that run there have their proxy without help from the laptop.
 
-Only a first activation or a rollback, when the Mac has no working mihomo, needs the
+Only a first activation or a rollback, when the Mac has no working local proxy, needs the
 laptop's proxy. On the laptop, before such a run:
 
 ```bash
@@ -226,7 +226,7 @@ just deploy     # sudo darwin-rebuild switch --flake .#macmini
 
 It runs the `darwin-rebuild` of the locked `nix-darwin` input.
 
-## First switch to local mihomo
+## First switch to the local proxy
 
 Do this at the Mac's keyboard, not over SSH. Keep the laptop awake and leave the
 existing SSH forward up until the build and checks below are done.
@@ -235,7 +235,7 @@ existing SSH forward up until the build and checks below are done.
 
    ```nu
    cd ~/nixos-config
-   let next = (nix build --print-out-paths --out-link ./result-mihomo .#darwinConfigurations.macmini.system | str trim)
+   let next = (nix build --print-out-paths --out-link ./result-concord .#darwinConfigurations.macmini.system | str trim)
    let previous = (/usr/bin/readlink /run/current-system | str trim)
    print {next: $next, previous: $previous}
    nix build --offline --no-link .#darwinConfigurations.macmini.system
@@ -263,18 +263,18 @@ existing SSH forward up until the build and checks below are done.
    sudo ($next | path join activate)
    ```
 
-4. Check `/run/current-system`, `sudo launchctl print system/org.nixos.mihomo`,
+4. Check `/run/current-system`, `sudo launchctl print system/org.nixos.concord`,
    the listener on port 20172, and a proxied GitHub request (`curl -fsSI
    --max-time 10 --proxy http://127.0.0.1:20172 https://github.com/`). Then check a **new**
    LAN SSH connection and tailnet SSH/MagicDNS, local DNS and SMB, Cloudflare
    Tunnel, Nix source downloads, and Colima. `/var/lib/mihomo/startup.log` is a
-   bounded startup log: `launching-mihomo` alone does not prove the proxy is up.
+   bounded startup log: `launching-concord` alone does not prove the proxy is up.
    Do not remove the temporary recovery setup until the network checks pass.
 
 ### Recover the previous system and laptop proxy
 
 Stay at the Mac's keyboard. Stop the new service with
-`sudo launchctl bootout system/org.nixos.mihomo`. If it never loaded, verify
+`sudo launchctl bootout system/org.nixos.concord`. If it never loaded, verify
 there is no running job instead. Restore the exact saved profile and activate it
 locally, without fetching anything. Run the activation only if the profile
 update succeeds. Restore DNS even if activation fails:
@@ -294,27 +294,23 @@ confirm they are still unset. Confirm `/run/current-system` points to `previous`
 the manual DNS is cleared, and `scutil --dns` shows the expected LAN resolver.
 Once port 20172 is free, run `just mac-tunnel` on the laptop and verify a GitHub
 request through `http://127.0.0.1:20172` on the Mac. Do not run `just deploy`
-from the mihomo-enabled checkout again until the failure has been diagnosed.
+from the Concord-enabled checkout again until the failure has been diagnosed.
 
-## Concord instead of mihomo
+## The local proxy is Concord
 
-The Mac's local proxy is Concord now. Where this document says mihomo for it, the ports (`127.0.0.1:20172`), the state
-directory `/var/lib/mihomo`, the startup log and the cutover steps are the same; only the daemon name differs.
-
-
-`services.macmini-concord` (modules/darwin/concord.nix) runs the same profile on Concord, and the host config
-enables it with `services.macmini-mihomo` off: they both own `127.0.0.1:20172` and the TUN, so an assertion refuses
-the two together. The first switch follows "First switch to local mihomo" above with these changes: the daemon is `org.nixos.concord`, the startup log
-is still `/var/lib/mihomo/startup.log` (`launching-concord`), the home directory is `/var/run/concord`, and the
-dashboard is `http://127.0.0.1:9091` (backend `127.0.0.1:9090`). To go back, `sudo launchctl bootout
-system/org.nixos.concord`, set the two enables back and switch. Differences and checks: [docs/concord.md](concord.md).
+The Mac's local proxy is Concord: `services.concord` (modules/darwin/concord.nix) renders the same profile as the NixOS
+hosts and runs it as the launchd daemon `org.nixos.concord`. It owns `127.0.0.1:20172` and the TUN. The state directory
+is `/var/lib/mihomo` (the name is historical and shared with NixOS), the startup log is `/var/lib/mihomo/startup.log`
+(`launching-concord`), the home directory is `/var/run/concord`, and the dashboard is `http://127.0.0.1:9091` (backend
+`127.0.0.1:9090`). To stop it, `sudo launchctl bootout system/org.nixos.concord`; the next `just deploy` starts it again
+unless `services.concord.enable` is false. Differences and checks: [docs/concord.md](concord.md).
 
 ## First deployment
 
 For a reinstall that still needs the laptop forward, keep
-`services.macmini-mihomo.enable = false` in the installation checkout until the
-base system is up, then follow the local mihomo cutover above. The forward and
-mihomo cannot listen on port 20172 at the same time.
+`services.concord.enable = false` in the installation checkout until the
+base system is up, then follow the local proxy cutover above. The forward and
+Concord cannot listen on port 20172 at the same time.
 
 State before the first activation (checked 2026-12-11): macOS 27.2.1, Nix from the
 Lix installer (Lix 2.95.1), `_nixbld1-32` with UIDs 351-382 and group 350 (the

@@ -28,7 +28,6 @@
   unlockedFile = "/run/mihomo/unlocked-nodes.json";
   capabilities = ["CAP_NET_ADMIN"] ++ lib.optionals cfg.processLookup ["CAP_SYS_PTRACE" "CAP_DAC_READ_SEARCH"];
 
-  extra = common.concordExtra;
   baseFile = common.concordBaseFile {
     inherit base;
     extra = cfg.extra;
@@ -54,14 +53,6 @@ in {
   };
 
   options.services.concord = {
-    dashboardPort = lib.mkOption {
-      type = lib.types.port;
-      default = 9091;
-      description = ''
-        Loopback port of the static dashboard server. Concord never serves external-ui, so metacubexd and zashboard are
-        served from here and talk to the controller on 127.0.0.1:9090 (backend URL entered once in the dashboard).
-      '';
-    };
     filesystemSandbox = lib.mkEnableOption "mount-namespace sandboxing of the service (ProtectSystem=strict, ProtectHome, PrivateTmp, ProtectKernel*, ProtectControlGroups, ProtectClock, ProtectHostname); it stops Concord from naming the process behind a connection, so PROCESS-NAME rules (the Steam list in base.nix) stop matching";
     processLookup = lib.mkOption {
       type = lib.types.bool;
@@ -84,12 +75,6 @@ in {
         Add a boot entry (a specialisation named after the other core) that starts the core this host is not
         configured for. It is the way back from a core that does not start: pick it in the boot menu, no rebuild.
       '';
-    };
-    extra = extra.options;
-    profile = lib.mkOption {
-      type = lib.types.attrs;
-      default = {};
-      description = "Keys merged over the shared base profile before rendering, for this core only. Prefer the typed options in extra.";
     };
   };
 

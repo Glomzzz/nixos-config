@@ -1,7 +1,6 @@
-# The Mac mini's local proxy on Concord instead of mihomo (plans/concord-migration.md). Off by default; enable it
-# with services.macmini-concord.enable and turn services.macmini-mihomo.enable off: both listen on 127.0.0.1:20172
-# and the TUN, so an assertion refuses the two together. Same secrets, same rendering, same startup checks as
-# mihomo.nix; only the core and its home directory differ.
+# The Mac mini's local proxy on Concord (plans/concord-migration.md). Off by default; services.concord.enable turns
+# it on. It listens on 127.0.0.1:20172 and owns the TUN. The options it shares with NixOS (dashboardPort, extra,
+# profile) are in modules/shared/mihomo/concord-options.nix; the rendering and the startup checks are the NixOS ones.
 #
 # macOS has no tmpfs under /var/run, so, unlike NixOS, Concord's home (which holds a copy of the rendered profile)
 # is a root-only directory on disk, as mihomo's rendered config already is.
@@ -12,14 +11,13 @@
   secretFiles,
   ...
 }: let
-  cfg = config.services.macmini-concord;
+  cfg = config.services.concord;
   # The renderer, the rule lists, the secret names and the profile are the same as on NixOS.
   common = import ../shared/mihomo/common.nix {inherit lib pkgs;};
-  # Shared with mihomo: the clash secret and the encrypted node cache outlive a core switch.
+  # The clash secret and the encrypted node cache are kept in the state directory, as on NixOS.
   inherit (common) stateDir seeds renderer;
   runDir = "/var/run/concord";
   concord = lib.getExe pkgs.concord;
-  extra = common.concordExtra;
   base = common.concordBaseFile {
     base = common.base "darwin";
     extra = cfg.extra;
@@ -47,29 +45,9 @@
     };
   };
 in {
-  options.services.macmini-concord = {
-    enable = lib.mkEnableOption "the Mac mini's local Concord proxy, instead of mihomo";
-    dashboardPort = lib.mkOption {
-      type = lib.types.port;
-      default = 9091;
-      description = "Loopback port of the static dashboard server (Concord never serves external-ui).";
-    };
-    extra = extra.options;
-    profile = lib.mkOption {
-      type = lib.types.attrs;
-      default = {};
-      description = "Keys merged over the shared base profile before rendering, for this core only. Prefer the typed options in extra.";
-    };
-  };
+  options.services.concord.enable = lib.mkEnableOption "the Mac mini's local Concord proxy";
 
   config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = !config.services.macmini-mihomo.enable;
-        message = "services.macmini-concord and services.macmini-mihomo use the same ports and TUN; enable only one.";
-      }
-    ];
-
     sops = {
       secrets = lib.genAttrs common.nodeSecretNames (_: {
         sopsFile = secretFiles.shared.nodes;
@@ -79,7 +57,8 @@ in {
       });
     };
 
-    # Same resolver setup as mihomo.nix; verify scoped/mDNS resolvers (notably Tailscale) before leaving it enabled.
+    # Public IPv4 resolvers go through the TUN while it is up; unlike the router's IP they are not excluded from its
+    # routes. Verify that scoped/mDNS resolvers (notably Tailscale) are still reachable before leaving this enabled.
     networking = {
       knownNetworkServices = ["Ethernet" "Wi-Fi"];
       dns = ["223.5.5.5" "119.29.29.29"];

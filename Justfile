@@ -38,15 +38,15 @@ deploy:
 check-mac:
   {{gh}} nix eval --raw ".#darwinConfigurations.macmini.system.drvPath"
 
-# Mac mini. mihomo runs on the Mac itself (modules/darwin/mihomo.nix), so 127.0.0.1:20172
+# Mac mini. Concord runs on the Mac itself (modules/darwin/concord.nix), so 127.0.0.1:20172
 # there is its own proxy and build, deploy and mac-bootstrap on the Mac use it directly. The two
 # tunnel recipes below are only for a first activation or a rollback, when the Mac has no working
-# mihomo yet: they forward this laptop's mihomo to the same port over ssh.
+# local proxy yet: they forward this laptop's proxy to the same port over ssh.
 mac_host := env_var_or_default("MAC_HOST", "192.168.1.4")
 mac_tunnel_socket := "/tmp/macmini-tunnel.sock"
 preserve_proxy := "--preserve-env=NIX_CONFIG,http_proxy,https_proxy,HTTP_PROXY,HTTPS_PROXY,no_proxy,NO_PROXY"
 
-# On the laptop: forward the Mac's 127.0.0.1:20172 to this mihomo, in the background (one key touch).
+# On the laptop: forward the Mac's 127.0.0.1:20172 to this laptop's proxy, in the background (one key touch).
 mac-tunnel:
   ^ssh -f -N -M -S {{mac_tunnel_socket}} -o ControlPersist=no -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 20172:127.0.0.1:20172 "glom@{{mac_host}}"
 

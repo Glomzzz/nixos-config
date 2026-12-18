@@ -14,6 +14,7 @@ _: {
     ./plannotator-inbox.nix
     ./sops-host-key.nix
     ./sops-pi.nix
+    ./mihomo/concord-options.nix
     ./home-manager
   ];
 }

@@ -5,7 +5,6 @@ _: {
   imports = [
     ./tailnet-serve.nix
     ./docker.nix
-    ./mihomo.nix
     ./concord.nix
     ./graalvm.nix
     # Renders the model API keys and the GitHub read token (modules/shared/sops-pi.nix) into pi's auth.json and

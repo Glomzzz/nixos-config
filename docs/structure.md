@@ -51,7 +51,7 @@ assets/                    images
 
 ## Conventions
 
-**Shared and platform modules.** A module in `modules/shared/` must evaluate on NixOS and on nix-darwin. It contains no `systemd.*` and no `launchd.*`. It declares options and computes values; the NixOS and darwin wrappers read them. Options are named for the service, not for the host: `services.mihomo`, not `services.macmini-mihomo`. The host decides with `enable`.
+**Shared and platform modules.** A module in `modules/shared/` must evaluate on NixOS and on nix-darwin. It contains no `systemd.*` and no `launchd.*`. It declares options and computes values; the NixOS and darwin wrappers read them. Options are named for the service, not for the host: `services.concord`, not `services.macmini-concord`. The host decides with `enable`.
 
 **Imports.** A directory's `default.nix` only lists the files and directories next to it. Hosts import `modules/shared` once, not each file in it. Prefer importing a directory to reaching into another directory's files.
 

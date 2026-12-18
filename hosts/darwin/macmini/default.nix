@@ -17,13 +17,13 @@
     # options, the Home Manager wiring, and the sops host key and model API keys.
     ../../../modules/shared
     # Substituters: selector4nix picks between USTC and cache.nixos.org, as on NixOS. It uses no
-    # proxy until mihomo runs on the Mac, then goes through it as on NixOS. Plus the Cachix caches.
+    # proxy until the local proxy runs on the Mac, then goes through it as on NixOS. Plus the Cachix caches.
     inputs.selector4nix.darwinModules.selector4nix
     ../../../modules/shared/selector4nix.nix
     ../../../cachix.nix
-    # Every sops secret on this Mac (cloudflared, concord, mihomo, frpc, pi) decrypts with its own SSH host key.
+    # Every sops secret on this Mac (cloudflared, concord, frpc, pi) decrypts with its own SSH host key.
     inputs.sops-nix.darwinModules.sops
-    # The nix-darwin wrappers that need no value of this machine: tailnet-serve, Docker, mihomo, Concord, GraalVM
+    # The nix-darwin wrappers that need no value of this machine: tailnet-serve, Docker, Concord, GraalVM
     # and the pi secrets render.
     ../../../modules/darwin
     # What only this machine has: its tunnel, its two frp tunnels and its LAN address for the Plannotator Inbox.
@@ -37,10 +37,8 @@
   networking.hostName = hostname;
   networking.computerName = hostname;
 
-  # Serve the loopback proxy locally on Concord; see docs/macmini.md for the cutover and for going back to
-  # mihomo (services.macmini-mihomo.enable = true, this one off: they share 127.0.0.1:20172 and the TUN).
-  services.macmini-mihomo.enable = false;
-  services.macmini-concord.enable = true;
+  # Serve the loopback proxy locally on Concord (docs/concord.md, docs/macmini.md).
+  services.concord.enable = true;
 
   # The Cloudflare Tunnel connector that carries mac.route.glomzzz.com. Its token lives in
   # nixos-secrets hosts/macmini.yaml (cloudflare/tunnel/token), decrypted with the Mac's own SSH
@@ -101,7 +99,7 @@
   # replaces the Lix that the installer put on the Mac.
 
   # Fixed-output downloads (GitHub sources) run in the nix-daemon, which reads only its launchd
-  # environment. mihomo runs on the Mac and listens on 127.0.0.1:20172, so these settings reach it
+  # environment. Concord runs on the Mac and listens on 127.0.0.1:20172, so these settings reach it
   # there; selector4nix itself stays direct (modules/shared/selector4nix.nix).
   launchd.daemons.nix-daemon.serviceConfig.EnvironmentVariables =
     import ../../../modules/shared/nix-proxy-env.nix {inherit lib;};
