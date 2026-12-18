@@ -25,7 +25,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     hash = "sha256-wzrI8WDWqF3Ij26mZMK0X+ef5I0uJfqyf8WQz+qh4rc=";
   };
 
-  cargoLock.lockFile = "${finalAttrs.src}/Cargo.lock";
+  cargoHash = "sha256-FjyorHZi5V9dVGgE99V0w+lZWEQfH3mfTiVm6nOn0Ho=";
 
   # build.rs records the git revision with vergen-gix. The fetched source has no
   # .git directory, so ask vergen for idempotent output instead of reading one.
