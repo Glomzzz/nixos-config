@@ -24,7 +24,7 @@
 }:
 let
   inherit (stdenv.hostPlatform) system isLinux;
-  version = "0.29.38";
+  version = "0.29.45";
 
   # In the outer scope, not an attribute of the derivation: mkDerivation exports every
   # attribute as an environment variable, which would pull the Linux paste binary into
@@ -84,11 +84,11 @@ stdenv.mkDerivation (finalAttrs: {
     sources = {
       x86_64-linux = fetchurl {
         url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-linux-x64";
-        hash = "sha256-xpBjLH9cZ0ftacefmLkRzgDfIEtQAl5WwD21oim3jmQ=";
+        hash = "sha256-I5yrMVOU57P1/4Xwyw061ZPWjcqRQUFjVUposk/KJEk=";
       };
       aarch64-darwin = fetchurl {
         url = "https://github.com/backnotprop/plannotator/releases/download/v${finalAttrs.version}/plannotator-darwin-arm64";
-        hash = "sha256-qIWY8LxgTmuOTzV/1XHyqxm1U0f/L5948oV6Phcu6LQ=";
+        hash = "sha256-x6uEf73O9RdEc2KOySkLs1Ykv/+lHqM+qBsMBhU1OAw=";
       };
     };
   };
