@@ -60,19 +60,11 @@ let
   # run or put first on PATH code from any checkout entered (direnv is already hooked by Home Manager), autojump is
   # not installed, and startup-times replaces the pre_prompt hooks.
   nuHooksDir = "${inputs.nu-scripts}/nu-hooks/nu-hooks";
-  # nuenv-hook.patch makes the hook read .env.nu as raw text on nushell 0.117.
-  nuenvHook = mkNuDerivation {
-    name = "nuenv-hook.nu";
-    path = [ pkgs.patch ];
-    script = ''
-      ^patch --output $env.out ${nuHooksDir}/nuenv/hook.nu ${./nuenv-hook.patch}
-    '';
-  };
   nuHooks = ''
     # nuenv: on cd, sources .env.nu only when its sha256 was allowed with nuenv allow (nuenv disallow revokes).
     # The allow list holds hashes only, so allowed content is allowed in any directory.
-    use ${nuenvHook} ["nuenv allow" "nuenv disallow"]
-    $env.config.hooks.env_change.PWD = (($env.config.hooks.env_change.PWD? | default []) | append (use ${nuenvHook} [setup]; setup))
+    use ${nuHooksDir}/nuenv/hook.nu ["nuenv allow" "nuenv disallow"]
+    $env.config.hooks.env_change.PWD = (($env.config.hooks.env_change.PWD? | default []) | append (use ${nuHooksDir}/nuenv/hook.nu [setup]; setup))
     # An unknown command lists the three closest executables on PATH.
     $env.config.hooks.command_not_found = source ${nuHooksDir}/command_not_found/did_you_mean.nu
     # dynamic-load: overlays ~/.nu once per shell. ~/.nu links to dotfiles/nushell/overlay (modules/home/dotfiles).
