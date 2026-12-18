@@ -20,10 +20,17 @@
     # Nix substituter proxy (see modules/nixos/services/selector4nix.nix). It keeps
     # its own nixpkgs pin so its binary cache entries match.
     selector4nix.url = "github:StarryReverie/selector4nix";
+    # Prebuilt nix-index database, for comma (modules/home/programs/cli/linux.nix). nix-alien takes the same input,
+    # so the lock holds one revision of it.
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Follows the main nixpkgs, so the lock holds one copy less.
     nix-alien-source = {
       url = "github:thiagokokada/nix-alien";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nix-index-database.follows = "nix-index-database";
     };
     # Current stable Rust toolchains. nixpkgs' rustc lags stable, and some crates (jj-bond's
     # ratzgo) need a newer one. Used by pkgs/by-name/jj-bond through the overlay below.

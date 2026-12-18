@@ -137,7 +137,9 @@
     "nix-alien-source": {
       "inputs": {
         "flake-compat": "flake-compat",
-        "nix-index-database": "nix-index-database",
+        "nix-index-database": [
+          "nix-index-database"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -180,7 +182,6 @@
     "nix-index-database": {
       "inputs": {
         "nixpkgs": [
-          "nix-alien-source",
           "nixpkgs"
         ]
       },
@@ -267,6 +268,7 @@
         "niri": "niri",
         "nix-alien-source": "nix-alien-source",
         "nix-darwin": "nix-darwin",
+        "nix-index-database": "nix-index-database",
         "nixos-secrets": "nixos-secrets",
         "nixpkgs": "nixpkgs",
         "nu-scripts": "nu-scripts",
