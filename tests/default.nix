@@ -1,9 +1,12 @@
 # Flake checks: the tests under tests/<area>/ that run on their own, with no built artifact and no live session.
 # Each check runs the area's own entry point in the Nix sandbox, against a copy of only the files that area reads.
 #
-# Left out on purpose, run by hand as their headers say:
+# Left out on purpose, run by hand as its header says:
 # - nushell-completions needs the generated completion files of a Home Manager build, plus carapace and fish.
-# - yubikey-pin needs the built yubikey-pin-relay.
+#
+# yubikey-pin runs against the relay built from pkgs/by-name/yubikey-pin-relay, in the sandbox: systemd-socket-activate
+# stands in for the user socket unit and strace checks which files the client opens. It checks the lock script only
+# against fake relay, hyprlock and loginctl recorders, so a real lock, suspend and unlock stay a manual test.
 #
 # Linux only: motion-focus and region-click exercise the keyd and niri side of the motion layer, which has no
 # counterpart on the Mac.
@@ -17,10 +20,14 @@ let
       ./region-click
       ./scrollback
       ./firefox-motion-keys
+      ./yubikey-pin
       ../dotfiles/motion
       ../dotfiles/nushell
       ../dotfiles/niri
+      ../dotfiles/waybar/config
       ../dotfiles/firefox/motion-keys
+      ../modules/home/desktop/niri/lock-screen.nu
+      ../modules/home/desktop/niri/lock.nix
     ];
   };
   # Runs COMMAND from the root of a writable copy of the sources. The copy gets its shebangs patched because the sandbox
@@ -37,6 +44,7 @@ let
       ${command}
       touch $out
     '';
+  yubikeyPinRelay = pkgs.callPackage ../pkgs/by-name/yubikey-pin-relay/package.nix { };
   nuTest =
     area:
     check area [ pkgs.nushell pkgs.procps pkgs.coreutils ] "nu --no-config-file tests/${area}/run.nu";
@@ -48,4 +56,18 @@ lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
   firefox-motion-keys = check "firefox-motion-keys" [
     pkgs.nodejs
   ] "node tests/firefox-motion-keys/paragraphs.test.mjs";
+  yubikey-pin =
+    check "yubikey-pin"
+      [
+        pkgs.nushell
+        pkgs.procps
+        pkgs.coreutils
+        pkgs.findutils
+        pkgs.strace
+        pkgs.systemd
+      ]
+      ''
+        nu --no-config-file tests/yubikey-pin/spec.nu --bin ${yubikeyPinRelay}/bin/yubikey-pin-relay
+        nu --no-config-file tests/yubikey-pin/run.nu --impl rust --bin ${yubikeyPinRelay}/bin/yubikey-pin-relay
+      '';
 }

@@ -5,7 +5,9 @@
 #
 #   nu tests/yubikey-pin/run.nu --impl python --record   write golden.json from the Python original
 #   nu tests/yubikey-pin/run.nu --impl python            check the Python original against golden.json
-#   nu tests/yubikey-pin/run.nu --impl rust              check the Rust client and service (wired in a later step)
+#   nu tests/yubikey-pin/run.nu --impl rust --bin <relay> check the Rust client and service against golden.json
+#
+# `nix build .#checks.x86_64-linux.yubikey-pin` runs this (with --impl rust) and spec.nu in the Nix sandbox.
 #   nu tests/yubikey-pin/run.nu --only <case>            run one case (no golden write)
 #
 # Prints case names and booleans only. Fixture PINs are test values; nothing secret is printed.

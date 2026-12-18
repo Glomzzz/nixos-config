@@ -182,8 +182,8 @@ def lock-calls [ctx: record, relay_exit: int, pgrep_exit: int] {
     | str replace --all "@loginctl@" $loginctl
     | str replace --all "@pgrep@" $pgrep
     | save --force --raw $script
-    ^chmod +x $script
-    with-env {LOCK_CALLS: $calls, XDG_SESSION_ID: "7", USER: "tester"} { ^$script | complete } | ignore
+    # Run the copy with the running nu instead of its shebang: the Nix sandbox has no /usr/bin/env.
+    with-env {LOCK_CALLS: $calls, XDG_SESSION_ID: "7", USER: "tester"} { ^$nu.current-exe --no-config-file $script | complete } | ignore
     open --raw $calls | lines | each {|l| $l | str replace --all $dir "<dir>" }
 }
 
