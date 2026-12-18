@@ -1,0 +1,11 @@
+# gitleaks configuration: the default rules, plus one allowlist entry.
+[extend]
+useDefault = true
+
+# jj writes a conflicted commit's sides into the tree as .jjconflict-base-N, .jjconflict-side-N files. Five old commits
+# hold users/glom/openpgp.nix that way, and its authenticationKey line, a public OpenPGP fingerprint (not a secret),
+# matches generic-api-key there. Only that file under those directories is skipped. Reviewed in .gitleaksignore too.
+[[allowlists]]
+description = "Public OpenPGP fingerprint in users/glom/openpgp.nix, as jj stores it in conflicted commits"
+targetRules = ["generic-api-key"]
+paths = ['''^\.jjconflict-(base|side)-\d+/users/glom/openpgp\.nix$''']
