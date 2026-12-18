@@ -4,6 +4,16 @@
 # names ~/.ssh/id_ed25519_macmini, which exists only on the laptop, so ssh found no file
 # identity here and fell back to the YubiKey: every connection needed the card. identityAgent
 # "none" and the ssh-proxy-mac-mini ProxyCommand stay as the shared entry sets them.
-{ lib, ... }: {
-  programs.ssh.settings."macmini mac-mini".identityFile = lib.mkForce [ "~/.ssh/id_ed25519" ];
+# StepAI SSH hosts come from the sops template in hosts/nixos/geekpro/nixos/stepai/sops.nix; only
+# the stepai alias forwards the agent.
+{ lib, osConfig, ... }: {
+  programs.ssh = {
+    includes = [ osConfig.sops.templates."stepai-ssh".path ];
+    settings = {
+      "macmini mac-mini".identityFile = lib.mkForce [ "~/.ssh/id_ed25519" ];
+      stepai = {
+        ForwardAgent = true;
+      };
+    };
+  };
 }

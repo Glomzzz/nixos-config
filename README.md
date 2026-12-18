@@ -46,10 +46,11 @@ laptop-only sub-modules beside it. The Home Manager bridge in
 Linux-only `modules/home/linux.nix`.
 
 `nixosConfigurations.geekpro` (hostname `geekpro`) is the GeekPro-17IRR desktop. It
-uses the same `hosts/nixos/shared.nix` entry and its own `hardware/geekpro-17irr`;
-the configuration used on that desk beyond this repository is added by a private
-flake, which extends this host with `extendModules` and supplies its own packages,
-services, and secrets. Build and deploy it from that private flake.
+uses the same `hosts/nixos/shared.nix` entry and its own `hardware/geekpro-17irr`.
+Its StepAI workstation configuration lives in `hosts/nixos/geekpro`; the StepAI
+packages come from the private `shell-tools-nix` flake input, which follows the
+main nixpkgs and is fetched over SSH from jihulab.com. See
+[docs/stepai.md](docs/stepai.md).
 
 `darwinConfigurations.macmini` (hostname `mac-mini`) is the Mac mini. It imports the same shared Home
 Manager wiring and the cross-platform `modules/home`, but not `modules/home/linux.nix`.

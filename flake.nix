@@ -65,6 +65,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.rust-overlay.follows = "";
     };
+    # StepAI shell-tools packages, used only by geekpro (hosts/nixos/geekpro): aiknowledge,
+    # stepai-bootstrap, stepai-zp and stepai-gcc11. The repository is private and is fetched over
+    # SSH from jihulab.com; see docs/stepai.md.
+    shell-tools-nix = {
+      url = "git+ssh://git@jihulab.com/shaotian/shell-tools-nix.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -231,8 +238,9 @@
             ];
           };
 
-        # The GeekPro-17IRR desktop. This host carries the machine's hardware and the modules that
-        # are not private; a private flake extends it through extendModules (see README).
+        # The GeekPro-17IRR desktop. Its hardware, desktop modules and StepAI workstation
+        # configuration live in hosts/nixos/geekpro; the StepAI packages come from the private
+        # shell-tools-nix flake input (see docs/stepai.md).
         geekpro =
           let
             system = "x86_64-linux";

@@ -185,8 +185,8 @@ table and the steps for adding a host key):
 - `secrets/hosts/nixos.yaml`: values only this laptop's services use, at
   present only its WARP registration (`warp.nixos`) once `warp-register
   nixos` has run. mihomo declares those secrets only when the key exists.
-- `secrets/hosts/geekpro.yaml`: geekpro's Cloudflare tunnel token and the values
-  its private host modules read, and its WARP registration (`warp.geekpro`) once
+- `secrets/hosts/geekpro.yaml`: geekpro's Cloudflare tunnel token, the StepAI
+  values its host modules read, and its WARP registration (`warp.geekpro`) once
   `warp-register geekpro` has run. Geekpro's host key is a recipient, so its
   cloudflared service and its mihomo read the file at boot.
 - `secrets/hosts/macmini.yaml`: the Mac mini's own values (the frp token and the

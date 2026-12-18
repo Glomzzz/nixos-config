@@ -48,7 +48,8 @@ sudo nixos-rebuild switch --flake .#nixos
 ```
 
 The kill switch rejects host egress while `concord.service` is stopped, so do not leave a gap: start it again right after
-a stop. geekpro's private flake takes `nixos-config` from GitHub: push first, then upgrade its `nixos-config` input. That flake extends `nixosConfigurations.geekpro` through `extendModules`, so inputs added to nixos-config need no `follows` entry there.
+a stop. Geekpro's Concord configuration lives in this repository; its StepAI packages come from the private
+`shell-tools-nix` flake input (a package-only flake).
 
 ## Rollback
 
