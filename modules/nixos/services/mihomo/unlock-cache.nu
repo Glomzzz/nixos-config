@@ -1,4 +1,4 @@
-# mihomo-unlock: decrypts the node cache with the YubiKey into tmpfs, so the next mihomo start
+# mihomo-unlock: decrypts the node cache with the YubiKey into tmpfs, so the next Concord start
 # can use it while the subscription is unreachable. The plaintext never touches the disk.
 # @stateDir@ and @runDir@ are filled in by Nix.
 
@@ -16,5 +16,5 @@ def main [] {
         exit $decrypted.exit_code
     }
     $decrypted.stdout | ^sudo install -m 0600 -o mihomo -g mihomo /dev/stdin $dest
-    print "unlocked: run 'systemctl restart mihomo' to start from the cache"
+    print "unlocked: run 'systemctl restart concord' to start from the cache"
 }

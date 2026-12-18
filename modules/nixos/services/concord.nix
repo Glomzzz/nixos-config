@@ -1,13 +1,9 @@
-# Concord (https://github.com/concord-net/concord) as the host's proxy core, in place of mihomo
-# (plans/concord-migration.md). Exactly one of the two services runs, chosen by services.proxyCore:
-# they bind the same listeners (20170-20172, 20174, 9090) and the same TUN device, so each unit
-# Conflicts with the other, and only the chosen one is wanted at boot.
-#
-# Both render the same profile from the same sops secrets (render.nu, --core selects the dialect), under
-# the same system user, so the kill switch in mihomo.nix applies to either. They differ in where they keep
-# state: mihomo in /var/lib/mihomo, Concord in /run/concord, a tmpfs, so the rendered node credentials
-# (Concord copies the profile into its home) never reach the disk. What must outlive a reboot, the dashboard
-# secret and the encrypted node cache, stays in /var/lib/mihomo for both.
+# Concord (https://github.com/concord-net/concord) is the host's proxy core (plans/concord-migration.md). It binds
+# the listeners 20170-20172, 20174 and 9090 and the TUN device mihomo0, and runs as the system user mihomo, which
+# the kill switch in mihomo.nix exempts. The profile is rendered from the sops secrets by render.nu (--core
+# concord). Concord keeps its home in /run/concord, a tmpfs, so the rendered node credentials (Concord copies the
+# profile into its home) never reach the disk. What must outlive a reboot, the dashboard secret and the encrypted
+# node cache, is in /var/lib/mihomo; the names of the user, the device and the directory predate Concord.
 {
   config,
   lib,
@@ -24,7 +20,7 @@
 
   concord = pkgs.concord;
   runDir = "/run/concord";
-  # mihomo's runtime directory also holds mihomo-unlock's decrypted node cache, which both cores read.
+  # mihomo-unlock (mihomo.nix) writes the decrypted node cache here and creates the directory itself.
   unlockedFile = "/run/mihomo/unlocked-nodes.json";
   capabilities = ["CAP_NET_ADMIN"] ++ lib.optionals cfg.processLookup ["CAP_SYS_PTRACE" "CAP_DAC_READ_SEARCH"];
 
@@ -34,23 +30,19 @@
     profile = cfg.profile;
   };
 
-  # The rule lists are read from the home directory, which starts empty on every boot. They are seeded the same way
-  # as mihomo's, only when missing, so a provider update survives a restart of the service. Concord refuses a provider
-  # path that crosses a symlink, so the copy dereferences the farm's links (cp -L).
+  # The rule lists are read from the home directory, which starts empty on every boot. They are seeded only when
+  # missing, so a provider update survives a restart of the service. Concord refuses a provider path that crosses a
+  # symlink, so the copy dereferences the farm's links (cp -L).
   seedDir = pkgs.linkFarm "concord-ruleset-seeds" (lib.mapAttrsToList (name: seed: {
       name = "${name}.list";
       path = seed;
     })
     seeds);
 in {
-  options.services.proxyCore = lib.mkOption {
-    type = lib.types.enum ["mihomo" "concord"];
-    default = "concord";
-    description = ''
-      The proxy core this host runs. The other core's unit stays installed and can be started by hand
-      (systemctl stop mihomo; systemctl start concord, or the reverse); it is not started at boot.
-    '';
-  };
+  imports = [
+    (lib.mkRemovedOptionModule ["services" "proxyCore"] "Concord is the only proxy core; remove the setting.")
+    (lib.mkRemovedOptionModule ["services" "concord" "alternateBootEntry"] "There is no other core to start from a boot entry; remove the setting.")
+  ];
 
   options.services.concord = {
     filesystemSandbox = lib.mkEnableOption "mount-namespace sandboxing of the service (ProtectSystem=strict, ProtectHome, PrivateTmp, ProtectKernel*, ProtectControlGroups, ProtectClock, ProtectHostname); it stops Concord from naming the process behind a connection, so PROCESS-NAME rules (the Steam list in base.nix) stop matching";
@@ -68,21 +60,12 @@ in {
         /run/secrets and ssh keys. Set it to false to keep only CAP_NET_ADMIN; the PROCESS-NAME rules then never match.
       '';
     };
-    alternateBootEntry = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = ''
-        Add a boot entry (a specialisation named after the other core) that starts the core this host is not
-        configured for. It is the way back from a core that does not start: pick it in the boot menu, no rebuild.
-      '';
-    };
   };
 
   config = {
     systemd.services.concord = {
       description = "Concord proxy";
-      wantedBy = lib.optional (config.services.proxyCore == "concord") "multi-user.target";
-      conflicts = ["mihomo.service"];
+      wantedBy = ["multi-user.target"];
       wants = ["network-online.target"];
       after = ["network-online.target"];
       # Keep retrying at boot until the subscription is reachable; never give up.
@@ -184,7 +167,7 @@ in {
       };
     };
 
-    # Permit this local user to control the Concord unit as it may control mihomo's.
+    # Permit this local user to control the Concord unit.
     security.polkit.extraConfig = ''
       polkit.addRule(function(action, subject) {
         if (action.id === "org.freedesktop.systemd1.manage-units"
@@ -197,18 +180,5 @@ in {
         }
       });
     '';
-
-    # A boot entry for the other core, in addition to the previous generations. It is not nested further.
-    specialisation = lib.mkIf cfg.alternateBootEntry (let
-      other =
-        if config.services.proxyCore == "concord"
-        then "mihomo"
-        else "concord";
-    in {
-      ${other}.configuration = {
-        services.proxyCore = lib.mkForce other;
-        services.concord.alternateBootEntry = lib.mkForce false;
-      };
-    });
   };
 }

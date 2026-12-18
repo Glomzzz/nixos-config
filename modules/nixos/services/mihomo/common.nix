@@ -1,6 +1,5 @@
-# Pieces of the proxy core services that mihomo.nix and concord.nix share: the renderer and its inputs, the
-# credentials the units load from sops, and the root step that points the system resolver at the TUN. Either
-# core renders the same profile from the same secrets; only the unit around it differs.
+# Pieces of the proxy core that mihomo.nix and concord.nix share: the renderer and its inputs, the credentials the
+# unit loads from sops, and the root step that points the system resolver at the TUN.
 {
   config,
   lib,
