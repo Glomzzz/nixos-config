@@ -1,4 +1,4 @@
-# Linux-only dotfiles links (foot, fuzzel, waybar, swaync, swaylock, celluloid, niri) and the
+# Linux-only dotfiles links (foot, fuzzel, waybar, swaync, hyprlock, celluloid, niri) and the
 # login-time pi credential render. The render reads the document sops-nix installs
 # (/run/secrets/pi/apikey.json, modules/shared/sops-pi.nix), so it needs no YubiKey and writes only
 # to $XDG_RUNTIME_DIR; the agent directory links (./default.nix) point there. The Mac runs the same
@@ -66,8 +66,8 @@ in
     force = true;
   };
 
-  xdg.configFile."swaylock/config" = {
-    source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/swaylock/config");
+  xdg.configFile."hypr/hyprlock.conf" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${repo}/hyprlock/hyprlock.conf";
     force = true;
   };
 

@@ -87,7 +87,7 @@ In nushell, C-n is no longer history Next: it opens the menu when the menu is cl
 | tmux copy mode | Gap 1 |
 | kitty (`dotfiles/kitty/kitty.conf`) | `C-l` at the nushell prompt opens the scrollback viewer; kitty_mod (Ctrl+Alt+Shift) shortcuts; keyd passes keys through, and the shell or program binds them |
 | foot (`dotfiles/foot/foot.ini`) | Copy and paste on Ctrl+Shift+C and V; no motion keys |
-| fuzzel, swaylock | No keys set in their config files |
+| fuzzel, hyprlock | No keys set in their config files |
 | pinentry Qt dialog | Qt's own keys |
 | niri | Window and column focus; not text input |
 | Plannotator review UI | Outside this repository; its own keys |

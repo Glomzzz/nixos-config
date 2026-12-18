@@ -17,19 +17,20 @@ tried last. Face recognition is less secure
 than a password and can be spoofed. YubiKey enrollment is initially empty; see
 [yubikey.md](yubikey.md) for enrollment, OpenPGP provisioning, and commit signing.
 
-Screen unlocking with `swaylock` accepts **Howdy OR YubiKey touch OR password**:
+Screen unlocking with `hyprlock` accepts **Howdy OR YubiKey touch OR password**.
+hyprlock starts the PAM conversation as soon as the screen locks, so no key press
+is needed to begin; the methods run one after the other, not concurrently:
 
-- **Face only:** press Enter without typing a password, then look at the camera.
-  A successful match unlocks immediately; no password is required.
-- **Key only:** press Enter; after Howdy fails/times out, touch the enrolled key
-  when it flashes. No account password or FIDO PIN is required.
-- **Password:** type the account password and press Enter. Howdy is tried first,
-  then the key, then PAM checks the submitted password. A missing camera/key or
-  failed hardware match does not veto a valid password. A connected, untouched
-  key may delay password fallback; unplug it to skip that attempt. These methods
-  run sequentially, not concurrently.
-- If all methods fail, the screen stays locked. Empty input only starts hardware
-  authentication; it cannot authenticate as an empty password.
+- **Face only:** look at the camera once the screen is locked. A successful match
+  unlocks immediately; no password is required.
+- **Key only:** after Howdy fails/times out, touch the enrolled key when it
+  flashes. No account password or FIDO PIN is required.
+- **Password:** wait until the ring shows the password prompt, type the account
+  password and press Enter. A missing camera/key or failed hardware match does not
+  veto a valid password. A connected, untouched key delays that prompt until its
+  touch wait ends; unplug it to skip that wait.
+- If all methods fail, the screen stays locked. Empty input is ignored; it cannot
+  authenticate as an empty password.
 
 Login, SSH, `su`, and polkit do not depend on the camera or YubiKey. The polkit
 helper keeps its upstream device sandbox. Face/key unlocking does not unlock a

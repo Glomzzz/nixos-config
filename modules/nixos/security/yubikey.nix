@@ -35,7 +35,7 @@
   };
 
   # pam-u2f opens/closes these empty markers during authentication. The user
-  # notifier watches the events to name sudo/swaylock without inspecting root
+  # notifier watches the events to name sudo/hyprlock without inspecting root
   # processes. Markers are advisory only and never affect authentication.
   systemd.tmpfiles.rules = [
     "d /run/yubikey-touch 0755 root root -"
@@ -43,7 +43,7 @@
   ]
   ++ map (service: "f /run/yubikey-touch/${username}/${service} 0444 root root -") [
     "sudo"
-    "swaylock"
+    "hyprlock"
   ];
 
   security.pam = {
@@ -75,16 +75,16 @@
         };
         rules.auth.howdy.order = config.security.pam.services.sudo.rules.auth.u2f.order + 10;
       };
-      # swaylock: Howdy, then touch, then password. NixOS normally orders U2F
+      # hyprlock: Howdy, then touch, then password. NixOS normally orders U2F
       # before Howdy, so order it explicitly after Howdy. Still sequential.
-      swaylock = {
+      hyprlock = {
         u2f = {
           enable = true;
           control = "sufficient";
         };
         rules.auth.u2f = {
-          settings.authpending_file = "/run/yubikey-touch/${username}/swaylock";
-          order = config.security.pam.services.swaylock.rules.auth.howdy.order + 10;
+          settings.authpending_file = "/run/yubikey-touch/${username}/hyprlock";
+          order = config.security.pam.services.hyprlock.rules.auth.howdy.order + 10;
         };
       };
     };

@@ -23,8 +23,9 @@ def main [--bin: string = ""] {
         {name: "confirm-mismatch-stays-locked", run: {|c| spec-confirm-mismatch $c}},
         {name: "confirm-match-reenables", run: {|c| spec-confirm-match $c}},
         {name: "service-down-qt-without-pin-file", run: {|c| spec-service-down $c}},
-        {name: "lock-resets-before-swaylock", run: {|c| spec-lock-order $c}},
+        {name: "lock-resets-before-hyprlock", run: {|c| spec-lock-order $c}},
         {name: "lock-reset-failure-restarts-then-locks", run: {|c| spec-lock-failure $c}},
+        {name: "lock-does-not-start-a-second-hyprlock", run: {|c| spec-lock-running $c}},
         {name: "lock-entry-covers-all-triggers", run: {|c| spec-entry-coverage $c}},
     ]
     let results = ($specs | each {|s|
@@ -138,27 +139,52 @@ def recorder [path: string, name: string, code: int] {
     ^chmod +x $path
 }
 
-# Runs a copy of lock-screen.nu whose @...@ paths point at recorders; returns the calls in order.
-def lock-calls [ctx: record, relay_exit: int] {
+# Stands in for loginctl: the first LockedHint query answers "no" and later ones "yes", so the script has to wait.
+def loginctl-recorder [path: string] {
+    [
+        "#!/bin/sh"
+        "printf 'loginctl %s\\n' \"$*\" >> \"$LOCK_CALLS\""
+        "n=$(cat \"$LOCK_CALLS.n\" 2>/dev/null || echo 0)"
+        "n=$((n + 1))"
+        "echo $n > \"$LOCK_CALLS.n\""
+        "if [ \"$n\" -ge 2 ]; then echo yes; else echo no; fi"
+        ""
+    ] | str join "\n" | save --force --raw $path
+    ^chmod +x $path
+}
+
+# Runs a copy of lock-screen.nu whose @...@ paths point at recorders; returns the calls in order, with the
+# recorder directory shown as <dir>. pgrep_exit 0 means that a hyprlock is already running.
+def lock-calls [ctx: record, relay_exit: int, pgrep_exit: int] {
     let dir = ($ctx.base | path join lock)
     ^mkdir -p $dir
     let calls = ($dir | path join calls.log)
     "" | save --force --raw $calls
+    rm --force $"($calls).n"
     let relay = ($dir | path join relay)
-    let swaylock = ($dir | path join swaylock)
+    let hyprlock = ($dir | path join hyprlock)
     let systemctl = ($dir | path join systemctl)
+    let systemd_run = ($dir | path join systemd-run)
+    let loginctl = ($dir | path join loginctl)
+    let pgrep = ($dir | path join pgrep)
     recorder $relay "relay" $relay_exit
-    recorder $swaylock "swaylock" 0
+    recorder $hyprlock "hyprlock" 0
     recorder $systemctl "systemctl" 0
+    recorder $systemd_run "systemd-run" 0
+    recorder $pgrep "pgrep" $pgrep_exit
+    loginctl-recorder $loginctl
     let script = ($dir | path join lock-screen.nu)
     open --raw ($ctx.repo | path join modules/home/desktop/niri/lock-screen.nu)
-    | str replace --all "@swaylock@" $swaylock
+    | str replace --all "@hyprlock@" $hyprlock
     | str replace --all "@relay@" $relay
     | str replace --all "@systemctl@" $systemctl
+    | str replace --all "@systemd-run@" $systemd_run
+    | str replace --all "@loginctl@" $loginctl
+    | str replace --all "@pgrep@" $pgrep
     | save --force --raw $script
     ^chmod +x $script
-    with-env {LOCK_CALLS: $calls} { ^$script | complete } | ignore
-    open --raw $calls | lines
+    with-env {LOCK_CALLS: $calls, XDG_SESSION_ID: "7", USER: "tester"} { ^$script | complete } | ignore
+    open --raw $calls | lines | each {|l| $l | str replace --all $dir "<dir>" }
 }
 
 def spec-reset-then-manual [ctx: record] {
@@ -261,17 +287,36 @@ def spec-service-down [ctx: record] {
     ] | compact
 }
 
-def spec-lock-order [ctx: record] {
-    let calls = (lock-calls $ctx 0)
+# What a lock does once the reset is done: look for a running hyprlock, start one as its own user unit, then ask
+# logind twice until niri reports the session as locked.
+def lock-tail [] {
     [
-        (if $calls != ["relay reset", "swaylock -f"] { "lock did not reset the saved PIN before swaylock" } else { null }),
+        "pgrep --uid tester --exact hyprlock",
+        "systemd-run --user --collect --quiet --unit=hyprlock --setenv=WAYLAND_DISPLAY <dir>/hyprlock",
+        "loginctl show-session 7 --property=LockedHint --value",
+        "loginctl show-session 7 --property=LockedHint --value",
+    ]
+}
+
+def spec-lock-order [ctx: record] {
+    let calls = (lock-calls $ctx 0 1)
+    [
+        (if $calls != (["relay reset"] | append (lock-tail)) { "lock did not reset the saved PIN before hyprlock, or did not wait for the lock" } else { null }),
     ] | compact
 }
 
 def spec-lock-failure [ctx: record] {
-    let calls = (lock-calls $ctx 2)
+    let calls = (lock-calls $ctx 2 1)
     [
-        (if $calls != ["relay reset", "systemctl --user restart yubikey-pin-relay.service", "swaylock -f"] { "failed reset did not restart the service before locking" } else { null }),
+        (if $calls != (["relay reset", "systemctl --user restart yubikey-pin-relay.service"] | append (lock-tail)) { "failed reset did not restart the service before locking" } else { null }),
+    ] | compact
+}
+
+def spec-lock-running [ctx: record] {
+    let calls = (lock-calls $ctx 0 0)
+    [
+        (if ($calls | any {|l| $l | str starts-with "systemd-run" }) { "lock started a second hyprlock while one was running" } else { null }),
+        (if ($calls | where {|l| $l | str starts-with "loginctl" } | is-empty) { "lock did not wait for niri to report the lock" } else { null }),
     ] | compact
 }
 
@@ -281,9 +326,9 @@ def spec-entry-coverage [ctx: record] {
     let lock = (open --raw ($ctx.repo | path join modules/home/desktop/niri/lock.nix))
     [
         (if not ($niri | str contains 'spawn "lock-screen"') { "Mod+Escape does not start lock-screen" } else { null }),
-        (if ($niri | str contains "swaylock") { "niri config starts swaylock directly" } else { null }),
+        (if ($niri | str contains "hyprlock") { "niri config starts hyprlock directly" } else { null }),
         (if not ($waybar | str contains '"lock-screen"') { "waybar lock action does not start lock-screen" } else { null }),
-        (if ($waybar | str contains "swaylock") { "waybar config starts swaylock directly" } else { null }),
+        (if ($waybar | str contains "hyprlock") { "waybar config starts hyprlock directly" } else { null }),
         (if not ($lock | str contains "lockScreen}/bin/lock-screen") { "swayidle does not start lock-screen" } else { null }),
     ] | compact
 }

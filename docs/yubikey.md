@@ -10,14 +10,14 @@ No key generation, reset, PIN change, or transfer is performed by Nix activation
 - `programs.yubikey-manager`: `ykman`, PC/SC smart-card access, and Yubico USB rules.
 - `pamu2fcfg` for FIDO enrollment. Runtime authentication uses a root-owned
   `/etc/u2f-mappings`, generated from `users/glom/u2f_keys` (initially empty).
-- `sudo` tries **account password -> YubiKey touch -> Howdy**; `swaylock` tries
+- `sudo` tries **account password -> YubiKey touch -> Howdy**; `hyprlock` tries
   **Howdy -> YubiKey touch -> account password**. These are sufficient alternatives,
   not mandatory two-factor authentication. PAM runs them sequentially. For sudo,
   touch begins only after the password is skipped (empty Enter) or wrong. There is
   no short timer: a `passwd_timeout` would make sudo reject a successful touch, and
-  sudo's default 5-minute prompt timeout still applies. For swaylock, touch begins
-  only after Howdy fails/times out. A connected, untouched key can delay swaylock's
-  password fallback; unplug it to skip it.
+  sudo's default 5-minute prompt timeout still applies. For hyprlock, touch begins
+  only after Howdy fails/times out, and the password prompt comes after that. A connected,
+  untouched key can delay hyprlock's password prompt; unplug it to skip it.
   Missing enrollment or hardware must fall through, never authenticate anyone.
 - Initial graphical/TTY login, SSH, and `su` remain unchanged. A polkit rule
   allows only the configured user (`glom`) the two PC/SC access actions, including
@@ -65,7 +65,7 @@ card touch policies, PIN handling, authentication order, or password fallback.
   a **best-effort application name**, e.g. `firefox`. The website/RP name is not
   exposed by those reports. Multiple openers, inaccessible process metadata, or
   simultaneous requests fall back to **`FIDO/WebAuthn`**, not a guessed app.
-- PAM opens/closes empty, root-owned `/run/yubikey-touch/glom/{sudo,swaylock}`
+- PAM opens/closes empty, root-owned `/run/yubikey-touch/glom/{sudo,hyprlock}`
   markers to supply service names without granting the notifier root privileges.
   Markers alone never trigger a notification; a FIDO touch-wait event is required.
 - Unattributable OpenPGP/SSH requests use **`OpenPGP/SSH`**; HMAC uses
@@ -77,7 +77,7 @@ These labels are informational, **not trusted proof of the requesting app**.
 Only touch for an operation you initiated. No PINs, command-line arguments,
 OpenPGP payloads, or browser URLs are collected by the attribution code.
 Notifications may be hidden while the screen is locked; this does not bypass
-swaylock or put authentication information above its secure surface.
+hyprlock or put authentication information above its secure surface.
 
 After rebuilding, log out/in (or restart the user service once the graphical
 session is active), then test a signed commit, SSH, a browser security-key login,
@@ -140,7 +140,7 @@ The origin/application ID must match the NixOS hostname, currently `nixos`.
 
 Rebuild with `test` again to install the root-owned mapping. Then test
 `sudo -k; sudo true`: press Enter on an empty password, and touch should succeed
-without the account password or FIDO PIN. For swaylock, press Enter, let Howdy fail, then
+without the account password or FIDO PIN. For hyprlock, lock the screen, let Howdy fail, then
 touch. Repeat with camera covered and key unplugged: the correct password must
 work; incorrect and empty passwords must fail. Verify face authentication still
 works without the key. Only then make the generation persistent with `switch`.
@@ -511,7 +511,7 @@ falls back to Qt when it does not answer.
 
 - Locking the session resets the saved PIN. Every lock path runs `lock-screen`:
   Mod+Escape, swayidle (timeout, before-sleep and lock events), the Waybar lock
-  action and the lid switch. Running `swaylock` directly does not reset it. After
+  action and the lid switch. Running `hyprlock` directly does not reset it. After
   unlocking, the first PIN request is answered by Qt.
 - A correct manual entry re-enables the saved PIN until the next lock.
 - Restarting `yubikey-pin-relay.service` in the same session also disables it, so

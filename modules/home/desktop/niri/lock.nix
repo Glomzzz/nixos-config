@@ -1,37 +1,28 @@
-{
-  config,
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 let
-  # swaylock-effects is a drop-in fork that still installs its binary as
-  # `swaylock`. Plain swaylock does NOT understand screenshots/effect-blur/
-  # clock/indicator, so those settings below require this package.
-  swaylockPackage = pkgs.swaylock-effects;
   # The one entry point for locking: swayidle, Mod+Escape and the lid switch all use it.
   lockScreen = pkgs.writeNuApplication {
     name = "lock-screen";
     file = ./lock-screen.nu;
     runtimeInputs = [ pkgs.coreutils ];
     substitutions = {
-      "@swaylock@" = "${config.programs.swaylock.package}/bin/swaylock";
+      "@hyprlock@" = "${pkgs.hyprlock}/bin/hyprlock";
       "@relay@" = "${pkgs.yubikey-pin-relay}/bin/yubikey-pin-relay";
       "@systemctl@" = "${pkgs.systemd}/bin/systemctl";
+      "@systemd-run@" = "${pkgs.systemd}/bin/systemd-run";
+      "@loginctl@" = "${pkgs.systemd}/bin/loginctl";
+      "@pgrep@" = "${pkgs.procps}/bin/pgrep";
     };
   };
 in
 {
-  # swaylock draws the lock screen; swayidle decides when to show it.
-  # The NixOS-side PAM service for swaylock (security.pam.services.swaylock) is defined in
+  # hyprlock draws the lock screen; swayidle decides when to show it.
+  # The NixOS-side PAM service for hyprlock (security.pam.services.hyprlock) is defined in
   # modules/nixos/security/yubikey.nix and howdy.nix; without it unlocking always fails.
-  # The lock screen config is dotfiles/swaylock/config, linked from the repo in
-  # modules/home/dotfiles/default.nix. Nix only installs swaylock-effects; the
-  # package path below is what the locker commands use.
-  programs.swaylock.package = swaylockPackage;
-  home.packages = [
-    swaylockPackage
-    lockScreen
-  ];
+  # The lock screen config is dotfiles/hyprlock/hyprlock.conf, linked from the repo in
+  # modules/home/dotfiles/linux.nix. lock-screen starts hyprlock by its store path, so
+  # the package does not need to be installed.
+  home.packages = [ lockScreen ];
 
   services.swayidle = {
     enable = true;

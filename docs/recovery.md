@@ -50,6 +50,18 @@ specific user service actually needs a larger limit, grant it explicitly to that
 unit, not as a blanket global default. Confirm
 `stat -c '%A' /run/wrappers/bin/getcap` has no setuid `s`.
 
+## Screen lock that does not unlock
+
+`lock-screen` starts hyprlock, which unlocks through the PAM service `hyprlock`
+(face, then key, then password; see [authentication](authentication.md)). If none of
+them unlocks the screen:
+
+1. Switch to a text console (Ctrl+Alt+F3) and log in with the account password. The
+   console login is a different PAM service and does not depend on the camera or key.
+2. End the locked graphical session, which returns to the greeter. Unsaved work in it
+   is lost: `loginctl terminate-session $(loginctl show-user $USER --property=Display --value)`.
+3. If this follows a deployment, boot the previous generation from the boot menu.
+
 ## Btrfs health and allocation pressure
 
 `hardware/common/storage-health.nix` schedules a monthly scrub of `/`, limited

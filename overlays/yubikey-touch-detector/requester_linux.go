@@ -225,7 +225,7 @@ func watchPAMRequests() {
 		return
 	}
 	services := make(map[int]string)
-	for _, service := range []string{"sudo", "swaylock"} {
+	for _, service := range []string{"sudo", "hyprlock"} {
 		wd, err := unix.InotifyAddWatch(fd, filepath.Join(directory, service), unix.IN_OPEN|unix.IN_CLOSE)
 		if err == nil {
 			services[wd] = service

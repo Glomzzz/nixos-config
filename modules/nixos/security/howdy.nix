@@ -1,9 +1,9 @@
-{ lib, ... }: {
+_: {
   # Enroll/test the IR camera before enabling the new generation:
   #   sudo linux-enable-ir-emitter configure
   #   sudo howdy add
   #   sudo howdy test
-  # Swaylock accepts a successful face match without a password, falling back to
+  # hyprlock accepts a successful face match without a password, falling back to
   # YubiKey touch, then the password, if recognition fails or the camera is absent.
   # Sudo asks for the password first, then touch, then Howdy. Ordering is in yubikey.nix.
   # Initial password login is unaffected. See docs/authentication.md.
@@ -14,7 +14,7 @@
   };
 
   # Howdy normally applies to every PAM service. Opt in only for sudo and
-  # swaylock; SSH, login, su and polkit remain password/key based.
+  # hyprlock; SSH, login, su and polkit remain password/key based.
   security.pam = {
     howdy.enable = false;
     services = {
@@ -22,15 +22,11 @@
         enable = true;
         control = "sufficient";
       };
-      swaylock = {
-        # Empty input can trigger Howdy, but must never authenticate via unix.
-        allowNullPassword = lib.mkForce false;
-        howdy = {
-          enable = true;
-          # NixOS orders Howdy before pam_unix: either sufficient rule can
-          # finish authentication; failed recognition does not veto a password.
-          control = "sufficient";
-        };
+      hyprlock.howdy = {
+        enable = true;
+        # NixOS orders Howdy before pam_unix: either sufficient rule can
+        # finish authentication; failed recognition does not veto a password.
+        control = "sufficient";
       };
     };
   };
