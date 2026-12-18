@@ -8,7 +8,7 @@
 stdenv.mkDerivation (
   {
     pname = "chinese-word-segmentation";
-    version = "unstable-2025-09-03";
+    version = "0-unstable-2025-09-03";
 
     # Upstream has no tags; the pin is the master commit reviewed for this package.
     # Submodules provide the vendored cppjieba and limonp sources cnws compiles against.

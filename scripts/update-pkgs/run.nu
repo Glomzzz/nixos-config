@@ -9,16 +9,23 @@
 # REPO must be a jj repository colocated with git: check works in a temporary colocated jj workspace, and Nix
 # reads that workspace as a git worktree (git+file).
 
-# Packages nix-update can handle directly.
-const AUTO = ["bun", "ix", "phono-core", "mandible", "phono-fcitx5-addon", "plannotator", "cloudflare-warp", "cloudflared"]
-# Packages that need an adapter or a passthru before they can be automated.
-# clipferry: nix-update crashes in its own git diff when the version is unchanged.
-# cockpit-tools: the export is a symlinkJoin without src, so adapters/cockpit-tools.nu reports newer releases instead.
-# ffmpeg91: pinned to the 9.1 source tarball, with its hashes in pkgs/by-name/ffmpeg91/package.nix.
-# ffmpeg-prebuilt: darwin-only release binaries, so the Linux host that runs the checks cannot evaluate the package.
+# Packages nix-update can handle directly: `update` rewrites them, builds them and gates them.
+# cherry-studio, cockpit-tools: the export is a symlinkJoin, so the package passes pname, version and src through
+# passthru, which is where nix-update looks.
+# chinese-word-segmentation: upstream has no tags, so version-of asks for the branch head.
+const AUTO = ["bun", "ix", "phono-core", "mandible", "phono-fcitx5-addon", "plannotator", "cloudflare-warp", "cloudflared", "clipferry", "cherry-studio", "cockpit-tools", "chinese-word-segmentation"]
+# Packages that only an adapter (scripts/update-pkgs/adapters) can check. The adapter reports; `update` does not
+# apply it, so the package file is edited by hand.
 # concord-proxy, concord-tsnet: the version is the release tag with its + written as a dot, and the source is in
-# concord-proxy/src.nix, which nix-update cannot edit, so adapters/concord-proxy.nu compares the tags instead.
-const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "concord-proxy", "concord-tsnet", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "chinese-word-segmentation", "zotero"]
+# concord-proxy/src.nix, which nix-update cannot edit (adapters/concord-proxy.nu).
+# fff-emacs-helper: its rev must change together with the Emacs package that speaks its protocol (adapters/rev-pins.nu).
+# zotero: built from a main commit, with several hashes to refresh by hand (adapters/rev-pins.nu).
+# ffmpeg91: pinned to the 9.1 source tarball, with its hashes in pkgs/by-name/ffmpeg91/package.nix (adapters/ffmpeg.nu).
+# ffmpeg-prebuilt: darwin-only release binaries, so the Linux host that runs the checks cannot evaluate the package
+# (adapters/ffmpeg.nu).
+const ADAPTED = ["concord-proxy", "concord-tsnet", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "zotero"]
+# Wrappers that only add a desktop entry to another package and carry no pin of their own.
+const WRAPPERS = ["cherry-studio-with-desktop"]
 
 def is-dir [path: string]: nothing -> bool {
     ($path | path exists) and (($path | path type) == "dir")
@@ -61,7 +68,7 @@ def flags-of [pkg: string]: nothing -> list<string> {
 def version-of [pkg: string]: nothing -> string {
     match $pkg {
         "cloudflare-warp" => (latest-apt-version "https://pkg.cloudflareclient.com/dists/noble/main/binary-amd64/Packages"),
-        "pi-lsp" => "branch",
+        "pi-lsp" | "chinese-word-segmentation" => "branch",
         _ => "stable",
     }
 }
@@ -288,7 +295,7 @@ def check-discovered [repo: string, here: string]: nothing -> list<int> {
             []
         }
     } | where {|r| (($r | length) == 2) and (($r | get 1) | str starts-with "pkgs/") })
-    let fixed = ($AUTO | append $MANUAL)
+    let fixed = ($AUTO | append $ADAPTED | append $WRAPPERS)
     mut statuses = []
     for r in $rows {
         let name = ($r | get 0)
@@ -366,7 +373,7 @@ def main [--repo (-C): string = "", mode?: string, ...pkgs: string] {
                     $statuses = ($statuses | append (check-one $repo_dir $p $here))
                 }
             }
-            print ("not automated (need an adapter or passthru): " + ($MANUAL | str join " "))
+            print ("checked by adapters only, edited by hand: " + ($ADAPTED | str join " "))
             $statuses = ($statuses | append (run-adapters $repo_dir $here))
             exit-with $statuses
         }

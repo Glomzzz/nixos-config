@@ -118,11 +118,11 @@ Import-from-derivation (IFD) means evaluation has to build something first: `bui
 
 Every package is reachable by the updater, `scripts/update-pkgs/run.nu`. A new package is not finished until it is in one of these:
 
-- `AUTO`: nix-update can read the source (a GitHub release, a tag). Add flags in `flags-of` when needed.
-- `MANUAL`: the package needs a person or an adapter, with a one-line reason in the comment above the list.
-- An adapter in `scripts/update-pkgs/adapters/` for a version source nix-update cannot read.
+- `AUTO`: nix-update can read the source (a GitHub release, a tag, or the head of a branch through `version-of`). Add flags in `flags-of` when needed. A package that is a `symlinkJoin` or another wrapper exposes `pname`, `version` and `src` through `passthru`, which is where nix-update looks and which does not change the derivation. A pre-release version is written `0-unstable-YYYY-MM-DD`, because that is the form nix-update writes back.
+- `ADAPTED`: only an adapter in `scripts/update-pkgs/adapters/` can read the version source (a web page, a commit pinned together with another repository, a tag that needs rewriting). The adapter reports a newer version and `update` does not apply it, so the file is edited by hand; the comment above the list gives the reason for each package.
+- `WRAPPERS`: the package only adds a desktop entry to another package and has no pin of its own.
 
-A package that pins a hash per platform is also listed in `other-systems`. `just update-pkgs check <name>` must run without error for the package, and `just update-pkgs update <name>` must leave it building.
+A package that pins a hash per platform is also listed in `other-systems`. `just update-pkgs check <name>` must run without error for the package, and for an `AUTO` package `just update-pkgs update <name>` must leave it building.
 
 `passthru.updateScript = nix-update-script {}` is welcome for packages whose source nix-update can read.
 
