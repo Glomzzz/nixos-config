@@ -10,7 +10,7 @@
       then pkgs.emacs31
       else
         pkgs.emacs31-pgtk.overrideAttrs (old: {
-          patches = (old.patches or []) ++ [../../../../patches/emacs-cairo-interactive-image-filter.patch];
+          patches = (old.patches or []) ++ [./emacs-cairo-interactive-image-filter.patch];
           # Emacs's C-level redisplay, image scaling, and GTK glue dominate
           # responsiveness; give them native codegen.
           NIX_CFLAGS_COMPILE = "-O2 -march=native";

@@ -17,7 +17,7 @@
     (old: {
       patches =
         (old.patches or [])
-        ++ [../../../../patches/xwayland-satellite-popup-parent-offset.patch];
+        ++ [./xwayland-satellite-popup-parent-offset.patch];
     });
 in {
   # Per-host niri KDL. A host sets it, for example its monitor outputs; the

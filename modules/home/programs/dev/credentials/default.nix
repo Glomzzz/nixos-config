@@ -9,7 +9,7 @@
   removeNixTokens = pkgs.writeNuApplication {
     name = "remove-nix-access-tokens";
     runtimeInputs = [pkgs.coreutils];
-    file = ../../../../../scripts/remove-nix-access-tokens.nu;
+    file = ./remove-nix-access-tokens.nu;
   };
   removeLegacySmbCache = pkgs.writeNuApplication {
     name = "remove-legacy-smb-credential-cache";

@@ -24,7 +24,7 @@ Program configuration is versioned in this repository under `dotfiles/`. Home Ma
 
 ## Pi credentials
 
-Provider keys and base URLs are stored under `pi` in `nixos-secrets` `secrets/shared/apikey.yaml`, which both hosts decrypt with their own SSH host key. `modules/shared/sops-pi.nix` installs them as sops secrets, and `scripts/pi-render-secrets.nu` renders `auth.json` and `models.json` into `$XDG_RUNTIME_DIR/pi` at login, with symlinks from `~/.pi/agent`. See `docs/secrets.md`.
+Provider keys and base URLs are stored under `pi` in `nixos-secrets` `secrets/shared/apikey.yaml`, which both hosts decrypt with their own SSH host key. `modules/shared/sops-pi.nix` installs them as sops secrets, and `modules/shared/pi-render-secrets.nu` renders `auth.json` and `models.json` into `$XDG_RUNTIME_DIR/pi` at login, with symlinks from `~/.pi/agent`. See `docs/secrets.md`.
 
 ## Pi provider APIs
 

@@ -13,7 +13,7 @@
   renderPi = pkgs.writeNuApplication {
     name = "pi-render-secrets";
     runtimeInputs = [pkgs.coreutils];
-    file = ../../../scripts/pi-render-secrets.nu;
+    file = ../../shared/pi-render-secrets.nu;
   };
 in {
   systemd.user.services.pi-render-secrets = {

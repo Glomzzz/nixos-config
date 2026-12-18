@@ -26,7 +26,7 @@ modules/shared/                   NixOS and nix-darwin settings: Cachix, Docker 
 modules/shared/home-manager/      Home Manager wiring shared by NixOS and nix-darwin
 users/glom/                       NixOS and Home Manager user entrypoints
 pkgs/                             local package definitions and overlays
-scripts/                          helpers wired into services and wrappers
+scripts/                          tools run by hand: deploy, signing, update, secret helpers
 ```
 
 Where a new file goes is described in [docs/structure.md](docs/structure.md), which also tracks the

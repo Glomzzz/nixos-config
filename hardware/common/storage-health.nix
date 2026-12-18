@@ -11,7 +11,7 @@
   btrfsMonitor = pkgs.writeNuApplication {
     name = "btrfs-allocation-monitor";
     runtimeInputs = [pkgs.coreutils];
-    file = ../../scripts/btrfs-allocation-monitor.nu;
+    file = ./btrfs-allocation-monitor.nu;
   };
 in {
   assertions = [

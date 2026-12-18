@@ -12,7 +12,7 @@
   ];
   reconcile = pkgs.writeNuApplication {
     name = "reconcile-home-firewall";
-    file = ../../../scripts/sync-home-firewall.nu;
+    file = ./reconcile-home-firewall.nu;
   };
   sync = pkgs.writeNuApplication {
     name = "sync-home-firewall";

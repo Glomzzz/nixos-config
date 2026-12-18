@@ -9,7 +9,7 @@
     kernelPatches = [
       {
         name = "asus-nb-wmi-ignore-0xe5";
-        patch = ../../patches/linux-asus-nb-wmi-ignore-0xe5.patch;
+        patch = ./linux-asus-nb-wmi-ignore-0xe5.patch;
       }
     ];
   });

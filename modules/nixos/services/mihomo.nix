@@ -27,11 +27,11 @@
     sopsFile = secretFiles.hosts.${hostname};
     inherit restartUnits;
   };
-  # Registers one device with WARP and stores its MASQUE keys in the secrets file (scripts/warp-register.nu).
+  # Registers one device with WARP and stores its MASQUE keys in the secrets file (mihomo/warp-register.nu).
   warpRegister = pkgs.writeNuApplication {
     name = "warp-register";
     runtimeInputs = [pkgs.coreutils pkgs.curl pkgs.usque pkgs.sops];
-    file = ../../../scripts/warp-register.nu;
+    file = ./mihomo/warp-register.nu;
   };
   # Decrypts the node cache with the YubiKey into tmpfs, so the next start can use it
   # while the subscription is unreachable. Plaintext never touches the disk.
@@ -44,11 +44,11 @@
       "@runDir@" = runDir;
     };
   };
-  # Renders the phone profile and serves it once over the Wi-Fi with qrcp (scripts/mihomo-android.nu).
+  # Renders the phone profile and serves it once over the Wi-Fi with qrcp (mihomo/mihomo-android.nu).
   phoneProfile = pkgs.writeNuApplication {
     name = "mihomo-android";
     runtimeInputs = [pkgs.coreutils pkgs.iproute2 pkgs.gnupg];
-    file = ../../../scripts/mihomo-android.nu;
+    file = ./mihomo/mihomo-android.nu;
     substitutions = {
       "@render@" = "${renderer}/bin/mihomo-render";
       "@phoneBase@" = "${phoneBaseFile}";
