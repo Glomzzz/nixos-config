@@ -1,5 +1,5 @@
 # Linux-only command-line packages: nix-alien runs foreign Linux binaries, sysstat reads /proc, comma runs a program
-# that is not installed.
+# that is not installed, nix-locate finds which package ships a file.
 {
   inputs,
   pkgs,
@@ -19,8 +19,15 @@
   # mini cannot fetch the database, a GitHub release asset, reliably.
   programs.nix-index-database.comma.enable = true;
 
-  # The module also turns on programs.nix-index (nix-locate, the database in ~/.cache, and a command-not-found hook
-  # for nushell that would replace the did_you_mean hook in modules/home/shell/nushell.nix). comma does not need
-  # any of it, because its wrapper carries the database path.
-  programs.nix-index.enable = false;
+  # nix-locate, with the same database: the module wraps the package with the database path. Everything else the
+  # module can do is off. The shell hooks stay out because the nushell one would replace the did_you_mean hook in
+  # modules/home/shell/nushell.nix, and the symlink of the database into ~/.cache stays out because nothing reads it.
+  programs.nix-index = {
+    enable = true;
+    enableBashIntegration = false;
+    enableFishIntegration = false;
+    enableZshIntegration = false;
+    enableNushellIntegration = false;
+    symlinkToCacheHome = false;
+  };
 }
