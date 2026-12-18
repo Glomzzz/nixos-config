@@ -94,6 +94,8 @@
           formatter.nixfmt = {
             command = "nixfmt";
             includes = ["*.nix"];
+            # `cachix use` writes these two and would write them back unformatted.
+            excludes = ["cachix.nix" "cachix/**"];
           };
         };
       });
