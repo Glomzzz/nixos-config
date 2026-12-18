@@ -2,7 +2,7 @@
 # secret at start. The rules and DNS policy below refer to the groups render.nu
 # defines (proxy, default, dns-auto, ai).
 #
-# Shared by NixOS (modules/nixos/services/mihomo.nix) and the Mac mini (hosts/darwin/macmini/mihomo.nix).
+# Shared by NixOS (modules/nixos/services/mihomo.nix) and the Mac mini (modules/darwin/mihomo.nix).
 # `platform` changes only the parts that differ on macOS; the "linux" result is what NixOS has always used.
 {
   dashboard,

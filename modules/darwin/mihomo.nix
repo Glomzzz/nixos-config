@@ -8,7 +8,7 @@
 }: let
   cfg = config.services.macmini-mihomo;
   # The renderer, the rule lists, the secret names and the profile are the same as on NixOS.
-  common = import ../../../modules/shared/mihomo/common.nix {inherit lib pkgs;};
+  common = import ../shared/mihomo/common.nix {inherit lib pkgs;};
   inherit (common) stateDir seeds renderer;
   runDir = "/var/run/mihomo";
   mihomo = lib.getExe pkgs.mihomo;

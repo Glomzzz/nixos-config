@@ -18,6 +18,7 @@ modules/nixos/desktop/            login manager and niri compositor settings
 modules/nixos/programs/           optional system integrations and tools
 modules/nixos/security/           authentication and sops-nix wiring
 modules/nixos/services/           system services
+modules/darwin/                   nix-darwin services that no one machine owns (Docker, mihomo, Concord, ...)
 modules/home/                     Home Manager programs and shell shared by every host
 modules/home/linux.nix            Linux-only Home Manager modules (desktop, systemd units)
 modules/home/services/            Home Manager services (linux.nix: Linux-only ones)

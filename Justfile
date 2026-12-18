@@ -38,7 +38,7 @@ deploy:
 check-mac:
   {{gh}} nix eval --raw ".#darwinConfigurations.macmini.system.drvPath"
 
-# Mac mini. mihomo runs on the Mac itself (hosts/darwin/macmini/mihomo.nix), so 127.0.0.1:20172
+# Mac mini. mihomo runs on the Mac itself (modules/darwin/mihomo.nix), so 127.0.0.1:20172
 # there is its own proxy and build, deploy and mac-bootstrap on the Mac use it directly. The two
 # tunnel recipes below are only for a first activation or a rollback, when the Mac has no working
 # mihomo yet: they forward this laptop's mihomo to the same port over ssh.

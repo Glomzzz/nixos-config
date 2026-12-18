@@ -8,7 +8,7 @@
   ...
 }: let
   cfg = config.services.tailnet-serve;
-  inherit (import ../../../modules/shared/tailnet-serve/manifest.nix {inherit lib pkgs cfg;}) apply manifest;
+  inherit (import ../shared/tailnet-serve/manifest.nix {inherit lib pkgs cfg;}) apply manifest;
 in {
   config = lib.mkIf config.services.tailscale.enable {
     launchd.daemons.tailnet-serve.serviceConfig = {

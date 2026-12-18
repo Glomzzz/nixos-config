@@ -23,17 +23,13 @@
     ../../../cachix.nix
     # Every sops secret on this Mac (cloudflared, concord, mihomo, frpc, pi) decrypts with its own SSH host key.
     inputs.sops-nix.darwinModules.sops
-    ./tailnet-serve.nix
-    ./docker.nix
+    # The nix-darwin wrappers that need no value of this machine: tailnet-serve, Docker, mihomo, Concord, GraalVM
+    # and the pi secrets render.
+    ../../../modules/darwin
+    # What only this machine has: its tunnel, its two frp tunnels and its LAN address for the Plannotator Inbox.
     ./cloudflared.nix
-    ./mihomo.nix
-    ./concord.nix
-    ./graalvm.nix
     ./frpc.nix
     ./plannotator-inbox.nix
-    # The render that turns the model API keys and the GitHub read token (modules/shared/sops-pi.nix) into pi's
-    # auth.json and models.json at login.
-    ./pi-render-secrets.nix
   ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";

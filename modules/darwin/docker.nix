@@ -6,7 +6,7 @@
   username,
   ...
 }: {
-  imports = [../../../modules/shared/docker.nix];
+  imports = [../shared/docker.nix];
 
   home-manager.users.${username} = {
     services.colima.enable = true;

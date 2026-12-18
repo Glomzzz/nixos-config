@@ -32,7 +32,7 @@ with `chsh`, using the path listed there.
   the mirrors. Nix source downloads use the loopback proxy described below.
 - **Docker**: colima runs a Linux VM, started as a launchd agent at login, with
   colima's defaults (2 CPUs, 2 GiB memory); `docker-client` provides `docker`
-  (`hosts/darwin/macmini/docker.nix`). Linux keeps rootless Docker.
+  (`modules/darwin/docker.nix`). Linux keeps rootless Docker.
 - **Tailscale**: the open-source `tailscaled` as a launchd daemon, managed with the
   `tailscale` CLI, with no menu-bar app. It conflicts with the Tailscale app, so
   before activation uninstall the app and its network extension and delete the old
@@ -68,7 +68,7 @@ with `chsh`, using the path listed there.
   removed after the first deploy that runs the Nix one (see the Homebrew step).
 - **Emacs**: the Cocoa build of the same release instead of pgtk.
 - **GraalVM**: Oracle GraalVM 21 and 25 from `pkgs/by-name/graalvm-oracle/package.nix`, wired up in
-  `hosts/darwin/macmini/graalvm.nix`. They stay off PATH: GraalVM and the JDK that
+  `modules/darwin/graalvm.nix`. They stay off PATH: GraalVM and the JDK that
   jdt-language-server runs on all ship `bin/java`, and macOS refuses to build one
   profile with two equal-priority packages that ship the same file. Use
   `$GRAALVM_21_HOME/bin/java` or `$GRAALVM_25_HOME/bin/native-image`; the same JDKs
@@ -168,7 +168,7 @@ with `chsh`, using the path listed there.
   repo's `dotfiles/pi` checkout. Credentials are not host-local: sops-nix decrypts
   `shared/apikey.yaml` with the Mac's own SSH host key and installs
   `/run/secrets/pi/apikey.json`, and a launchd user agent
-  (`hosts/darwin/macmini/pi-render-secrets.nix`) renders `auth.json` and `models.json`
+  (`modules/darwin/pi-render-secrets.nix`) renders `auth.json` and `models.json`
   from it at login and every 300 s. No `pi login` is needed. Home Manager cannot
   declare that agent: on this host it builds its own nixpkgs, and naming any Home
   Manager launchd agent recurses, so the agent is a nix-darwin one.
@@ -302,7 +302,7 @@ The Mac's local proxy is Concord now. Where this document says mihomo for it, th
 directory `/var/lib/mihomo`, the startup log and the cutover steps are the same; only the daemon name differs.
 
 
-`services.macmini-concord` (hosts/darwin/macmini/concord.nix) runs the same profile on Concord, and the host config
+`services.macmini-concord` (modules/darwin/concord.nix) runs the same profile on Concord, and the host config
 enables it with `services.macmini-mihomo` off: they both own `127.0.0.1:20172` and the TUN, so an assertion refuses
 the two together. The first switch follows "First switch to local mihomo" above with these changes: the daemon is `org.nixos.concord`, the startup log
 is still `/var/lib/mihomo/startup.log` (`launching-concord`), the home directory is `/var/run/concord`, and the

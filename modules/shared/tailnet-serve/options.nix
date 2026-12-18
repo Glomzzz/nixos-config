@@ -1,6 +1,6 @@
 # Options for publishing local services on the tailnet through the host's own tailscaled
 # ("tailscale serve"), shared by NixOS (modules/nixos/services/tailnet-serve.nix) and nix-darwin
-# (hosts/darwin/macmini/tailnet-serve.nix). docs/tailnet-serve.md has the model.
+# (modules/darwin/tailnet-serve.nix). docs/tailnet-serve.md has the model.
 {
   config,
   lib,

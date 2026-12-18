@@ -2,7 +2,7 @@
 # login-time pi credential render. The render reads the document sops-nix installs
 # (/run/secrets/pi/apikey.json, modules/shared/sops-pi.nix), so it needs no YubiKey and writes only
 # to $XDG_RUNTIME_DIR; the agent directory links (./default.nix) point there. The Mac runs the same
-# script from a launchd agent (hosts/darwin/macmini/pi-render-secrets.nix).
+# script from a launchd agent (modules/darwin/pi-render-secrets.nix).
 {
   config,
   lib,

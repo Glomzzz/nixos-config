@@ -14,7 +14,7 @@
 }: let
   cfg = config.services.macmini-concord;
   # The renderer, the rule lists, the secret names and the profile are the same as on NixOS.
-  common = import ../../../modules/shared/mihomo/common.nix {inherit lib pkgs;};
+  common = import ../shared/mihomo/common.nix {inherit lib pkgs;};
   # Shared with mihomo: the clash secret and the encrypted node cache outlive a core switch.
   inherit (common) stateDir seeds renderer;
   runDir = "/var/run/concord";
