@@ -13,7 +13,7 @@
 # cherry-studio, cockpit-tools: the export is a symlinkJoin, so the package passes pname, version and src through
 # passthru, which is where nix-update looks.
 # chinese-word-segmentation: upstream has no tags, so version-of asks for the branch head.
-const AUTO = ["bun", "ix", "phono-core", "mandible", "phono-fcitx5-addon", "plannotator", "cloudflare-warp", "cloudflared", "clipferry", "cherry-studio", "cockpit-tools", "chinese-word-segmentation"]
+const AUTO = ["bun", "ix", "phono-core", "mandible", "phono-fcitx5-addon", "plannotator", "cloudflare-warp", "cloudflared", "clipferry", "cherry-studio", "cockpit-tools", "chinese-word-segmentation", "phonedriver"]
 # Packages that only an adapter (scripts/update-pkgs/adapters) can check. The adapter reports; `update` does not
 # apply it, so the package file is edited by hand.
 # concord-proxy, concord-tsnet: the version is the release tag with its + written as a dot, and the source is in
@@ -23,7 +23,8 @@ const AUTO = ["bun", "ix", "phono-core", "mandible", "phono-fcitx5-addon", "plan
 # ffmpeg91: pinned to the 9.1 source tarball, with its hashes in pkgs/by-name/ffmpeg91/package.nix (adapters/ffmpeg.nu).
 # ffmpeg-prebuilt: darwin-only release binaries, so the Linux host that runs the checks cannot evaluate the package
 # (adapters/ffmpeg.nu).
-const ADAPTED = ["concord-proxy", "concord-tsnet", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "zotero"]
+# antigravity-cli: the version is a `latest` pointer and the tarball hash is a vendor sha512 (adapters/antigravity-cli.nu).
+const ADAPTED = ["antigravity-cli", "concord-proxy", "concord-tsnet", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "zotero"]
 # Wrappers that only add a desktop entry to another package and carry no pin of their own.
 const WRAPPERS = ["cherry-studio-with-desktop"]
 
