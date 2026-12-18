@@ -82,6 +82,19 @@
   in {
     formatter = forAllSystems (system: (pkgsFor system).alejandra);
 
+    # `nix develop`: the tools this repository's recipes and hooks call, from the locked nixpkgs. The Justfile runs
+    # under nu, and gitleaks is the secret scanner of the pre-commit hook and `just scan-secrets`.
+    devShells = forAllSystems (system: let
+      pkgs = pkgsFor system;
+    in {
+      default = pkgs.mkShell {
+        packages = with pkgs; [just nushell gitleaks statix deadnix nixd];
+      };
+    });
+
+    # `nix flake check`: the self-contained tests under tests/ (Linux only; see tests/default.nix).
+    checks = forAllSystems (system: import ./tests {pkgs = pkgsFor system;});
+
     # Package overlay for other flakes: the packages under ./pkgs on top of nixpkgs (overlays/default.nix).
     overlays.default = (import ./overlays {inherit inputs;}).default;
 

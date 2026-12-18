@@ -88,13 +88,14 @@ clean:
 gc:
   sudo nix-collect-garbage --delete-older-than 30d
 
-# Scan the full git history (all refs) for credentials. Values are redacted.
+# Scan the full git history (all refs) for credentials. Values are redacted. gitleaks comes from this flake's
+# locked nixpkgs (--inputs-from .), the same on every machine.
 scan-secrets:
-  nix run nixpkgs#gitleaks -- git --redact --no-banner --log-opts=--all --exit-code 1 .
+  nix run --inputs-from . nixpkgs#gitleaks -- git --redact --no-banner --log-opts=--all --exit-code 1 .
 
 # Scan only staged changes, the same check as the pre-commit hook.
 scan-staged:
-  nix run nixpkgs#gitleaks -- git --redact --no-banner --staged --exit-code 1 .
+  nix run --inputs-from . nixpkgs#gitleaks -- git --redact --no-banner --staged --exit-code 1 .
 
 # Use the versioned hooks in .githooks (run once per clone).
 hooks:

@@ -14,7 +14,7 @@ Program configuration is versioned in this repository under `dotfiles/`. Home Ma
 
 - Never track credentials, sessions, caches, or installed packages. Runtime data stays in ignored paths.
 - Credentials live in the private `nixos-secrets` repository. See `docs/secrets.md`.
-- Run `just scan-staged` before committing. `just hooks` installs the same check as a pre-commit hook.
+- Run `just scan-staged` before committing. `just hooks` installs the same check as a pre-commit hook. Both use the gitleaks of this flake's locked nixpkgs and scan what git has staged. Git runs the hook; jj does not, and jj stages nothing in the git index, so in this repository both scan nothing. To check changes made with jj, run `just scan-secrets` after the commit exists (it scans the whole history) until a jj-aware recipe is added.
 - `.gitleaksignore` lists only reviewed false positives. Add an entry only after checking the value is not a secret.
 
 ## Scan status

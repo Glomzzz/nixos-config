@@ -14,7 +14,9 @@ just build           # build this machine's system without activating it
 just check-mac       # evaluate the Mac mini (it cannot be built here); run after any change to a shared module
 just format          # alejandra, in place
 just update-pkgs check [PKG]
-just scan-staged     # credential scan of staged changes
+just scan-staged     # credential scan of git's staged changes (jj stages nothing, see docs/dotfiles.md)
+nix flake check      # the self-contained tests under tests/ (Linux only)
+nix develop          # a shell with just, nu, gitleaks, statix, deadnix and nixd
 ```
 
 `just deploy`, `darwin-rebuild switch` and anything else that activates a system changes a real machine. Do not run them without the user's explicit approval, and treat each Mac mini deployment step as needing its own approval.

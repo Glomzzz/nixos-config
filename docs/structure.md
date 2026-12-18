@@ -28,7 +28,7 @@ pkgs/
   variants.nix             packages whose package.nix needs arguments
 lib/                       Nix helpers (mkNuDerivation, writeNuApplication)
 scripts/                   tools that a person runs by hand
-tests/                     tests, one directory per area, each with run.nu
+tests/                     tests, one directory per area, each with run.nu; default.nix wires the self-contained ones into the flake's checks
 dotfiles/                  program configuration linked from the working tree
 users/                     the user's account and keys
 assets/                    images
@@ -46,7 +46,7 @@ assets/                    images
 8. **A script**: next to the module that runs it. `scripts/` is only for tools a person runs by hand (deploy, signing, update, secret helpers).
 9. **A patch**: next to the package or module that applies it. There is no top-level `patches/`.
 10. **A program's configuration file**: `dotfiles/<program>/`, linked by `modules/home/dotfiles/`. No Nix logic in `dotfiles/`; the Nix module installs the program and the file configures it.
-11. **A test**: `tests/<area>/run.nu`, and an entry in the flake's `checks` once that output exists.
+11. **A test**: `tests/<area>/run.nu`, and an entry in `tests/default.nix` (the flake's `checks`) if it needs neither a built artifact nor a live session. The others say how to run them in their header.
 12. **Documentation**: `docs/<topic>.md`, in English, one topic per file. Link it from README.md.
 
 ## Conventions
@@ -79,5 +79,5 @@ Each phase is approved separately and ends with both hosts evaluating (`just che
 | 1c | Removed the copies of nixpkgs packages that had caught up (jujutsu, frp, wivrn, logisim-evolution). bun, wechat, cloudflared, cloudflare-warp, metacubexd and zotero stay because they differ on purpose or are newer | done |
 | 2 | Move shared logic into `modules/shared/`: Nix settings, login shells and sops host key (step 1), tailnet-serve manifest and Plannotator Inbox options (step 2), mihomo and concord profile (step 3), `pkgs.writeNuApplication` in place of the per-file `nu-application.nix` imports (step 4), `overlays/default.nix` with one file per override and the shared entry point `modules/shared/default.nix` (step 5; `docker.nix` and `selector4nix.nix` stay with each platform's wrapper, see the header of `modules/shared/default.nix`) | done |
 | 3 | `modules/services/*` into `modules/nixos/services` and `modules/home/services` (3a, done), the Mac mini modules that hold no value of that machine into `modules/darwin/` (3b, done; `cloudflared`, `frpc` and `plannotator-inbox` stay in the host directory because they hold its sops file, tunnels and LAN address), the patched nushell build and the `yubikey-touch-detector` override into `overlays/` (3c, done; the second is now a real overlay), scripts and patches next to their users (3d, done; `scripts/` keeps only the tools a person runs by hand), Concord as the only proxy core on both hosts, with `services.concord` declared once for both (3e, done; mihomo is kept only to render and check the iPad profile) | steps 3a to 3e done |
-| 4 | Flake inputs and outputs (`checks`, `devShells`), tools and package replacements | pending |
+| 4 | Flake inputs and outputs (`checks`, `devShells`), tools and package replacements | 4a (inputs) and 4b (`devShells`, `checks`, locked gitleaks) done |
 | 5 | Replace swaylock-effects with another screen locker, applied directly without a VM trial; the locker is chosen when the phase starts, and its PAM service, `lock-screen.nu`, the YubiKey touch notification and `tests/yubikey-pin` are updated with it | pending |
