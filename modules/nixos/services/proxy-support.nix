@@ -90,7 +90,7 @@ let
       "@render@" = "${renderer}/bin/mihomo-render";
       "@phoneBase@" = "${phoneBaseFile}";
       "@mihomo@" = "${pkgs.mihomo}/bin/mihomo";
-      "@concord@" = lib.getExe pkgs.concord;
+      "@concord@" = lib.getExe pkgs.concord-proxy;
       "@concordCheck@" = "${concordCheck}/bin/concord-check";
       "@qrcp@" = "${pkgs.qrcp}/bin/qrcp";
       "@sops@" = "${pkgs.sops}/bin/sops";

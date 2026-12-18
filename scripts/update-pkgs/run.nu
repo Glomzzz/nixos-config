@@ -16,9 +16,9 @@ const AUTO = ["bun", "ix", "phono-core", "mandible", "phono-fcitx5-addon", "plan
 # cockpit-tools: the export is a symlinkJoin without src, so adapters/cockpit-tools.nu reports newer releases instead.
 # ffmpeg91: pinned to the 9.1 source tarball, with its hashes in pkgs/by-name/ffmpeg91/package.nix.
 # ffmpeg-prebuilt: darwin-only release binaries, so the Linux host that runs the checks cannot evaluate the package.
-# concord, concord-tsnet: the version is the release tag with its + written as a dot, and the source is in concord/src.nix,
-# which nix-update cannot edit, so adapters/concord.nu compares the tags instead.
-const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "concord", "concord-tsnet", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "chinese-word-segmentation", "zotero"]
+# concord-proxy, concord-tsnet: the version is the release tag with its + written as a dot, and the source is in
+# concord-proxy/src.nix, which nix-update cannot edit, so adapters/concord-proxy.nu compares the tags instead.
+const MANUAL = ["cherry-studio", "cherry-studio-with-desktop", "clipferry", "cockpit-tools", "concord-proxy", "concord-tsnet", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "chinese-word-segmentation", "zotero"]
 
 def is-dir [path: string]: nothing -> bool {
     ($path | path exists) and (($path | path type) == "dir")

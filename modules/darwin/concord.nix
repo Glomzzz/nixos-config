@@ -18,7 +18,7 @@ let
   # The clash secret and the encrypted node cache are kept in the state directory, as on NixOS.
   inherit (common) stateDir seeds renderer;
   runDir = "/var/run/concord";
-  concord = lib.getExe pkgs.concord;
+  concord = lib.getExe pkgs.concord-proxy;
   base = common.concordBaseFile {
     base = common.base "darwin";
     extra = cfg.extra;

@@ -1,3 +1,5 @@
+# concord-proxy: the Concord proxy core (https://github.com/concord-net/concord). The package is not called concord
+# because nixpkgs has an unrelated pkgs.concord, a C Discord library; the program is still bin/concord.
 {
   lib,
   makeRustPlatform,
@@ -19,7 +21,7 @@ let
   };
 in
 concordRustPlatform.buildRustPackage (finalAttrs: {
-  pname = "concord";
+  pname = "concord-proxy";
   # Release tag v0.1.0+3. Nix versions cannot carry "+", so the rebuild number follows a dot.
   version = "0.1.0.3";
 

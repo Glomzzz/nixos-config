@@ -40,7 +40,7 @@ let
     ;
   check = common.concordCheck;
 
-  concord = pkgs.concord;
+  concord = pkgs.concord-proxy;
   runDir = "/run/concord";
   # mihomo-unlock (proxy-support.nix) writes the decrypted node cache here and creates the directory itself.
   unlockedFile = "/run/mihomo/unlocked-nodes.json";

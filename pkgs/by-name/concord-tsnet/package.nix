@@ -12,7 +12,7 @@ buildGoModule (finalAttrs: {
   pname = "concord-tsnet";
   version = "0.1.0.3";
 
-  src = callPackage ../concord/src.nix { };
+  src = callPackage ../concord-proxy/src.nix { };
   modRoot = "crates/tsnet/go";
   # The module replaces github.com/metacubex/tailscale with vendor/tailscale in the same tree.
   vendorHash = "sha256-2W893GAgI+5rIuS+hetBhY9vzkMVoRgl67eAbywpE00=";

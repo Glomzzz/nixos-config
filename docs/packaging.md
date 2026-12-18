@@ -18,7 +18,7 @@ This is the rule set for every derivation this repository defines itself: packag
 
 The attribute name, the directory name and `pname` are the same string. One package per directory, and `pkgs/default.nix` makes every directory that holds a `package.nix` an attribute by calling it with `callPackage` and no arguments. Nothing is registered by hand. Everything the package needs (patches, lock files, wrapper scripts, a vendored header) goes in that directory and nowhere else.
 
-Two packages that build from one source (`concord` and `concord-tsnet`) share it through a helper file in the first package's directory (`pkgs/by-name/concord/src.nix`), which the second reads with `callPackage ../concord/src.nix {}`. The source is not an attribute of its own.
+Two packages that build from one source (`concord-proxy` and `concord-tsnet`) share it through a helper file in the first package's directory (`pkgs/by-name/concord-proxy/src.nix`), which the second reads with `callPackage ../concord-proxy/src.nix {}`. The source is not an attribute of its own.
 
 A package whose `package.nix` needs an argument (`graalvm-oracle` takes the JDK release, `ffmpeg91` takes `ffmpeg` from the layer below) is declared in `pkgs/variants.nix` with `callPackage` and its arguments, and its directory name is listed in `bases` there so that discovery skips it. Several variants point at the same `package.nix`; do not copy the file.
 
