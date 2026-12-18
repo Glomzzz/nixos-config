@@ -12,9 +12,9 @@
          (nix-mode . eglot-ensure)))
 
 (defun nix/eglot-workspace-configuration (_server)
-  "Configure Nixd to format Nix buffers with Alejandra."
+  "Configure Nixd to format Nix buffers with nixfmt."
   (when (derived-mode-p 'nix-ts-mode 'nix-mode)
-    '(:nixd (:formatting (:command ["alejandra" "-q" "-"])))))
+    '(:nixd (:formatting (:command ["nixfmt"])))))
 
 (with-eval-after-load 'eglot
   ;; Keep the server choice deterministic when both `nil' and `nixd' are
@@ -25,11 +25,11 @@
                                         #'nix/eglot-workspace-configuration))
 
 (defun nix/configure-apheleia ()
-  "Use Alejandra for Nix buffers when Eglot is not formatting them."
-  (setf (alist-get 'alejandra apheleia-formatters)
-        '("alejandra" "-q" "-"))
-  (setf (alist-get 'nix-ts-mode apheleia-mode-alist) 'alejandra)
-  (setf (alist-get 'nix-mode apheleia-mode-alist) 'alejandra))
+  "Use nixfmt for Nix buffers when Eglot is not formatting them."
+  (setf (alist-get 'nixfmt apheleia-formatters)
+        '("nixfmt"))
+  (setf (alist-get 'nix-ts-mode apheleia-mode-alist) 'nixfmt)
+  (setf (alist-get 'nix-mode apheleia-mode-alist) 'nixfmt))
 
 (with-eval-after-load 'apheleia
   (nix/configure-apheleia))

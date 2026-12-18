@@ -212,7 +212,7 @@ when you open a language buffer until its server is installed.
 | --- | --- |
 | C/C++ | `clangd`, `clang-format`; `gdb` for Dape |
 | Rust | `rust-analyzer`, `rustfmt`; `lldb-dap` for Dape |
-| Nix | `nixd`, `alejandra` |
+| Nix | `nixd`, `nixfmt` |
 | Haskell | `haskell-language-server-wrapper`, project-compatible GHC, `ormolu` |
 | JavaScript/TypeScript/TSX | `typescript-language-server`, Node/`npx`, Prettier, `tsc`; Bun/Deno optional; `js-debug` for Dape |
 | Typst | `tinymist`, `typstyle`; `typst` for compiling documents |

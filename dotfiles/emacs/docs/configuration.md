@@ -357,7 +357,7 @@ Emacs Lisp packages declared in the language module.
 
 `modules/feat/languages/support/nix.el` is the current reference module.  It
 registers `nix` with Tree-sitter, starts `nixd` for both `nix-ts-mode` and
-`nix-mode`, uses Alejandra for Eglot formatting, and registers Alejandra as the
+`nix-mode`, uses nixfmt for Eglot formatting, and registers nixfmt as the
 Apheleia fallback.  It does not register a Dape configuration because this
 configuration does not currently provide a Nix debug adapter.
 

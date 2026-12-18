@@ -2,7 +2,7 @@
   home.packages = with pkgs; [
     nil
     nixd
-    alejandra
+    nixfmt
     deadnix
     statix
   ];
