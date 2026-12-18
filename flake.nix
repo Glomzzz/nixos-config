@@ -20,16 +20,17 @@
     # Nix substituter proxy (see modules/nixos/services/selector4nix.nix). It keeps
     # its own nixpkgs pin so its binary cache entries match.
     selector4nix.url = "github:StarryReverie/selector4nix";
-    nix-alien-source.url = "github:thiagokokada/nix-alien";
+    # Follows the main nixpkgs, so the lock holds one copy less.
+    nix-alien-source = {
+      url = "github:thiagokokada/nix-alien";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Current stable Rust toolchains. nixpkgs' rustc lags stable, and some crates (jj-bond's
     # ratzgo) need a newer one. Used by pkgs/by-name/jj-bond through the overlay below.
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # nushell only: the nixpkgs pin above still has nushell 0.116.1. Not following `nixpkgs`
-    # keeps the rest of the system on its pin; nushell is built from this input.
-    nixpkgs-nushell.url = "github:nixos/nixpkgs/nixos-unstable";
     # Official nushell completion modules (custom-completions/<command>), read by
     # modules/home/shell/nushell.nix. nu_scripts has no flake.nix, so it is a plain source input.
     nu-scripts = {
@@ -39,6 +40,7 @@
     niri = {
       url = "github:sodiboo/niri-flake";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs-stable.follows = "nixpkgs";
     };
     # Pinned to PR #452, which adds compositor-side scaling for X11 clients.
     # Release 0.8.2 in nixpkgs derives one X-wide scale as the *minimum* of all
@@ -52,6 +54,10 @@
     #
     # Pinned by revision rather than tracking a branch: this is an unmerged PR,
     # so its head can be rebased or force-pushed out from under us.
+    #
+    # Remove this input once PR #452 is merged and in a nixpkgs release (still open on 2026-12-18): delete it here, and
+    # in modules/home/desktop/niri/host.nix use pkgs.xwayland-satellite instead, keeping or dropping its
+    # popup-parent-offset patch depending on whether the release already behaves as that patch's test expects.
     xwayland-satellite = {
       url = "github:Supreeeme/xwayland-satellite/d10a015a9423c360d723ab7d65f824db662cbbd7";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -83,7 +89,7 @@
     # repository through -C. See scripts/update-pkgs/run.nu.
     apps = forAllSystems (system: let
       pkgs = pkgsFor system;
-      nu = inputs.nixpkgs-nushell.legacyPackages.${system}.nushell;
+      nu = pkgs.nushell;
       update-pkgs = pkgs.writeTextFile {
         name = "update-pkgs";
         executable = true;
