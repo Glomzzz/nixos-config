@@ -23,6 +23,14 @@ _: {
       };
     };
 
+    # z and zi jump to directories by frecency. Home Manager writes the nushell hook (zoxide init nushell) into the
+    # generated config.nu; the shell config itself is still dotfiles/nushell. The bash, zsh and fish hooks only
+    # apply where Home Manager manages those shells.
+    zoxide = {
+      enable = true;
+      enableNushellIntegration = true;
+    };
+
     btop.enable = true;
     eza.enable = true;
     jq.enable = true;
