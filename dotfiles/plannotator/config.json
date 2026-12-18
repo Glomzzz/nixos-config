@@ -68,5 +68,6 @@
   },
   "inboxScheduledThreads": true,
   "inboxSteps": true,
-  "inboxAgentStatus": true
+  "inboxAgentStatus": true,
+  "inboxListStart": "grouped"
 }
