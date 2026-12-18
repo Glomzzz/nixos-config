@@ -1,4 +1,4 @@
-# Pieces of the proxy core that mihomo.nix and concord.nix share: the renderer and its inputs, the credentials the
+# Pieces of the proxy core that proxy-support.nix and concord.nix share: the renderer and its inputs, the credentials the
 # unit loads from sops, and the root step that points the system resolver at the TUN.
 {
   config,

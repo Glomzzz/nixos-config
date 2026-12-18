@@ -58,8 +58,9 @@ There is no second core to fall back to; the way back is a previous generation.
 - Mac mini: `sudo launchctl bootout system/org.nixos.concord`, then switch to the previous generation with
   `darwin-rebuild switch --rollback`.
 - Phone: re-import the mihomo profile (`mihomo-android --device redmi`) into ClashMetaForAndroid.
-- To run mihomo as a service again, restore `modules/nixos/services/mihomo.nix` and `modules/darwin/mihomo.nix` from the
-  history before the commit that removed them.
+- To run mihomo as a service again, restore the service part of `modules/nixos/services/mihomo.nix` (now
+  `proxy-support.nix`, which keeps the user, the kill switch and the secrets) and `modules/darwin/mihomo.nix` from the
+  history before the commits that removed them.
 
 ## Self-check after a switch
 

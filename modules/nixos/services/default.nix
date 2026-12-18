@@ -3,7 +3,7 @@ _: {
     ./docker.nix
     ./maintenance-alerts.nix
     ./mac-mini-backup.nix
-    ./mihomo.nix
+    ./proxy-support.nix
     ./concord.nix
     ./openssh.nix
     ./plannotator-firewall.nix

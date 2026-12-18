@@ -1,5 +1,5 @@
 # What the proxy core modules compute the same way on NixOS (modules/nixos/services/mihomo/common.nix) and on
-# the Mac mini (modules/darwin/mihomo.nix and concord.nix): the renderer and its inputs, the names of the
+# the Mac mini (modules/darwin/concord.nix): the renderer and its inputs, the names of the
 # sops secrets the renderer reads, and the Concord profile built from the base profile. How a unit hands the
 # secrets to the renderer (systemd credentials, or files launchd's root job reads) stays in each platform's module.
 {

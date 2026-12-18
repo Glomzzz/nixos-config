@@ -1,6 +1,6 @@
 # Concord (https://github.com/concord-net/concord) is the host's proxy core (plans/concord-migration.md). It binds
 # the listeners 20170-20172, 20174 and 9090 and the TUN device mihomo0, and runs as the system user mihomo, which
-# the kill switch in mihomo.nix exempts. The profile is rendered from the sops secrets by render.nu (--core
+# the kill switch in proxy-support.nix exempts. The profile is rendered from the sops secrets by render.nu (--core
 # concord). Concord keeps its home in /run/concord, a tmpfs, so the rendered node credentials (Concord copies the
 # profile into its home) never reach the disk. What must outlive a reboot, the dashboard secret and the encrypted
 # node cache, is in /var/lib/mihomo; the names of the user, the device and the directory predate Concord.
@@ -42,7 +42,7 @@ let
 
   concord = pkgs.concord;
   runDir = "/run/concord";
-  # mihomo-unlock (mihomo.nix) writes the decrypted node cache here and creates the directory itself.
+  # mihomo-unlock (proxy-support.nix) writes the decrypted node cache here and creates the directory itself.
   unlockedFile = "/run/mihomo/unlocked-nodes.json";
   capabilities = [
     "CAP_NET_ADMIN"
