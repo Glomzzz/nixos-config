@@ -2,13 +2,15 @@
   inputs,
   lib,
   ...
-}: let
+}:
+let
   # Non-CN sources (cache.nixos.org, source tarballs, flake inputs) use the
   # mihomo mixed listener (modules/shared/mihomo/base.nix). Its rules still send CN destinations
   # direct. The USTC mirror and private ranges are excluded, so they never take
   # the proxy hop.
-  proxyEnv = import ../../shared/nix-proxy-env.nix {inherit lib;};
-in {
+  proxyEnv = import ../../shared/nix-proxy-env.nix { inherit lib; };
+in
+{
   # The selector settings and caches are shared with nix-darwin; this file adds
   # the mihomo proxy, which only the NixOS hosts run.
   imports = [

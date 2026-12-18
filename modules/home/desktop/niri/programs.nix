@@ -3,10 +3,17 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   screenshotAnnotate = pkgs.writeNuApplication {
     name = "screenshot-annotate";
-    runtimeInputs = [pkgs.coreutils pkgs.grim pkgs.slurp pkgs.satty pkgs.wl-clipboard];
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.grim
+      pkgs.slurp
+      pkgs.satty
+      pkgs.wl-clipboard
+    ];
     file = ./scripts/screenshot-annotate.nu;
   };
   androidMountPoint = "${config.home.homeDirectory}/mnt/android";
@@ -19,9 +26,14 @@
       libnotify
       util-linux
     ];
-    text = builtins.replaceStrings ["@mountPoint@" "@fusermount3@"] [androidMountPoint "/run/wrappers/bin/fusermount3"] (builtins.readFile ./scripts/android-phone.nu);
+    text =
+      builtins.replaceStrings
+        [ "@mountPoint@" "@fusermount3@" ]
+        [ androidMountPoint "/run/wrappers/bin/fusermount3" ]
+        (builtins.readFile ./scripts/android-phone.nu);
   };
-in {
+in
+{
   # Viewers and daemons that KDE used to supply. Each entry here replaces a
   # Plasma component rather than adding something new.
   home.packages = with pkgs; [

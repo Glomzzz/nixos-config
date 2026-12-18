@@ -1,7 +1,9 @@
-{config, ...}: let
+{ config, ... }:
+let
   c = config.xdg.configHome;
   cache = config.xdg.cacheHome;
-in {
+in
+{
   imports = [
     ./kitty.nix
     ./nushell.nix

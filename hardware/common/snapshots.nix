@@ -3,13 +3,18 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   prepareSnapshots = pkgs.writeNuApplication {
     name = "prepare-root-snapshots";
-    runtimeInputs = [pkgs.btrfs-progs pkgs.coreutils];
+    runtimeInputs = [
+      pkgs.btrfs-progs
+      pkgs.coreutils
+    ];
     file = ./prepare-root-snapshots.nu;
   };
-in {
+in
+{
   assertions = [
     {
       assertion = config.fileSystems."/".fsType == "btrfs";
@@ -45,8 +50,8 @@ in {
   systemd.services = {
     prepare-root-snapshots = {
       description = "Prepare the private Snapper root snapshot subvolume";
-      requires = ["local-fs.target"];
-      after = ["local-fs.target"];
+      requires = [ "local-fs.target" ];
+      after = [ "local-fs.target" ];
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
@@ -56,12 +61,12 @@ in {
     snapper-boot.enable = false;
     snapper-timeline.enable = false;
     snapper-cleanup = {
-      requires = ["prepare-root-snapshots.service"];
-      after = ["prepare-root-snapshots.service"];
+      requires = [ "prepare-root-snapshots.service" ];
+      after = [ "prepare-root-snapshots.service" ];
     };
     snapperd = {
-      requires = ["prepare-root-snapshots.service"];
-      after = ["prepare-root-snapshots.service"];
+      requires = [ "prepare-root-snapshots.service" ];
+      after = [ "prepare-root-snapshots.service" ];
     };
   };
 }

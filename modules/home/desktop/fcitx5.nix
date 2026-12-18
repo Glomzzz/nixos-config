@@ -2,7 +2,8 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   mkNuDerivation = import ../../../lib/mk-nu-derivation.nix {
     inherit lib;
     nushell = pkgs.nushell;
@@ -17,14 +18,15 @@
   # before the stretchable center starts (Background/Margin=3 below).
   themeBackgrounds = mkNuDerivation {
     name = "fcitx5-catppuccin-backgrounds";
-    path = [pkgs.imagemagick];
+    path = [ pkgs.imagemagick ];
     script = ''
       mkdir $env.out
       ^magick -size 32x32 xc:"#1e1e2e" -bordercolor "#89b4fa" -border 2 -strip $"PNG32:($env.out)/input-panel.png"
       ^magick -size 32x32 xc:"#1e1e2e" -bordercolor "#45475a" -border 2 -strip $"PNG32:($env.out)/menu.png"
     '';
   };
-in {
+in
+{
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
@@ -430,10 +432,14 @@ in {
       # sprites it names have to exist alongside it. They are reused verbatim
       # from the bundled dark theme (grey glyphs on transparency, so they suit
       # any dark palette) rather than redrawn.
-      "fcitx5/themes/catppuccin-mocha/prev.png".source = "${pkgs.fcitx5}/share/fcitx5/themes/default-dark/prev.png";
-      "fcitx5/themes/catppuccin-mocha/next.png".source = "${pkgs.fcitx5}/share/fcitx5/themes/default-dark/next.png";
-      "fcitx5/themes/catppuccin-mocha/radio.png".source = "${pkgs.fcitx5}/share/fcitx5/themes/default-dark/radio.png";
-      "fcitx5/themes/catppuccin-mocha/arrow.png".source = "${pkgs.fcitx5}/share/fcitx5/themes/default-dark/arrow.png";
+      "fcitx5/themes/catppuccin-mocha/prev.png".source =
+        "${pkgs.fcitx5}/share/fcitx5/themes/default-dark/prev.png";
+      "fcitx5/themes/catppuccin-mocha/next.png".source =
+        "${pkgs.fcitx5}/share/fcitx5/themes/default-dark/next.png";
+      "fcitx5/themes/catppuccin-mocha/radio.png".source =
+        "${pkgs.fcitx5}/share/fcitx5/themes/default-dark/radio.png";
+      "fcitx5/themes/catppuccin-mocha/arrow.png".source =
+        "${pkgs.fcitx5}/share/fcitx5/themes/default-dark/arrow.png";
     };
   };
 
@@ -451,7 +457,7 @@ in {
     };
 
     activation = {
-      removeObsoleteFcitxPinyinConfig = lib.hm.dag.entryAfter ["linkGeneration"] ''
+      removeObsoleteFcitxPinyinConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         run ${removeObsoletePinyin}/bin/remove-obsolete-fcitx-pinyin
       '';
     };

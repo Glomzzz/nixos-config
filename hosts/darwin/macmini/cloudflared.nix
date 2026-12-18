@@ -11,14 +11,16 @@
   pkgs,
   secretFiles,
   ...
-}: let
+}:
+let
   cfg = config.services.macmini-cloudflared;
   user = "_cloudflared";
   id = 536;
   home = "/var/lib/cloudflared";
   token = "cloudflare/tunnel/token";
   log = "${home}/cloudflared.log";
-in {
+in
+{
   options.services.macmini-cloudflared.enable = lib.mkEnableOption "the Mac mini's Cloudflare Tunnel connector";
 
   # hosts/macmini.yaml also carries the frp token, so the file existing no longer means the tunnel token is
@@ -45,8 +47,8 @@ in {
       gid = id;
       description = "System group for cloudflared";
     };
-    users.knownUsers = [user];
-    users.knownGroups = [user];
+    users.knownUsers = [ user ];
+    users.knownGroups = [ user ];
 
     launchd.daemons.cloudflared.serviceConfig = {
       # --no-autoupdate: the version comes from pkgs/by-name/cloudflared/package.nix, not from cloudflared itself.

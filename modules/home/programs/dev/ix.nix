@@ -1,3 +1,3 @@
-{pkgs, ...}: {
-  home.packages = [pkgs.ix];
+{ pkgs, ... }: {
+  home.packages = [ pkgs.ix ];
 }

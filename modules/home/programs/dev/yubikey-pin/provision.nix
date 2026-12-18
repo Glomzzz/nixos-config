@@ -5,7 +5,7 @@
 }:
 pkgs.writeNuApplication {
   name = "sops-save-yubikey-pin";
-  runtimeInputs = [pkgs.coreutils];
+  runtimeInputs = [ pkgs.coreutils ];
   file = ./provision.nu;
   substitutions = {
     "@sops@" = "${pkgs.sops}/bin/sops";

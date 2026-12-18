@@ -18,7 +18,8 @@
   pipewire,
   adwaita-icon-theme,
   patchelfUnstable, # needed for --no-clobber-old-sections (Firefox relrhack)
-}: let
+}:
+let
   version = "153.9.0esr";
 
   binaryName = "firefox";
@@ -31,66 +32,66 @@
 
   pname = "firefox-esr-153-bin-unwrapped";
 in
-  stdenv.mkDerivation {
-    inherit pname version src;
+stdenv.mkDerivation {
+  inherit pname version src;
 
-    nativeBuildInputs = [
-      wrapGAppsHook3
-      autoPatchelfHook
-      patchelfUnstable
-    ];
+  nativeBuildInputs = [
+    wrapGAppsHook3
+    autoPatchelfHook
+    patchelfUnstable
+  ];
 
-    buildInputs = [
-      gtk3
-      adwaita-icon-theme
-      alsa-lib
-      dbus-glib
-      libxtst
-    ];
+  buildInputs = [
+    gtk3
+    adwaita-icon-theme
+    alsa-lib
+    dbus-glib
+    libxtst
+  ];
 
-    runtimeDependencies = [
-      curl
-      pciutils
-      libva.out
-    ];
+  runtimeDependencies = [
+    curl
+    pciutils
+    libva.out
+  ];
 
-    appendRunpaths = [
-      "${pipewire}/lib"
-    ];
+  appendRunpaths = [
+    "${pipewire}/lib"
+  ];
 
-    patchelfFlags = ["--no-clobber-old-sections"];
+  patchelfFlags = [ "--no-clobber-old-sections" ];
 
-    installPhase = ''
-      mkdir -p "$prefix/lib/firefox-bin-${version}"
-      cp -r * "$prefix/lib/firefox-bin-${version}"
+  installPhase = ''
+    mkdir -p "$prefix/lib/firefox-bin-${version}"
+    cp -r * "$prefix/lib/firefox-bin-${version}"
 
-      mkdir -p "$out/bin"
-      ln -s "$prefix/lib/firefox-bin-${version}/firefox" "$out/bin/${binaryName}"
-    '';
+    mkdir -p "$out/bin"
+    ln -s "$prefix/lib/firefox-bin-${version}/firefox" "$out/bin/${binaryName}"
+  '';
 
-    passthru = {
-      applicationName = "Firefox ESR";
-      inherit binaryName;
-      libName = "firefox-bin-${version}";
-      withFFmpeg = true;
-      withGSSAPI = true;
-      inherit gtk3;
+  passthru = {
+    applicationName = "Firefox ESR";
+    inherit binaryName;
+    libName = "firefox-bin-${version}";
+    withFFmpeg = true;
+    withGSSAPI = true;
+    inherit gtk3;
+  };
+
+  meta = {
+    changelog = "https://www.firefox.com/en-US/firefox/${lib.removeSuffix "esr" version}/releasenotes/";
+    description = "Mozilla Firefox ESR, free web browser (binary package, Zotero runtime)";
+    homepage = "https://www.mozilla.org/firefox/";
+    license = lib.licenses.mkLicense {
+      shortName = "firefox";
+      fullName = "Firefox Terms of Use";
+      url = "https://www.mozilla.org/about/legal/terms/firefox/";
+      free = false;
+      redistributable = true;
     };
-
-    meta = {
-      changelog = "https://www.firefox.com/en-US/firefox/${lib.removeSuffix "esr" version}/releasenotes/";
-      description = "Mozilla Firefox ESR, free web browser (binary package, Zotero runtime)";
-      homepage = "https://www.mozilla.org/firefox/";
-      license = lib.licenses.mkLicense {
-        shortName = "firefox";
-        fullName = "Firefox Terms of Use";
-        url = "https://www.mozilla.org/about/legal/terms/firefox/";
-        free = false;
-        redistributable = true;
-      };
-      sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
-      platforms = ["x86_64-linux"];
-      hydraPlatforms = [];
-      mainProgram = binaryName;
-    };
-  }
+    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
+    platforms = [ "x86_64-linux" ];
+    hydraPlatforms = [ ];
+    mainProgram = binaryName;
+  };
+}

@@ -23,7 +23,7 @@ stdenvNoCC.mkDerivation {
   };
 
   strictDeps = true;
-  nativeBuildInputs = [jq];
+  nativeBuildInputs = [ jq ];
 
   dontConfigure = true;
   dontBuild = true;
@@ -46,7 +46,7 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  passthru.updateScript = nix-update-script {extraArgs = ["--version=branch"];};
+  passthru.updateScript = nix-update-script { extraArgs = [ "--version=branch" ]; };
 
   meta = {
     description = "Config-driven Language Server Protocol integration for the pi coding agent";

@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   # swaync (SwayNotificationCenter) replaces mako here. mako is a popup-only
   # daemon: once a notification times out it is gone, there is no history, no
   # unread count, and no do-not-disturb toggle. The KDE panel this config is
@@ -36,5 +36,5 @@
 
   # notify-send, used by the QA scenarios and by scripts elsewhere in this
   # config. The swaync module already adds the daemon package and at-spi2-core.
-  home.packages = [pkgs.libnotify];
+  home.packages = [ pkgs.libnotify ];
 }

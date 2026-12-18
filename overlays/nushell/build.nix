@@ -6,10 +6,10 @@
   inputs,
   system,
 }:
-  pkgs.callPackage ./package.nix {
-    # Runs the checksum rewrite. The unpatched nixpkgs nushell: the overlaid pkgs.nushell would recurse.
-    nuTool = inputs.nixpkgs.legacyPackages.${system}.nushell;
-    nushell = inputs.nixpkgs.legacyPackages.${system}.nushell.override {
-      additionalFeatures = features: features ++ ["system-clipboard"];
-    };
-  }
+pkgs.callPackage ./package.nix {
+  # Runs the checksum rewrite. The unpatched nixpkgs nushell: the overlaid pkgs.nushell would recurse.
+  nuTool = inputs.nixpkgs.legacyPackages.${system}.nushell;
+  nushell = inputs.nixpkgs.legacyPackages.${system}.nushell.override {
+    additionalFeatures = features: features ++ [ "system-clipboard" ];
+  };
+}

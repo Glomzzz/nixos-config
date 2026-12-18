@@ -11,16 +11,28 @@
   secretFiles,
   username,
   ...
-}: let
-  keyNames = ["skillw" "s2a-cld" "s2a-agy" "s2a-mnm" "s2a-opg" "s2a-oai"];
-  urlNames = ["skillw" "sub2api"];
+}:
+let
+  keyNames = [
+    "skillw"
+    "s2a-cld"
+    "s2a-agy"
+    "s2a-mnm"
+    "s2a-opg"
+    "s2a-oai"
+  ];
+  urlNames = [
+    "skillw"
+    "sub2api"
+  ];
   fromApiKey = {
     sopsFile = secretFiles.shared.apikey;
     format = "yaml";
     owner = username;
     mode = "0400";
   };
-in {
+in
+{
   sops.secrets =
     lib.genAttrs (map (name: "pi/keys/${name}") keyNames) (_: fromApiKey)
     // lib.genAttrs (map (name: "pi/base_urls/${name}") urlNames) (_: fromApiKey)

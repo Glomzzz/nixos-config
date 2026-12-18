@@ -8,19 +8,21 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   repo = "${config.home.homeDirectory}/nixos-config/dotfiles";
   renderPi = pkgs.writeNuApplication {
     name = "pi-render-secrets";
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     file = ../../shared/pi-render-secrets.nu;
   };
-in {
+in
+{
   systemd.user.services.pi-render-secrets = {
     Unit = {
       Description = "Render pi credentials from nixos-secrets and link them into the agent directory";
-      PartOf = ["graphical-session.target"];
-      After = ["graphical-session.target"];
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
     };
     Service = {
       Type = "oneshot";
@@ -31,7 +33,7 @@ in {
       ];
       ExecStart = "${renderPi}/bin/pi-render-secrets";
     };
-    Install.WantedBy = ["graphical-session.target"];
+    Install.WantedBy = [ "graphical-session.target" ];
   };
 
   xdg.configFile."foot/foot.ini" = {

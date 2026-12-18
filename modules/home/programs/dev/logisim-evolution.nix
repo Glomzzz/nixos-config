@@ -1,3 +1,3 @@
-{pkgs, ...}: {
-  home.packages = [pkgs.logisim-evolution];
+{ pkgs, ... }: {
+  home.packages = [ pkgs.logisim-evolution ];
 }

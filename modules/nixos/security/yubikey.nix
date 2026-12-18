@@ -5,10 +5,11 @@
   pkgs,
   username,
   ...
-}: {
+}:
+{
   # Includes pcscd and the Yubico USB permissions needed by ykman/OpenPGP.
   programs.yubikey-manager.enable = true;
-  environment.systemPackages = [pkgs.pam_u2f];
+  environment.systemPackages = [ pkgs.pam_u2f ];
 
   # Background gpg-agent/scdaemon processes may have no active login session.
   # Allow only this account to use PC/SC; card PIN/touch checks still apply.
@@ -36,12 +37,14 @@
   # pam-u2f opens/closes these empty markers during authentication. The user
   # notifier watches the events to name sudo/swaylock without inspecting root
   # processes. Markers are advisory only and never affect authentication.
-  systemd.tmpfiles.rules =
-    [
-      "d /run/yubikey-touch 0755 root root -"
-      "d /run/yubikey-touch/${username} 0755 root root -"
-    ]
-    ++ map (service: "f /run/yubikey-touch/${username}/${service} 0444 root root -") ["sudo" "swaylock"];
+  systemd.tmpfiles.rules = [
+    "d /run/yubikey-touch 0755 root root -"
+    "d /run/yubikey-touch/${username} 0755 root root -"
+  ]
+  ++ map (service: "f /run/yubikey-touch/${username}/${service} 0444 root root -") [
+    "sudo"
+    "swaylock"
+  ];
 
   security.pam = {
     u2f = {

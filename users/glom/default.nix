@@ -2,7 +2,8 @@
   pkgs,
   username,
   ...
-}: {
+}:
+{
   # nushell is listed in /etc/shells by modules/shared/login-shell.nix.
   users.users.${username} = {
     isNormalUser = true;

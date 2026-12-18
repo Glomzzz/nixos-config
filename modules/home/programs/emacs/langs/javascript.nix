@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   programs.nushell.commandCompletions = {
     npm.nuScripts = "use";
     pnpm.nuScripts = "use";

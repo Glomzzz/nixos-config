@@ -10,9 +10,11 @@
   inputs,
   lib,
   ...
-}: let
+}:
+let
   repo = "${config.home.homeDirectory}/nixos-config/dotfiles";
-in {
+in
+{
   home.file.".pi/agent" = {
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/pi/agent";
     force = true;

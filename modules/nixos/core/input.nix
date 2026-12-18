@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   # Caps Lock is a second Ctrl everywhere. This xkb block is the source for the
   # virtual recovery consoles (via console.useXkbConfig). The ReGreet niri
   # compositor reads this xkb block in desktop/session.nix; the user's niri

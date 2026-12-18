@@ -4,7 +4,8 @@
   pkgs,
   username,
   ...
-}: let
+}:
+let
   mkNuDerivation = import ../../../lib/mk-nu-derivation.nix {
     inherit lib;
     nushell = pkgs.nushell;
@@ -13,12 +14,13 @@
   # niri generates its own nushell completions for the installed version; carapace and nu_scripts have no niri completer.
   niriCompletions = mkNuDerivation {
     name = "niri-completions.nu";
-    path = [pkgs.niri];
+    path = [ pkgs.niri ];
     script = ''
       ^niri completions nushell | save --raw -f $env.out
     '';
   };
-in {
+in
+{
   imports = [
     inputs.niri.nixosModules.niri
   ];
@@ -53,16 +55,16 @@ in {
   # tied to a full desktop environment.
   xdg.portal = {
     enable = true;
-    extraPortals = [pkgs.xdg-desktop-portal-gtk];
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
     config.niri = {
       default = [
         "gnome"
         "gtk"
       ];
-      "org.freedesktop.impl.portal.Access" = ["gtk"];
-      "org.freedesktop.impl.portal.FileChooser" = ["gtk"];
-      "org.freedesktop.impl.portal.Notification" = ["gtk"];
-      "org.freedesktop.impl.portal.Secret" = ["gnome-keyring"];
+      "org.freedesktop.impl.portal.Access" = [ "gtk" ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+      "org.freedesktop.impl.portal.Notification" = [ "gtk" ];
+      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
     };
   };
 }

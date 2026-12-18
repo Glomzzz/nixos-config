@@ -4,7 +4,8 @@
   pkgs,
   username,
   ...
-}: let
+}:
+let
   # Steam's compositor launcher is user-owned and mutable (Steam updates it
   # in place). A file capability makes the dynamic loader enter secure-exec
   # mode, where it ignores the Nix library path and cannot load libcap.so.2.
@@ -58,7 +59,8 @@
       "@setcap@" = "${pkgs.libcap}/bin/setcap";
     };
   };
-in {
+in
+{
   # SteamVR and the encoder run in the interactive user session, so GameMode
   # is a better fit than a permanently forced performance governor.
   programs.gamemode = {
@@ -73,7 +75,7 @@ in {
   # GameMode's polkit rule only allows users in this group to request a
   # performance session. Without it gamemoderun silently falls back to the
   # normal powersave policy.
-  users.users.${username}.extraGroups = ["gamemode"];
+  users.users.${username}.extraGroups = [ "gamemode" ];
 
   # Restrict PAM allowances to the desktop user. niri-session actually starts
   # niri via systemd, so PAM limits alone do not reach compositor children;
@@ -167,7 +169,7 @@ in {
     services.steamvr-clear-cap-sys-nice = {
       description = "Clear SteamVR compositor CAP_SYS_NICE file capability";
       unitConfig.ConditionPathExists = steamVrLauncher;
-      wantedBy = ["multi-user.target"];
+      wantedBy = [ "multi-user.target" ];
       serviceConfig = {
         Type = "oneshot";
         ExecStart = "${steamVrClearCapability}/bin/steamvr-clear-cap-sys-nice";
@@ -178,7 +180,7 @@ in {
     # Poll idempotently instead of watching the file: setcap itself changes
     # file metadata, which made the old PathChanged unit trigger in a loop.
     timers.steamvr-clear-cap-sys-nice = {
-      wantedBy = ["timers.target"];
+      wantedBy = [ "timers.target" ];
       timerConfig = {
         OnBootSec = "30s";
         OnUnitActiveSec = "30s";
@@ -193,7 +195,11 @@ in {
   # during the switch and make nixos-rebuild fail with start-limit-hit.
   # The bash activate wrapper is NixOS's; the migration logic lives in the nushell script.
   system.activationScripts.steamvrCapSysNiceMigration = {
-    deps = [];
-    text = "${lib.getExe pkgs.nushell} --no-config-file ${pkgs.replaceVars ./steamvr-cap-sys-nice-migration.nu {systemctl = "${pkgs.systemd}/bin/systemctl";}}";
+    deps = [ ];
+    text = "${lib.getExe pkgs.nushell} --no-config-file ${
+      pkgs.replaceVars ./steamvr-cap-sys-nice-migration.nu {
+        systemctl = "${pkgs.systemd}/bin/systemctl";
+      }
+    }";
   };
 }

@@ -18,13 +18,17 @@
   pkgs,
   username,
   ...
-}: let
+}:
+let
   inbox = config.services.plannotator-inbox;
   lanPort = toString inbox.lanPort;
 
   connect = pkgs.writeNuApplication {
     name = "plannotator-inbox-connect";
-    runtimeInputs = [pkgs.plannotator pkgs.socat];
+    runtimeInputs = [
+      pkgs.plannotator
+      pkgs.socat
+    ];
     file = ./plannotator-inbox-connect.nu;
   };
 
@@ -36,7 +40,8 @@
   # firewall entry names that binary.
   reviewServer = "${pkgs.plannotator}/bin/.plannotator-wrapped";
   socat = lib.getExe' pkgs.socat "socat";
-in {
+in
+{
   # The machine's own names (mac-mini, mac-mini.local, .ts.net) come from
   # modules/shared/plannotator-inbox.nix. The Inbox refuses every other Host (DNS rebinding), so the
   # addresses it is opened by are listed here.
@@ -50,7 +55,11 @@ in {
   # KeepAlive restarts it only after a crash.
   launchd.user.agents.plannotator-inbox = {
     serviceConfig = {
-      ProgramArguments = ["${lib.getExe pkgs.plannotator}" "inbox" "--no-open"];
+      ProgramArguments = [
+        "${lib.getExe pkgs.plannotator}"
+        "inbox"
+        "--no-open"
+      ];
       EnvironmentVariables = {
         # The agent configs belong to Home Manager, so the Inbox must not rewrite them.
         PLANNOTATOR_INBOX_CONNECT = "0";

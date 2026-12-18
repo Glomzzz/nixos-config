@@ -4,7 +4,8 @@
   pkgs,
   xwayland-satellite,
   ...
-}: let
+}:
+let
   # PR #452's satellite, pinned in flake.nix. Release 0.8.2 in nixpkgs cannot
   # scale X11 clients per monitor at all; see the input's comment there and the
   # base scale in hardware/zephyrus/gpu.
@@ -14,12 +15,11 @@
   # behavior, but no longer patch the upstream reposition implementation.
   xwaylandSatellite =
     xwayland-satellite.packages.${pkgs.stdenv.hostPlatform.system}.xwayland-satellite.overrideAttrs
-    (old: {
-      patches =
-        (old.patches or [])
-        ++ [./xwayland-satellite-popup-parent-offset.patch];
-    });
-in {
+      (old: {
+        patches = (old.patches or [ ]) ++ [ ./xwayland-satellite-popup-parent-offset.patch ];
+      });
+in
+{
   # Per-host niri KDL. A host sets it, for example its monitor outputs; the
   # shared config in dotfiles/niri/config.kdl includes the generated host.kdl.
   options.programs.niri.hostConfig = lib.mkOption {

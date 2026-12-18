@@ -4,7 +4,8 @@
   usernameFull,
   email,
   ...
-}: {
+}:
+{
   home.packages = with pkgs; [
     gh
     jj-bond

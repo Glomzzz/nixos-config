@@ -8,19 +8,42 @@
   hostname,
   secretFiles,
   ...
-}: let
-  common = import ./mihomo/common.nix {inherit config lib pkgs hostname secretFiles;};
-  inherit (common) stateDir runDir renderer vlessEntries vlessSecretName warpRegistered warpSecretName warpFields concordCheck;
+}:
+let
+  common = import ./mihomo/common.nix {
+    inherit
+      config
+      lib
+      pkgs
+      hostname
+      secretFiles
+      ;
+  };
+  inherit (common)
+    stateDir
+    runDir
+    renderer
+    vlessEntries
+    vlessSecretName
+    warpRegistered
+    warpSecretName
+    warpFields
+    concordCheck
+    ;
   # The phone profile: the same routes and VLESS nodes without the desktop-only keys (base-android.nix).
-  phoneBaseFile = pkgs.writeText "mihomo-android-base.json" (builtins.toJSON (import ./mihomo/base-android.nix {
-    inherit lib;
-    dashboard = pkgs.metacubexd;
-  }));
+  phoneBaseFile = pkgs.writeText "mihomo-android-base.json" (
+    builtins.toJSON (
+      import ./mihomo/base-android.nix {
+        inherit lib;
+        dashboard = pkgs.metacubexd;
+      }
+    )
+  );
   # The subscription and VLESS nodes live in shared/nodes.yaml, the WARP registration of this host in
   # hosts/nixos.yaml. The host key decrypts both during activation into /run/secrets (tmpfs). glom.yaml stays
   # YubiKey-only.
   # A change of a secret restarts the proxy core.
-  restartUnits = ["concord.service"];
+  restartUnits = [ "concord.service" ];
   nodeSecret = {
     sopsFile = secretFiles.shared.nodes;
     inherit restartUnits;
@@ -32,14 +55,22 @@
   # Registers one device with WARP and stores its MASQUE keys in the secrets file (mihomo/warp-register.nu).
   warpRegister = pkgs.writeNuApplication {
     name = "warp-register";
-    runtimeInputs = [pkgs.coreutils pkgs.curl pkgs.usque pkgs.sops];
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.curl
+      pkgs.usque
+      pkgs.sops
+    ];
     file = ./mihomo/warp-register.nu;
   };
   # Decrypts the node cache with the YubiKey into tmpfs, so the next start can use it
   # while the subscription is unreachable. Plaintext never touches the disk.
   unlockCache = pkgs.writeNuApplication {
     name = "mihomo-unlock";
-    runtimeInputs = [pkgs.gnupg pkgs.coreutils];
+    runtimeInputs = [
+      pkgs.gnupg
+      pkgs.coreutils
+    ];
     file = ./mihomo/unlock-cache.nu;
     substitutions = {
       "@stateDir@" = stateDir;
@@ -49,7 +80,11 @@
   # Renders the phone profile and serves it once over the Wi-Fi with qrcp (mihomo/mihomo-android.nu).
   phoneProfile = pkgs.writeNuApplication {
     name = "mihomo-android";
-    runtimeInputs = [pkgs.coreutils pkgs.iproute2 pkgs.gnupg];
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.iproute2
+      pkgs.gnupg
+    ];
     file = ./mihomo/mihomo-android.nu;
     substitutions = {
       "@render@" = "${renderer}/bin/mihomo-render";
@@ -61,8 +96,13 @@
       "@sops@" = "${pkgs.sops}/bin/sops";
     };
   };
-in {
-  environment.systemPackages = [unlockCache phoneProfile warpRegister];
+in
+{
+  environment.systemPackages = [
+    unlockCache
+    phoneProfile
+    warpRegister
+  ];
   # The proxy core runs as its own system user, not root. The UID is pinned for the kill
   # switch, which exempts it by UID.
   users.users.mihomo = {
@@ -71,7 +111,7 @@ in {
     isSystemUser = true;
     home = stateDir;
   };
-  users.groups.mihomo = {};
+  users.groups.mihomo = { };
 
   # Kill switch: while the proxy core is stopped or crashed, host egress is rejected
   # except loopback, the TUN, tailnet, LAN/multicast, the mihomo user (the core's own
@@ -93,19 +133,27 @@ in {
     '';
   };
 
-  sops.secrets =
-    {"v2raya/subscription" = nodeSecret;}
-    // builtins.listToAttrs (map ({
+  sops.secrets = {
+    "v2raya/subscription" = nodeSecret;
+  }
+  // builtins.listToAttrs (
+    map (
+      {
         region,
         field,
-      }: {
+      }:
+      {
         name = vlessSecretName region field;
         value = nodeSecret;
-      })
-      vlessEntries)
-    // lib.optionalAttrs warpRegistered (builtins.listToAttrs (map (field: {
+      }
+    ) vlessEntries
+  )
+  // lib.optionalAttrs warpRegistered (
+    builtins.listToAttrs (
+      map (field: {
         name = warpSecretName field;
         value = hostSecret;
-      })
-      warpFields));
+      }) warpFields
+    )
+  );
 }

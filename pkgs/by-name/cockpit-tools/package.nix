@@ -10,7 +10,8 @@
   symlinkJoin,
   coreutils,
   nushell,
-}: let
+}:
+let
   mkNuDerivation = import ../../../lib/mk-nu-derivation.nix {
     inherit lib nushell;
     system = stdenv.hostPlatform.system;
@@ -34,8 +35,8 @@
       homepage = "https://github.com/jlcodes99/cockpit-tools";
       license = lib.licenses.unfree;
       mainProgram = "cockpit-tools";
-      platforms = ["x86_64-linux"];
-      maintainers = [];
+      platforms = [ "x86_64-linux" ];
+      maintainers = [ ];
     };
   };
 
@@ -47,7 +48,7 @@
     exec = "cockpit-tools %U";
     icon = pname;
     startupWMClass = pname;
-    categories = ["Development"];
+    categories = [ "Development" ];
     mimeTypes = [
       "x-scheme-handler/cockpit-tools"
       "x-scheme-handler/cockpittools"
@@ -58,19 +59,19 @@
   # The extracted AppImage already lays out its hicolor icons under usr/share/icons.
   icons = mkNuDerivation {
     name = "${pname}-${version}-icons";
-    path = [coreutils];
+    path = [ coreutils ];
     script = ''
       ^mkdir -p ($env.out | path join "share")
       ^cp -r ${appimageContents}/usr/share/icons ($env.out | path join "share")
     '';
   };
 in
-  symlinkJoin {
-    name = "${pname}-${version}";
-    paths = [
-      app
-      desktopItem
-      icons
-    ];
-    inherit (app) meta;
-  }
+symlinkJoin {
+  name = "${pname}-${version}";
+  paths = [
+    app
+    desktopItem
+    icons
+  ];
+  inherit (app) meta;
+}

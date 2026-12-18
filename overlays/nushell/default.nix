@@ -3,7 +3,8 @@
 {
   inputs,
   system,
-}: final: _prev: {
+}:
+final: _prev: {
   nushell = import ./build.nix {
     pkgs = final;
     inherit inputs system;

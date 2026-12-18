@@ -1,3 +1,3 @@
-{pkgs, ...}: {
-  environment.systemPackages = [pkgs.easytier];
+{ pkgs, ... }: {
+  environment.systemPackages = [ pkgs.easytier ];
 }

@@ -23,10 +23,20 @@ stdenv.mkDerivation rec {
     hash = "sha256-wQkm51lONMsXgWuG53fVPBvEl0Z5t9KDtoanr4JHNdE=";
   };
 
-  nativeBuildInputs = [cmake gettext pkg-config];
+  nativeBuildInputs = [
+    cmake
+    gettext
+    pkg-config
+  ];
 
-  passthru.updateScript = nix-update-script {};
-  buildInputs = [boost fcitx5 libime nlohmann_json phono-core];
+  passthru.updateScript = nix-update-script { };
+  buildInputs = [
+    boost
+    fcitx5
+    libime
+    nlohmann_json
+    phono-core
+  ];
 
   cmakeFlags = [
     (lib.cmakeBool "BUILD_TESTING" false)
@@ -41,6 +51,6 @@ stdenv.mkDerivation rec {
     description = "Local neural Pinyin and Shuangpin input methods for Fcitx5";
     homepage = "https://github.com/phono-project/phono-fcitx5-addon";
     license = lib.licenses.apache20;
-    platforms = ["x86_64-linux"];
+    platforms = [ "x86_64-linux" ];
   };
 }

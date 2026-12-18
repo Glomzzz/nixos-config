@@ -4,7 +4,8 @@
   pkgs,
   secretFiles,
   ...
-}: let
+}:
+let
   mountPoint = "${config.home.homeDirectory}/mnt/mac-mini";
   credentials = import ../programs/dev/credentials/package.nix {
     inherit pkgs;
@@ -47,11 +48,14 @@
 
   macMiniDisconnect = pkgs.writeNuApplication {
     name = "mac-mini-disconnect";
-    runtimeInputs = [pkgs.systemd];
+    runtimeInputs = [ pkgs.systemd ];
     file = ./mac-mini-smb/disconnect.nu;
-    substitutions = {"@unlock@" = "${credentials}/bin/user-credentials";};
+    substitutions = {
+      "@unlock@" = "${credentials}/bin/user-credentials";
+    };
   };
-in {
+in
+{
   home.packages = [
     macMiniConnect
     macMiniDisconnect
@@ -63,7 +67,7 @@ in {
     };
     Service = {
       Type = "simple";
-      LoadCredential = ["smb.json:%t/nixos-credentials/mac-mini-smb.json"];
+      LoadCredential = [ "smb.json:%t/nixos-credentials/mac-mini-smb.json" ];
       UMask = "0077";
       ExecStart = "${macMiniSmbMount}/bin/mac-mini-smb-mount";
       ExecStopPost = "-/run/wrappers/bin/fusermount3 -u -z ${mountPoint}";

@@ -6,19 +6,24 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   cfg = config.services.tailnet-serve;
-  inherit (import ../../shared/tailnet-serve/manifest.nix {inherit lib pkgs cfg;}) apply manifest;
-in {
+  inherit (import ../../shared/tailnet-serve/manifest.nix { inherit lib pkgs cfg; }) apply manifest;
+in
+{
   config = lib.mkIf config.services.tailscale.enable {
     # tailscaled's own set step applies the operator, so it needs no code here.
     services.tailscale.extraSetFlags = lib.optional (cfg.operator != null) "--operator=${cfg.operator}";
 
     systemd.services.tailnet-serve = {
       description = "Publish declared services on the tailnet (tailscale serve)";
-      after = ["tailscaled.service" "tailscaled-set.service"];
-      wants = ["tailscaled.service"];
-      wantedBy = ["multi-user.target"];
+      after = [
+        "tailscaled.service"
+        "tailscaled-set.service"
+      ];
+      wants = [ "tailscaled.service" ];
+      wantedBy = [ "multi-user.target" ];
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
@@ -34,7 +39,7 @@ in {
         ProtectSystem = "strict";
         ProtectHome = true;
         PrivateTmp = true;
-        RestrictAddressFamilies = ["AF_UNIX"];
+        RestrictAddressFamilies = [ "AF_UNIX" ];
       };
       unitConfig = {
         StartLimitIntervalSec = 600;

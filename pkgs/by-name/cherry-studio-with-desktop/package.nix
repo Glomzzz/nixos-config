@@ -2,7 +2,8 @@
   makeDesktopItem,
   symlinkJoin,
   cherry-studio,
-}: let
+}:
+let
   desktopItem = makeDesktopItem {
     name = "cherry-studio";
     desktopName = "Cherry Studio";
@@ -13,15 +14,15 @@
       "Network"
       "Chat"
     ];
-    mimeTypes = ["x-scheme-handler/cherrystudio"];
+    mimeTypes = [ "x-scheme-handler/cherrystudio" ];
     comment = "Desktop client for LLMs and AI tools";
   };
 in
-  symlinkJoin {
-    name = "cherry-studio-with-desktop";
-    paths = [
-      cherry-studio
-      desktopItem
-    ];
-    inherit (cherry-studio) meta;
-  }
+symlinkJoin {
+  name = "cherry-studio-with-desktop";
+  paths = [
+    cherry-studio
+    desktopItem
+  ];
+  inherit (cherry-studio) meta;
+}

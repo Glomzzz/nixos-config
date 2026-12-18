@@ -10,10 +10,11 @@
   pkgs,
   secretFiles,
   ...
-}: let
+}:
+let
   cfg = config.services.concord;
   # The renderer, the rule lists, the secret names and the profile are the same as on NixOS.
-  common = import ../shared/mihomo/common.nix {inherit lib pkgs;};
+  common = import ../shared/mihomo/common.nix { inherit lib pkgs; };
   # The clash secret and the encrypted node cache are kept in the state directory, as on NixOS.
   inherit (common) stateDir seeds renderer;
   runDir = "/var/run/concord";
@@ -27,7 +28,7 @@
   secretPath = name: config.sops.secrets.${name}.path;
   start = pkgs.writeNuApplication {
     name = "concord-start";
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     file = ./concord-start.nu;
     substitutions = {
       "@stateDir@" = stateDir;
@@ -44,7 +45,8 @@
       "@credentials@" = builtins.toJSON (common.secretFileArgs secretPath);
     };
   };
-in {
+in
+{
   options.services.concord.enable = lib.mkEnableOption "the Mac mini's local Concord proxy";
 
   config = lib.mkIf cfg.enable {
@@ -60,14 +62,20 @@ in {
     # Public IPv4 resolvers go through the TUN while it is up; unlike the router's IP they are not excluded from its
     # routes. Verify that scoped/mDNS resolvers (notably Tailscale) are still reachable before leaving this enabled.
     networking = {
-      knownNetworkServices = ["Ethernet" "Wi-Fi"];
-      dns = ["223.5.5.5" "119.29.29.29"];
+      knownNetworkServices = [
+        "Ethernet"
+        "Wi-Fi"
+      ];
+      dns = [
+        "223.5.5.5"
+        "119.29.29.29"
+      ];
     };
 
     # metacubexd and zashboard as plain files on loopback; they talk to the controller on 127.0.0.1:9090.
     launchd.daemons.concord-dashboard.serviceConfig = {
       Label = "org.nixos.concord-dashboard";
-      ProgramArguments = [(lib.getExe pkgs.static-web-server)];
+      ProgramArguments = [ (lib.getExe pkgs.static-web-server) ];
       EnvironmentVariables = {
         SERVER_HOST = "127.0.0.1";
         SERVER_PORT = toString cfg.dashboardPort;
@@ -86,7 +94,7 @@ in {
 
     launchd.daemons.concord.serviceConfig = {
       Label = "org.nixos.concord";
-      ProgramArguments = [(lib.getExe start)];
+      ProgramArguments = [ (lib.getExe start) ];
       UserName = "root";
       GroupName = "wheel";
       RunAtLoad = true;

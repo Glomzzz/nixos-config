@@ -6,7 +6,8 @@
   coreutils,
   nushell,
   stdenv,
-}: let
+}:
+let
   mkNuDerivation = import ../../../lib/mk-nu-derivation.nix {
     inherit lib nushell;
     system = stdenv.hostPlatform.system;
@@ -25,8 +26,8 @@
   app = appimageTools.wrapType2 {
     inherit pname version src;
 
-    extraPkgs = pkgs:
-      with pkgs; [
+    extraPkgs =
+      pkgs: with pkgs; [
         libsecret
         libnotify
       ];
@@ -36,24 +37,24 @@
       homepage = "https://github.com/CherryHQ/cherry-studio";
       license = lib.licenses.gpl3Plus;
       mainProgram = "cherry-studio";
-      platforms = ["x86_64-linux"];
-      maintainers = [];
+      platforms = [ "x86_64-linux" ];
+      maintainers = [ ];
     };
   };
 
   icon = mkNuDerivation {
     name = "${pname}-${version}-icon";
-    path = [coreutils];
+    path = [ coreutils ];
     script = ''
       ^install -Dm444 "${appimageContents}/CherryStudio.png" ($env.out | path join "share" "icons" "hicolor" "512x512" "apps" "cherry-studio.png")
     '';
   };
 in
-  symlinkJoin {
-    name = "${pname}-${version}";
-    paths = [
-      app
-      icon
-    ];
-    inherit (app) meta;
-  }
+symlinkJoin {
+  name = "${pname}-${version}";
+  paths = [
+    app
+    icon
+  ];
+  inherit (app) meta;
+}

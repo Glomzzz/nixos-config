@@ -2,14 +2,16 @@
   lib,
   pkgs,
   ...
-}: {
+}:
+{
   # as is GNU as from the binutils of the gcc and clang wrappers.
   programs.nushell.commandCompletions = {
     make.nuScripts = "use";
     as.nuScripts = "use";
   };
 
-  home.packages = with pkgs;
+  home.packages =
+    with pkgs;
     [
       gnumake
       clang-tools
@@ -31,11 +33,11 @@
 
   # Open C/C++ sources in Emacs.
   xdg.mimeApps.defaultApplications = {
-    "text/x-c" = ["emacsclient.desktop"];
-    "text/x-c++" = ["emacsclient.desktop"];
-    "text/x-c++hdr" = ["emacsclient.desktop"];
-    "text/x-c++src" = ["emacsclient.desktop"];
-    "text/x-chdr" = ["emacsclient.desktop"];
-    "text/x-csrc" = ["emacsclient.desktop"];
+    "text/x-c" = [ "emacsclient.desktop" ];
+    "text/x-c++" = [ "emacsclient.desktop" ];
+    "text/x-c++hdr" = [ "emacsclient.desktop" ];
+    "text/x-c++src" = [ "emacsclient.desktop" ];
+    "text/x-chdr" = [ "emacsclient.desktop" ];
+    "text/x-csrc" = [ "emacsclient.desktop" ];
   };
 }

@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   # KDE's Breeze cursor set. Upstream names the dark variant `breeze_cursors`
   # (the light one is `Breeze_Light`), so the directory name looks generic but
   # is in fact the dark theme Plasma ships as its default.

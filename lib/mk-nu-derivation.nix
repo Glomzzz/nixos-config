@@ -6,15 +6,20 @@
   lib,
   nushell,
   system,
-}: {
+}:
+{
   name,
   script,
-  path ? [],
+  path ? [ ],
 }:
-  derivation {
-    inherit name system;
-    builder = "${nushell}/bin/nu";
-    args = ["--no-config-file" "-c" script];
-    PATH = lib.makeBinPath path;
-    HOME = "/homeless-shelter";
-  }
+derivation {
+  inherit name system;
+  builder = "${nushell}/bin/nu";
+  args = [
+    "--no-config-file"
+    "-c"
+    script
+  ];
+  PATH = lib.makeBinPath path;
+  HOME = "/homeless-shelter";
+}

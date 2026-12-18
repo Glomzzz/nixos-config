@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   # Session-wide dark preference. With KDE gone nothing was telling GTK, Qt or
   # the XDG portal that this is a dark desktop, so every toolkit fell back to
   # its light default while the hand-styled surfaces (foot, waybar, swaync,
@@ -71,5 +71,5 @@
 
   # xdg-desktop-portal-gtk answers the appearance query out of dconf, and its
   # schema has to be installed for that lookup to resolve at all.
-  home.packages = [pkgs.gsettings-desktop-schemas];
+  home.packages = [ pkgs.gsettings-desktop-schemas ];
 }

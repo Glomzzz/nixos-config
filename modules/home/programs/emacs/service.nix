@@ -2,10 +2,12 @@
   config,
   pkgs,
   ...
-}: let
+}:
+let
   emacs = config.programs.emacs.finalPackage;
   emacsInit = "${config.home.homeDirectory}/.config/emacs/init.el";
-in {
+in
+{
   services.emacs = {
     enable = true;
     # integration.nix owns the Emacs desktop entries.
@@ -43,7 +45,7 @@ in {
     # The session manager may still have GTK_IM_MODULE=fcitx imported from
     # before a rebuild. Do not let it force the flickering GTK3 client-side
     # input panel; PGTK should use native Wayland text-input-v3 instead.
-    UnsetEnvironment = ["GTK_IM_MODULE"];
+    UnsetEnvironment = [ "GTK_IM_MODULE" ];
     # A first launch may need to download and compile the entire package set.
     # Home Manager's default 90-second deadline is too short for that work.
     TimeoutStartSec = "5min";

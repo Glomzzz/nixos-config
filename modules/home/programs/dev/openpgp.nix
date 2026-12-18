@@ -8,11 +8,13 @@
   pkgs,
   username,
   ...
-}: let
+}:
+let
   identity = import (../../../../users + "/${username}/openpgp.nix");
   signingReady = identity.signingKey != null && identity.publicKeyFile != null;
   gpg = lib.getExe config.programs.gpg.package;
-in {
+in
+{
   programs.gpg = {
     enable = true;
     # Use pcscd rather than grabbing USB, but retain exclusive card access.

@@ -5,18 +5,27 @@
   email,
   usernameFull,
   ...
-}: let
+}:
+let
   passwordStore = "${config.home.homeDirectory}/.password-store";
   account = config.accounts.email.accounts.infomaniak;
   # Folders whose new/ mail is announced. Spam and others stay silent.
-  notifiedFolders = [account.folders.inbox "alimail" "gmail" "monash" "qqmail"];
-  notifyFolder = folder: "--folder ${folder} ${account.maildir.absPath}/${folder}/new ${config.xdg.stateHome}/mail-notify/infomaniak-${lib.toLower folder}.json";
+  notifiedFolders = [
+    account.folders.inbox
+    "alimail"
+    "gmail"
+    "monash"
+    "qqmail"
+  ];
+  notifyFolder =
+    folder:
+    "--folder ${folder} ${account.maildir.absPath}/${folder}/new ${config.xdg.stateHome}/mail-notify/infomaniak-${lib.toLower folder}.json";
   notifyArgs = lib.concatMapStringsSep " " notifyFolder notifiedFolders;
   # The launcher behind the email shortcut; a click opens mu4e in a new frame.
   emc = "${config.home.homeDirectory}/.local/bin/emc";
   maildirPrivacy = pkgs.writeNuApplication {
     name = "private-maildir";
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     file = ./private-maildir.nu;
     substitutions = {
       "@maildirBase@" = config.accounts.email.maildirBasePath;
@@ -31,7 +40,7 @@
   credential = pkgs.writeNuApplication {
     name = "infomaniak-password";
     file = ./credential.nu;
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     substitutions = {
       "@secretTool@" = "${pkgs.libsecret}/bin/secret-tool";
       "@account@" = email;
@@ -41,14 +50,15 @@
       "@pinentry@" = "${pkgs.pinentry-curses}/bin/pinentry-curses";
     };
   };
-in {
+in
+{
   home = {
-    packages = [credential];
+    packages = [ credential ];
     # This Home Manager generates isyncrc, but isync 1.5 still defaults to
     # ~/.mbsyncrc. Keep manual mbsync and the service on the same config.
     file.".mbsyncrc".source = config.xdg.configFile."isyncrc".source;
     # Maildir and its parent contain private, unencrypted message contents.
-    activation.privateMaildir = lib.hm.dag.entryAfter ["createMaildir"] ''
+    activation.privateMaildir = lib.hm.dag.entryAfter [ "createMaildir" ] ''
       run ${maildirPrivacy}/bin/private-maildir
     '';
   };
@@ -62,7 +72,7 @@ in {
       settings.PASSWORD_STORE_DIR = passwordStore;
     };
     # Unlike archive packages, mu4e must match the installed mu executable.
-    emacs.extraPackages = epkgs: [epkgs.mu4e];
+    emacs.extraPackages = epkgs: [ epkgs.mu4e ];
   };
 
   accounts.email = {
@@ -96,7 +106,7 @@ in {
         create = "maildir";
         remove = "none";
         expunge = "none";
-        patterns = ["*"];
+        patterns = [ "*" ];
         subFolders = "Verbatim";
       };
       msmtp.enable = true;
@@ -119,7 +129,7 @@ in {
       mbsync = {
         # A successful sync starts the notifier.  That unit only reads new
         # message headers, so mu's database lock is left alone.
-        Unit.OnSuccess = ["mail-notify.service"];
+        Unit.OnSuccess = [ "mail-notify.service" ];
         Service = {
           # Status 1 skips this attempt cleanly when locked/missing. The next
           # timer tick retries without pinentry, GUI prompts, or GPG access.

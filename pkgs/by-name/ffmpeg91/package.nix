@@ -18,8 +18,8 @@
   fetchurl,
   ffmpeg,
 }:
-if stdenv.hostPlatform.isDarwin
-then ffmpeg
+if stdenv.hostPlatform.isDarwin then
+  ffmpeg
 else
   (ffmpeg.override {
     version = "9.1";
@@ -27,26 +27,26 @@ else
       url = "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz";
       hash = "sha256-Gk05SuY9GQpSbNBS60QVwVa1xeLfN++rQafeC4/eJDM=";
     };
-  }).overrideAttrs (old: {
-    # nixpkgs applies its openapv 1.1 compatibility patch to every ffmpeg >= 8 ("remove when >8.1.3
-    # and >9.0.2"). 9.1 already carries the fix, so patch reports it as reversed and the build
-    # stops; the remaining patches (nvccflags, the Chromium API) still apply.
-    patches = builtins.filter (p: !(lib.hasInfix "openapv-1.1-compat" (toString p))) old.patches;
+  }).overrideAttrs
+    (old: {
+      # nixpkgs applies its openapv 1.1 compatibility patch to every ffmpeg >= 8 ("remove when >8.1.3
+      # and >9.0.2"). 9.1 already carries the fix, so patch reports it as reversed and the build
+      # stops; the remaining patches (nvccflags, the Chromium API) still apply.
+      patches = builtins.filter (p: !(lib.hasInfix "openapv-1.1-compat" (toString p))) old.patches;
 
-    # nixpkgs writes its configure flags for 9.0.2, and 9.1's configure rejects five of them
-    # ("Unknown option --disable-opengl"): the OpenGL output device, CUDA and libnpp were dropped,
-    # avutil is no longer a switch, and the old --enable-fontconfig flag went (nixpkgs already passes
-    # --enable-libfontconfig, which is what 9.1 wants for drawtext). update-pkgs lists this package
-    # under MANUAL, so check these spots on a version bump.
-    configureFlags =
-      builtins.filter
-      (f:
+      # nixpkgs writes its configure flags for 9.0.2, and 9.1's configure rejects five of them
+      # ("Unknown option --disable-opengl"): the OpenGL output device, CUDA and libnpp were dropped,
+      # avutil is no longer a switch, and the old --enable-fontconfig flag went (nixpkgs already passes
+      # --enable-libfontconfig, which is what 9.1 wants for drawtext). update-pkgs lists this package
+      # under MANUAL, so check these spots on a version bump.
+      configureFlags = builtins.filter (
+        f:
         !(builtins.elem f [
           "--enable-avutil"
           "--disable-cuda"
           "--enable-fontconfig"
           "--disable-libnpp"
           "--disable-opengl"
-        ]))
-      old.configureFlags;
-  })
+        ])
+      ) old.configureFlags;
+    })

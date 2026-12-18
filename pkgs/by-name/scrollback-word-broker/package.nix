@@ -16,7 +16,7 @@ rustPlatform.buildRustPackage {
     ];
   };
   cargoLock.lockFile = ./Cargo.lock;
-  nativeBuildInputs = [makeWrapper];
+  nativeBuildInputs = [ makeWrapper ];
   postInstall = ''
     wrapProgram "$out/bin/scrollback-word-broker" \
       --set MOTION_CNWS ${lib.getExe' chinese-word-segmentation "cnws-offsets"}

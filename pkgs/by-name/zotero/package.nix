@@ -27,13 +27,14 @@
   wrapGAppsHook3,
   xz,
   zip,
-}: let
+}:
+let
   # Node 22, not 24: npm 11.19 bundled with Node 24 skips install scripts that
   # are not on the allowScripts list, so the zotero/prosemirror-math git
   # dependency never builds its dist/ and note-editor fails to bundle.
   nodejs = nodejs_22;
 
-  firefox = callPackage ./firefox-esr-153-bin.nix {};
+  firefox = callPackage ./firefox-esr-153-bin.nix { };
 
   pname = "zotero";
   version = "11.0-unstable-2026-12-16";
@@ -155,7 +156,7 @@
     src = "${src}/note-editor";
     npmDepsHash = "sha256-krUkGXQEK48iUyU7PV/m0RcdCbmtrL2Q5UL1SWfPhk8=";
     makeCacheWritable = true;
-    patches = [./pdf-reader-locales.patch];
+    patches = [ ./pdf-reader-locales.patch ];
     postPatch = ''
       mkdir -p locales/en-US/
       cp -r ${src}/chrome/locale/en-US/zotero/* locales/en-US/
@@ -170,127 +171,133 @@
     '';
   };
 in
-  buildNpmPackage (finalAttrs: {
+buildNpmPackage (finalAttrs: {
+  inherit
+    pname
+    version
+    src
+    nodejs
+    ;
+
+  npmDepsHash = "sha256-ACSeBh7QpWxznQiUoqTSWeeItLQwaeP5Ji25Cjy4PwQ=";
+
+  # Lets nix-update refresh the npmDepsHash of each subpackage (--subpackage).
+  passthru = {
     inherit
-      pname
-      version
-      src
-      nodejs
+      pdf-js
+      epub-js
+      pdf-reader
+      document-worker
+      note-editor
       ;
+  };
 
-    npmDepsHash = "sha256-ACSeBh7QpWxznQiUoqTSWeeItLQwaeP5Ji25Cjy4PwQ=";
+  nativeBuildInputs = [
+    perl
+    python3
+    zip
+    unzip
+    xz
+    gawk
+    rsync
+    copyDesktopItems
+    wrapGAppsHook3
+  ];
 
-    # Lets nix-update refresh the npmDepsHash of each subpackage (--subpackage).
-    passthru = {
-      inherit pdf-js epub-js pdf-reader document-worker note-editor;
-    };
+  patches = [
+    ./avoid-git.patch
+    ./js-build-fixes.patch
+    ./avoid-xulrunner-fetch.patch
+    ./build-fixes.patch
+    ./libreoffice-optdir.patch
+  ];
 
-    nativeBuildInputs = [
-      perl
-      python3
-      zip
-      unzip
-      xz
-      gawk
-      rsync
-      copyDesktopItems
-      wrapGAppsHook3
-    ];
+  postPatch = ''
+    rm -rf reader
+    cp -r ${pdf-reader} reader
+    chmod -R u+w reader
 
-    patches = [
-      ./avoid-git.patch
-      ./js-build-fixes.patch
-      ./avoid-xulrunner-fetch.patch
-      ./build-fixes.patch
-      ./libreoffice-optdir.patch
-    ];
+    rm -rf document-worker
+    cp -r ${document-worker} document-worker
+    chmod -R u+w document-worker
 
-    postPatch = ''
-      rm -rf reader
-      cp -r ${pdf-reader} reader
-      chmod -R u+w reader
+    rm -rf note-editor
+    cp -r ${note-editor} note-editor
+    chmod -R u+w note-editor
 
-      rm -rf document-worker
-      cp -r ${document-worker} document-worker
-      chmod -R u+w document-worker
+    patchShebangs --build app/
+  '';
 
-      rm -rf note-editor
-      cp -r ${note-editor} note-editor
-      chmod -R u+w note-editor
+  buildPhase = ''
+    runHook preBuild
 
-      patchShebangs --build app/
-    '';
+    npm run build
 
-    buildPhase = ''
-      runHook preBuild
+    # Place the Gecko runtime where app/scripts/fetch_xulrunner expects it.
+    mkdir -p app/xulrunner/
+    cp -r "${firefox}/lib/${firefox.libName}" "app/xulrunner/firefox-linux-x86_64"
+    chmod -R u+w app/xulrunner/
 
-      npm run build
+    build_dir=$(mktemp -d)
+    ./app/scripts/prepare_build -s ./build -o "$build_dir" -c release
+    ./app/build.sh -d "$build_dir" -c release -s -p l -a x64
 
-      # Place the Gecko runtime where app/scripts/fetch_xulrunner expects it.
-      mkdir -p app/xulrunner/
-      cp -r "${firefox}/lib/${firefox.libName}" "app/xulrunner/firefox-linux-x86_64"
-      chmod -R u+w app/xulrunner/
+    runHook postBuild
+  '';
 
-      build_dir=$(mktemp -d)
-      ./app/scripts/prepare_build -s ./build -o "$build_dir" -c release
-      ./app/build.sh -d "$build_dir" -c release -s -p l -a x64
+  desktopItems = [
+    (makeDesktopItem {
+      name = "zotero";
+      exec = "zotero -url %U";
+      icon = "zotero";
+      comment = finalAttrs.meta.description;
+      desktopName = "Zotero";
+      genericName = "Reference Management";
+      categories = [
+        "Office"
+        "Database"
+      ];
+      startupNotify = true;
+      mimeTypes = [
+        "x-scheme-handler/zotero"
+        "text/plain"
+      ];
+    })
+  ];
 
-      runHook postBuild
-    '';
+  installPhase = ''
+    runHook preInstall
 
-    desktopItems = [
-      (makeDesktopItem {
-        name = "zotero";
-        exec = "zotero -url %U";
-        icon = "zotero";
-        comment = finalAttrs.meta.description;
-        desktopName = "Zotero";
-        genericName = "Reference Management";
-        categories = [
-          "Office"
-          "Database"
-        ];
-        startupNotify = true;
-        mimeTypes = [
-          "x-scheme-handler/zotero"
-          "text/plain"
-        ];
-      })
-    ];
+    mkdir -p $out/lib/
+    cp -r app/staging/*/. $out/lib/
 
-    installPhase = ''
-      runHook preInstall
+    mkdir -p $out/bin/
+    ln -s ../lib/zotero $out/bin/zotero
 
-      mkdir -p $out/lib/
-      cp -r app/staging/*/. $out/lib/
+    for size in 32 64 128; do
+      install -Dm444 "app/linux/icons/icon''${size}.png" "$out/share/icons/hicolor/''${size}x''${size}/apps/zotero.png"
+    done
+    install -Dm444 "app/linux/icons/symbolic.svg" "$out/share/icons/hicolor/scalable/apps/zotero-symbolic.svg"
 
-      mkdir -p $out/bin/
-      ln -s ../lib/zotero $out/bin/zotero
+    runHook postInstall
+  '';
 
-      for size in 32 64 128; do
-        install -Dm444 "app/linux/icons/icon''${size}.png" "$out/share/icons/hicolor/''${size}x''${size}/apps/zotero.png"
-      done
-      install -Dm444 "app/linux/icons/symbolic.svg" "$out/share/icons/hicolor/scalable/apps/zotero-symbolic.svg"
+  preFixup = ''
+    gappsWrapperArgs+=(--suffix LD_LIBRARY_PATH : ${
+      lib.makeLibraryPath [
+        libGL
+        pciutils
+        speechd-minimal
+      ]
+    })
+  '';
 
-      runHook postInstall
-    '';
-
-    preFixup = ''
-      gappsWrapperArgs+=(--suffix LD_LIBRARY_PATH : ${
-        lib.makeLibraryPath [
-          libGL
-          pciutils
-          speechd-minimal
-        ]
-      })
-    '';
-
-    meta = {
-      homepage = "https://www.zotero.org";
-      description = "Collect, organize, cite, and share your research sources";
-      changelog = "https://www.zotero.org/support/changelog";
-      mainProgram = "zotero";
-      license = lib.licenses.agpl3Only;
-      platforms = ["x86_64-linux"];
-    };
-  })
+  meta = {
+    homepage = "https://www.zotero.org";
+    description = "Collect, organize, cite, and share your research sources";
+    changelog = "https://www.zotero.org/support/changelog";
+    mainProgram = "zotero";
+    license = lib.licenses.agpl3Only;
+    platforms = [ "x86_64-linux" ];
+  };
+})

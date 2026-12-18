@@ -3,7 +3,8 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   niri = lib.getExe config.programs.niri.package;
   greeterSession = pkgs.writeNuApplication {
     name = "regreet-session";
@@ -36,7 +37,8 @@
     }
     // Niri retains its built-in Ctrl+Alt+Fn VT switching for recovery.
   '';
-in {
+in
+{
   options.desktop.greeterOutputs = lib.mkOption {
     type = lib.types.lines;
     default = "";

@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   # Remmina creates this entry whenever its tray icon is enabled. Keep the
   # entry present but disabled so it remains available on demand without
   # starting an applet at login.

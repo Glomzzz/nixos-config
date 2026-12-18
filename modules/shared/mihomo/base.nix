@@ -7,7 +7,8 @@
 {
   dashboard,
   platform ? "linux",
-}: let
+}:
+let
   darwin = platform == "darwin";
 
   # Local explicit-proxy listener (sing-box mixed-in). Only the listener-specific
@@ -80,22 +81,25 @@
   # Mac mini only: its long-lived outbound links keep the direct path they had before mihomo ran there.
   # cloudflared (Homebrew, later Nix) is the Cloudflare Tunnel connector and frpc the frp client;
   # tailscaled is in directProcesses for both platforms.
-  darwinDirectProcesses = ["cloudflared" "frpc"];
+  darwinDirectProcesses = [
+    "cloudflared"
+    "frpc"
+  ];
 
   # The home router, which answers for LAN names. The Mac mini's network is 192.168.1.0/24.
-  lanResolver =
-    if darwin
-    then "udp://192.168.1.1#DIRECT"
-    else "udp://192.168.50.1#DIRECT";
+  lanResolver = if darwin then "udp://192.168.1.1#DIRECT" else "udp://192.168.50.1#DIRECT";
 
   # Bilibili cn-hk CDN nodes. GeoIP lists them as mainland, but direct connections
   # time out from this network, so they use the proxy. Extend when other nodes fail
   # the same way.
-  proxyCidrs = ["103.151.151.0/24" "124.238.244.202/32"];
+  proxyCidrs = [
+    "103.151.151.0/24"
+    "124.238.244.202/32"
+  ];
 
   # Visual Studio / Windows SDK downloads (cargo-xwin). geosite-cn matches this host and sends
   # it direct, where the mainland CDN node stalls mid-transfer. Sent through the proxy instead.
-  proxyDomainSuffixes = ["download.visualstudio.microsoft.com"];
+  proxyDomainSuffixes = [ "download.visualstudio.microsoft.com" ];
 
   # Antigravity (Google's agentic IDE) reaches the proxy through its own loopback listener, not
   # by process name, so no process lookup is needed. Apps send traffic here with HTTPS_PROXY
@@ -117,8 +121,13 @@
   # Anthropic, OpenAI, Google/Gemini and the Antigravity listener exit through the ai group:
   # vless-sg through vless-hk first, then the direct vless-sg-direct backup when that path is
   # unhealthy. Their names resolve through ai as well, so no domestic resolver answers for them.
-  aiSets = ["geosite-anthropic" "geosite-openai" "geosite-google-gemini" "geosite-google"];
-  aiNameserver = ["https://1.1.1.1/dns-query#ai"];
+  aiSets = [
+    "geosite-anthropic"
+    "geosite-openai"
+    "geosite-google-gemini"
+    "geosite-google"
+  ];
+  aiNameserver = [ "https://1.1.1.1/dns-query#ai" ];
 
   privateCidrs = [
     "0.0.0.0/8"
@@ -130,11 +139,17 @@
     "224.0.0.0/4"
     "255.255.255.255/32"
   ];
-  privateCidrs6 = ["::1/128" "fc00::/7" "fe80::/10" "ff00::/8"];
+  privateCidrs6 = [
+    "::1/128"
+    "fc00::/7"
+    "fe80::/10"
+    "ff00::/8"
+  ];
 
   # Traffic from the local listener goes to the proxy even when a mainland rule would match.
-  localRules = set: ["AND,((IN-PORT,${toString mixedPort}),(RULE-SET,${set})),proxy"];
-in {
+  localRules = set: [ "AND,((IN-PORT,${toString mixedPort}),(RULE-SET,${set})),proxy" ];
+in
+{
   mixed-port = mixedPort;
   socks-port = 20170;
   port = 20171;
@@ -156,16 +171,16 @@ in {
   mode = "rule";
   # Temporary: info names the outbound in connection errors. Revert to "warn" after diagnosis.
   # Keep macOS proxy verbosity low. launchd discards raw output; the wrapper records startup status.
-  log-level =
-    if darwin
-    then "warning"
-    else "info";
+  log-level = if darwin then "warning" else "info";
   external-controller = "127.0.0.1:9090";
   # The dashboard is served from the controller at /ui. Browser pages may call the API
   # only from the controller's own origins.
   external-ui = "${dashboard}";
   external-controller-cors = {
-    allow-origins = ["http://127.0.0.1:9090" "http://localhost:9090"];
+    allow-origins = [
+      "http://127.0.0.1:9090"
+      "http://localhost:9090"
+    ];
     allow-private-network = false;
   };
   profile.store-selected = true;
@@ -174,38 +189,57 @@ in {
   # fixed number, so the Mac drops both names. Tailnet traffic stays off the TUN through
   # route-exclude-address 100.64.0.0/10 and the DIRECT rule for it.
   tun =
-    builtins.removeAttrs {
-      enable = true;
-      # gVisor handles TCP and UDP in userspace. The mixed stack hands TCP to the kernel, and
-      # the NixOS input chain (policy drop) then drops it: UDP passed, no TCP reached mihomo.
-      stack = "gvisor";
-      device = "mihomo0";
-      mtu = 1500;
-      # The TUN's own v6 address. Without it mihomo installs no v6 routes at all, however
-      # auto-route is set, and the host's router-advertised address keeps talking to the internet
-      # outside every rule below.
-      inet6-address = ["fdfe:dcba:9876::1/126"];
-      auto-route = true;
-      # Off: with auto-redirect, mihomo 1.19.33 fails at start ("netlink receive: file exists")
-      # when it builds its nftables address sets, and the TUN never comes up. auto-route alone
-      # still captures all traffic.
-      auto-redirect = false;
-      # Keep on. Off, DIRECT dials to 223.5.5.5 failed with "reject loopback connection": the
-      # TUN captured the unbound sockets. The flip errors ("no such device", "no route to host")
-      # are a separate problem, not solved by turning this off.
-      auto-detect-interface = true;
-      dns-hijack = ["any:53"];
-      strict-route = false;
-      # Local, tailnet and IPv6-only ranges stay off the TUN, as in sing-box.
-      route-exclude-address =
-        ["127.0.0.0/8" "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "169.254.0.0/16" "100.64.0.0/10" "224.0.0.0/4"]
-        ++ ["::1/128" "fc00::/7" "fe80::/10" "ff00::/8" "fd7a:115c:a1e0::/48"];
-      exclude-interface = ["tailscale0"];
-    } (
-      if darwin
-      then ["device" "exclude-interface"]
-      else []
-    );
+    builtins.removeAttrs
+      {
+        enable = true;
+        # gVisor handles TCP and UDP in userspace. The mixed stack hands TCP to the kernel, and
+        # the NixOS input chain (policy drop) then drops it: UDP passed, no TCP reached mihomo.
+        stack = "gvisor";
+        device = "mihomo0";
+        mtu = 1500;
+        # The TUN's own v6 address. Without it mihomo installs no v6 routes at all, however
+        # auto-route is set, and the host's router-advertised address keeps talking to the internet
+        # outside every rule below.
+        inet6-address = [ "fdfe:dcba:9876::1/126" ];
+        auto-route = true;
+        # Off: with auto-redirect, mihomo 1.19.33 fails at start ("netlink receive: file exists")
+        # when it builds its nftables address sets, and the TUN never comes up. auto-route alone
+        # still captures all traffic.
+        auto-redirect = false;
+        # Keep on. Off, DIRECT dials to 223.5.5.5 failed with "reject loopback connection": the
+        # TUN captured the unbound sockets. The flip errors ("no such device", "no route to host")
+        # are a separate problem, not solved by turning this off.
+        auto-detect-interface = true;
+        dns-hijack = [ "any:53" ];
+        strict-route = false;
+        # Local, tailnet and IPv6-only ranges stay off the TUN, as in sing-box.
+        route-exclude-address = [
+          "127.0.0.0/8"
+          "10.0.0.0/8"
+          "172.16.0.0/12"
+          "192.168.0.0/16"
+          "169.254.0.0/16"
+          "100.64.0.0/10"
+          "224.0.0.0/4"
+        ]
+        ++ [
+          "::1/128"
+          "fc00::/7"
+          "fe80::/10"
+          "ff00::/8"
+          "fd7a:115c:a1e0::/48"
+        ];
+        exclude-interface = [ "tailscale0" ];
+      }
+      (
+        if darwin then
+          [
+            "device"
+            "exclude-interface"
+          ]
+        else
+          [ ]
+      );
 
   sniffer = {
     enable = true;
@@ -215,9 +249,15 @@ in {
     # The connection keeps its destination address.
     override-destination = false;
     sniff = {
-      TLS.ports = [443 8443];
-      HTTP.ports = [80 "8080-8880"];
-      QUIC.ports = [443];
+      TLS.ports = [
+        443
+        8443
+      ];
+      HTTP.ports = [
+        80
+        "8080-8880"
+      ];
+      QUIC.ports = [ 443 ];
     };
   };
 
@@ -230,43 +270,43 @@ in {
     # application actually uses. Fake-IP made every unlisted mainland site look foreign.
     enhanced-mode = "redir-host";
     # Everything else resolves through dns-auto: the VLESS pool, with the subscription pool as fallback.
-    nameserver = ["https://1.1.1.1/dns-query#dns-auto"];
+    nameserver = [ "https://1.1.1.1/dns-query#dns-auto" ];
     # Node domains and direct connections resolve through AliDNS, sent direct. "system"
     # would loop: resolv.conf points at systemd-resolved, which sends every name back here.
-    proxy-server-nameserver = ["https://223.5.5.5/dns-query#DIRECT"];
-    direct-nameserver = ["https://223.5.5.5/dns-query#DIRECT"];
+    proxy-server-nameserver = [ "https://223.5.5.5/dns-query#DIRECT" ];
+    direct-nameserver = [ "https://223.5.5.5/dns-query#DIRECT" ];
     nameserver-policy =
-      builtins.listToAttrs (map (set: {
-            name = "rule-set:${set}";
-            value = aiNameserver;
-          })
-          aiSets)
+      builtins.listToAttrs (
+        map (set: {
+          name = "rule-set:${set}";
+          value = aiNameserver;
+        }) aiSets
+      )
       // {
         # Two resolvers, queried in parallel with the first answer used. AliDNS goes direct; the
         # proxy resolver answers while a DIRECT dial fails during a default-interface change
         # ("dial DIRECT ... 223.5.5.5:443: no route to host" in the mihomo journal).
-        "rule-set:geosite-cn" = ["https://223.5.5.5/dns-query#DIRECT" "https://1.1.1.1/dns-query#dns-auto"];
+        "rule-set:geosite-cn" = [
+          "https://223.5.5.5/dns-query#DIRECT"
+          "https://1.1.1.1/dns-query#dns-auto"
+        ];
         # Steam and Valve domains resolve through AliDNS, sent direct. mihomo cannot tell Steam's
         # queries apart by process: systemd-resolved relays every query from the host.
-        "rule-set:geosite-steam" = ["https://223.5.5.5/dns-query#DIRECT"];
+        "rule-set:geosite-steam" = [ "https://223.5.5.5/dns-query#DIRECT" ];
         # The Skillw API relays (api.skillw.com, sub2api.skillw.com): resolve through dns-auto, never
         # through skillw-api. That group starts with DIRECT, and 1.1.1.1 does not answer direct from this
         # network: until its health check fails (about three minutes after a restart) every lookup of
         # these names timed out, which surfaced as EAI_AGAIN in the clients.
-        "+.skillw.com" = ["https://1.1.1.1/dns-query#dns-auto"];
+        "+.skillw.com" = [ "https://1.1.1.1/dns-query#dns-auto" ];
         # LAN names: the home router, sent direct.
-        "+.local" = [lanResolver];
-        "+.lan" = [lanResolver];
-        "+.home.arpa" = [lanResolver];
+        "+.local" = [ lanResolver ];
+        "+.lan" = [ lanResolver ];
+        "+.home.arpa" = [ lanResolver ];
       }
       # Tailnet names: systemd-resolved routes ts.net to the tailscale link, so no loop. macOS sends
       # ts.net lookups straight to MagicDNS (100.100.100.100) through its own resolver entry; that
       # address is outside the TUN, so those queries never reach mihomo there.
-      // (
-        if darwin
-        then {}
-        else {"+.ts.net" = ["system"];}
-      );
+      // (if darwin then { } else { "+.ts.net" = [ "system" ]; });
   };
 
   # Private hostnames behind the Mac mini's Cloudflare Tunnel, reached through the WARP node when it carries a
@@ -278,10 +318,13 @@ in {
   # every case, as mihomo does not know it, and adds nothing when there is no warp node. New private hosts go
   # under route.glomzzz.com, as tunnel hostname routes with a DNS-only A record to their LAN address.
   x-warp-routes = {
-    domains = ["route.glomzzz.com"];
-    cidrs = ["172.64.128.0/20"];
+    domains = [ "route.glomzzz.com" ];
+    cidrs = [ "172.64.128.0/20" ];
     # Gateway's resolvers inside the WARP tunnel; TCP, as mihomo dials TCP through a proxy reliably.
-    nameservers = ["tcp://172.64.36.1" "tcp://172.64.36.2"];
+    nameservers = [
+      "tcp://172.64.36.1"
+      "tcp://172.64.36.2"
+    ];
   };
 
   rule-providers = {
@@ -289,7 +332,9 @@ in {
     geosite-anthropic = ruleSet "geosite-anthropic" "domain" "geosite/anthropic";
     geosite-google-gemini = ruleSet "geosite-google-gemini" "domain" "geosite/google-gemini";
     geosite-google = ruleSet "geosite-google" "domain" "geosite/google";
-    geosite-geolocation-not-cn = ruleSet "geosite-geolocation-not-cn" "domain" "geosite/geolocation-!cn";
+    geosite-geolocation-not-cn =
+      ruleSet "geosite-geolocation-not-cn" "domain"
+        "geosite/geolocation-!cn";
     geosite-cn = ruleSet "geosite-cn" "domain" "geosite/cn";
     geosite-steam = ruleSet "geosite-steam" "domain" "geosite/steam";
     geoip-hk = ruleSet "geoip-hk" "ipcidr" "geoip/hk";
@@ -299,48 +344,44 @@ in {
 
   # First match wins. The order follows sing-box route rules, so the same traffic is
   # selected in the same order.
-  rules =
-    [
-      "PROCESS-NAME,nix-daemon,DIRECT"
-      "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve"
-      "IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve"
-    ]
-    ++ steamProxyRules
-    ++ map (name: "PROCESS-NAME,${name},DIRECT") (directProcesses
-      ++ (
-        if darwin
-        then darwinDirectProcesses
-        else []
-      ))
-    ++ map (set: "RULE-SET,${set},ai") aiSets
-    ++ map (cidr: "IP-CIDR,${cidr},DIRECT,no-resolve") privateCidrs
-    ++ map (cidr: "IP-CIDR6,${cidr},DIRECT,no-resolve") privateCidrs6
-    ++ [
-      "DOMAIN-SUFFIX,local,DIRECT"
-      "DOMAIN-SUFFIX,lan,DIRECT"
-      "DOMAIN-SUFFIX,home.arpa,DIRECT"
-      "DOMAIN-SUFFIX,ts.net,DIRECT"
-      "DOMAIN-REGEX,^[^.]+$,DIRECT"
-      # Remaining Steam and Valve domains (content and CDN downloads) go direct. Matches
-      # connections whose domain is sniffed or known from DNS, as the process rules cannot.
-      "RULE-SET,geosite-steam,DIRECT"
-    ]
-    ++ ["IN-NAME,antigravity,ai"]
-    # The Skillw API relays, both under skillw.com and served through Cloudflare. A fixed-order
-    # fallback group (DIRECT, vless-hk, vless-sg, subscription), so a long streaming response never
-    # rides a url-test group that reswitches. DIRECT is first, and the proxies take over when its health
-    # check fails: the name has timed out direct from this network before.
-    ++ ["DOMAIN-SUFFIX,skillw.com,skillw-api"]
-    ++ localRules "geosite-geolocation-not-cn"
-    ++ map (cidr: "IP-CIDR,${cidr},proxy,no-resolve") proxyCidrs
-    ++ map (d: "DOMAIN-SUFFIX,${d},proxy") proxyDomainSuffixes
-    ++ [
-      "RULE-SET,geosite-cn,DIRECT"
-    ]
-    ++ localRules "geoip-hk"
-    ++ localRules "geoip-mo"
-    ++ [
-      "RULE-SET,geoip-cn,DIRECT"
-      "MATCH,proxy"
-    ];
+  rules = [
+    "PROCESS-NAME,nix-daemon,DIRECT"
+    "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve"
+    "IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve"
+  ]
+  ++ steamProxyRules
+  ++ map (name: "PROCESS-NAME,${name},DIRECT") (
+    directProcesses ++ (if darwin then darwinDirectProcesses else [ ])
+  )
+  ++ map (set: "RULE-SET,${set},ai") aiSets
+  ++ map (cidr: "IP-CIDR,${cidr},DIRECT,no-resolve") privateCidrs
+  ++ map (cidr: "IP-CIDR6,${cidr},DIRECT,no-resolve") privateCidrs6
+  ++ [
+    "DOMAIN-SUFFIX,local,DIRECT"
+    "DOMAIN-SUFFIX,lan,DIRECT"
+    "DOMAIN-SUFFIX,home.arpa,DIRECT"
+    "DOMAIN-SUFFIX,ts.net,DIRECT"
+    "DOMAIN-REGEX,^[^.]+$,DIRECT"
+    # Remaining Steam and Valve domains (content and CDN downloads) go direct. Matches
+    # connections whose domain is sniffed or known from DNS, as the process rules cannot.
+    "RULE-SET,geosite-steam,DIRECT"
+  ]
+  ++ [ "IN-NAME,antigravity,ai" ]
+  # The Skillw API relays, both under skillw.com and served through Cloudflare. A fixed-order
+  # fallback group (DIRECT, vless-hk, vless-sg, subscription), so a long streaming response never
+  # rides a url-test group that reswitches. DIRECT is first, and the proxies take over when its health
+  # check fails: the name has timed out direct from this network before.
+  ++ [ "DOMAIN-SUFFIX,skillw.com,skillw-api" ]
+  ++ localRules "geosite-geolocation-not-cn"
+  ++ map (cidr: "IP-CIDR,${cidr},proxy,no-resolve") proxyCidrs
+  ++ map (d: "DOMAIN-SUFFIX,${d},proxy") proxyDomainSuffixes
+  ++ [
+    "RULE-SET,geosite-cn,DIRECT"
+  ]
+  ++ localRules "geoip-hk"
+  ++ localRules "geoip-mo"
+  ++ [
+    "RULE-SET,geoip-cn,DIRECT"
+    "MATCH,proxy"
+  ];
 }

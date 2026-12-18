@@ -1,4 +1,4 @@
-{pkgs}:
+{ pkgs }:
 pkgs.writeNuApplication {
   name = "pinentry-yubikey-sops";
   text = ''

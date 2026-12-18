@@ -13,13 +13,15 @@
   config,
   username,
   ...
-}: let
+}:
+let
   hm = config.home-manager.users.${username};
   # The range the review servers bind, for example 19432-19439.
   reviewPorts = hm.home.sessionVariables.PLANNOTATOR_PORT;
   # The port the Inbox is published on; the Inbox itself stays on loopback.
   inboxPort = toString config.services.plannotator-inbox.lanPort;
-in {
+in
+{
   networking.firewall.extraInputRules = ''
     iifname "tailscale0" tcp dport { ${reviewPorts}, ${inboxPort} } accept
   '';

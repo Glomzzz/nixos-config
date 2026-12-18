@@ -4,7 +4,8 @@
   pkgs,
   username,
   ...
-}: let
+}:
+let
   cfg = config.services.mac-mini-backup;
   credentialRoot = "/var/lib/nixos-backup";
   credentials = [
@@ -35,7 +36,7 @@
   };
   maintenance = pkgs.writeNuApplication {
     name = "nixos-backup";
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     file = ./mac-mini-backup/maintenance.nu;
     substitutions = {
       "@systemdRun@" = "${pkgs.systemd}/bin/systemd-run";
@@ -44,7 +45,8 @@
       "@credentialRoot@" = credentialRoot;
     };
   };
-in {
+in
+{
   options.services.mac-mini-backup.enable = lib.mkEnableOption "daily Mac mini backups after provisioning and restore verification";
 
   config = {
@@ -54,37 +56,46 @@ in {
       inherit repository;
       user = username;
       passwordFile = "%d/password";
-      paths = [home];
+      paths = [ home ];
       exclude = [
         "${home}/.cache"
         "${home}/.local/share/Trash"
         "${home}/.local/share/Steam/steamapps"
         "${home}/mnt"
       ];
-      extraBackupArgs = ["--one-file-system" "--exclude-caches" "--tag home"];
-      extraOptions = [sftpOption];
+      extraBackupArgs = [
+        "--one-file-system"
+        "--exclude-caches"
+        "--tag home"
+      ];
+      extraOptions = [ sftpOption ];
       initialize = false;
       createWrapper = false;
-      pruneOpts = ["--keep-daily 7" "--keep-weekly 4" "--keep-monthly 12"];
+      pruneOpts = [
+        "--keep-daily 7"
+        "--keep-weekly 4"
+        "--keep-monthly 12"
+      ];
       runCheck = true;
       # The upstream module embeds this directly in ExecStart; systemd needs
       # %% to pass a literal percent to Restic (a fresh random subset each run).
-      checkOpts = ["--read-data-subset=5%%"];
+      checkOpts = [ "--read-data-subset=5%%" ];
       timerConfig =
-        if cfg.enable
-        then {
-          OnCalendar = "daily";
-          Persistent = true;
-          RandomizedDelaySec = "1h";
-        }
-        else null;
+        if cfg.enable then
+          {
+            OnCalendar = "daily";
+            Persistent = true;
+            RandomizedDelaySec = "1h";
+          }
+        else
+          null;
     };
 
-    environment.systemPackages = [maintenance];
+    environment.systemPackages = [ maintenance ];
     systemd = {
-      tmpfiles.rules = ["d ${credentialRoot} 0700 root root -"];
+      tmpfiles.rules = [ "d ${credentialRoot} 0700 root root -" ];
       services.restic-backups-mac-mini = {
-        onFailure = ["maintenance-alert@%n.service"];
+        onFailure = [ "maintenance-alert@%n.service" ];
         serviceConfig = {
           LoadCredential = credentials;
           UMask = "0077";

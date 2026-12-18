@@ -5,14 +5,19 @@
   lib,
   pkgs,
   cfg,
-}: {
+}:
+{
   apply = pkgs.writeNuApplication {
     name = "tailnet-serve-apply";
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     file = ./apply.nu;
   };
-  manifest = pkgs.writeText "tailnet-serve.json" (builtins.toJSON {
-    inherit (cfg) rebuildAll;
-    entries = lib.mapAttrsToList (name: entry: {inherit name;} // {inherit (entry) kind port target;}) cfg.entries;
-  });
+  manifest = pkgs.writeText "tailnet-serve.json" (
+    builtins.toJSON {
+      inherit (cfg) rebuildAll;
+      entries = lib.mapAttrsToList (
+        name: entry: { inherit name; } // { inherit (entry) kind port target; }
+      ) cfg.entries;
+    }
+  );
 }

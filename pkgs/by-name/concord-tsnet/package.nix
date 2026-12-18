@@ -12,12 +12,12 @@ buildGoModule (finalAttrs: {
   pname = "concord-tsnet";
   version = "0.1.0.3";
 
-  src = callPackage ../concord/src.nix {};
+  src = callPackage ../concord/src.nix { };
   modRoot = "crates/tsnet/go";
   # The module replaces github.com/metacubex/tailscale with vendor/tailscale in the same tree.
   vendorHash = "sha256-2W893GAgI+5rIuS+hetBhY9vzkMVoRgl67eAbywpE00=";
 
-  subPackages = ["."];
+  subPackages = [ "." ];
   doCheck = false;
 
   buildPhase = ''
@@ -39,6 +39,11 @@ buildGoModule (finalAttrs: {
     description = "Tailscale node library loaded by Concord for mesh.tailscale";
     homepage = "https://github.com/concord-net/concord";
     license = lib.licenses.gpl3Plus;
-    platforms = ["x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin"];
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+      "aarch64-darwin"
+      "x86_64-darwin"
+    ];
   };
 })

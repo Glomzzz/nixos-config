@@ -1,6 +1,8 @@
-{pkgs, ...}: let
+{ pkgs, ... }:
+let
   wallpaper = ../../../../assets/e022.jpg;
-in {
+in
+{
   # `swww` was renamed to `awww` in nixpkgs (alias added 2026-03-22), and the
   # Home Manager module followed: services.swww is now services.awww. The old
   # names still resolve through deprecation shims, but are spelled out properly
@@ -23,26 +25,33 @@ in {
       # omitting this makes the target wait on this unit while awww.service
       # waits on the target, and systemd breaks the resulting cycle by dropping
       # awww.service's start job.
-      After = ["graphical-session.target" "awww.service"];
-      Requires = ["awww.service"];
-      PartOf = ["graphical-session.target"];
+      After = [
+        "graphical-session.target"
+        "awww.service"
+      ];
+      Requires = [ "awww.service" ];
+      PartOf = [ "graphical-session.target" ];
     };
 
     Service = {
       Type = "oneshot";
       RemainAfterExit = true;
-      ExecStart = let
-        awww = "${pkgs.awww}/bin/awww";
-        setWallpaper = pkgs.writeNuApplication {
-          name = "awww-set-wallpaper";
-          runtimeInputs = [pkgs.coreutils];
-          text = builtins.replaceStrings ["@awww@" "@wallpaper@"] [awww "${wallpaper}"] (builtins.readFile ./scripts/awww-set-wallpaper.nu);
-        };
-      in "${setWallpaper}/bin/awww-set-wallpaper";
+      ExecStart =
+        let
+          awww = "${pkgs.awww}/bin/awww";
+          setWallpaper = pkgs.writeNuApplication {
+            name = "awww-set-wallpaper";
+            runtimeInputs = [ pkgs.coreutils ];
+            text = builtins.replaceStrings [ "@awww@" "@wallpaper@" ] [ awww "${wallpaper}" ] (
+              builtins.readFile ./scripts/awww-set-wallpaper.nu
+            );
+          };
+        in
+        "${setWallpaper}/bin/awww-set-wallpaper";
     };
 
     Install = {
-      WantedBy = ["graphical-session.target"];
+      WantedBy = [ "graphical-session.target" ];
     };
   };
 }

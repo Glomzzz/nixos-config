@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   # Runtime helpers for Dirvish previews, plus the Han font the Emacs
   # configuration uses for Chinese text and EPUB body text.
   home.packages = with pkgs; [

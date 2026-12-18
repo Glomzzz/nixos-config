@@ -4,37 +4,41 @@
   pkgs,
   username,
   ...
-}: let
+}:
+let
   # Match the declared root instead of probing a different mounted device.
   uuid = lib.removePrefix "/dev/disk/by-uuid/" config.fileSystems."/".device;
   uid = toString config.users.users.${username}.uid;
   btrfsMonitor = pkgs.writeNuApplication {
     name = "btrfs-allocation-monitor";
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     file = ./btrfs-allocation-monitor.nu;
   };
-in {
+in
+{
   assertions = [
     {
-      assertion = config.fileSystems."/".fsType == "btrfs" && lib.hasPrefix "/dev/disk/by-uuid/" config.fileSystems."/".device;
+      assertion =
+        config.fileSystems."/".fsType == "btrfs"
+        && lib.hasPrefix "/dev/disk/by-uuid/" config.fileSystems."/".device;
       message = "The storage-health monitor requires a UUID-backed Btrfs root.";
     }
   ];
 
   services.btrfs.autoScrub = {
     enable = true;
-    fileSystems = ["/"];
+    fileSystems = [ "/" ];
     interval = "monthly";
     limit = "100M";
   };
 
   systemd = {
     services = {
-      "btrfs-scrub@".onFailure = ["maintenance-alert@%n.service"];
+      "btrfs-scrub@".onFailure = [ "maintenance-alert@%n.service" ];
       btrfs-allocation-monitor = {
         description = "Read-only Btrfs root allocation pressure monitor";
-        after = ["local-fs.target"];
-        onFailure = ["maintenance-alert@%n.service"];
+        after = [ "local-fs.target" ];
+        onFailure = [ "maintenance-alert@%n.service" ];
         environment.DBUS_SESSION_BUS_ADDRESS = "unix:path=/run/user/${uid}/bus";
         serviceConfig = {
           Type = "oneshot";
@@ -50,7 +54,7 @@ in {
       };
     };
     timers.btrfs-allocation-monitor = {
-      wantedBy = ["timers.target"];
+      wantedBy = [ "timers.target" ];
       timerConfig = {
         OnBootSec = "10min";
         OnUnitActiveSec = "1h";

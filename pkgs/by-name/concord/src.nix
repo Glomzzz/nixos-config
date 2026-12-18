@@ -1,4 +1,4 @@
-{fetchFromGitHub}:
+{ fetchFromGitHub }:
 # Release tag v0.1.0+3 of concord-net/concord; the core (package.nix in this directory) and its Tailscale library
 # (../concord-tsnet/package.nix) build from this one tree.
 fetchFromGitHub {

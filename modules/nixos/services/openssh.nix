@@ -2,13 +2,15 @@
   lib,
   username,
   ...
-}: let
+}:
+let
   authorizedKeys = import (../../../users + "/${username}/ssh/authorized-keys.nix");
-  hasAuthorizedKeys = authorizedKeys != [];
-in {
+  hasAuthorizedKeys = authorizedKeys != [ ];
+in
+{
   warnings =
     lib.optional (!hasAuthorizedKeys)
-    "OpenSSH password authentication remains enabled because ${username}'s authorized-keys.nix is empty.";
+      "OpenSSH password authentication remains enabled because ${username}'s authorized-keys.nix is empty.";
 
   services.openssh = {
     enable = true;

@@ -2,12 +2,14 @@
   config,
   pkgs,
   ...
-}: let
+}:
+let
   emacs = config.programs.emacs.finalPackage;
   emc = "${config.home.homeDirectory}/.local/bin/emc";
   noSpawnEditor = "${pkgs.coreutils}/bin/false";
   nu = "${config.programs.nushell.package}/bin/nu";
-in {
+in
+{
   home = {
     file = {
       ".local/bin/emc" = {
@@ -23,7 +25,7 @@ in {
       };
       ".local/bin/majj" = {
         executable = true;
-        source = pkgs.replaceVars ./majj.nu {inherit emc nu;};
+        source = pkgs.replaceVars ./majj.nu { inherit emc nu; };
       };
     };
 

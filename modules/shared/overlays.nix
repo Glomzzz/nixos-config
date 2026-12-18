@@ -4,7 +4,8 @@
   inputs,
   system,
   ...
-}: {
-  nixpkgs.overlays = (import ../../overlays {inherit inputs;}).hosts system;
+}:
+{
+  nixpkgs.overlays = (import ../../overlays { inherit inputs; }).hosts system;
   nixpkgs.config.allowUnfree = true;
 }

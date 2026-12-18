@@ -24,17 +24,18 @@
   osConfig,
   pkgs,
   ...
-}: let
-  allowedHosts =
-    [
-      osConfig.networking.hostName # the machine's own hostname
-      "${osConfig.networking.hostName}.local" # mDNS on the home LAN
-      ".ts.net" # MagicDNS full name
-      ".glomzzz.com" # the Zero Trust hostnames, such as mac.route.glomzzz.com
-    ]
-    ++ osConfig.services.plannotator-inbox.extraAllowedHosts; # tailnet short name and addresses
-in {
-  home.packages = [pkgs.plannotator];
+}:
+let
+  allowedHosts = [
+    osConfig.networking.hostName # the machine's own hostname
+    "${osConfig.networking.hostName}.local" # mDNS on the home LAN
+    ".ts.net" # MagicDNS full name
+    ".glomzzz.com" # the Zero Trust hostnames, such as mac.route.glomzzz.com
+  ]
+  ++ osConfig.services.plannotator-inbox.extraAllowedHosts; # tailnet short name and addresses
+in
+{
+  home.packages = [ pkgs.plannotator ];
 
   home.sessionVariables = {
     PLANNOTATOR_REMOTE = "1";

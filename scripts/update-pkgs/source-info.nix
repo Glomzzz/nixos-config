@@ -4,11 +4,12 @@
 {
   repo ? builtins.getEnv "UPDATE_REPO",
   pkg ? builtins.getEnv "UPDATE_PKG",
-}: let
-  pkgs = import ./default.nix {inherit repo;};
+}:
+let
+  pkgs = import ./default.nix { inherit repo; };
   src = pkgs.${pkg}.src;
 in
-  builtins.toJSON {
-    url = builtins.head src.urls;
-    hash = src.outputHash;
-  }
+builtins.toJSON {
+  url = builtins.head src.urls;
+  hash = src.outputHash;
+}

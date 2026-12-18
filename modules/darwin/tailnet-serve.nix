@@ -6,24 +6,28 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   cfg = config.services.tailnet-serve;
-  inherit (import ../shared/tailnet-serve/manifest.nix {inherit lib pkgs cfg;}) apply manifest;
-in {
+  inherit (import ../shared/tailnet-serve/manifest.nix { inherit lib pkgs cfg; }) apply manifest;
+in
+{
   config = lib.mkIf config.services.tailscale.enable {
     launchd.daemons.tailnet-serve.serviceConfig = {
       Label = "org.nixos.tailnet-serve";
-      ProgramArguments =
-        [
-          (lib.getExe apply)
-          "--tailscale"
-          (lib.getExe config.services.tailscale.package)
-          "--manifest"
-          "${manifest}"
-          "--state"
-          "/var/lib/tailnet-serve/managed.json"
-        ]
-        ++ lib.optionals (cfg.operator != null) ["--operator" cfg.operator];
+      ProgramArguments = [
+        (lib.getExe apply)
+        "--tailscale"
+        (lib.getExe config.services.tailscale.package)
+        "--manifest"
+        "${manifest}"
+        "--state"
+        "/var/lib/tailnet-serve/managed.json"
+      ]
+      ++ lib.optionals (cfg.operator != null) [
+        "--operator"
+        cfg.operator
+      ];
       UserName = "root";
       GroupName = "wheel";
       RunAtLoad = true;

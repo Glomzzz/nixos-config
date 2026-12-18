@@ -5,12 +5,13 @@
   pkgs,
   username,
   ...
-}: {
-  imports = [../shared/docker.nix];
+}:
+{
+  imports = [ ../shared/docker.nix ];
 
   home-manager.users.${username} = {
     services.colima.enable = true;
-    home.packages = [pkgs.docker-client];
+    home.packages = [ pkgs.docker-client ];
     # `docker buildx` finds its plugin in ~/.docker/cli-plugins. Homebrew's docker-buildx formula
     # goes in the Homebrew step; this is the Nix replacement.
     home.file.".docker/cli-plugins/docker-buildx".source = "${pkgs.docker-buildx}/bin/docker-buildx";

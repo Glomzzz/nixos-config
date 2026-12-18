@@ -11,19 +11,20 @@
   stdenvNoCC,
   fetchurl,
   unzip,
-}: let
+}:
+let
   inherit (stdenvNoCC.hostPlatform) system;
   version = "9.1";
   build = "1795207104";
   base = "https://ffmpeg.martin-riedl.de/download/macos/arm64/${build}_${version}";
 in
-  stdenvNoCC.mkDerivation (finalAttrs: {
-    pname = "ffmpeg-prebuilt";
-    inherit version;
+stdenvNoCC.mkDerivation (finalAttrs: {
+  pname = "ffmpeg-prebuilt";
+  inherit version;
 
-    srcs =
-      if system == "aarch64-darwin"
-      then [
+  srcs =
+    if system == "aarch64-darwin" then
+      [
         (fetchurl {
           url = "${base}/ffmpeg.zip";
           hash = "sha256-H2bpppCn8cnmCwEjefiGnBGBjReX9Fsh27LyVkumGuE=";
@@ -33,31 +34,32 @@ in
           hash = "sha256-bvLfX1dQQpI6KFN6s3rfk28ovz57hd4joUR+1EfsHb0=";
         })
       ]
-      else throw "ffmpeg-prebuilt: unsupported system ${system}";
+    else
+      throw "ffmpeg-prebuilt: unsupported system ${system}";
 
-    sourceRoot = ".";
-    nativeBuildInputs = [unzip];
+  sourceRoot = ".";
+  nativeBuildInputs = [ unzip ];
 
-    strictDeps = true;
-    dontConfigure = true;
-    dontBuild = true;
-    # The Mach-O binaries carry code signatures; stripping breaks them.
-    dontStrip = true;
+  strictDeps = true;
+  dontConfigure = true;
+  dontBuild = true;
+  # The Mach-O binaries carry code signatures; stripping breaks them.
+  dontStrip = true;
 
-    installPhase = ''
-      runHook preInstall
-      install -Dm755 ffmpeg $out/bin/ffmpeg
-      install -Dm755 ffprobe $out/bin/ffprobe
-      runHook postInstall
-    '';
+  installPhase = ''
+    runHook preInstall
+    install -Dm755 ffmpeg $out/bin/ffmpeg
+    install -Dm755 ffprobe $out/bin/ffprobe
+    runHook postInstall
+  '';
 
-    meta = {
-      description = "FFmpeg and ffprobe release binaries for macOS arm64";
-      homepage = "https://ffmpeg.martin-riedl.de";
-      # The builds are configured with --enable-gpl.
-      license = lib.licenses.gpl3Plus;
-      mainProgram = "ffmpeg";
-      platforms = ["aarch64-darwin"];
-      sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
-    };
-  })
+  meta = {
+    description = "FFmpeg and ffprobe release binaries for macOS arm64";
+    homepage = "https://ffmpeg.martin-riedl.de";
+    # The builds are configured with --enable-gpl.
+    license = lib.licenses.gpl3Plus;
+    mainProgram = "ffmpeg";
+    platforms = [ "aarch64-darwin" ];
+    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
+  };
+})

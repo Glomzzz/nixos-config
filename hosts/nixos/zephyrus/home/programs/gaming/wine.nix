@@ -2,7 +2,8 @@
   config,
   pkgs,
   ...
-}: {
+}:
+{
   home.sessionVariables.WINEPREFIX = "${config.xdg.dataHome}/wine";
 
   home.packages = with pkgs; [

@@ -7,7 +7,8 @@
   pkgs,
   username,
   ...
-}: {
+}:
+{
   environment.variables = {
     GRAALVM_21_HOME = "${pkgs.graalvm-oracle-21}";
     GRAALVM_25_HOME = "${pkgs.graalvm-oracle-25}";

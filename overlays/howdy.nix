@@ -3,15 +3,10 @@
 # it if nixpkgs adopts opencv4 here. Upstream supplies the thread limit.
 _: prev: {
   howdy = prev.howdy.overrideAttrs (oldAttrs: {
-    passthru =
-      oldAttrs.passthru
-      // {
-        pythonDeps =
-          map (dep:
-            if dep == "opencv4Full"
-            then "opencv4"
-            else dep)
-          oldAttrs.passthru.pythonDeps;
-      };
+    passthru = oldAttrs.passthru // {
+      pythonDeps = map (
+        dep: if dep == "opencv4Full" then "opencv4" else dep
+      ) oldAttrs.passthru.pythonDeps;
+    };
   });
 }

@@ -4,7 +4,7 @@
 }:
 pkgs.writeNuApplication {
   name = "user-credentials";
-  runtimeInputs = [pkgs.gnupg];
+  runtimeInputs = [ pkgs.gnupg ];
   file = ./credentials.nu;
   substitutions = {
     "@sops@" = "${pkgs.sops}/bin/sops";

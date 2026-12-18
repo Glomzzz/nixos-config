@@ -16,8 +16,8 @@ stdenv.mkDerivation rec {
   };
 
   sourceRoot = ".";
-  nativeBuildInputs = [autoPatchelfHook];
-  buildInputs = [stdenv.cc.cc.lib];
+  nativeBuildInputs = [ autoPatchelfHook ];
+  buildInputs = [ stdenv.cc.cc.lib ];
   dontConfigure = true;
   dontBuild = true;
 
@@ -32,7 +32,7 @@ stdenv.mkDerivation rec {
     description = "Phono on-device Pinyin inference runtime and C ABI SDK";
     homepage = "https://github.com/phono-project/phono-core";
     license = lib.licenses.apache20;
-    sourceProvenance = [lib.sourceTypes.binaryNativeCode];
-    platforms = ["x86_64-linux"];
+    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
+    platforms = [ "x86_64-linux" ];
   };
 }

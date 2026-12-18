@@ -3,16 +3,23 @@
   pkgs,
   username,
   ...
-}: let
+}:
+let
   uid = toString config.users.users.${username}.uid;
   runtime = "/run/user/${uid}";
   alert = pkgs.writeNuApplication {
     name = "maintenance-failure-alert";
-    runtimeInputs = [pkgs.libnotify pkgs.coreutils];
+    runtimeInputs = [
+      pkgs.libnotify
+      pkgs.coreutils
+    ];
     file = ./maintenance-failure-alert.nu;
-    substitutions = {"@runtime@" = runtime;};
+    substitutions = {
+      "@runtime@" = runtime;
+    };
   };
-in {
+in
+{
   # Original failures remain in the system journal even without a desktop.
   systemd.services."maintenance-alert@" = {
     description = "Desktop notification for failed maintenance unit %i";

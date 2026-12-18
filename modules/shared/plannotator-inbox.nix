@@ -5,9 +5,11 @@
   config,
   lib,
   ...
-}: let
+}:
+let
   cfg = config.services.plannotator-inbox;
-in {
+in
+{
   options.services.plannotator-inbox = {
     lanPort = lib.mkOption {
       type = lib.types.port;
@@ -17,8 +19,8 @@ in {
 
     extraAllowedHosts = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [];
-      example = ["100.64.0.1"];
+      default = [ ];
+      example = [ "100.64.0.1" ];
       description = "Extra Host names, or .suffix patterns, Plannotator answers on (the Inbox and the review servers), such as this machine's tailnet MagicDNS short name or tailnet IPv4 address. The list matches exact names and .suffix patterns, not address ranges.";
     };
 
@@ -29,11 +31,10 @@ in {
     };
   };
 
-  config.services.plannotator-inbox.allowedHosts =
-    [
-      config.networking.hostName # MagicDNS short name
-      "${config.networking.hostName}.local" # mDNS on the home LAN
-      ".ts.net" # MagicDNS full name
-    ]
-    ++ cfg.extraAllowedHosts;
+  config.services.plannotator-inbox.allowedHosts = [
+    config.networking.hostName # MagicDNS short name
+    "${config.networking.hostName}.local" # mDNS on the home LAN
+    ".ts.net" # MagicDNS full name
+  ]
+  ++ cfg.extraAllowedHosts;
 }

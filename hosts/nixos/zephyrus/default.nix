@@ -1,7 +1,7 @@
 # The Zephyrus laptop (nixosConfigurations.nixos, hostname "nixos"): the shared NixOS host
 # settings, the laptop's hardware, and the features only this machine has. nixos/, home/
 # and services/ mirror the shared modules/ tree (see README).
-{username, ...}: {
+{ username, ... }: {
   imports = [
     ../shared.nix
     ../../../hardware/zephyrus

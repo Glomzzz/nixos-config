@@ -18,14 +18,14 @@ _: {
         url = "https://mirrors.ustc.edu.cn/nix-channels/store/";
         priority = 30;
       }
-      {url = "https://cache.nixos.org/";}
+      { url = "https://cache.nixos.org/"; }
     ];
   };
 
   # Upstream's own cache, from its README. It avoids compiling the Rust package
   # during deploy. Drop these two lines to build from source instead.
   nix.settings = {
-    substituters = ["https://selector4nix.cachix.org/"];
+    substituters = [ "https://selector4nix.cachix.org/" ];
     trusted-public-keys = [
       "selector4nix.cachix.org-1:wovVlT07In5JCVz2tFgxPQTLpnN8hZT6P/RwfFcz3KE="
       # selector4nix.cachix.org re-serves nix-community's cache entries without

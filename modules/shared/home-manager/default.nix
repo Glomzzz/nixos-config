@@ -7,14 +7,16 @@
   username,
   pkgs,
   ...
-}: let
+}:
+let
   userRoot = ../../../users + "/${username}";
   backup = pkgs.writeNuApplication {
     name = "home-manager-backup";
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     file = ./home-manager-backup.nu;
   };
-in {
+in
+{
   home-manager = {
     # Preserve every displaced file; repeated activations must not overwrite
     # a previous backup or delete unrelated files in the user's home.

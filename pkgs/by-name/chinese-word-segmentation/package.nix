@@ -5,7 +5,8 @@
   makeWrapper,
   nix-update-script,
 }:
-stdenv.mkDerivation ({
+stdenv.mkDerivation (
+  {
     pname = "chinese-word-segmentation";
     version = "unstable-2025-09-03";
 
@@ -19,7 +20,7 @@ stdenv.mkDerivation ({
       hash = "sha256-TnlrAA3KuQsBvmcc7yk0IKLpaSyJg8e1wGKBbF5b9pI=";
     };
 
-    nativeBuildInputs = [makeWrapper];
+    nativeBuildInputs = [ makeWrapper ];
     postPatch = ''
       cp ${./cnws-offsets.hpp} cnws-offsets.hpp
       substituteInPlace cnws.cpp \
@@ -47,7 +48,7 @@ stdenv.mkDerivation ({
       runHook postInstall
     '';
 
-    passthru.updateScript = nix-update-script {};
+    passthru.updateScript = nix-update-script { };
 
     meta = {
       description = "Jieba-based Chinese word segmentation helper for Emacs word motion";
@@ -62,4 +63,5 @@ stdenv.mkDerivation ({
   # builds are unchanged. Checked with libcxxStdenv on Linux: same offsets as the GCC build.
   // lib.optionalAttrs (stdenv.cc.libcxx != null) {
     env.NIX_CFLAGS_COMPILE = "-D_LIBCPP_ENABLE_CXX17_REMOVED_BINDERS";
-  })
+  }
+)

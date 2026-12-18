@@ -65,146 +65,199 @@
     };
   };
 
-  outputs = inputs @ {
-    nixpkgs,
-    home-manager,
-    nix-darwin,
-    nixos-secrets,
-    ...
-  }: let
-    systems = ["x86_64-linux" "aarch64-darwin"];
-    forAllSystems = nixpkgs.lib.genAttrs systems;
-    pkgsFor = system:
-      import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      };
-  in {
-    # `nix fmt` formats the tracked .nix files with nixfmt, through treefmt (nixpkgs' own wrapper, so no extra input).
-    # The walker is jj's because this repository is a jj repository: git's index does not list files jj has just added.
-    formatter = forAllSystems (system: let
-      pkgs = pkgsFor system;
+  outputs =
+    inputs@{
+      nixpkgs,
+      home-manager,
+      nix-darwin,
+      nixos-secrets,
+      ...
+    }:
+    let
+      systems = [
+        "x86_64-linux"
+        "aarch64-darwin"
+      ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+      pkgsFor =
+        system:
+        import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
     in
-      pkgs.treefmt.withConfig {
-        runtimeInputs = [pkgs.nixfmt pkgs.jujutsu];
-        settings = {
-          tree-root-file = "flake.nix";
-          walk = "jujutsu";
-          on-unmatched = "debug";
-          formatter.nixfmt = {
-            command = "nixfmt";
-            includes = ["*.nix"];
-            # `cachix use` writes these two and would write them back unformatted.
-            excludes = ["cachix.nix" "cachix/**"];
+    {
+      # `nix fmt` formats the tracked .nix files with nixfmt, through treefmt (nixpkgs' own wrapper, so no extra input).
+      # The walker is jj's because this repository is a jj repository: git's index does not list files jj has just added.
+      formatter = forAllSystems (
+        system:
+        let
+          pkgs = pkgsFor system;
+        in
+        pkgs.treefmt.withConfig {
+          runtimeInputs = [
+            pkgs.nixfmt
+            pkgs.jujutsu
+          ];
+          settings = {
+            tree-root-file = "flake.nix";
+            walk = "jujutsu";
+            on-unmatched = "debug";
+            formatter.nixfmt = {
+              command = "nixfmt";
+              includes = [ "*.nix" ];
+              # `cachix use` writes these two and would write them back unformatted.
+              excludes = [
+                "cachix.nix"
+                "cachix/**"
+              ];
+            };
           };
-        };
-      });
+        }
+      );
 
-    # `nix develop`: the tools this repository's recipes and hooks call, from the locked nixpkgs. The Justfile runs
-    # under nu, and gitleaks is the secret scanner behind `just scan-jj` and `just scan-secrets`.
-    devShells = forAllSystems (system: let
-      pkgs = pkgsFor system;
-    in {
-      default = pkgs.mkShell {
-        packages = with pkgs; [just nushell gitleaks statix deadnix nixd];
+      # `nix develop`: the tools this repository's recipes and hooks call, from the locked nixpkgs. The Justfile runs
+      # under nu, and gitleaks is the secret scanner behind `just scan-jj` and `just scan-secrets`.
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = pkgsFor system;
+        in
+        {
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              just
+              nushell
+              gitleaks
+              statix
+              deadnix
+              nixd
+            ];
+          };
+        }
+      );
+
+      # `nix flake check`: the self-contained tests under tests/ (Linux only; see tests/default.nix).
+      checks = forAllSystems (system: import ./tests { pkgs = pkgsFor system; });
+
+      # Package overlay for other flakes: the packages under ./pkgs on top of nixpkgs (overlays/default.nix).
+      overlays.default = (import ./overlays { inherit inputs; }).default;
+
+      # Check or update the pinned packages declared in this repository, or in another
+      # repository through -C. See scripts/update-pkgs/run.nu.
+      apps = forAllSystems (
+        system:
+        let
+          pkgs = pkgsFor system;
+          nu = pkgs.nushell;
+          update-pkgs = pkgs.writeTextFile {
+            name = "update-pkgs";
+            executable = true;
+            destination = "/bin/update-pkgs";
+            text = ''
+              #!${nu}/bin/nu --no-config-file
+              $env.PATH = ("${
+                pkgs.lib.makeBinPath [
+                  nu
+                  pkgs.coreutils
+                  pkgs.curl
+                  pkgs.git
+                  pkgs.gnugrep
+                  pkgs.nix
+                ]
+              }" | split row ":" | append $env.PATH)
+              def --wrapped main [...args: string] {
+                  ^${nu}/bin/nu --no-config-file ${inputs.self}/scripts/update-pkgs/run.nu ...$args
+              }
+            '';
+          };
+        in
+        {
+          update-pkgs = {
+            type = "app";
+            program = "${update-pkgs}/bin/update-pkgs";
+          };
+        }
+      );
+
+      # Every package this repository defines (pkgs/by-name and pkgs/variants.nix) that is available on the system,
+      # so `nix build .#<name>` builds one without a host configuration.
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = (pkgsFor system).extend inputs.self.overlays.default;
+          inherit (pkgs) lib;
+          names = builtins.attrNames ((import ./pkgs) pkgs pkgs);
+        in
+        lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform) (
+          lib.genAttrs names (name: pkgs.${name})
+        )
+      );
+
+      # Shared host modules for other flakes that bring their own hardware. `shared` is
+      # the NixOS host settings every machine uses (hosts/nixos/shared.nix, without the
+      # Zephyrus host in hosts/nixos/zephyrus); `hardware-common` is the
+      # hardware-independent set that every hardware directory imports.
+      nixosModules = {
+        shared = ./hosts/nixos/shared.nix;
+        hardware-common = ./hardware/common;
       };
-    });
 
-    # `nix flake check`: the self-contained tests under tests/ (Linux only; see tests/default.nix).
-    checks = forAllSystems (system: import ./tests {pkgs = pkgsFor system;});
-
-    # Package overlay for other flakes: the packages under ./pkgs on top of nixpkgs (overlays/default.nix).
-    overlays.default = (import ./overlays {inherit inputs;}).default;
-
-    # Check or update the pinned packages declared in this repository, or in another
-    # repository through -C. See scripts/update-pkgs/run.nu.
-    apps = forAllSystems (system: let
-      pkgs = pkgsFor system;
-      nu = pkgs.nushell;
-      update-pkgs = pkgs.writeTextFile {
-        name = "update-pkgs";
-        executable = true;
-        destination = "/bin/update-pkgs";
-        text = ''
-          #!${nu}/bin/nu --no-config-file
-          $env.PATH = ("${pkgs.lib.makeBinPath [nu pkgs.coreutils pkgs.curl pkgs.git pkgs.gnugrep pkgs.nix]}" | split row ":" | append $env.PATH)
-          def --wrapped main [...args: string] {
-              ^${nu}/bin/nu --no-config-file ${inputs.self}/scripts/update-pkgs/run.nu ...$args
-          }
-        '';
+      nixosConfigurations = {
+        nixos =
+          let
+            system = "x86_64-linux";
+            hostname = "nixos";
+            username = "glom";
+            sensitive = nixos-secrets.sensitive.identities.${username};
+            inherit (nixos-secrets) secretFiles;
+            specialArgs = {
+              inherit hostname;
+              inherit username;
+              inherit system;
+              inherit inputs;
+              inherit secretFiles;
+              inherit (sensitive) usernameFull email;
+            };
+          in
+          nixpkgs.lib.nixosSystem {
+            inherit specialArgs;
+            inherit system;
+            modules = [
+              ./hosts/nixos/zephyrus
+              home-manager.nixosModules.home-manager
+            ];
+          };
       };
-    in {
-      update-pkgs = {
-        type = "app";
-        program = "${update-pkgs}/bin/update-pkgs";
+
+      darwinConfigurations = {
+        macmini =
+          let
+            system = "aarch64-darwin";
+            # The machine name (LocalHostName, so mac-mini.local over mDNS), matching the tailnet name
+            # mac-mini that ssh-proxy-mac-mini and the SMB mount look up. The config name stays macmini.
+            hostname = "mac-mini";
+            username = "glom";
+            sensitive = nixos-secrets.sensitive.identities.${username};
+            inherit (nixos-secrets) secretFiles;
+            specialArgs = {
+              inherit
+                hostname
+                username
+                system
+                inputs
+                secretFiles
+                ;
+              inherit (sensitive) usernameFull email;
+            };
+          in
+          nix-darwin.lib.darwinSystem {
+            inherit specialArgs;
+            modules = [
+              ./hosts/darwin/macmini
+              home-manager.darwinModules.home-manager
+            ];
+          };
       };
-    });
-
-    # Every package this repository defines (pkgs/by-name and pkgs/variants.nix) that is available on the system,
-    # so `nix build .#<name>` builds one without a host configuration.
-    packages = forAllSystems (system: let
-      pkgs = (pkgsFor system).extend inputs.self.overlays.default;
-      inherit (pkgs) lib;
-      names = builtins.attrNames ((import ./pkgs) pkgs pkgs);
-    in
-      lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform) (lib.genAttrs names (name: pkgs.${name})));
-
-    # Shared host modules for other flakes that bring their own hardware. `shared` is
-    # the NixOS host settings every machine uses (hosts/nixos/shared.nix, without the
-    # Zephyrus host in hosts/nixos/zephyrus); `hardware-common` is the
-    # hardware-independent set that every hardware directory imports.
-    nixosModules = {
-      shared = ./hosts/nixos/shared.nix;
-      hardware-common = ./hardware/common;
     };
-
-    nixosConfigurations = {
-      nixos = let
-        system = "x86_64-linux";
-        hostname = "nixos";
-        username = "glom";
-        sensitive = nixos-secrets.sensitive.identities.${username};
-        inherit (nixos-secrets) secretFiles;
-        specialArgs = {
-          inherit hostname;
-          inherit username;
-          inherit system;
-          inherit inputs;
-          inherit secretFiles;
-          inherit (sensitive) usernameFull email;
-        };
-      in
-        nixpkgs.lib.nixosSystem {
-          inherit specialArgs;
-          inherit system;
-          modules = [
-            ./hosts/nixos/zephyrus
-            home-manager.nixosModules.home-manager
-          ];
-        };
-    };
-
-    darwinConfigurations = {
-      macmini = let
-        system = "aarch64-darwin";
-        # The machine name (LocalHostName, so mac-mini.local over mDNS), matching the tailnet name
-        # mac-mini that ssh-proxy-mac-mini and the SMB mount look up. The config name stays macmini.
-        hostname = "mac-mini";
-        username = "glom";
-        sensitive = nixos-secrets.sensitive.identities.${username};
-        inherit (nixos-secrets) secretFiles;
-        specialArgs = {
-          inherit hostname username system inputs secretFiles;
-          inherit (sensitive) usernameFull email;
-        };
-      in
-        nix-darwin.lib.darwinSystem {
-          inherit specialArgs;
-          modules = [
-            ./hosts/darwin/macmini
-            home-manager.darwinModules.home-manager
-          ];
-        };
-    };
-  };
 }

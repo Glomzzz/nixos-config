@@ -8,7 +8,8 @@
   config,
   username,
   ...
-}: let
+}:
+let
   hm = config.home-manager.users.${username};
   # The port range the review servers bind; modules/home/programs/dev/plannotator.nix sets it.
   plannotatorPorts = hm.home.sessionVariables.PLANNOTATOR_PORT;
@@ -21,7 +22,8 @@
   serviceUDPPorts = "{ 5353, 9757, 10400, 10401, 27036 }";
   # Subnets of the approved home profiles in modules/nixos/core/networking.nix.
   homeLanSubnets = "{ 192.168.50.0/24, 192.168.1.0/24 }";
-in {
+in
+{
   networking.firewall.extraInputRules = ''
     iifname "tailscale0" tcp dport ${serviceTCPPorts} accept
     iifname "tailscale0" udp dport ${serviceUDPPorts} accept

@@ -9,7 +9,8 @@
   perl,
   pkg-config,
   rustPlatform,
-}: let
+}:
+let
   # The workspace pins rustc 1.100.0 (rust-toolchain.toml); nixpkgs' rustc is older.
   toolchain = rust-bin.stable."1.100.0".minimal;
   concordRustPlatform = makeRustPlatform {
@@ -17,42 +18,56 @@
     rustc = toolchain;
   };
 in
-  concordRustPlatform.buildRustPackage (finalAttrs: {
-    pname = "concord";
-    # Release tag v0.1.0+3. Nix versions cannot carry "+", so the rebuild number follows a dot.
-    version = "0.1.0.3";
+concordRustPlatform.buildRustPackage (finalAttrs: {
+  pname = "concord";
+  # Release tag v0.1.0+3. Nix versions cannot carry "+", so the rebuild number follows a dot.
+  version = "0.1.0.3";
 
-    src = callPackage ./src.nix {};
+  src = callPackage ./src.nix { };
 
-    # Every patched dependency is vendored in the tree, so the lock file has no git sources.
-    cargoLock.lockFile = "${finalAttrs.src}/Cargo.lock";
+  # Every patched dependency is vendored in the tree, so the lock file has no git sources.
+  cargoLock.lockFile = "${finalAttrs.src}/Cargo.lock";
 
-    cargoBuildFlags = ["-p" "concord-desktop"];
+  cargoBuildFlags = [
+    "-p"
+    "concord-desktop"
+  ];
 
-    # BoringSSL and aws-lc build from source (cmake, perl; boring-sys runs git init on its copy); bindgen needs libclang.
-    nativeBuildInputs = [cmake git perl pkg-config rustPlatform.bindgenHook];
-    dontUseCmakeConfigure = true;
+  # BoringSSL and aws-lc build from source (cmake, perl; boring-sys runs git init on its copy); bindgen needs libclang.
+  nativeBuildInputs = [
+    cmake
+    git
+    perl
+    pkg-config
+    rustPlatform.bindgenHook
+  ];
+  dontUseCmakeConfigure = true;
 
-    # cargo-setup-hook points aws-lc-sys at a system AWS-LC, which nixpkgs does not provide; build the vendored copy.
-    preBuild = ''
-      unset AWS_LC_SYS_USE_SYSTEM
-    '';
+  # cargo-setup-hook points aws-lc-sys at a system AWS-LC, which nixpkgs does not provide; build the vendored copy.
+  preBuild = ''
+    unset AWS_LC_SYS_USE_SYSTEM
+  '';
 
-    # crates/tsnet/build.rs skips the Tailscale library without a Go toolchain, which is how it is
-    # built here. The library comes from concord-tsnet and goes beside the executable, the first
-    # place the core looks for it; no profile loads it unless mesh.tailscale is enabled.
-    postInstall = ''
-      install -m755 ${concord-tsnet}/lib/* $out/bin/
-    '';
+  # crates/tsnet/build.rs skips the Tailscale library without a Go toolchain, which is how it is
+  # built here. The library comes from concord-tsnet and goes beside the executable, the first
+  # place the core looks for it; no profile loads it unless mesh.tailscale is enabled.
+  postInstall = ''
+    install -m755 ${concord-tsnet}/lib/* $out/bin/
+  '';
 
-    # The workspace tests need network access and host privileges.
-    doCheck = false;
+  # The workspace tests need network access and host privileges.
+  doCheck = false;
 
-    meta = {
-      description = "Clash-compatible proxy core written in Rust";
-      homepage = "https://github.com/concord-net/concord";
-      license = lib.licenses.gpl3Plus;
-      mainProgram = "concord";
-      platforms = ["x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin"];
-    };
-  })
+  meta = {
+    description = "Clash-compatible proxy core written in Rust";
+    homepage = "https://github.com/concord-net/concord";
+    license = lib.licenses.gpl3Plus;
+    mainProgram = "concord";
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+      "aarch64-darwin"
+      "x86_64-darwin"
+    ];
+  };
+})

@@ -1,6 +1,6 @@
 # Home Manager modules shared by every host (NixOS and nix-darwin). The Linux-only modules are in
 # ./linux.nix, which the NixOS layer adds (modules/nixos/core/home-manager.nix).
-{username, ...}: {
+{ username, ... }: {
   imports = [
     ./dotfiles
     ./programs

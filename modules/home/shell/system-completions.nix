@@ -10,6 +10,6 @@ _: {
       nix.nuScripts = "use";
     };
     # ns <term> searches nixpkgs and returns a package, description and version table.
-    nuScriptsModules = ["modules/nix/nix.nu"];
+    nuScriptsModules = [ "modules/nix/nix.nu" ];
   };
 }

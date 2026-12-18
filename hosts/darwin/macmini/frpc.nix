@@ -14,10 +14,13 @@
   secretFiles,
   username,
   ...
-}: let
+}:
+let
   token = "frp/token";
   logDir = "/Users/${username}/Library/Logs";
-  configFile = pkgs.writeText "frpc.json" (builtins.toJSON (import ./frpc-config.nix {tokenEnv = "FRP_TOKEN";}));
+  configFile = pkgs.writeText "frpc.json" (
+    builtins.toJSON (import ./frpc-config.nix { tokenEnv = "FRP_TOKEN"; })
+  );
   # A plain /bin/sh launcher: it reads one file and replaces itself with frpc.
   start = pkgs.writeShellScriptBin "frpc-start" ''
     set -eu
@@ -29,7 +32,8 @@
     export FRP_TOKEN
     exec ${lib.getExe' pkgs.frp "frpc"} -c "${configFile}"
   '';
-in {
+in
+{
   # The host key is in modules/shared/sops-host-key.nix. Keep the per-secret source explicit so frpc
   # and cloudflared can use the same document without a default.
   config = lib.mkIf (secretFiles.hosts ? macmini) {
@@ -44,7 +48,7 @@ in {
     };
 
     launchd.daemons.frpc.serviceConfig = {
-      ProgramArguments = [(lib.getExe start)];
+      ProgramArguments = [ (lib.getExe start) ];
       UserName = username;
       RunAtLoad = true;
       KeepAlive = true;

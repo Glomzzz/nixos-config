@@ -11,12 +11,13 @@
   runCommand,
   writeNuApplication,
   writeShellScript,
-}: let
-  appimageContents = appimageTools.extract {inherit pname version src;};
+}:
+let
+  appimageContents = appimageTools.extract { inherit pname version src; };
 
   # AppRun installs this payload under /opt with pkexec and AppArmor, which this NixOS host does not use.
   # The payload runs in place from the store instead.
-  payload = runCommand "${pname}-payload-${version}" {nativeBuildInputs = [gnutar];} ''
+  payload = runCommand "${pname}-payload-${version}" { nativeBuildInputs = [ gnutar ]; } ''
     mkdir -p $out
     tar -xf ${appimageContents}/wechat-payload.tar -C $out
   '';
@@ -25,7 +26,8 @@
   # setuid copy here (security.wrappers.wechat-sandbox), and CHROME_DEVEL_SANDBOX points the browser at it.
   sandboxPath = "/run/wrappers/bin/wechat-sandbox";
 
-  wechatFhs = buildFHSEnv (appimageTools.defaultFhsEnvArgs
+  wechatFhs = buildFHSEnv (
+    appimageTools.defaultFhsEnvArgs
     // {
       name = pname;
       runScript = writeShellScript "wechat-run" ''
@@ -34,20 +36,24 @@
         export CHROME_DEVEL_SANDBOX=${sandboxPath}
         exec ${payload}/wechat "$@"
       '';
-    });
+    }
+  );
 
   launcher = writeNuApplication {
     name = "wechat";
     file = ./launcher.nu;
     substitutions = {
-      "@qtPlugins@" = "${libsForQt5.fcitx5-qt}/${libsForQt5.qtbase.qtPluginPrefix}:${kdePackages.fcitx5-qt}/${kdePackages.qtbase.qtPluginPrefix}";
+      "@qtPlugins@" =
+        "${libsForQt5.fcitx5-qt}/${libsForQt5.qtbase.qtPluginPrefix}:${kdePackages.fcitx5-qt}/${kdePackages.qtbase.qtPluginPrefix}";
     };
   };
 in
-  runCommand "${pname}-${version}" {
+runCommand "${pname}-${version}"
+  {
     inherit pname version meta;
     passthru.sandbox = "${payload}/RadiumWMPF/runtime/WeChatAppEx_sandbox";
-  } ''
+  }
+  ''
     mkdir -p $out/bin $out/share/applications $out/share/icons/hicolor/256x256/apps
 
     ln -s ${wechatFhs}/bin/${pname} $out/bin/.wechat-wrapped

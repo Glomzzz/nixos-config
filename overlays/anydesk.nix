@@ -9,9 +9,14 @@ _: prev: {
       patchelf --set-interpreter "$(cat $NIX_CC/nix-support/dynamic-linker)" $out/bin/anydesk
 
       wrapProgram $out/bin/anydesk \
-        --prefix PATH : ${prev.lib.makeBinPath [prev.lsb-release prev.pciutils]} \
+        --prefix PATH : ${
+          prev.lib.makeBinPath [
+            prev.lsb-release
+            prev.pciutils
+          ]
+        } \
         --prefix GDK_BACKEND : x11 \
-        --suffix PATH : ${prev.lib.makeBinPath [prev.net-tools]} \
+        --suffix PATH : ${prev.lib.makeBinPath [ prev.net-tools ]} \
         --set GTK_THEME Adwaita
     '';
   });

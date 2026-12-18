@@ -18,7 +18,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-jzIYicogW0W3CkuxnaIPnTFQSW14bXAYVmyoizRv4CU=";
 
-  nativeBuildInputs = [installShellFiles];
+  nativeBuildInputs = [ installShellFiles ];
 
   doCheck = false;
 
@@ -41,7 +41,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --zsh "$completionDir/_mandible"
   '';
 
-  passthru.updateScript = nix-update-script {};
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "TUI manual viewer for command-line tools";

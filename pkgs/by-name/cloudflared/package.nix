@@ -30,7 +30,7 @@ buildGoModule (finalAttrs: {
   ];
 
   # sshgen_test.go writes to ~/.cloudflared.
-  nativeCheckInputs = [writableTmpDirAsHomeHook];
+  nativeCheckInputs = [ writableTmpDirAsHomeHook ];
 
   # Tests that need raw ICMP sockets, a ping group, or timing the sandbox does not give, as in nixpkgs.
   preCheck = ''

@@ -4,7 +4,8 @@
   hostname,
   pkgs,
   ...
-}: {
+}:
+{
   imports = [
     ../../modules/nixos
     (../../users + "/${username}")

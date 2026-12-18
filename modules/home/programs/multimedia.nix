@@ -2,7 +2,8 @@
   config,
   pkgs,
   ...
-}: {
+}:
+{
   programs.obs-studio.enable = true;
 
   # Celluloid embeds libmpv: retain decoding/quality preferences, but let its

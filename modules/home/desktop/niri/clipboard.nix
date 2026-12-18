@@ -2,7 +2,8 @@
   config,
   pkgs,
   ...
-}: {
+}:
+{
   # Plasma's clipboard applet kept history for us; cliphist does that here. The
   # module runs two wl-paste watchers (text and images) against a small store.
   services.cliphist = {
@@ -28,8 +29,8 @@
   systemd.user.services.clipferry = {
     Unit = {
       Description = "X11 and Wayland clipboard bridge";
-      After = [config.wayland.systemd.target];
-      PartOf = [config.wayland.systemd.target];
+      After = [ config.wayland.systemd.target ];
+      PartOf = [ config.wayland.systemd.target ];
       StartLimitIntervalSec = 0;
     };
     Service = {
@@ -41,11 +42,11 @@
       NoNewPrivileges = true;
       ProtectSystem = "strict";
       ProtectHome = "read-only";
-      RestrictAddressFamilies = ["AF_UNIX"];
+      RestrictAddressFamilies = [ "AF_UNIX" ];
       # Keep /tmp/.X11-unix visible; the bridge needs the satellite's socket.
       # clipferry also applies its own Landlock sandbox after connecting.
     };
-    Install.WantedBy = [config.wayland.systemd.target];
+    Install.WantedBy = [ config.wayland.systemd.target ];
   };
 
   # cliphist itself has no picker UI, so pair it with fuzzel in dmenu mode.
@@ -54,7 +55,11 @@
     pkgs.clipferry
     (pkgs.writeNuApplication {
       name = "clipboard-history";
-      runtimeInputs = [pkgs.cliphist pkgs.fuzzel pkgs.wl-clipboard];
+      runtimeInputs = [
+        pkgs.cliphist
+        pkgs.fuzzel
+        pkgs.wl-clipboard
+      ];
       file = ./scripts/clipboard-history.nu;
     })
   ];

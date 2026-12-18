@@ -3,7 +3,8 @@
   osConfig,
   pkgs,
   ...
-}: let
+}:
+let
   # The Inbox always binds 127.0.0.1. It refuses requests that carry a non-loopback
   # X-Forwarded-For, so an HTTP reverse proxy cannot front it. A plain TCP forwarder
   # passes the browser's own Host and Origin through, and the names in
@@ -19,17 +20,23 @@
 
   lanProxy = pkgs.writeNuApplication {
     name = "plannotator-inbox-lan";
-    runtimeInputs = [pkgs.plannotator];
+    runtimeInputs = [ pkgs.plannotator ];
     file = ./plannotator-inbox/lan-proxy.nu;
-    substitutions = {"@proxyd@" = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd";};
+    substitutions = {
+      "@proxyd@" = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd";
+    };
   };
 
   followPackage = pkgs.writeNuApplication {
     name = "plannotator-inbox-follow";
-    runtimeInputs = [pkgs.plannotator pkgs.systemd];
+    runtimeInputs = [
+      pkgs.plannotator
+      pkgs.systemd
+    ];
     file = ./plannotator-inbox/follow-package.nu;
   };
-in {
+in
+{
   config = {
     # The Inbox writes its own unit file (plannotator-inbox.service, with the data directory and login item),
     # and rewrites it when it runs. Home Manager therefore does not define the unit. It adds only a drop-in,
@@ -49,7 +56,7 @@ in {
 
     # After each switch, restart a running Inbox whose version differs from the installed package. This
     # follows what Nix installs; it never fetches a newer plannotator.
-    home.activation.plannotatorInboxFollow = lib.hm.dag.entryAfter ["reloadSystemd"] ''
+    home.activation.plannotatorInboxFollow = lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
       run ${followPackage}/bin/plannotator-inbox-follow
     '';
 
@@ -59,17 +66,20 @@ in {
     systemd.user.sockets.plannotator-inbox-lan = {
       Unit.Description = "Plannotator Inbox on the LAN and tailnet";
       Socket.ListenStream = lanPort;
-      Install.WantedBy = ["sockets.target"];
+      Install.WantedBy = [ "sockets.target" ];
     };
     systemd.user.services.plannotator-inbox-lan = {
       Unit = {
         Description = "Forward the Plannotator Inbox LAN socket to the Inbox";
-        Requires = ["plannotator-inbox-lan.socket"];
-        Wants = ["plannotator-inbox.service"];
+        Requires = [ "plannotator-inbox-lan.socket" ];
+        Wants = [ "plannotator-inbox.service" ];
         # A restarted Inbox may come back on another port; stopping the proxy with it makes the next
         # connection read the new one.
-        PartOf = ["plannotator-inbox.service"];
-        After = ["plannotator-inbox-lan.socket" "plannotator-inbox.service"];
+        PartOf = [ "plannotator-inbox.service" ];
+        After = [
+          "plannotator-inbox-lan.socket"
+          "plannotator-inbox.service"
+        ];
       };
       Service.ExecStart = "${lanProxy}/bin/plannotator-inbox-lan";
     };

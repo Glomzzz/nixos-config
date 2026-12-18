@@ -2,8 +2,9 @@
   lib,
   pkgs,
   ...
-}: let
-  sevenZip = import ./7zip.nix {inherit pkgs;};
+}:
+let
+  sevenZip = import ./7zip.nix { inherit pkgs; };
   mkNuDerivation = import ../../../../lib/mk-nu-derivation.nix {
     inherit lib;
     nushell = pkgs.nushell;
@@ -13,12 +14,13 @@
   # in sync with the Justfile. nu_scripts' just module is not loaded: it would shadow this one.
   justCompletions = mkNuDerivation {
     name = "just-completions.nu";
-    path = [pkgs.just];
+    path = [ pkgs.just ];
     script = ''
       ^just --completions nushell | save --raw -f $env.out
     '';
   };
-in {
+in
+{
   programs.nushell.commandCompletions = {
     just.file = justCompletions;
     rg.nuScripts = "use";

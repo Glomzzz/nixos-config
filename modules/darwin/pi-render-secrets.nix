@@ -8,16 +8,18 @@
   pkgs,
   username,
   ...
-}: let
+}:
+let
   home = config.users.users.${username}.home;
   render = pkgs.writeNuApplication {
     name = "pi-render-secrets";
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     file = ../shared/pi-render-secrets.nu;
   };
-in {
+in
+{
   launchd.user.agents.pi-render-secrets.serviceConfig = {
-    ProgramArguments = ["${render}/bin/pi-render-secrets"];
+    ProgramArguments = [ "${render}/bin/pi-render-secrets" ];
     EnvironmentVariables = {
       HOME = home;
       PI_SECRETS_FILE = "/run/secrets/pi/apikey.json";

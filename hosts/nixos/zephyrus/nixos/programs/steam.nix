@@ -1,12 +1,15 @@
-{pkgs, ...}: let
+{ pkgs, ... }:
+let
   # Use `steam-game-laptop %command%` as a game's Steam launch option when it
   # needs a fullscreen surface sized for the laptop panel. Dota 2 runs directly
   # on the desktop Xwayland display for Fcitx; other games use Gamescope.
   steamGameLaptop = pkgs.writeNuApplication {
     name = "steam-game-laptop";
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     file = ./steam-game-laptop.nu;
-    substitutions = {"@gamescope@" = "${pkgs.gamescope}/bin/gamescope";};
+    substitutions = {
+      "@gamescope@" = "${pkgs.gamescope}/bin/gamescope";
+    };
   };
 
   # Steam dropped STEAM_FORCE_DESKTOPUI_SCALING and the -forcedesktopscaling
@@ -17,20 +20,24 @@
   # Wayland client on Niri's 1.5x output. Seed that value to 1.5 before each
   # start; the client reads it once at startup and writes the same value back
   # on exit, so a single successful start keeps it in place.
-  steamWithUiScale = steam: let
-    seedSteamUiScale = pkgs.writeNuApplication {
-      name = "steam-ui-scale";
-      runtimeInputs = [pkgs.coreutils];
-      file = ./steam-ui-scale.nu;
-      substitutions = {"@steam@" = "${steam}/bin/steam";};
-    };
-  in
+  steamWithUiScale =
+    steam:
+    let
+      seedSteamUiScale = pkgs.writeNuApplication {
+        name = "steam-ui-scale";
+        runtimeInputs = [ pkgs.coreutils ];
+        file = ./steam-ui-scale.nu;
+        substitutions = {
+          "@steam@" = "${steam}/bin/steam";
+        };
+      };
+    in
     # programs.steam.package is run through an `apply` that calls `.override`,
     # so the wrapper has to forward that to the Steam package it wraps instead
     # of hiding it.
     pkgs.symlinkJoin {
       name = "steam";
-      paths = [steam];
+      paths = [ steam ];
       postBuild = ''
         rm -f $out/bin/steam
         ln -s ${seedSteamUiScale}/bin/steam-ui-scale $out/bin/steam
@@ -40,12 +47,12 @@
         # an `apply` that calls `.override` with the system's extra libraries
         # and packages, so both have to be forwarded rather than hidden by the
         # wrapper. `run` only needs the FHS environment, which is unchanged.
-        {inherit (steam) run run-free;}
-        // {
+        { inherit (steam) run run-free; } // {
           override = f: steamWithUiScale (steam.override f);
         };
     };
-in {
+in
+{
   environment.systemPackages = with pkgs; [
     gamescope
     steamGameLaptop
@@ -57,24 +64,26 @@ in {
     remotePlay.openFirewall = true;
     # steamWithUiScale seeds the 1.5x desktop UI scale described above; the
     # nested override carries the arguments the module's `apply` extends.
-    package = steamWithUiScale (pkgs.steam.override {
-      # Do not pass -pipewire: it routes Steam's desktop/Remote Play capture
-      # into the PipeWire+EGL pipeline that cannot initialize on NVIDIA
-      # Wayland hosts (Steam logs "CDesktopCapturePipeWire: Couldn't initialize
-      # EGL: 0x3001"; upstream valve-software/steam-for-linux#10315/#11913),
-      # and the ALVR use case it was added for is gone.
-      extraArgs = "";
-      # SteamVR and every game launched by Steam must select the NVIDIA GPU.
-      extraEnv = {
-        # SteamVR bundles Qt5 with only the XCB platform plugin. The global
-        # Wayland fallback value is interpreted literally by that runtime.
-        QT_QPA_PLATFORM = "xcb";
-        __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-        __NV_PRIME_RENDER_OFFLOAD = "1";
-        __VK_LAYER_NV_optimus = "NVIDIA_only";
-      };
-    });
-    fontPackages = with pkgs; [source-han-sans];
+    package = steamWithUiScale (
+      pkgs.steam.override {
+        # Do not pass -pipewire: it routes Steam's desktop/Remote Play capture
+        # into the PipeWire+EGL pipeline that cannot initialize on NVIDIA
+        # Wayland hosts (Steam logs "CDesktopCapturePipeWire: Couldn't initialize
+        # EGL: 0x3001"; upstream valve-software/steam-for-linux#10315/#11913),
+        # and the ALVR use case it was added for is gone.
+        extraArgs = "";
+        # SteamVR and every game launched by Steam must select the NVIDIA GPU.
+        extraEnv = {
+          # SteamVR bundles Qt5 with only the XCB platform plugin. The global
+          # Wayland fallback value is interpreted literally by that runtime.
+          QT_QPA_PLATFORM = "xcb";
+          __GLX_VENDOR_LIBRARY_NAME = "nvidia";
+          __NV_PRIME_RENDER_OFFLOAD = "1";
+          __VK_LAYER_NV_optimus = "NVIDIA_only";
+        };
+      }
+    );
+    fontPackages = with pkgs; [ source-han-sans ];
     extraPackages = with pkgs; [
       corefonts
       noto-fonts-cjk-sans

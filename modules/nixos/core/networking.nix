@@ -2,7 +2,8 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   # Approved current home connections, not every interface with an RFC1918 IP.
   homeProfiles = [
     "77cdd16f-65e8-4dec-80cc-72ceb2b1700b" # home Wi-Fi 2.4 GHz: sudo connect-me
@@ -16,7 +17,7 @@
   };
   sync = pkgs.writeNuApplication {
     name = "sync-home-firewall";
-    runtimeInputs = [pkgs.util-linux];
+    runtimeInputs = [ pkgs.util-linux ];
     file = ./sync-home-firewall.nu;
     substitutions = {
       "@reconcile@" = "${reconcile}/bin/reconcile-home-firewall";
@@ -28,15 +29,18 @@
   dispatcher = pkgs.writeNuApplication {
     name = "home-firewall-dispatcher";
     file = ./home-firewall-dispatcher.nu;
-    substitutions = {"@sync@" = "${sync}/bin/sync-home-firewall";};
+    substitutions = {
+      "@sync@" = "${sync}/bin/sync-home-firewall";
+    };
   };
 
-in {
+in
+{
   networking = {
     networkmanager = {
       enable = true;
       dispatcherScripts = [
-        {source = "${dispatcher}/bin/home-firewall-dispatcher";}
+        { source = "${dispatcher}/bin/home-firewall-dispatcher"; }
         {
           source = "${dispatcher}/bin/home-firewall-dispatcher";
           type = "pre-down";
@@ -58,14 +62,14 @@ in {
       checkReversePath = "loose";
 
       # Module port openings must not apply on arbitrary laptop networks.
-      allowedTCPPorts = lib.mkForce [];
-      allowedTCPPortRanges = lib.mkForce [];
-      allowedUDPPorts = lib.mkForce [];
-      allowedUDPPortRanges = lib.mkForce [];
+      allowedTCPPorts = lib.mkForce [ ];
+      allowedTCPPortRanges = lib.mkForce [ ];
+      allowedUDPPorts = lib.mkForce [ ];
+      allowedUDPPortRanges = lib.mkForce [ ];
     };
 
     # Preserve DHCP, VPN, and split-DNS data instead of fixed public resolvers.
-    nameservers = [];
+    nameservers = [ ];
   };
 
   services.resolved.enable = true;
@@ -73,10 +77,13 @@ in {
   systemd = {
     services.home-firewall-sync = {
       description = "Reconcile approved home-LAN firewall interfaces";
-      wants = ["NetworkManager.service"];
-      after = ["NetworkManager.service" "nftables.service"];
-      wantedBy = ["multi-user.target"];
-      onFailure = ["maintenance-alert@%n.service"];
+      wants = [ "NetworkManager.service" ];
+      after = [
+        "NetworkManager.service"
+        "nftables.service"
+      ];
+      wantedBy = [ "multi-user.target" ];
+      onFailure = [ "maintenance-alert@%n.service" ];
       serviceConfig = {
         Type = "oneshot";
         ExecStart = "${sync}/bin/sync-home-firewall";
@@ -88,7 +95,7 @@ in {
       "${pkgs.systemd}/bin/systemctl --no-block start home-firewall-sync.service"
     ];
     timers.home-firewall-sync = {
-      wantedBy = ["timers.target"];
+      wantedBy = [ "timers.target" ];
       timerConfig = {
         OnBootSec = "30s";
         OnUnitActiveSec = "1min";

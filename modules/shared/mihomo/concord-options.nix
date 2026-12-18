@@ -1,9 +1,11 @@
 # The options of the Concord proxy core that NixOS (modules/nixos/services/concord.nix) and nix-darwin
 # (modules/darwin/concord.nix) both have. The service around the core, and the options only one platform has, are
 # in those files.
-{lib, ...}: let
-  extra = import ./concord-extra.nix {inherit lib;};
-in {
+{ lib, ... }:
+let
+  extra = import ./concord-extra.nix { inherit lib; };
+in
+{
   options.services.concord = {
     dashboardPort = lib.mkOption {
       type = lib.types.port;
@@ -16,7 +18,7 @@ in {
     extra = extra.options;
     profile = lib.mkOption {
       type = lib.types.attrs;
-      default = {};
+      default = { };
       description = "Keys merged over the shared base profile before rendering, for this core only. Prefer the typed options in extra.";
     };
   };

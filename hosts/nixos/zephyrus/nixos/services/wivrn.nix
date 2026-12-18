@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   services.wivrn = {
     enable = true;
     package = pkgs.wivrn;
@@ -35,5 +35,9 @@
     };
   };
 
-  environment.systemPackages = [pkgs.xrizer pkgs.wayvr pkgs.openxr-loader];
+  environment.systemPackages = [
+    pkgs.xrizer
+    pkgs.wayvr
+    pkgs.openxr-loader
+  ];
 }

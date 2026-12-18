@@ -7,7 +7,8 @@
   hostname,
   username,
   ...
-}: let
+}:
+let
   identity = import (../../../../users + "/${username}/openpgp.nix");
   signingReady = identity.signingKey != null && identity.publicKeyFile != null;
   pinentry = import ./yubikey-pin/package.nix {
@@ -16,9 +17,15 @@
   saveYubikeyPin = import ./yubikey-pin/provision.nix {
     inherit pkgs hostname username;
   };
-in {
-  imports = [(import ./yubikey-pin/relay.nix {inherit pkgs; inherit (identity) cardSerial;})];
-  home.packages = [saveYubikeyPin];
+in
+{
+  imports = [
+    (import ./yubikey-pin/relay.nix {
+      inherit pkgs;
+      inherit (identity) cardSerial;
+    })
+  ];
+  home.packages = [ saveYubikeyPin ];
 
   assertions = [
     {
@@ -27,8 +34,7 @@ in {
     }
     {
       assertion =
-        identity.signingKey
-        == null
+        identity.signingKey == null
         || builtins.match "([0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})!" identity.signingKey != null;
       message = "OpenPGP signingKey must be a full signing-subkey fingerprint followed by !.";
     }

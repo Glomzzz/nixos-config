@@ -3,7 +3,8 @@
   inputs,
   secretFiles,
   ...
-}: {
+}:
+{
   imports = [
     inputs.sops-nix.nixosModules.sops
     ./tailscale.nix

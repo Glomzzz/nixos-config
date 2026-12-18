@@ -8,11 +8,14 @@
   pkgs,
   username,
   ...
-}: let
+}:
+let
   conf = builtins.readFile ../../../dotfiles/motion/keyd.conf;
   # services.keyd writes the [ids] section itself, so only the text from [main] on is passed as extraConfig.
   parts = lib.splitString "[main]" conf;
-  body = assert lib.length parts == 2; builtins.elemAt parts 1;
+  body =
+    assert lib.length parts == 2;
+    builtins.elemAt parts 1;
   keyd = "${config.services.keyd.package}/bin/keyd";
   # Clicks a region of the focused window for programs with no key for it (ryzome decisions 0028, 0029). niri binds the
   # hidden chords that keyd sends for those programs' region keys to this command (dotfiles/niri/config.kdl).
@@ -21,13 +24,14 @@
       --table ${../../../dotfiles/motion/click-regions.json} --niri ${pkgs.niri}/bin/niri \
       --grim ${pkgs.grim}/bin/grim --wlrctl ${pkgs.wlrctl}/bin/wlrctl
   '';
-in {
-  environment.systemPackages = [regionClick];
+in
+{
+  environment.systemPackages = [ regionClick ];
 
   services.keyd = {
     enable = true;
     keyboards.default = {
-      ids = ["*"];
+      ids = [ "*" ];
       extraConfig = "[main]${body}";
     };
   };
@@ -42,19 +46,22 @@ in {
   '';
 
   # keyd's socket is mode 0660 with group keyd. motion-focus runs as the desktop user, so that user needs the group.
-  users.groups.keyd = {};
+  users.groups.keyd = { };
   # uinput lets the desktop user create a virtual keyboard whose keys pass through keyd like physical ones, so the
   # motion-key layers and translations can be tested without pressing keys by hand (ryzome docs/keymap testing).
-  users.users.${username}.extraGroups = ["keyd" "uinput"];
+  users.users.${username}.extraGroups = [
+    "keyd"
+    "uinput"
+  ];
   # keyd calls setgid() at startup, but the upstream unit lacks CAP_SETGID.
   # Start it in the target group so the call succeeds without adding capabilities.
   systemd.services.keyd.serviceConfig.Group = "keyd";
 
   systemd.user.services.motion-focus = {
     description = "Apply keyd's motion-key table for the focused program";
-    wantedBy = ["graphical-session.target"];
-    partOf = ["graphical-session.target"];
-    after = ["niri.service"];
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "niri.service" ];
     serviceConfig = {
       ExecStart = "${pkgs.nushell}/bin/nu --no-config-file ${../../../dotfiles/motion/motion-focus.nu} ${../../../dotfiles/motion/keyd-binds.json} --keyd ${keyd} --niri ${pkgs.niri}/bin/niri --timeout ${pkgs.coreutils}/bin/timeout";
       # Restore the config when the watcher stops, so the layer cannot stay off by accident.

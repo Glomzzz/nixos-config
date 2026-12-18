@@ -1,7 +1,7 @@
-{pkgs}:
+{ pkgs }:
 pkgs.symlinkJoin {
   name = "7zip-cli-${pkgs._7zz.version}";
-  paths = [pkgs._7zz];
+  paths = [ pkgs._7zz ];
 
   # Keep existing CLI callers and archive-manager integrations working. These
   # names all use the maintained full 7-Zip implementation, not p7zip's subsets.

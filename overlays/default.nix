@@ -4,19 +4,22 @@
 # and the packages under pkgs/. `hosts` is what this repository's own machines apply: the same, plus the builds
 # and overrides that only make sense there (the interactive nushell, anydesk, howdy, yubikey-touch-detector). It takes the host's system.
 # modules/shared/overlays.nix applies it on NixOS and on nix-darwin.
-{inputs}: let
+{ inputs }:
+let
   packages = [
     # Provides rust-bin, used by pkgs/by-name/jj-bond/package.nix for a current stable rustc.
     inputs.rust-overlay.overlays.default
     (import ./write-nu-application.nix)
     (import ../pkgs)
   ];
-in {
+in
+{
   default = inputs.nixpkgs.lib.composeManyExtensions packages;
-  hosts = system:
+  hosts =
+    system:
     packages
     ++ [
-      (import ./nushell {inherit inputs system;})
+      (import ./nushell { inherit inputs system; })
       (import ./anydesk.nix)
       (import ./howdy.nix)
       (import ./yubikey-touch-detector)

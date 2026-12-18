@@ -6,13 +6,15 @@
   lib,
   username,
   ...
-}: let
+}:
+let
   cfg = config.services.tailnet-serve;
   keys = lib.mapAttrsToList (_: entry: "${entry.kind}:${toString entry.port}") cfg.entries;
-in {
+in
+{
   options.services.tailnet-serve = {
     entries = lib.mkOption {
-      default = {};
+      default = { };
       description = ''
         Services this host publishes on its tailnet name (for example geekpro.<tailnet>.ts.net), told apart
         by port. An entry is identified by its kind and port. Only entries declared here are managed: ones
@@ -33,23 +35,30 @@ in {
           };
         }
       '';
-      type = lib.types.attrsOf (lib.types.submodule {
-        options = {
-          kind = lib.mkOption {
-            type = lib.types.enum ["https" "http" "tcp" "tls-terminated-tcp"];
-            default = "https";
-            description = "How the port is served: tailscale serve --<kind>=<port>.";
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            kind = lib.mkOption {
+              type = lib.types.enum [
+                "https"
+                "http"
+                "tcp"
+                "tls-terminated-tcp"
+              ];
+              default = "https";
+              description = "How the port is served: tailscale serve --<kind>=<port>.";
+            };
+            port = lib.mkOption {
+              type = lib.types.port;
+              description = "The tailnet-side port.";
+            };
+            target = lib.mkOption {
+              type = lib.types.str;
+              description = "What the port forwards to, as the tailscale CLI takes it: a local port, localhost:3000, or a full URL such as http://127.0.0.1:3000 or tcp://127.0.0.1:22.";
+            };
           };
-          port = lib.mkOption {
-            type = lib.types.port;
-            description = "The tailnet-side port.";
-          };
-          target = lib.mkOption {
-            type = lib.types.str;
-            description = "What the port forwards to, as the tailscale CLI takes it: a local port, localhost:3000, or a full URL such as http://127.0.0.1:3000 or tcp://127.0.0.1:22.";
-          };
-        };
-      });
+        }
+      );
     };
 
     rebuildAll = lib.mkEnableOption "resetting the whole node-level serve configuration before every apply, so that only the declared entries exist and nothing set by hand survives";

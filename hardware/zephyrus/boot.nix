@@ -31,7 +31,7 @@ _: {
       "sd_mod"
       "rtsx_pci_sdmmc"
     ];
-    initrd.kernelModules = [];
+    initrd.kernelModules = [ ];
     kernelModules = [
       "kvm-intel"
       # HID support for various mice and input devices

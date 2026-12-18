@@ -26,7 +26,7 @@ stdenv.mkDerivation (finalAttrs: {
     autoPatchelfHook
     makeWrapper
   ];
-  buildInputs = [stdenv.cc.cc.lib];
+  buildInputs = [ stdenv.cc.cc.lib ];
 
   dontConfigure = true;
   dontBuild = true;
@@ -49,7 +49,15 @@ stdenv.mkDerivation (finalAttrs: {
 
     makeWrapper ${lib.getExe nodejs_22} "$out/bin/ix" \
       --add-flags "$out/lib/ix/cli/dist/cli/main.js" \
-      --prefix PATH : ${lib.makeBinPath [curl docker-client git ripgrep xdg-utils]} \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          curl
+          docker-client
+          git
+          ripgrep
+          xdg-utils
+        ]
+      } \
       --set-default IX_NO_UPDATE_CHECK 1
 
     runHook postInstall
@@ -61,7 +69,7 @@ stdenv.mkDerivation (finalAttrs: {
     changelog = "https://github.com/ix-infrastructure/Ix/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.asl20;
     mainProgram = "ix";
-    platforms = ["x86_64-linux"];
-    sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
+    platforms = [ "x86_64-linux" ];
+    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
   };
 })

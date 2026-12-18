@@ -6,7 +6,7 @@
 # The token is deliberately absent: frp renders the config file as a Go template before parsing it,
 # so "{{ .Envs.<tokenEnv> }}" becomes the environment variable frpc-start exports from the sops
 # secret, and no credential is ever written to the Nix store.
-{tokenEnv}: {
+{ tokenEnv }: {
   serverAddr = "hk.server.glomzzz.com";
   serverPort = 37219;
 

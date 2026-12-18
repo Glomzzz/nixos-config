@@ -83,8 +83,8 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   postInstall = ''
-    wrapProgram $out/bin/warp-svc --prefix PATH : ${lib.makeBinPath [nftables]}
-    wrapProgram $out/bin/warp-cli --prefix PATH : ${lib.makeBinPath [desktop-file-utils]}
+    wrapProgram $out/bin/warp-svc --prefix PATH : ${lib.makeBinPath [ nftables ]}
+    wrapProgram $out/bin/warp-cli --prefix PATH : ${lib.makeBinPath [ desktop-file-utils ]}
     wrapProgram $out/bin/warp-taskbar --prefix LD_LIBRARY_PATH : $out/lib/warp/lib
   '';
 
@@ -96,7 +96,7 @@ stdenv.mkDerivation (finalAttrs: {
     changelog = "https://github.com/cloudflare/cloudflare-docs/blob/production/src/content/warp-releases/linux/ga/${finalAttrs.version}.yaml";
     license = lib.licenses.unfree;
     mainProgram = "warp-cli";
-    platforms = ["x86_64-linux"];
-    sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
+    platforms = [ "x86_64-linux" ];
+    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
   };
 })

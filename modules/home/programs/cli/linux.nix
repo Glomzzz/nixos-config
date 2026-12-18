@@ -4,7 +4,8 @@
   pkgs,
   system,
   ...
-}: {
+}:
+{
   home.packages = [
     inputs.nix-alien-source.packages.${system}.nix-alien
     pkgs.sysstat

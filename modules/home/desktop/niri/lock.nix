@@ -2,7 +2,8 @@
   config,
   pkgs,
   ...
-}: let
+}:
+let
   # swaylock-effects is a drop-in fork that still installs its binary as
   # `swaylock`. Plain swaylock does NOT understand screenshots/effect-blur/
   # clock/indicator, so those settings below require this package.
@@ -11,14 +12,15 @@
   lockScreen = pkgs.writeNuApplication {
     name = "lock-screen";
     file = ./lock-screen.nu;
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     substitutions = {
       "@swaylock@" = "${config.programs.swaylock.package}/bin/swaylock";
       "@relay@" = "${pkgs.yubikey-pin-relay}/bin/yubikey-pin-relay";
       "@systemctl@" = "${pkgs.systemd}/bin/systemctl";
     };
   };
-in {
+in
+{
   # swaylock draws the lock screen; swayidle decides when to show it.
   # The NixOS-side PAM service for swaylock is provided by niri-flake's module
   # (security.pam.services.swaylock), without which unlocking always fails.
@@ -26,7 +28,10 @@ in {
   # modules/home/dotfiles/default.nix. Nix only installs swaylock-effects; the
   # package path below is what the locker commands use.
   programs.swaylock.package = swaylockPackage;
-  home.packages = [swaylockPackage lockScreen];
+  home.packages = [
+    swaylockPackage
+    lockScreen
+  ];
 
   services.swayidle = {
     enable = true;

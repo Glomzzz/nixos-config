@@ -10,7 +10,8 @@
   username,
   hostname,
   ...
-}: {
+}:
+{
   imports = [
     # What NixOS shares with this host: overlays (local pkgs, the patched nushell, rust-overlay) and allowUnfree,
     # Nix settings, the login shell, the Cachix client, Tailscale, the tailnet-serve and Plannotator Inbox
@@ -50,7 +51,7 @@
   users.users.${username}.home = "/Users/${username}";
 
   # Home Manager modules for this host only (the macOS nushell config directory).
-  home-manager.users.${username}.imports = [./home.nix];
+  home-manager.users.${username}.imports = [ ./home.nix ];
 
   # Download macOS updates but never install them by themselves. FileVault is on, so an
   # unattended update restart leaves the Mac at the login screen with cloudflared, sshd and
@@ -60,10 +61,10 @@
   # nushell is listed in /etc/shells by modules/shared/login-shell.nix so chsh accepts it. Installing it in the
   # system profile makes that listed path exist: sshd refuses every login ("shell ... does not exist") when the
   # login shell is missing. Same package as Home Manager's nushell.
-  environment.systemPackages = [pkgs.nushell];
+  environment.systemPackages = [ pkgs.nushell ];
 
   # The RSA host key is not a recipient of any secrets file, so GnuPG is not used for decryption here.
-  sops.gnupg.sshKeyPaths = [];
+  sops.gnupg.sshKeyPaths = [ ];
 
   # A one-shot `ssh mac-mini CMD` runs `nu -c CMD`, which skips env.nu, so without this the command
   # sees only sshd's /usr/bin:/bin:/usr/sbin:/sbin (no git-receive-pack, nix-store or brew). sshd
@@ -71,21 +72,23 @@
   # the login PATH: Home Manager's session dirs, then nix-darwin's systemPath for this user.
   # StreamLocalBindUnlink lets the laptop's RemoteForward replace the local ~/.gnupg/S.gpg-agent
   # socket when sshd binds the YubiKey forwarding path.
-  services.openssh.extraConfig = let
-    home = config.users.users.${username}.home;
-    systemPath = lib.replaceStrings ["$HOME" "$USER"] [home username] config.environment.systemPath;
-    sessionPath = config.home-manager.users.${username}.home.sessionPath;
-  in ''
-    SetEnv PATH=${lib.concatStringsSep ":" (sessionPath ++ [systemPath])}
-    StreamLocalBindUnlink yes
-  '';
+  services.openssh.extraConfig =
+    let
+      home = config.users.users.${username}.home;
+      systemPath = lib.replaceStrings [ "$HOME" "$USER" ] [ home username ] config.environment.systemPath;
+      sessionPath = config.home-manager.users.${username}.home.sessionPath;
+    in
+    ''
+      SetEnv PATH=${lib.concatStringsSep ":" (sessionPath ++ [ systemPath ])}
+      StreamLocalBindUnlink yes
+    '';
 
   # Homebrew stays for the tools Nix does not install (docs/macmini.md). Its bin dirs sit after the
   # Nix profiles (order 1000) and before /usr/local/bin and the system dirs (order 1200): a tool
   # that Nix also installs resolves to the Nix copy, and Homebrew's still precede the /usr/bin
   # stubs that only open the Command Line Tools dialog. nushell gets this PATH through Home
   # Manager's session loader, which sources nix-darwin's set-environment.
-  environment.systemPath = lib.mkOrder 1100 ["/opt/homebrew/bin:/opt/homebrew/sbin"];
+  environment.systemPath = lib.mkOrder 1100 [ "/opt/homebrew/bin:/opt/homebrew/sbin" ];
 
   # brew uses the TUNA mirror, because the Mac cannot reach GitHub directly.
   environment.variables = {
@@ -102,7 +105,8 @@
   # environment. Concord runs on the Mac and listens on 127.0.0.1:20172, so these settings reach it
   # there; selector4nix itself stays direct (modules/shared/selector4nix.nix).
   launchd.daemons.nix-daemon.serviceConfig.EnvironmentVariables =
-    import ../../../modules/shared/nix-proxy-env.nix {inherit lib;};
+    import ../../../modules/shared/nix-proxy-env.nix
+      { inherit lib; };
 
   # Rollback generations: weekly, as on NixOS (modules/nixos/core/nix.nix). Keeping 30 days comes from
   # modules/shared/nix-base.nix.

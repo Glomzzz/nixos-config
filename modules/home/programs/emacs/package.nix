@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   programs.emacs = {
     enable = true;
     # Keep Emacs on the newest pretest (31.x): nixpkgs' emacs31-pgtk tracks
@@ -6,11 +6,11 @@
     # build of the same release: pgtk needs GTK and Wayland, the Cairo patch is
     # for the pgtk image path, and Apple clang rejects -march=native on arm64.
     package =
-      if pkgs.stdenv.hostPlatform.isDarwin
-      then pkgs.emacs31
+      if pkgs.stdenv.hostPlatform.isDarwin then
+        pkgs.emacs31
       else
         pkgs.emacs31-pgtk.overrideAttrs (old: {
-          patches = (old.patches or []) ++ [./emacs-cairo-interactive-image-filter.patch];
+          patches = (old.patches or [ ]) ++ [ ./emacs-cairo-interactive-image-filter.patch ];
           # Emacs's C-level redisplay, image scaling, and GTK glue dominate
           # responsiveness; give them native codegen.
           NIX_CFLAGS_COMPILE = "-O2 -march=native";

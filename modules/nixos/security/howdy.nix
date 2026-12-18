@@ -1,4 +1,4 @@
-{lib, ...}: {
+{ lib, ... }: {
   # Enroll/test the IR camera before enabling the new generation:
   #   sudo linux-enable-ir-emitter configure
   #   sudo howdy add
