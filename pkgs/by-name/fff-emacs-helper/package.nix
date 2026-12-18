@@ -24,7 +24,7 @@ rustPlatform.buildRustPackage {
   version = "0.1.0-unstable-2026-05-05";
 
   inherit src;
-  cargoLock.lockFile = "${src}/Cargo.lock";
+  cargoHash = "sha256-vi/wTALZb0GCbtLYrJIPJVDaaHAcVHR5wQYBgWhOfrc=";
 
   # fff-search links libgit2 for repository status and history.
   nativeBuildInputs = [ pkg-config ];
