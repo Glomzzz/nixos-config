@@ -16,6 +16,12 @@ let
     ];
     file = ./scripts/screenshot-annotate.nu;
   };
+  # Focus an existing window by app-id/title instead of launching a duplicate.
+  runOrRaise = pkgs.writeNuApplication {
+    name = "niri-run-or-raise";
+    runtimeInputs = [ pkgs.niri ];
+    file = ./scripts/run-or-raise.nu;
+  };
   androidMountPoint = "${config.home.homeDirectory}/mnt/android";
   androidPhone = pkgs.writeNuApplication {
     name = "android-phone";
@@ -40,8 +46,8 @@ in
     # FUSE-backed MTP mount used by the Dirvish Android commands.
     androidPhone
 
-    # X11 shim so Steam/Discord/JetBrains keep working under niri.
-    xwayland-satellite
+    # Focus or launch a window, using niri's window list over IPC.
+    runOrRaise
 
     # Region select -> annotate -> save/clipboard. niri's own `screenshot`
     # action saves straight to disk with no editing step, so satty needs its

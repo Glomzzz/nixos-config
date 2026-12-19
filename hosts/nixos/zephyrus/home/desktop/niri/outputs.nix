@@ -31,6 +31,8 @@
         scale 1.5
         focus-at-startup
         position x=0 y=0
+        // On-demand avoids flicker while idle and lets fullscreen games request VRR.
+        variable-refresh-rate on-demand=true
     }
     // Any other monitor on the HDMI-A-1 port.
     output "hdmi-a-1" {

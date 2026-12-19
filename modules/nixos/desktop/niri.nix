@@ -20,6 +20,9 @@ let
   };
 in
 {
+  # X11 applications (Steam, Discord, JetBrains) talk to niri through the
+  # xwayland-satellite build configured in host.kdl, which niri spawns on demand.
+  #
   # nixpkgs' `programs.niri` module installs niri with niri-session, its systemd user units, the Wayland session
   # entry and the portal config, and turns on polkit, gnome-keyring and dconf. The user-level config is
   # dotfiles/niri/config.kdl; modules/home/desktop/niri/host.nix generates its per-host include.
@@ -36,9 +39,4 @@ in
   # Manager owns its session applet; Waybar opens the device manager.
   services.blueman.enable = true;
 
-  # X11 applications (Steam, Discord, JetBrains) talk to niri through
-  # xwayland-satellite. niri spawns it on demand when it is on PATH.
-  environment.systemPackages = [
-    pkgs.xwayland-satellite
-  ];
 }
