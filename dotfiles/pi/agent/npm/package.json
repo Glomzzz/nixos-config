@@ -6,7 +6,7 @@
     "@ff-labs/pi-fff": "^0.12.1",
     "@howaboua/pi-codex-conversion": "^5.5.0",
     "@narumitw/pi-btw": "^0.68.0",
-    "@plannotator/pi-extension": "^0.29.46",
+    "@plannotator/pi-extension": "^0.29.47",
     "@quintinshaw/pi-dynamic-workflows": "^3.18.0",
     "@spences10/pi-skills": "^0.0.37",
     "@zeroclover/pi-tps": "^0.3.3",
@@ -18,6 +18,6 @@
     "pi-rust-guardian": "^1.0.2",
     "pi-tool-display": "^0.5.0",
     "pi-web-access": "^0.49.0",
-    "pi-workspace-history": "^0.5.3"
+    "pi-workspace-history": "^0.5.4"
   }
 }
