@@ -91,12 +91,16 @@ the installed Corfu uses for completion and documentation popups; do not add
 `corfu-terminal` on this version.  Eldoc keeps its normal terminal display;
 use `SPC SPC eldoc-doc-buffer` to read complete documentation in a window.
 
-`xclip-mode` supplies local desktop clipboard access for terminal frames,
-without replacing GUI frames' clipboard backend.  It prefers `wl-copy` and
-`wl-paste` on Wayland, honors a saved `xclip-method`, and is not enabled when
-no supported local clipboard tools are available.  Normal `C-c`, `C-x`, and
-`C-v` use the clipboard.  Headless installations keep their existing terminal
-backend; clipboard reading through a remote terminal is not promised.
+`xclip-mode` supplies local desktop clipboard access for terminal frames.
+It prefers `wl-copy` and `wl-paste` on Wayland, honors a saved `xclip-method`,
+and is not enabled when no supported local clipboard tools are available.
+On Wayland, PGTK GUI frames also route `CLIPBOARD` and `PRIMARY` text through
+`wl-copy` and `wl-paste`.  Emacs's GDK selection code does not receive
+`SelectionClear` on Wayland, so without this it keeps returning its own cached
+selection and stops syncing with other applications once it has copied text.
+Other GUI backends keep their native clipboard handling.  Normal `C-c`, `C-x`,
+and `C-v` use the clipboard.  Headless installations keep their existing
+terminal backend; clipboard reading through a remote terminal is not promised.
 
 Fonts are controlled by the terminal, **not** `appearance/apply-fonts` or
 `text-scale-mode`.  The author's Nix configuration uses Kitty with Cascadia

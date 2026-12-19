@@ -702,7 +702,7 @@ slot, symbol-based indicator filtering, preservation of native status
 properties, unchanged modes/keymaps, and idempotent configuration.
 `tests/tty-tests.el` checks lazy terminal integration, GUI isolation, idempotent
 mouse/tooltip setup, clipboard fallback/Wayland preference, saved backend
-choices, and the opt-in graphics declaration.
+choices, PGTK Wayland clipboard routing, and the opt-in graphics declaration.
 `tests/refinement-tests.el` also exercises directory-local server settings,
 configurable commands/paths, and a real asynchronous copy between temporary
 files to verify Dirvish/dashboard integration.

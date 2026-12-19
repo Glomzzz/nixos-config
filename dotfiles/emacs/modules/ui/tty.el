@@ -1,5 +1,6 @@
 ;;; tty.el --- Terminal display and clipboard integration -*- lexical-binding: t; -*-
 
+(require 'cl-lib)
 (require 'packages)
 
 (packages/declare 'xclip)
@@ -7,10 +8,15 @@
   :ensure nil
   :commands xclip-mode)
 
+(defun tty/wayland-clipboard-p ()
+  "Non-nil when wl-clipboard can reach this session's Wayland clipboard."
+  (and (getenv "WAYLAND_DISPLAY")
+       (executable-find "wl-copy")
+       (executable-find "wl-paste")))
+
 (defun tty/local-clipboard-p ()
   "Non-nil when a local clipboard tool can reach this terminal's desktop."
-  (or (and (getenv "WAYLAND_DISPLAY")
-           (executable-find "wl-copy") (executable-find "wl-paste"))
+  (or (tty/wayland-clipboard-p)
       (and (getenv "DISPLAY")
            (or (executable-find "xclip") (executable-find "xsel")))
       (and (eq system-type 'darwin)
@@ -31,15 +37,120 @@ Prefer native Wayland over XWayland on a Wayland desktop.  Without a local
 clipboard tool, as in an SSH session, copies go out as OSC 52 escapes.
 Xclip's selection methods are TTY-specific, leaving GUI frames alone."
   (if (tty/local-clipboard-p)
-      (let ((wayland (and (getenv "WAYLAND_DISPLAY")
-                          (executable-find "wl-copy")
-                          (executable-find "wl-paste"))))
+      (let ((wayland (tty/wayland-clipboard-p)))
         (require 'xclip)
         (when (and wayland (not (get 'xclip-method 'saved-value)))
           (setq xclip-method 'wl-copy
                 xclip-program (executable-find "wl-copy")))
         (xclip-mode 1))
     (setq interprogram-cut-function #'tty/osc52-copy)))
+
+;; PGTK's GDK selection code keeps a local copy of selections it owns and
+;; relies on SelectionClear to drop it.  On Wayland GDK does not deliver that
+;; notification, so once Emacs publishes text it keeps returning its own stale
+;; value and stops writing to the compositor clipboard.  Route PGTK clipboard
+;; text through wl-clipboard instead; other backends keep Emacs's native
+;; handling.
+
+(defconst tty/wayland-text-targets
+  '(UTF8_STRING COMPOUND_TEXT STRING TEXT text/plain text/plain\;charset=utf-8)
+  "Selection target types served as plain text through wl-clipboard.")
+
+(defun tty/wayland-clipboard-args (selection)
+  "Return wl-clipboard arguments selecting SELECTION."
+  (if (eq selection 'PRIMARY) '("-p") nil))
+
+(defun tty/wayland-selection-string (value)
+  "Return VALUE as text for wl-copy, or nil when unsupported."
+  (cond
+   ((null value) nil)
+   ((stringp value) value)
+   ((symbolp value) (symbol-name value))
+   ((integerp value) (number-to-string value))
+   ((and (consp value)
+         (markerp (car value))
+         (markerp (cdr value))
+         (marker-buffer (car value))
+         (eq (marker-buffer (car value)) (marker-buffer (cdr value))))
+    (with-current-buffer (marker-buffer (car value))
+      (buffer-substring-no-properties
+       (marker-position (car value))
+       (marker-position (cdr value)))))
+   ((and (overlayp value) (overlay-buffer value))
+    (with-current-buffer (overlay-buffer value)
+      (buffer-substring-no-properties
+       (overlay-start value)
+       (overlay-end value))))
+   ((bufferp value)
+    (with-current-buffer value
+      (when (mark t)
+        (buffer-substring-no-properties
+         (min (mark t) (point))
+         (max (mark t) (point))))))))
+
+(defun tty/wayland-clipboard-set (selection text)
+  "Copy TEXT to Wayland SELECTION with wl-copy.
+A nil TEXT clears SELECTION.  Return TEXT."
+  (let ((program (executable-find "wl-copy"))
+        (args (tty/wayland-clipboard-args selection))
+        (coding-system-for-write 'utf-8-unix))
+    (when program
+      (if (null text)
+          (apply #'call-process program nil nil nil
+                 (append args '("--clear")))
+        (with-temp-buffer
+          (insert text)
+          (apply #'call-process-region
+                 (point-min) (point-max) program nil nil nil args)))))
+  text)
+
+(defun tty/wayland-clipboard-get (selection)
+  "Return text from Wayland SELECTION with wl-paste, or nil."
+  (let ((program (executable-find "wl-paste"))
+        (args (append (tty/wayland-clipboard-args selection) '("-n")))
+        (coding-system-for-read 'utf-8-unix))
+    (when program
+      (with-temp-buffer
+        (when (eq 0 (apply #'call-process program nil t nil args))
+          (buffer-string))))))
+
+(cl-defmethod gui-backend-set-selection
+    ((selection (eql 'CLIPBOARD)) value
+     &context (window-system pgtk))
+  (let ((text (tty/wayland-selection-string value)))
+    (if (and (tty/wayland-clipboard-p)
+             (or (null value) text))
+        (progn
+          (tty/wayland-clipboard-set selection text)
+          value)
+      (cl-call-next-method))))
+
+(cl-defmethod gui-backend-set-selection
+    ((selection (eql 'PRIMARY)) value
+     &context (window-system pgtk))
+  (let ((text (tty/wayland-selection-string value)))
+    (if (and (tty/wayland-clipboard-p)
+             (or (null value) text))
+        (progn
+          (tty/wayland-clipboard-set selection text)
+          value)
+      (cl-call-next-method))))
+
+(cl-defmethod gui-backend-get-selection
+    ((selection-symbol (eql 'CLIPBOARD)) target-type
+     &context (window-system pgtk))
+  (if (and (tty/wayland-clipboard-p)
+           (memq target-type tty/wayland-text-targets))
+      (tty/wayland-clipboard-get selection-symbol)
+    (cl-call-next-method)))
+
+(cl-defmethod gui-backend-get-selection
+    ((selection-symbol (eql 'PRIMARY)) target-type
+     &context (window-system pgtk))
+  (if (and (tty/wayland-clipboard-p)
+           (memq target-type tty/wayland-text-targets))
+      (tty/wayland-clipboard-get selection-symbol)
+    (cl-call-next-method)))
 
 (defun tty/setup ()
   "Enable mouse, tooltips, Unicode borders, and clipboard for a TTY.
