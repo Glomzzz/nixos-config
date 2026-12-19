@@ -19,7 +19,7 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "bun";
-  version = "1.4.5";
+  version = "1.5.0";
 
   src = finalAttrs.passthru.sources.${system} or (throw "bun: unsupported system ${system}");
 
@@ -58,11 +58,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   passthru.sources = {
     x86_64-linux = fetchurl {
       url = "https://github.com/oven-sh/bun/releases/download/bun-v${finalAttrs.version}/bun-linux-x64-baseline.zip";
-      hash = "sha256-3LI6GKHC//EtV7zvaW27tC62f94p9DgW7LWVRZokxGM=";
+      hash = "sha256-leV+7L4V1FcLA1O60Onu4zZWyKTlM67oZ3ga2+LacB0=";
     };
     aarch64-darwin = fetchurl {
       url = "https://github.com/oven-sh/bun/releases/download/bun-v${finalAttrs.version}/bun-darwin-aarch64.zip";
-      hash = "sha256-tda8LhPK8U5XyJZh6J79Bz/xYWW0G/5DiCYWQQYJzRA=";
+      hash = "sha256-8ZTCyXwYzzseVbW+hrzG8x2PthThltomaYbfRAJ+bmc=";
     };
   };
 
