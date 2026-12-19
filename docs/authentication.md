@@ -13,26 +13,29 @@ desktop entry. There is no tty1 auto-launch hook. SDDM's `sddm` PAM service
 includes the `login` stack, which passes the account password to GNOME Keyring.
 Other VTs and SSH remain plain password/key-based recovery shells.
 
-For `sudo`, the account password is asked first. An empty Enter or a wrong
-password moves on to an enrolled YubiKey touch; if no key is present, Howdy is
-tried last. Face recognition is less secure
+For `sudo`, Howdy is tried first. A missing camera or failed face match moves
+on to the account password; an empty Enter or a wrong password then moves on
+to an enrolled YubiKey touch. Face recognition is less secure
 than a password and can be spoofed. YubiKey enrollment is initially empty; see
 [yubikey.md](yubikey.md) for enrollment, OpenPGP provisioning, and commit signing.
 
 Screen unlocking with `hyprlock` accepts **Howdy OR YubiKey touch OR password**.
-hyprlock starts the PAM conversation as soon as the screen locks, so no key press
-is needed to begin; the methods run one after the other, not concurrently:
+hyprlock starts the PAM conversation as soon as the screen locks, so the password
+prompt is shown immediately; the methods run one after the other, not concurrently:
 
-- **Face only:** look at the camera once the screen is locked. A successful match
-  unlocks immediately; no password is required.
-- **Key only:** after Howdy fails/times out, touch the enrolled key when it
-  flashes. No account password or FIDO PIN is required.
-- **Password:** wait until the ring shows the password prompt, type the account
-  password and press Enter. A missing camera/key or failed hardware match does not
-  veto a valid password. A connected, untouched key delays that prompt until its
-  touch wait ends; unplug it to skip that wait.
-- If all methods fail, the screen stays locked. Empty input is ignored; it cannot
-  authenticate as an empty password.
+- **Password:** type the account password and press Enter. A correct password
+  unlocks immediately.
+- **Face only:** press Enter on the empty password prompt while looking at the
+  camera. The empty password fails without authenticating, then a successful
+  Howdy match unlocks.
+- **Key only:** cover the camera and press Enter on the empty password prompt;
+  after Howdy fails/times out, touch the enrolled key when it flashes. No account
+  password or FIDO PIN is required.
+- An empty or wrong password falls through to Howdy, then to the key, before the
+  prompt returns. If all methods fail, the screen stays locked. An empty password
+  never authenticates by itself.
+- A connected, untouched key can delay a retry after a failed Howdy; unplug it to
+  skip that wait.
 
 Login, SSH, `su`, and polkit do not depend on the camera or YubiKey. The polkit
 helper keeps its upstream device sandbox. Face/key unlocking does not unlock a
@@ -48,13 +51,16 @@ separately locked GNOME Keyring, since no account password is supplied.
    password fallback remains available.
 3. Keep a root recovery shell open while testing PAM: `sudo -i`.
 4. Build first, then use `sudo nixos-rebuild test --flake .#nixos`. Test a fresh
-   password login on another VT and `sudo -k; sudo true`: the correct password
-   should work. If a key is enrolled, press Enter on an empty password and confirm
+   password login on another VT. For `sudo -k; sudo true`, a face match should
+   succeed first without a password or key. Cover the camera and let Howdy fail
+   to reach the password prompt, where the correct password must work. If a key
+   is enrolled, cover the camera and press Enter on an empty password to confirm
    touch succeeds. Unplug the key and cover the camera; the correct password must
-   still work. For screen unlock, test Enter with no
-   input and a face match, then an enrolled key with the camera covered. With
-   camera covered and key unplugged, the correct password must unlock; incorrect
-   and empty passwords must keep the screen locked. Test all of these before
+   still work. For screen unlock, the password prompt should appear immediately
+   and the correct password must unlock. With an empty Enter, a face match must
+   unlock; with the camera covered, an empty Enter then touch must unlock with an
+   enrolled key. With camera covered and key unplugged, incorrect and empty
+   passwords must keep the screen locked. Test all of these before
    making the generation persistent. Save work and test from another VT or SSH:
    switching the display manager to SDDM may end the old desktop
    session. Test SDDM with an incorrect password (must reject), then a correct
@@ -88,8 +94,9 @@ keyring. Complete these steps to protect its stored contents at rest.
 
 ## Recovery and limitations
 
-If face authentication fails, screen unlock tries the enrolled key, then the
-account password. Sudo tries the password first, then the key, then face.
+Screen unlock prompts for the password first; an empty or wrong password tries
+face, then the enrolled key. Sudo tries face first, then the password, then the
+key.
 Graphical and tty login still accept the password. If a
 greeter or PAM regression prevents access, use a password login on another VT, a password-based polkit
 prompt, or the root shell kept open during testing to restore the previous

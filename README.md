@@ -205,11 +205,11 @@ before approving an update.
 TTY1 shows SDDM's sddm-astronaut login screen with the desktop wallpaper,
 Catppuccin Mocha colours, a clock and user/session selection. Password
 authentication starts Niri and unlocks GNOME Keyring; other VTs remain recovery
-shells. Sudo asks for the password first, then
-a YubiKey touch, then Howdy. Screen
-unlocking accepts **either Howdy or the password**: press Enter with no input to
-try your face, or type the account password and press Enter. Camera failure never
-blocks a valid password.
+shells. Sudo tries Howdy first, then the account password, then a YubiKey
+touch. Screen unlocking shows the password prompt as soon as it locks: type the
+account password and press Enter, or press Enter with no input to start Howdy,
+with YubiKey touch as the last fallback. Camera failure never blocks a valid
+password.
 Set the existing Login keyring's password interactively to match the account
 password; see
 [authentication setup and recovery](docs/authentication.md) before activating.

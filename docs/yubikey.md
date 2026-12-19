@@ -10,15 +10,18 @@ No key generation, reset, PIN change, or transfer is performed by Nix activation
 - `programs.yubikey-manager`: `ykman`, PC/SC smart-card access, and Yubico USB rules.
 - `pamu2fcfg` for FIDO enrollment. Runtime authentication uses a root-owned
   `/etc/u2f-mappings`, generated from `users/glom/u2f_keys` (initially empty).
-- `sudo` tries **account password -> YubiKey touch -> Howdy**; `hyprlock` tries
-  **Howdy -> YubiKey touch -> account password**. These are sufficient alternatives,
+- `sudo` tries **Howdy -> account password -> YubiKey touch**; `hyprlock` tries
+  **account password -> Howdy -> YubiKey touch**. These are sufficient alternatives,
   not mandatory two-factor authentication. PAM runs them sequentially. For sudo,
-  touch begins only after the password is skipped (empty Enter) or wrong. There is
-  no short timer: a `passwd_timeout` would make sudo reject a successful touch, and
-  sudo's default 5-minute prompt timeout still applies. For hyprlock, touch begins
-  only after Howdy fails/times out, and the password prompt comes after that. A connected,
-  untouched key can delay hyprlock's password prompt; unplug it to skip it.
-  Missing enrollment or hardware must fall through, never authenticate anyone.
+  face recognition runs first; a missing camera or failed match falls through to
+  the password prompt, and an empty or wrong password falls through to touch. There
+  is no short timer: a `passwd_timeout` would make sudo reject a successful touch,
+  and sudo's default 5-minute prompt timeout still applies. For hyprlock, the
+  password prompt appears as soon as the screen locks; an empty Enter or wrong
+  password starts Howdy, and touch begins only after Howdy fails/times out. A
+  connected, untouched key can delay a retry after a failed Howdy; unplug it to
+  skip that wait. Missing enrollment or hardware must fall through, never
+  authenticate anyone.
 - Initial graphical/TTY login, SSH, and `su` remain unchanged. A polkit rule
   allows only the configured user (`glom`) the two PC/SC access actions, including
   background GPG processes without an active session. Other polkit permissions
@@ -139,11 +142,14 @@ The origin/application ID must match the NixOS hostname, currently `nixos`.
 ```
 
 Rebuild with `test` again to install the root-owned mapping. Then test
-`sudo -k; sudo true`: press Enter on an empty password, and touch should succeed
-without the account password or FIDO PIN. For hyprlock, lock the screen, let Howdy fail, then
-touch. Repeat with camera covered and key unplugged: the correct password must
-work; incorrect and empty passwords must fail. Verify face authentication still
-works without the key. Only then make the generation persistent with `switch`.
+`sudo -k; sudo true`: cover the camera so Howdy fails, press Enter on the empty
+password prompt, and touch should succeed without the account password or FIDO
+PIN. A visible face should unlock sudo through Howdy before the password prompt.
+For hyprlock, lock the screen, cover the camera, press Enter on the empty
+password prompt, let Howdy fail, then touch. Repeat with camera covered and key
+unplugged: the correct password must work; incorrect and empty passwords must
+fail. Verify face authentication still works without the key. Only then make
+the generation persistent with `switch`.
 
 Enrollment is a manual hardware operation. Nix never enrolls automatically.
 Changing the hostname requires matching origin/appid settings or re-enrollment.

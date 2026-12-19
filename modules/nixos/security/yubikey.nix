@@ -62,8 +62,10 @@
       };
     };
     services = {
-      # sudo: password first, then touch, then Howdy. Sequential, not parallel:
-      # an empty or wrong password falls through to touch; no key falls to Howdy.
+      # sudo: Howdy first, then password, then touch. Sequential, not parallel:
+      # a missing camera or failed face match falls through to the password
+      # prompt; an empty or wrong password falls through to touch. unix stays
+      # before u2f so a host without a Howdy rule still asks for the password first.
       sudo = {
         u2f = {
           enable = true;
@@ -73,15 +75,18 @@
           settings.authpending_file = "/run/yubikey-touch/${username}/sudo";
           order = config.security.pam.services.sudo.rules.auth.unix.order + 10;
         };
-        rules.auth.howdy.order = config.security.pam.services.sudo.rules.auth.u2f.order + 10;
+        rules.auth.howdy.order = config.security.pam.services.sudo.rules.auth.unix.order - 10;
       };
-      # hyprlock: Howdy, then touch, then password. NixOS normally orders U2F
-      # before Howdy, so order it explicitly after Howdy. Still sequential.
+      # hyprlock: password prompt first, then Howdy, then touch. An empty or
+      # wrong password starts Howdy; failed recognition falls through to the
+      # key. Order Howdy after pam_unix explicitly because NixOS normally
+      # places Howdy before it. Still sequential.
       hyprlock = {
         u2f = {
           enable = true;
           control = "sufficient";
         };
+        rules.auth.howdy.order = config.security.pam.services.hyprlock.rules.auth.unix.order + 10;
         rules.auth.u2f = {
           settings.authpending_file = "/run/yubikey-touch/${username}/hyprlock";
           order = config.security.pam.services.hyprlock.rules.auth.howdy.order + 10;

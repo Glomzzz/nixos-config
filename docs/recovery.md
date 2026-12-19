@@ -53,8 +53,8 @@ unit, not as a blanket global default. Confirm
 ## Screen lock that does not unlock
 
 `lock-screen` starts hyprlock, which unlocks through the PAM service `hyprlock`
-(face, then key, then password; see [authentication](authentication.md)). If none of
-them unlocks the screen:
+(password prompt first; an empty or wrong password tries face, then key; see
+[authentication](authentication.md)). If none of them unlocks the screen:
 
 1. Switch to a text console (Ctrl+Alt+F3) and log in with the account password. The
    console login is a different PAM service and does not depend on the camera or key.

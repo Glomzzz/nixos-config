@@ -3,9 +3,10 @@ _: {
   #   sudo linux-enable-ir-emitter configure
   #   sudo howdy add
   #   sudo howdy test
-  # hyprlock accepts a successful face match without a password, falling back to
-  # YubiKey touch, then the password, if recognition fails or the camera is absent.
-  # Sudo asks for the password first, then touch, then Howdy. Ordering is in yubikey.nix.
+  # hyprlock prompts for the password first; an empty or wrong password starts
+  # Howdy, then falls back to YubiKey touch if recognition fails or the camera is
+  # absent. Sudo tries Howdy first, then the password, then touch. Ordering is in
+  # yubikey.nix.
   # Initial password login is unaffected. See docs/authentication.md.
   services.howdy = {
     enable = true;
@@ -24,8 +25,8 @@ _: {
       };
       hyprlock.howdy = {
         enable = true;
-        # NixOS orders Howdy before pam_unix: either sufficient rule can
-        # finish authentication; failed recognition does not veto a password.
+        # yubikey.nix orders Howdy after pam_unix for hyprlock: the password
+        # prompt comes first, and a failed face match does not veto a password.
         control = "sufficient";
       };
     };
