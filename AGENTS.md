@@ -24,6 +24,7 @@ nix develop          # a shell with just, nu, gitleaks, statix, deadnix and nixd
 ## Version control
 
 - Use jj for every version-control operation, including throwaway clones and test commits. Do not run git commands for this.
+- Commit messages are conventional commits with a scope: `type(scope): summary`, for example `fix(niri): restore the lock screen`, never `scope: summary` or `type: summary`. Use a type from `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `style`, `perf`, `build` or `ci`, and a scope naming the affected area (a host such as `geekpro` or `macmini`, a module or program such as `niri` or `plannotator`, a package, or `docs`). The summary is lowercase and imperative, without a trailing period.
 - Create commits unsigned. Do not run `jj sign` and do not sign at commit time. Signing happens later in the `jj git push` flow through `jjsp`; an unsigned commit is the normal state before a push.
 - Do not push. Before you propose or run a commit, sign or push, list the exact commits with a count and a revision range, and say whether a push is included.
 - Do not rewrite signed commits, and keep the original author and committer dates when rewriting history.
