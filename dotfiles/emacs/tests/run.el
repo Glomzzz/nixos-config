@@ -38,6 +38,9 @@
         (load (expand-file-name "tests/configuration-tests.el"
                                 user-emacs-directory)
               nil 'nomessage)
+        (load (expand-file-name "tests/markdown-tests.el"
+                                user-emacs-directory)
+              nil 'nomessage)
         (load (expand-file-name "tests/reading-tests.el" user-emacs-directory)
               nil 'nomessage)
         (load (expand-file-name "tests/pdf-tests.el" user-emacs-directory)

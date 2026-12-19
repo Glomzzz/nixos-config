@@ -447,6 +447,20 @@ Both write their HTML under `/tmp/emacs/markdown-preview/` (via
 registered with treesit-auto because Emacs' `markdown-ts-mode` derives from
 `text-mode` and would drop the editing and preview commands.
 
+Fenced code blocks are highlighted inside Markdown buffers by language.
+`markdown/fontify-code-block-natively` replaces markdown-mode's per-block
+temporary-buffer fontification: Tree-sitter modes (`nix`, `rust`/`rs`,
+`javascript`/`js`, `typescript`/`ts`, `tsx`, `c`, `cpp`/`c++`,
+`typst`, and `nu`/`nushell`) reuse one hidden parser per mode and harvest
+the mode's font-lock rules once, while other modes such as `elisp`,
+`haskell`, and `sh` use a conventional-mode fallback.  Face ranges are
+cached per buffer by mode and content hash, so editing prose does not
+re-fontify unchanged blocks and editing a block refreshes only its own cache
+entry.  Languages without a usable mode or installed grammar keep the uniform
+`markdown-pre-face` code block style, and highlighting never prompts to install
+a grammar.  `markdown-code-lang-modes` holds the language aliases;
+`markdown/configure-code-blocks` installs the mappings and advice.
+
 `javascript.el` owns JavaScript, TypeScript, and TSX.  `.ts` selects
 `typescript-mode` (remapped to `typescript-ts-mode`); `.tsx` selects the
 configuration's `typescript-tsx-mode` fallback (remapped to `tsx-ts-mode`).
@@ -693,6 +707,10 @@ trigger settings, fallback insertion, and unchanged explicit/newline indentation
 `tests/nushell-tests.el` checks Nushell fallback/grammar file opening, the
 grammar installation prompt, safe fallback association after package loading,
 and Eglot, Apheleia, and Dape registration.
+`tests/markdown-tests.el` checks Tree-sitter code block faces, conventional
+and unknown-language fallbacks, language mapping idempotence, cache reuse
+across prose edits, refresh after code edits, and fallback without prompting
+when a grammar is missing.
 `tests/reading-tests.el` uses a small bilingual EPUB fixture to check lazy
 loading, buffer-local reading layout, theme colors on the first and subsequent
 renders, width changes across multiple windows, link navigation, contents
