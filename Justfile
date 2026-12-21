@@ -44,15 +44,16 @@ export NO_PROXY := no_proxy_list
 build HOST=(if detected_host == "unknown" { error(host_error) } else { detected_host }):
   {{gh}} nix build "{{ if os() == "macos" { ".#darwinConfigurations." + HOST + ".system" } else { ".#nixosConfigurations." + HOST + ".config.system.build.toplevel" } }}" --no-link
 
-# Fetch the inputs of the host's configuration as the invoking user first: the rebuild runs
-# as root, and root has no SSH identity for the private shell-tools-nix input. Once the
-# fetched sources are in the store, root reuses them instead of fetching them itself.
-prefetch HOST=(if detected_host == "unknown" { error(host_error) } else { detected_host }):
-  {{gh}} nix eval --raw "{{ if os() == "macos" { ".#darwinConfigurations." + HOST + ".system.drvPath" } else { ".#nixosConfigurations." + HOST + ".config.system.build.toplevel.drvPath" } }}" out> /dev/null
+# Fetch private SSH inputs and build as the caller. Only installation and activation need sudo.
+[linux]
+deploy HOST=(if detected_host == "unknown" { error(host_error) } else { detected_host }):
+  {{gh}} nixos-rebuild switch --flake ".#{{HOST}}" --elevate sudo
 
-# Apply the configuration: nixos-rebuild on Linux, darwin-rebuild (.#macmini) on macOS.
-deploy HOST=(if detected_host == "unknown" { error(host_error) } else { detected_host }): (prefetch HOST)
-  {{gh}} sudo {{preserve_proxy}} {{ if os() == "macos" { "/run/current-system/sw/bin/darwin-rebuild switch --flake .#" + HOST } else { "nixos-rebuild switch --flake .#" + HOST } }}
+# darwin-rebuild still runs as root. Evaluate as the caller before asking for sudo.
+[macos]
+deploy HOST=detected_host:
+  {{gh}} nix eval --raw ".#darwinConfigurations.{{HOST}}.system.drvPath" out> /dev/null
+  {{gh}} sudo {{preserve_proxy}} /run/current-system/sw/bin/darwin-rebuild switch --flake ".#{{HOST}}"
 
 # Evaluate the Mac mini (darwinConfigurations.macmini). This machine cannot build
 # darwin packages, so this catches evaluation errors only. Run after every update.
