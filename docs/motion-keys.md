@@ -85,12 +85,19 @@ In nushell, C-n is no longer history Next: it opens the menu when the menu is cl
 | pi transcript | Follows for motions. Its search keys are its own: `SPC s s`, and `C-n` and `C-p` step through matches |
 | scrollback viewer | Follows (see above) |
 | tmux copy mode | Gap 1 |
+| Zellij (`dotfiles/zellij/config.kdl`) | Partial: direct pane and tab navigation; `Ctrl+B` for destructive actions and as a fallback. See below. |
 | kitty (`dotfiles/kitty/kitty.conf`) | `C-l` at the nushell prompt opens the scrollback viewer; kitty_mod (Ctrl+Alt+Shift) shortcuts; keyd passes keys through, and the shell or program binds them |
 | foot (`dotfiles/foot/foot.ini`) | Copy and paste on Ctrl+Shift+C and V; no motion keys |
 | fuzzel, hyprlock | No keys set in their config files |
 | pinentry Qt dialog | Qt's own keys |
 | niri | Window and column focus; not text input |
 | Plannotator review UI | Outside this repository; its own keys |
+
+### Zellij
+
+Hold Ctrl+Alt and tap `h/j/k/l` to focus adjacent panes without crossing tab boundaries. `M-s` / `M-S` cycle panes, `M-4` splits below and `M-$` splits right. `M-3` zooms or restores the current pane without closing others. `C-<tab>` / `C-S-<tab>` cycle tabs and `C-1` through `C-9` jump to the numbered tab. Use `C-M-t` for a new tab: `C-t` stays available to Pi's session tree.
+
+Close a pane with `C-b 2`, not `M-2`. `C-b W` closes the tab, `C-b d` detaches and `C-b q` quits. The original prefix commands still work, including `C-b C-b` to send a literal Ctrl+B. Direct shortcuts take priority over the same keys in a nested terminal editor or multiplexer. Use the prefix alternatives on terminals that cannot distinguish modified keys.
 
 ## Adding an input program
 
@@ -107,4 +114,5 @@ In nushell, C-n is no longer history Next: it opens the menu when the menu is cl
 - Patched reedline: the unit tests added by `overlays/nushell/reedline-han-word.patch` and `overlays/nushell/reedline-han-word.rs` cover both word directions, selection reversal, stock non-Han and Vi movement, and byte offsets from the shared Jieba fixtures.
 - Firefox: `node tests/firefox-motion-keys/paragraphs.test.mjs` (blank-line paragraph motion, ryzome decision 0030) and `nu tests/firefox-motion-keys/run.nu` (a headless Firefox drives the tab picker, the command list, the input hints and paragraph motion in a throwaway profile).
 - motion-focus: `nu tests/motion-focus/run.nu` runs the watcher against a fake keyd and niri: a bind that fails while keyd is down is retried, a keyd restart gets the table again, and a focus change gets the new program's table.
+- Zellij: `nu --no-config-file tests/zellij/run.nu` checks the direct keymap against `keys.json`, including the deliberate exceptions and the keys reserved for applications.
 - Generators: `nu dotfiles/motion/gen-motion-binds.nu` and `nu dotfiles/pi/agent/extensions/modal-editor/gen-shared-actions.nu`. Run them again and check that the files do not change.

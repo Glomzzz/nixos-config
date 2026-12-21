@@ -19,6 +19,8 @@ let
       ./motion-focus
       ./region-click
       ./scrollback
+      ./zellij
+      ../dotfiles/zellij/config.kdl
       ./firefox-motion-keys
       ./yubikey-pin
       ../dotfiles/motion
@@ -53,6 +55,7 @@ lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
   motion-focus = nuTest "motion-focus";
   region-click = nuTest "region-click";
   scrollback = nuTest "scrollback";
+  zellij = nuTest "zellij";
   firefox-motion-keys = check "firefox-motion-keys" [
     pkgs.nodejs
   ] "node tests/firefox-motion-keys/paragraphs.test.mjs";

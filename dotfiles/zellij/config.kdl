@@ -7,25 +7,47 @@ default_shell "nu"
 
 show_startup_tips false
 
-// Normal typing goes straight to the pane: only Ctrl+B is taken from the shell, opening a
-// tmux-style prefix mode. The keys after the prefix follow the base keys of
-// dotfiles/motion/keys.json: h/j/k/l focus panes, s/S cycle panes, 2/3/4/$ close/only/split,
-// t/Tab select tabs, q quits. No Ctrl or Alt motion chord is bound anywhere.
+// Keep editing keys in the pane. Only navigation, splits, zoom and new tabs bypass Ctrl+B.
+// Kitty keyboard reporting distinguishes Ctrl+Alt motion and modified Tab from editing keys.
+support_kitty_keyboard_protocol true
 default_mode "locked"
 
 keybinds clear-defaults=true {
-    locked {
+    shared_among "locked" "normal" {
         bind "Ctrl b" { SwitchToMode "Tmux"; }
-    }
-    normal {
-        bind "Ctrl b" { SwitchToMode "Tmux"; }
+
+        // Follow dotfiles/motion/keys.json. Stop at the pane edge rather than switching tabs.
+        bind "Ctrl Alt h" { MoveFocus "Left"; }
+        bind "Ctrl Alt j" { MoveFocus "Down"; }
+        bind "Ctrl Alt k" { MoveFocus "Up"; }
+        bind "Ctrl Alt l" { MoveFocus "Right"; }
+        bind "Alt s" { FocusNextPane; }
+        bind "Alt Shift s" { FocusPreviousPane; }
+        bind "Alt 3" { ToggleFocusFullscreen; }
+        bind "Alt 4" { NewPane "Down"; }
+        // Terminals may report the shifted symbol or the base key with Shift.
+        bind "Alt $" "Alt Shift 4" { NewPane "Right"; }
+
+        // Leave Ctrl+T to applications such as Pi's session tree.
+        bind "Ctrl Alt t" { NewTab; }
+        bind "Ctrl Tab" { GoToNextTab; }
+        bind "Ctrl Shift Tab" { GoToPreviousTab; }
+        bind "Ctrl 1" { GoToTab 1; }
+        bind "Ctrl 2" { GoToTab 2; }
+        bind "Ctrl 3" { GoToTab 3; }
+        bind "Ctrl 4" { GoToTab 4; }
+        bind "Ctrl 5" { GoToTab 5; }
+        bind "Ctrl 6" { GoToTab 6; }
+        bind "Ctrl 7" { GoToTab 7; }
+        bind "Ctrl 8" { GoToTab 8; }
+        bind "Ctrl 9" { GoToTab 9; }
     }
     tmux {
         // Ctrl+B twice sends the literal Ctrl+B to the focused pane.
         bind "Ctrl b" { Write 2; SwitchToMode "Locked"; }
         bind "Esc" { SwitchToMode "Locked"; }
 
-        // Panes: C-M-h/j/k/l focus, M-s/M-S cycle, M-2/M-3/M-4/M-$ act on the pane.
+        // Prefix alternatives and guarded pane actions.
         bind "h" "Left" { MoveFocus "Left"; SwitchToMode "Locked"; }
         bind "j" "Down" { MoveFocus "Down"; SwitchToMode "Locked"; }
         bind "k" "Up" { MoveFocus "Up"; SwitchToMode "Locked"; }
@@ -39,7 +61,7 @@ keybinds clear-defaults=true {
         bind "a" { NewFloatingPane; SwitchToMode "Locked"; }
         bind "R" { SwitchToMode "RenamePane"; PaneNameInput 0; }
 
-        // Tabs: C-t new, C-<tab>/C-S-<tab> cycle, C-1..9 in T.
+        // Tab numbers live under T so 2/3/4 keep their pane actions.
         bind "t" { NewTab; SwitchToMode "Locked"; }
         bind "Tab" { GoToNextTab; SwitchToMode "Locked"; }
         bind "Shift Tab" { GoToPreviousTab; SwitchToMode "Locked"; }
