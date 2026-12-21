@@ -69,5 +69,26 @@
   "inboxScheduledThreads": true,
   "inboxSteps": true,
   "inboxAgentStatus": true,
-  "inboxListStart": "grouped"
+  "inboxListStart": "grouped",
+  "prompts": {
+    "inbox": {
+      "rules": "For zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread."
+    }
+  },
+  "inboxRulesSavedBy": [
+    {
+      "text": "For zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.",
+      "session": "01a28852-3e0e-7278-920a-d2807566d1f5",
+      "host": "pi",
+      "at": "2026-12-21T06:58:23.167Z"
+    }
+  ],
+  "inboxRulesMarks": [
+    {
+      "slot": "shared",
+      "text": "For zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.",
+      "id": "9c7ffa05-f8ff-4f33-a760-34e4bd8ec422"
+    }
+  ],
+  "inboxRulesStamp": 1797836303173
 }
