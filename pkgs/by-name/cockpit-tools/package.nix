@@ -17,10 +17,10 @@ let
     system = stdenv.hostPlatform.system;
   };
   pname = "cockpit-tools";
-  version = "1.6.2";
+  version = "1.6.5";
   src = fetchurl {
     url = "https://github.com/jlcodes99/cockpit-tools/releases/download/v${version}/Cockpit.Tools_${version}_amd64.AppImage";
-    hash = "sha256-vVb4UaaQ8Xa12Ef5KY69h0yJXI5IN2yPAzxIanIkMrc=";
+    hash = "sha256-QxZUNnqnNWXFlypi4jgDfr85qZjlOZ/2uMQJ4sHRzFA=";
   };
 
   appimageContents = appimageTools.extract {
