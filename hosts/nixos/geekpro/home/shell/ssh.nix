@@ -28,10 +28,6 @@ in
         requestTTY = "yes";
         remoteCommand = "exec nu --login --execute use-geekpro-yubikey";
       };
-      zephyrus = {
-        identityAgent = "none";
-        identityFile = [ "~/.ssh/id_ed25519" ];
-      };
       stepai = {
         ForwardAgent = true;
       };
