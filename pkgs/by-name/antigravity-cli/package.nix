@@ -1,6 +1,6 @@
 # antigravity-cli: Google's Antigravity terminal agent client, installed as `agy`.
 # Based on nixpkgs' pkgs/by-name/an/antigravity-cli/package.nix, pinned to the
-# latest upstream release (1.6.1). Versions come from the `latest` pointer and
+# latest upstream release (1.6.2). Versions come from the `latest` pointer and
 # the release manifest on storage.googleapis.com/antigravity-public/antigravity-cli.
 {
   lib,
@@ -11,14 +11,14 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "antigravity-cli";
-  version = "1.6.1";
-  buildId = "6746620096806912";
+  version = "1.6.2";
+  buildId = "5702762789470208";
 
   # The tarball holds one ELF binary named `antigravity`. Its hash is the sha512
   # from the release manifest for the linux-x64 platform.
   src = fetchurl {
     url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/${finalAttrs.version}-${finalAttrs.buildId}/linux-x64/cli_linux_x64.tar.gz";
-    hash = "sha512-Az0oTY6KXuOtiRdUwC2CM+58cM+jd1323Hbh54WuNS1LU/ndrMW1FUSy6XpjMVSfrEaMNhxm+UO4o8oCZf4vSA==";
+    hash = "sha512-l85taWwE+MyHGpIJfAQ+D50JIpiWOn7Cr42bX3LYPcK2LrsGf78quNTQa7q7kUCFBNv9JPk/VX/TnUAIjNrpcQ==";
   };
 
   strictDeps = true;
