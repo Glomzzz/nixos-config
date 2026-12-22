@@ -45,16 +45,19 @@ in
         # Unattended administration from the laptop. The agent is switched off for this host
         # because ssh offers agent keys before file keys, so with the agent on it authenticates
         # with the YubiKey and waits for a touch even though this key is listed first.
-        # The Mac authorizes the key from the home LAN and the tailnet only. To reach the Mac
-        # with the card instead, override the setting: `ssh -o IdentityAgent=$SSH_AUTH_SOCK
-        # -i ~/.ssh/yubikey-openpgp.pub mac-mini`.
+        # The Mac authorizes the key from the home LAN and the tailnet only. See docs/ssh.md
+        # for a separate card-authenticated connection that leaves the signing forward alone.
         identityAgent = "none";
         identityFile = [ "~/.ssh/id_ed25519_macmini" ];
         hostname = "mac-mini";
         proxyCommand = "${pkgs.ssh-proxy-mac-mini}/bin/ssh-proxy-mac-mini %p %h";
         serverAliveInterval = 30;
         serverAliveCountMax = 3;
-        # Forward gpg-agent requests to the laptop's restricted socket for YubiKey commit signing.
+        # A second connection would replace the Mac's agent socket and leave it dead
+        # on exit. Reuse one connection for both aliases while sessions are open.
+        controlMaster = "auto";
+        controlPath = "~/.ssh/mac-mini-%C";
+        controlPersist = "no";
         exitOnForwardFailure = false;
         remoteForward = "/Users/glom/.gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra";
       };

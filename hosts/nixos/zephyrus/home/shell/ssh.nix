@@ -5,6 +5,15 @@ let
   identity = import (../../../../../users + "/${username}/openpgp.nix");
 in
 {
+  # Home Manager sets GNUPGHOME back to ~/.gnupg at each interactive Nu
+  # startup. Restore the login's choice in child shells (including Zellij
+  # panes), never just because another session has a live forward.
+  programs.nushell.extraEnv = ''
+    if ($env.GEEKPRO_GNUPGHOME? | is-not-empty) {
+        $env.GNUPGHOME = $env.GEEKPRO_GNUPGHOME
+    }
+  '';
+
   programs.nushell.extraConfig = ''
     def --env use-geekpro-yubikey [] {
         let home = ($env.XDG_RUNTIME_DIR | path join gnupg-geekpro)
@@ -20,6 +29,7 @@ in
         ^ln -sfnT $forward $socket
         "no-autostart\n" | save -f ($home | path join gpg.conf)
         ^gpg --batch --quiet --import ${identity.publicKeyFile}
+        $env.GEEKPRO_GNUPGHOME = $home
     }
   '';
 }

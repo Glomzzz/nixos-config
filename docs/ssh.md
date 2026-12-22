@@ -17,8 +17,9 @@ the laptop with no passphrase, and `Host macmini mac-mini` and `Host geekpro`
 set `IdentityAgent none` beside them: ssh offers agent keys before file keys,
 so listing the key first was not enough and every connection still stopped
 for a card touch. Administering those hosts therefore needs no card; the card
-stays available through `ssh -o IdentityAgent=$SSH_AUTH_SOCK -i
-~/.ssh/yubikey-openpgp.pub HOST`, and each host authorizes its software key
+stays available for a separate login through `ssh -S none -o ClearAllForwardings=yes
+-o IdentityAgent=$SSH_AUTH_SOCK -i ~/.ssh/yubikey-openpgp.pub HOST`, without reusing
+the Mac's existing login or replacing its signing forward. Each host authorizes its software key
 from the home LAN and the tailnet only (`from=` in its `authorized_keys`).
 Every other host keeps the card identity alone. Any process running as `glom`
 on the laptop can therefore reach the Mac or geekpro without a touch: the

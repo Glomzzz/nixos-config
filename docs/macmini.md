@@ -52,7 +52,8 @@ with `chsh`, using the path listed there.
   connection waited for a touch. The Mac authorizes the key with
   `from="192.168.1.0/24,100.64.0.0/10,127.0.0.1"` in `~/.ssh/authorized_keys`; the YubiKey
   entry next to it remains for other machines, and reaching the Mac with the card means
-  `ssh -o IdentityAgent=$SSH_AUTH_SOCK -i ~/.ssh/yubikey-openpgp.pub mac-mini`.
+  `ssh -S none -o ClearAllForwardings=yes -o IdentityAgent=$SSH_AUTH_SOCK -i ~/.ssh/yubikey-openpgp.pub mac-mini`.
+  This bypasses connection sharing without replacing an existing signing forward.
 - **Commit signing**: configured in the shared `openpgp.nix` (Git
   `user.signingkey`/`gpg.format`, `commit.gpgsign = false`, and Jujutsu's
   signing-on-push settings). Commits are signed only with the YubiKey; on the Mac

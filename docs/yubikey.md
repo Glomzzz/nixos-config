@@ -584,6 +584,14 @@ with `gpg-connect-agent --no-autostart 'GETINFO version' /bye`. A version
 reply confirms the agent, not the card. Touch the key and handle PIN prompts
 on Geekpro when signing.
 
+Start Zellij from that SSH shell so new panes inherit the forwarded GnuPG
+home. Reattaching does not change an existing shell's environment. In an
+older pane, run `use-geekpro-yubikey` while the SSH connection is open, or
+start a fresh Zellij session from the SSH shell. Check the card without
+signing in Nushell:
+
+    gpg-connect-agent -S (gpgconf --list-dirs agent-socket) 'SCD SERIALNO' /bye
+
 Use one signing session at a time: a new one replaces the forwarded socket.
 Other processes running as `glom` on Zephyrus can request signatures or
 decryption while the connection is open. Exit the shell to stop forwarding.
@@ -605,6 +613,9 @@ remote agent socket:
     exitOnForwardFailure no
     identityAgent none
     identityFile ~/.ssh/id_ed25519_macmini
+    controlMaster auto
+    controlPath ~/.ssh/mac-mini-%C
+    controlPersist no
     remoteForward /Users/glom/.gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra
 
 `identityAgent none` keeps SSH login on the software key; only GPG signing
@@ -617,6 +628,14 @@ does not set this option; an existing socket can prevent the laptop-to-desktop
 forward from binding. Linux uses
 `/run/user/1000/gnupg/S.gpg-agent`; macOS keeps its standard
 `~/.gnupg/S.gpg-agent` sockets (see [docs/macmini.md](macmini.md)).
+
+On both Linux clients, `ssh macmini` and `ssh mac-mini` share an open SSH
+connection to the Mac. A second command from the same client reuses the
+forward instead of replacing it and leaving a dead socket when it exits.
+The connection does not persist after the last session closes. Zellij alone
+cannot keep the forward alive. A login from another computer can still
+replace it; use `ssh -S none -o ClearAllForwardings=yes mac-mini` for an
+independent login that leaves the current signing forward alone.
 
 ### Deploying
 
