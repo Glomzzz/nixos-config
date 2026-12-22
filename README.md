@@ -299,9 +299,9 @@ prints nothing. In Foot and Emacs, press **Right Shift**, type `nihao`, and sele
 `你好`; check that the Emacs candidate popup stays stable while typing and near
 window edges. These need interactive testing.
 
-Phono 0.1.3 is the Chinese input engine, with Pinyin as the default and Shuangpin
+Phono 0.1.4 is the Chinese input engine, with Pinyin as the default and Shuangpin
 also available in the managed profile. Rime and its deployment hooks are removed;
-existing personal Rime data is not deleted. The phono-core 0.1.2 runtime is
+existing personal Rime data is not deleted. The phono-core 0.1.3 runtime is
 packaged locally, and dictionary input works without a model. See
 [Phono setup](docs/phono.md) for method selection, the separate model download,
 and local inference settings.
