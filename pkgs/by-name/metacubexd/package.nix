@@ -13,13 +13,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "metacubexd";
-  version = "1.280.2";
+  version = "1.281.0";
 
   src = fetchFromGitHub {
     owner = "MetaCubeX";
     repo = "metacubexd";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-0hSA2ZuOwF5Z5cJRp177zFOB0MYMS9t2LnzbVweLDAU=";
+    hash = "sha256-yhYxe4jYcUsHvhAGB/rr8PgAN2fXHTWt54DAM76Yrio=";
   };
 
   nativeBuildInputs = [
@@ -32,7 +32,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_10;
     fetcherVersion = 3;
-    hash = "sha256-UpcZ8sC1xgWjqVrVZ4FpsRyMcbPtWl/kKm8P+ynLLK4=";
+    hash = "sha256-2bt604GVessGSHrntsvdvkDijEg+hyRH8GIybUfPwfE=";
   };
 
   # 1.280 loads the Ubuntu font and Monaco's codicon font from fonts.google.com while it builds (the @nuxt/fonts
