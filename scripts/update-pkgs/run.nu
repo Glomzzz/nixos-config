@@ -87,8 +87,7 @@ def latest-apt-version [url: string]: nothing -> string {
 # nix-update rewrites only the hash of the platform it runs on; refresh-other-systems does the rest.
 def other-systems [pkg: string]: nothing -> list<string> {
     match $pkg {
-        "bun" => ["aarch64-darwin"],
-        "plannotator" => ["aarch64-darwin"],
+        "antigravity-cli" | "bun" | "plannotator" => ["aarch64-darwin"],
         _ => [],
     }
 }
@@ -106,7 +105,8 @@ def refresh-other-systems [repo: string, pkg: string, here: string]: nothing -> 
             return {exit_code: 1, stdout: "", stderr: $"($sys): ($info.stderr)"}
         }
         let src = ($info.stdout | from json)
-        let fetched = (^nix store prefetch-file --json --hash-type sha256 $src.url | complete)
+        let hash_type = ($src.hash | split row "-" | first)
+        let fetched = (^nix store prefetch-file --json --hash-type $hash_type $src.url | complete)
         if $fetched.exit_code != 0 {
             return {exit_code: 1, stdout: "", stderr: $"($sys): ($fetched.stderr)"}
         }

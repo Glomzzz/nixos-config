@@ -30,6 +30,7 @@ in
 
   home.packages = with pkgs; [
     age
+    antigravity-cli
     just
     fastfetch
     zip

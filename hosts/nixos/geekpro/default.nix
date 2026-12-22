@@ -21,7 +21,6 @@
 
   home-manager.users.${username}.imports = [
     ./home/desktop/niri/outputs.nix
-    ./home/programs/dev/antigravity-cli.nix
     ./home/programs/dev/d2.nix
     ./home/programs/dev/databases.nix
     ./home/programs/dev/phonedriver.nix
