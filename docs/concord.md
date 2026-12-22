@@ -105,7 +105,7 @@ profile before rendering and checked by `concord-check`. Enable one at a time.
 
 ## Known gaps
 
-- Concord is v0.1.0+3 and the only core on the hosts. A host with a failing self-check has no other unit to switch to; it goes back to a previous generation (see Rollback).
+- Concord is v0.1.1+3 and the only core on the hosts. A host with a failing self-check has no other unit to switch to; it goes back to a previous generation (see Rollback).
 - TUN, DNS and IPv6 were exercised on geekpro after the switch: proxy, SOCKS and TUN IPv4 exits agree, IPv6 is captured into the TUN and leaves from the HK server's address, and `resolvectl` shows `198.18.0.2` with `~.` on `mihomo0`. Items 7 to 10 of the self-check need root and have not been run.
 - A listener or profile key that Concord ignores is reported by `concord-check`; `tun.auto-redirect` is dropped when it is false and kept when you set it.
 - The Mac mini has no tmpfs, so Concord's home `/var/run/concord` is a root-only directory on disk. The dashboard there is a launchd daemon on `127.0.0.1:9091`.

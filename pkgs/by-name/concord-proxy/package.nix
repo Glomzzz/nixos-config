@@ -22,13 +22,13 @@ let
 in
 concordRustPlatform.buildRustPackage (finalAttrs: {
   pname = "concord-proxy";
-  # Release tag v0.1.0+3. Nix versions cannot carry "+", so the rebuild number follows a dot.
-  version = "0.1.0.3";
+  # Release tag v0.1.1+3. Nix versions cannot carry "+", so the rebuild number follows a dot.
+  version = "0.1.1.3";
 
   src = callPackage ./src.nix { };
 
   # Every patched dependency is vendored in the tree, so Cargo.lock has no git sources and the hash covers every crate.
-  cargoHash = "sha256-3ZfAajPjzuE/MSh6f+NmDbclInLVYMdppEs8oF7A1B8=";
+  cargoHash = "sha256-tZ/OpqNh1pRK9Fpj8j4wU5p5qlOB1o1UHO0PJQj9+UE=";
 
   cargoBuildFlags = [
     "-p"

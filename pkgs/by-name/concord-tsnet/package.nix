@@ -10,12 +10,12 @@
 # the same way it does it: same tags and flags, modules from the vendored tree and a fixed hash.
 buildGoModule (finalAttrs: {
   pname = "concord-tsnet";
-  version = "0.1.0.3";
+  version = "0.1.1.3";
 
   src = callPackage ../concord-proxy/src.nix { };
   modRoot = "crates/tsnet/go";
   # The module replaces github.com/metacubex/tailscale with vendor/tailscale in the same tree.
-  vendorHash = "sha256-2W893GAgI+5rIuS+hetBhY9vzkMVoRgl67eAbywpE00=";
+  vendorHash = "sha256-sQAY3fUAAlo1lbee6RjI9vfgCu9yYdc6m/QYpjx0Xiw=";
 
   subPackages = [ "." ];
   doCheck = false;
