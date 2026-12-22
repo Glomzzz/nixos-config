@@ -1,6 +1,6 @@
-# Zotero built from upstream main (unreleased 11.0 development line), pinned
-# to a specific commit. The latest tagged release (10.0.7) and nixpkgs
-# (10.0.4) still build against Firefox ESR 140, which is end-of-life, so this
+# Zotero built from upstream main (unreleased 12.0 development line), pinned
+# to a specific commit. The 10.0.10 tag and the version in nixpkgs still
+# build against Firefox ESR 140, which is end-of-life, so this
 # package uses the Firefox 153 ESR runtime from ./firefox-esr-153-bin.nix.
 #
 # Refresh: bump `rev`, then set both hashes to lib.fakeHash and rebuild to
@@ -37,15 +37,15 @@ let
   firefox = callPackage ./firefox-esr-153-bin.nix { };
 
   pname = "zotero";
-  version = "11.0-unstable-2026-12-16";
-  rev = "f765caea8f8eb57e852336eb7a91776c0430e9de";
+  version = "12.0-unstable-2026-12-21";
+  rev = "9007b363d8f61e855a8b455442c39ac133188fb9";
 
   src = fetchFromGitHub {
     owner = "zotero";
     repo = "zotero";
     inherit rev;
     fetchSubmodules = true;
-    hash = "sha256-54GhUfxyd5iuxsAJv+L+WpbVpoHzxhVbjjKp5JOa8Kg=";
+    hash = "sha256-+Yz5Ss33ibp6Z1ob8/GWjU6+8l9zU4GztB3Zu2eLHfI=";
   };
 
   pdf-js = buildNpmPackage {
