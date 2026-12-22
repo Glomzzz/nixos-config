@@ -53,9 +53,8 @@ admits only Geekpro and `redmi-1` on `tailscale0`, not the physical LAN.
 Only `glom` may log in. Update the device's IPv4 and IPv6 addresses there if
 it rejoins the tailnet as a new node.
 
-- From Geekpro, run `ssh zephyrus` with a public key or the laptop account
-  password, or [use the signing alias](yubikey.md#card-on-geekpro-signing-on-zephyrus)
-  to lend Geekpro's YubiKey for that session.
+- From Geekpro, `ssh zephyrus` opens a shell with
+  [YubiKey forwarding](yubikey.md#card-on-geekpro-signing-on-zephyrus).
 - From `redmi-1` (not the older `redmi` node), connect to `glom@100.116.23.53`
   on port 22 with the laptop account password. SSH forwarding is disabled for
   the phone.

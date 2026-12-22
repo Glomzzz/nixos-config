@@ -571,12 +571,12 @@ identity; it does not depend on the removable key.
 ### Card on Geekpro, signing on Zephyrus
 
 From Geekpro, `ssh zephyrus` uses `~/.ssh/id_ed25519` with the laptop account
-password as a fallback. It forwards neither agent. To sign on the laptop with
-the card plugged into Geekpro, use **`ssh zephyrus-yubikey`** instead. This is
-an interactive shell, not an alias for running a single remote command. Check
-the laptop's SSH host fingerprint on first connection.
+password as a fallback. A shell login forwards Geekpro's YubiKey by default
+and stops if the forwarded agent is unavailable. Explicit commands
+(`ssh zephyrus hostname`), file transfers and `-N` tunnels do not forward the
+card. Check the laptop's SSH host fingerprint on first connection.
 
-The alias forwards only Geekpro's restricted `S.gpg-agent.extra` to a dedicated
+The shell forwards only Geekpro's restricted `S.gpg-agent.extra` to a dedicated
 socket on the laptop. The login shell selects a separate GnuPG home under
 `$XDG_RUNTIME_DIR` and imports the public certificate. The desktop's ordinary
 agent socket and keyring stay in place. In this shell, check the connection

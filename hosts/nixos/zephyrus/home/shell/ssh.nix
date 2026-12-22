@@ -1,4 +1,4 @@
-# The zephyrus-yubikey SSH alias runs this after Nushell loads its normal
+# Shell logins from Geekpro run this after Nushell loads its normal
 # environment. Do not replace the desktop's systemd-managed gpg-agent socket.
 { username, ... }:
 let
@@ -11,7 +11,7 @@ in
         let forward = ($env.XDG_RUNTIME_DIR | path join gnupg S.gpg-agent.geekpro)
         let probe = (^gpg-connect-agent -S $forward 'GETINFO version' /bye | complete)
         if $probe.exit_code != 0 or not ($probe.stdout | lines | any { |line| $line starts-with 'D ' }) {
-            print -e 'Geekpro GPG agent unavailable. Use ssh zephyrus for a normal shell.'
+            print -e 'Geekpro GPG agent unavailable. Check gpg-agent-extra.socket on Geekpro and reconnect.'
             exit 1
         }
         ^mkdir -p -m 700 $home
