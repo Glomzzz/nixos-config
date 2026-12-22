@@ -66,6 +66,8 @@ in
     serviceConfig = {
       ProgramArguments = [ "${lib.getExe serve}" ];
       EnvironmentVariables = {
+        # launchd's default PATH omits the Nix CLI the Inbox calls for Tailscale sharing.
+        PATH = "${lib.getBin config.services.tailscale.package}/bin:/usr/bin:/bin:/usr/sbin:/sbin";
         # The agent configs belong to Home Manager, so the Inbox must not rewrite them.
         PLANNOTATOR_INBOX_CONNECT = "0";
         PLANNOTATOR_ALLOWED_HOSTS = lib.concatStringsSep "," inbox.allowedHosts;
