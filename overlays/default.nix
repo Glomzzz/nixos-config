@@ -2,7 +2,8 @@
 #
 # `default` is what the flake exports as overlays.default for other flakes: rust-bin, the Nushell script builder
 # and the packages under pkgs/. `hosts` is what this repository's own machines apply: the same, plus the builds
-# and overrides that only make sense there (the interactive nushell, anydesk, howdy, yubikey-touch-detector). It takes the host's system.
+# and overrides that only make sense there (the interactive nushell, anydesk, howdy, tailscale, yubikey-touch-detector).
+# It takes the host's system.
 # modules/shared/overlays.nix applies it on NixOS and on nix-darwin.
 { inputs }:
 let
@@ -22,6 +23,7 @@ in
       (import ./nushell { inherit inputs system; })
       (import ./anydesk.nix)
       (import ./howdy.nix)
+      (import ./tailscale.nix)
       (import ./yubikey-touch-detector)
     ];
 }
