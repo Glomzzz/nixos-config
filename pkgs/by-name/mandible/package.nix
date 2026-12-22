@@ -7,16 +7,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "mandible";
-  version = "0.9.1";
+  version = "0.9.2";
 
   src = fetchFromGitHub {
     owner = "AS-FOSS";
     repo = "mandible";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-BWWhsfSnQ/7FEtQ/B166RcKSuPYn8nzE6zEzP2ak49s=";
+    hash = "sha256-NdtwMnO750/ZlfoqRx5gEFcBIJVgE8WSo56zCX8IF2E=";
   };
 
-  cargoHash = "sha256-jzIYicogW0W3CkuxnaIPnTFQSW14bXAYVmyoizRv4CU=";
+  cargoHash = "sha256-gtBW7y9jaf5v7u7lWib5A2uYZwKirQLYUr1Yur6EqrY=";
 
   nativeBuildInputs = [ installShellFiles ];
 
