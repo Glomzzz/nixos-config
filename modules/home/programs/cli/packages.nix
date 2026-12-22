@@ -37,6 +37,7 @@ in
     sevenZip
     ripgrep
     fd
+    yazi
     mandible
     curl
     usbutils
