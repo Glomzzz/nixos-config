@@ -15,6 +15,38 @@ let
   repo = "${config.home.homeDirectory}/nixos-config/dotfiles";
 in
 {
+  # Keep agy's login, permission grants and project state local. Let the Home Manager
+  # backup command preserve any existing customizations on the first switch.
+  home.file.".gemini/config/rules".source = config.lib.file.mkOutOfStoreSymlink "${repo}/agy/rules";
+
+  home.file.".gemini/config/skills".source = config.lib.file.mkOutOfStoreSymlink "${repo}/agy/skills";
+
+  home.file.".gemini/config/agents".source = config.lib.file.mkOutOfStoreSymlink "${repo}/agy/agents";
+
+  home.file.".gemini/config/plugins".source =
+    config.lib.file.mkOutOfStoreSymlink "${repo}/agy/plugins";
+
+  home.file.".gemini/config/sidecars".source =
+    config.lib.file.mkOutOfStoreSymlink "${repo}/agy/sidecars";
+
+  home.file.".gemini/config/hooks.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${repo}/agy/hooks.json";
+
+  home.file.".gemini/config/mcp_config.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${repo}/agy/mcp_config.json";
+
+  home.file.".gemini/config/AGENTS.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${repo}/agy/AGENTS.md";
+
+  home.file.".gemini/config/GEMINI.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${repo}/agy/GEMINI.md";
+
+  home.file.".gemini/config/skills.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${repo}/agy/skills.json";
+
+  home.file.".gemini/config/plugins.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${repo}/agy/plugins.json";
+
   home.file.".pi/agent" = {
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/pi/agent";
     force = true;

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "plannotator-inbox": {
+      "command": "plannotator",
+      "args": ["inbox", "mcp"]
+    }
+  }
+}

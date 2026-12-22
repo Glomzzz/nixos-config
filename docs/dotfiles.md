@@ -4,11 +4,20 @@ Program configuration is versioned in this repository under `dotfiles/`. Home Ma
 
 ## Layout
 
+- `dotfiles/agy/`: individual Antigravity CLI customizations under `~/.gemini/config/` (see [Antigravity CLI](#antigravity-cli)).
 - `dotfiles/pi/agent/`: pi agent configuration, linked to `~/.pi/agent`. `.gitignore` is default-deny: only the listed files are tracked. `models.json.tmpl` holds placeholders for the two provider base URLs.
 - `dotfiles/cortexkit/`: `magic-context.jsonc`, default-deny `.gitignore`, linked to `~/.config/cortexkit`.
 - `dotfiles/plannotator/`: `config.json` only, default-deny `.gitignore`, linked as one file to `~/.local/share/plannotator/config.json`. The rest of that directory is runtime data (inbox, drafts, plans, history, logs) and is never tracked.
 - `dotfiles/<program>/`: one file or small set per program. `modules/home/dotfiles/default.nix` links kitty, less, starship, tmux, zellij and nushell (`config.nu`, `vterm.nu`, `functions/`; the motion key lines are generated from `dotfiles/motion/keys.json`, see [motion keys](motion-keys.md)) on every host. `modules/home/dotfiles/linux.nix` links foot, fuzzel, celluloid, hyprlock, niri, and the waybar and swaync files on Linux only. The Nix module installs the program only; its settings live in the file.
 - `dotfiles/emacs/`: linked to `~/.config/emacs`. `dotfiles/nvim/`: deferred, not in this repository yet.
+
+## Antigravity CLI
+
+Home Manager links `rules/`, `skills/`, `agents/`, `plugins/`, `sidecars/`, `AGENTS.md`, `GEMINI.md`, `hooks.json`, `mcp_config.json`, `skills.json` and `plugins.json` by name from `dotfiles/agy/`. Neither `~/.gemini/` nor `~/.gemini/config/` is a link. Before the first switch on each host, back up and compare any existing targets and merge portable customizations into the checkout. Home Manager can back up conflicts, but does not merge directories.
+
+Add Markdown rules and agents directly. For skills, plugins and standalone UI sidecars, review the source and allow its directory by name (for example `!/my-plugin/`) in the corresponding `.gitignore`. Check file headers for extensionless ELF or Mach-O binaries. Keep nested repositories, dependencies and native builds local; use `agy plugin install` separately on each platform for such plugins rather than tracking the installation. Built-ins such as Swarm come with agy. Their preferences stay in local `config.json`, which can also hold permission grants.
+
+Use commands on `PATH` (including `plannotator inbox mcp`) in hooks and MCP registrations. Do not add credentials to linked files: `.gitignore` cannot protect an already tracked file. For a secret-bearing server, replace the direct link with a runtime file rendered from [sops secrets](secrets.md) first. Login state, `settings.json`, projects, logs and caches stay outside the checkout.
 
 ## Rules
 
