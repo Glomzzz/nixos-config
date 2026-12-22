@@ -12,25 +12,3 @@
 !/GEMINI.md
 !/skills.json
 !/plugins.json
-
-# Even inside reviewed sources, keep dependencies, native builds and local state out.
-.git
-node_modules/
-.venv/
-__pycache__/
-build/
-dist/
-target/
-*.so
-*.so.*
-*.dylib
-*.node
-*.o
-*.a
-.env
-.env.*
-*.key
-*.pem
-auth.json
-credentials.json
-settings.json

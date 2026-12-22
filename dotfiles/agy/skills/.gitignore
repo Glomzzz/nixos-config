@@ -1,3 +1,1 @@
-# Admit reviewed source directories by name below, not local installations.
-/*
-!/.gitignore
+node_modules/

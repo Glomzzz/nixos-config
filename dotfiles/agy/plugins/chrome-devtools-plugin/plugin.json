@@ -1,0 +1,23 @@
+{
+  "name": "chrome-devtools-plugin",
+  "displayName": "Chrome DevTools",
+  "version": "1.14.0",
+  "description": "Reliable automation, in-depth debugging, and performance analysis in Chrome using Chrome DevTools and Puppeteer",
+  "logo": "https://www.gstatic.com/images/branding/productlogos/chrome/v7/192px.svg",
+  "author": {
+    "name": "Chrome DevTools Team",
+    "email": "devtools-dev@chromium.org"
+  },
+  "repository": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+  "license": "Apache-2.0",
+  "keywords": [
+    "chrome",
+    "devtools",
+    "mcp",
+    "puppeteer",
+    "debugging",
+    "automation",
+    "performance",
+    "lighthouse"
+  ]
+}
