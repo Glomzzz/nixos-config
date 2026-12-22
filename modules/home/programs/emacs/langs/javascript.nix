@@ -1,5 +1,6 @@
 { pkgs, ... }: {
   programs.nushell.commandCompletions = {
+    bun.nuScripts = "use";
     npm.nuScripts = "use";
     pnpm.nuScripts = "use";
   };

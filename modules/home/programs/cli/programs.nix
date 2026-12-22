@@ -4,6 +4,8 @@
     nushell.commandCompletions = {
       bat.nuScripts = "use";
       eza.nuScripts = "use";
+      zellij.nuScripts = "use";
+      zoxide.nuScripts = "use";
     };
     # x, xa, xl, xla, xt and xta: eza listings and trees.
     nushell.nuScriptsModules = [ "aliases/eza/eza-aliases.nu" ];

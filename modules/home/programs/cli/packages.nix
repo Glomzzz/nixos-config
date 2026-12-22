@@ -24,6 +24,7 @@ in
   programs.nushell.commandCompletions = {
     just.file = justCompletions;
     rg.nuScripts = "use";
+    uv.nuScripts = "use";
     curl.nuScripts = "source";
   };
 
