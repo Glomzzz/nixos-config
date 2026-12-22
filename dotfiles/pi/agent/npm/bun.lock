@@ -10,7 +10,7 @@
         "@howaboua/pi-codex-conversion": "^5.5.0",
         "@narumitw/pi-btw": "^0.68.1",
         "@plannotator/pi-extension": "^0.29.51",
-        "@quintinshaw/pi-dynamic-workflows": "^3.18.0",
+        "@quintinshaw/pi-dynamic-workflows": "^3.18.1",
         "@spences10/pi-skills": "^0.0.37",
         "@zeroclover/pi-tps": "^0.3.3",
         "pi-anycopy": "^0.3.9",
@@ -282,7 +282,7 @@
 
     "@pydantic/monty-win32-x64-msvc": ["@pydantic/monty-win32-x64-msvc@0.0.23", "", { "os": "win32", "cpu": "x64" }, "sha512-nYMNnaoYLFqbFFvv1sluwI7lb6ZNcKxKRG9H2lhpwv9gFZjBybp9/mCTveYfaNhVkyyLkcW/BHlkPrdj/yogMA=="],
 
-    "@quintinshaw/pi-dynamic-workflows": ["@quintinshaw/pi-dynamic-workflows@3.18.0", "", { "dependencies": { "acorn": "^8.16.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.80.8", "@earendil-works/pi-tui": ">=0.80.6", "typebox": "*" } }, "sha512-2n+h6Wnv8ZAqWe6CXIbiRaXB9vKBZmigqR/DdtGIINtpr4KNj7DJ9RH2Bqj+W1jfK+R96I/iJoAlThhkvcJjTA=="],
+    "@quintinshaw/pi-dynamic-workflows": ["@quintinshaw/pi-dynamic-workflows@3.18.1", "", { "dependencies": { "acorn": "^8.16.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.80.8", "@earendil-works/pi-tui": ">=0.80.6", "typebox": "*" } }, "sha512-/d2V4g7fnNGd5Y6Y8Bf5UMGO7eFJDRVpAUpNpYPKSStU3ShkC3kZpCdsTdHtRWJWG42rWgvF4/8qDt5BtBsvMQ=="],
 
     "@rolldown/binding-android-arm64": ["@rolldown/binding-android-arm64@1.2.0", "", { "os": "android", "cpu": "arm64" }, "sha512-9yB1l95IrJuNGDFdOYe79vdApdz6WWBCObE+rQ2LUliYUlcyFwSYIb2xb5/Ifw7dAtMy2ZqNyd8QTSOc7duAKw=="],
 
