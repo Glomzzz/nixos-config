@@ -32,7 +32,15 @@ def main [] {
     ]
     for adapter in $adapters {
         open -r ($root | path join $adapter) | str replace '@follow@' ($follow | to nuon) | save -f $helper
-        for case in $cases {
+        # An active PID does not imply a restartable unit. Also refuse a detached takeover
+        # if the unit is loaded but cannot be started.
+        let checks = if ($adapter | str ends-with 'follow-package.nu') {
+            $cases | append [
+                {scenario: missing-active, actions: '', success: false}
+                {scenario: blocked, actions: '', success: false}
+            ]
+        } else { $cases }
+        for case in $checks {
             '' | save -f $trace
             let result = (with-env {PATH: [$tmp], SCENARIO: $case.scenario, TRACE: $trace} {
                 ^$nu.current-exe --no-config-file $helper | complete
@@ -42,7 +50,7 @@ def main [] {
                 error make {msg: $"($adapter) ($case.scenario): actions '($actions)', exit ($result.exit_code): ($result.stderr)"}
             }
         }
-        print $"($adapter): ($cases | length) cases passed"
+        print $"($adapter): ($checks | length) cases passed"
     }
     rm -r $tmp
 }

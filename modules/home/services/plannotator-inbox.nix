@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   osConfig,
   pkgs,
@@ -39,18 +40,26 @@ let
 in
 {
   config = {
-    # The Inbox writes its own unit file (plannotator-inbox.service, with the data directory and login item),
-    # and rewrites it when it runs. Home Manager therefore does not define the unit. It adds only a drop-in,
-    # which systemd reads on top of that file and which survives the rewrites. CONNECT=0 keeps the Inbox from
-    # connecting agents by editing their configs, which Home Manager owns. A plain `plannotator inbox` run would
-    # do that.
-    #
-    # The unit file's ExecStart names the store path of whichever plannotator last wrote it, so a restart
-    # would bring back that old version. The drop-in replaces ExecStart with the installed package instead.
+    # Plannotator can rewrite or remove its login unit under XDG_CONFIG_HOME. A drop-in alone
+    # leaves a running service active but not-found and unable to restart. Supply a lower-priority
+    # unit under XDG_DATA_HOME, without enabling it or taking over the app's login setting.
+    xdg.dataFile."systemd/user/plannotator-inbox.service".text = ''
+      [Unit]
+      Description=Plannotator Inbox
+
+      [Service]
+      ExecStart=${lib.getExe pkgs.plannotator} inbox --no-open
+      Restart=on-failure
+      RestartSec=5
+    '';
+
+    # Both base units get the installed binary, not the store path of the CLI that wrote the
+    # login unit. Home Manager owns the agent configs, so never let the Inbox rewrite them.
     xdg.configFile."systemd/user/plannotator-inbox.service.d/connect.conf".text = ''
       [Service]
       ExecStart=
       ExecStart=${lib.getExe pkgs.plannotator} inbox --no-open
+      Environment="XDG_DATA_HOME=${config.xdg.dataHome}"
       Environment=PLANNOTATOR_INBOX_CONNECT=0
       Environment=PLANNOTATOR_ALLOWED_HOSTS=${builtins.concatStringsSep "," allowedHosts}
     '';
@@ -58,7 +67,7 @@ in
     # A detached Inbox can outlive a reload even when the user unit is inactive. Check both
     # the serving PID and the installed version, without failing activation on a missing user bus.
     home.activation.plannotatorInboxFollow = lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
-      run ${followPackage}/bin/plannotator-inbox-follow \
+      XDG_DATA_HOME=${lib.escapeShellArg config.xdg.dataHome} run ${followPackage}/bin/plannotator-inbox-follow \
         || echo "plannotator: could not verify the systemd Inbox" >&2
     '';
 
@@ -83,7 +92,10 @@ in
           "plannotator-inbox.service"
         ];
       };
-      Service.ExecStart = "${lanProxy}/bin/plannotator-inbox-lan";
+      Service = {
+        Environment = [ "XDG_DATA_HOME=${config.xdg.dataHome}" ];
+        ExecStart = "${lanProxy}/bin/plannotator-inbox-lan";
+      };
     };
   };
 }

@@ -3,7 +3,7 @@
 def --wrapped main [...args] {
     let case = $env.SCENARIO
     let restarted = ((open -r $env.TRACE) | str contains 'restart')
-    let pid = if $restarted { 333 } else if $case in [healthy managed-old] { 111 } else if $case == 'two-servers' { 222 } else { 0 }
+    let pid = if $restarted { 333 } else if $case in [healthy managed-old missing-active] { 111 } else if $case == 'two-servers' { 222 } else { 0 }
     match ($args | str join ' ') {
         '-u' => { print '501' }
         'inbox status --json' => {
@@ -25,8 +25,9 @@ def --wrapped main [...args] {
             print $"($value)\t0\torg.nixos.plannotator-inbox"
         }
         '--user show plannotator-inbox.service --property=LoadState,CanStart,MainPID' => {
-            let state = if $case == 'missing' { 'not-found' } else { 'loaded' }
-            print $"MainPID=($pid)\nLoadState=($state)\nCanStart=yes"
+            let state = if $case in [missing missing-active] { 'not-found' } else { 'loaded' }
+            let can_start = if $state == 'loaded' and $case != 'blocked' { 'yes' } else { 'no' }
+            print $"MainPID=($pid)\nLoadState=($state)\nCanStart=($can_start)"
         }
         'kickstart -k gui/501/org.nixos.plannotator-inbox' | '--user restart plannotator-inbox.service' => {
             'restart ' | save -a $env.TRACE

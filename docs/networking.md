@@ -20,8 +20,15 @@ states that name or address in `services.plannotator-inbox.extraAllowedHosts`:
 the Inbox and the review servers answer exact names and `.suffix` patterns, and
 `*` would turn the check off.
 
-On Zephyrus and GeekPro, Home Manager checks the running Inbox after reloading
-user units. `modules/shared/plannotator-inbox/follow.nu` compares its PID with
+On Zephyrus and GeekPro, Plannotator can write or remove its own login unit in
+`~/.config/systemd/user/`. Home Manager supplies a lower-priority fallback in
+`~/.local/share/systemd/user/plannotator-inbox.service` so that systemd can
+restart the Inbox even when the app's unit disappears. The fallback does not
+enable login startup. The same `connect.conf` drop-in pins the installed CLI for
+both units. The Inbox, activation check and LAN forwarder use the same XDG data
+home so the status checks see the same server as the user's shell.
+
+After user units reload, `modules/shared/plannotator-inbox/follow.nu` compares the serving PID with
 `plannotator-inbox.service`'s `MainPID` and its version with the installed CLI.
 A detached Inbox is stopped before systemd takes over, even if the unit is idle.
 An outdated managed Inbox is restarted by systemd directly. A clean stop is
