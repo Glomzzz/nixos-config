@@ -34,6 +34,7 @@ let
       pkgs.systemd
     ];
     file = ./plannotator-inbox/follow-package.nu;
+    substitutions."@follow@" = "${../../shared/plannotator-inbox/follow.nu}";
   };
 in
 {
@@ -54,10 +55,11 @@ in
       Environment=PLANNOTATOR_ALLOWED_HOSTS=${builtins.concatStringsSep "," allowedHosts}
     '';
 
-    # After each switch, restart a running Inbox whose version differs from the installed package. This
-    # follows what Nix installs; it never fetches a newer plannotator.
+    # A detached Inbox can outlive a reload even when the user unit is inactive. Check both
+    # the serving PID and the installed version, without failing activation on a missing user bus.
     home.activation.plannotatorInboxFollow = lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
-      run ${followPackage}/bin/plannotator-inbox-follow
+      run ${followPackage}/bin/plannotator-inbox-follow \
+        || echo "plannotator: could not verify the systemd Inbox" >&2
     '';
 
     # The Inbox from other devices: port 34802 on every address, forwarded to the Inbox's

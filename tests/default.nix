@@ -17,6 +17,10 @@ let
     root = ../.;
     fileset = lib.fileset.unions [
       ./motion-focus
+      ./plannotator-inbox
+      ../modules/shared/plannotator-inbox/follow.nu
+      ../modules/home/services/plannotator-inbox/follow-package.nu
+      ../hosts/darwin/macmini/plannotator-inbox-follow.nu
       ./region-click
       ./scrollback
       ./zellij
@@ -53,6 +57,7 @@ let
 in
 lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
   motion-focus = nuTest "motion-focus";
+  plannotator-inbox = nuTest "plannotator-inbox";
   region-click = nuTest "region-click";
   scrollback = nuTest "scrollback";
   zellij = nuTest "zellij";

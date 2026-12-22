@@ -123,9 +123,14 @@ with `chsh`, using the path listed there.
   `plannotator`'s own Bun binary; a new version of either brings a new store path, so
   the list keeps the old entries, which name paths nothing runs any more.
 
-  The Inbox's log is `~/Library/Logs/plannotator-inbox.log`; a clean
-  `plannotator inbox stop` is not restarted at login, a crash is.
-  `plannotator-paste` is Linux-only.
+  The Inbox starts at login. During the session, launchd restarts it after a crash
+  but respects a clean `plannotator inbox stop`. A detached Inbox can survive a
+  deploy and cause the new LaunchAgent to exit successfully. After reloading the
+  agents, activation compares `plannotator inbox status --json` with the PID in
+  `launchctl list` and the installed CLI version. On a mismatch it stops the
+  serving Inbox, starts `org.nixos.plannotator-inbox` through launchd and checks
+  both again. A stopped or already managed, up-to-date Inbox is left alone.
+  Logs: `~/Library/Logs/plannotator-inbox{,.err}.log`. `plannotator-paste` is Linux-only.
 - **ffmpeg**: 9.1 on both hosts, by two routes, without touching `pkgs.ffmpeg`.
   Linux builds it from source (`pkgs/by-name/ffmpeg91/package.nix` overrides nixpkgs' 9.0.2 recipe
   with the 9.1 tarball and drops the patches and configure flags that 9.1 no longer

@@ -32,6 +32,13 @@ let
     file = ./plannotator-inbox-connect.nu;
   };
 
+  follow = pkgs.writeNuApplication {
+    name = "plannotator-inbox-follow";
+    runtimeInputs = [ pkgs.plannotator ];
+    file = ./plannotator-inbox-follow.nu;
+    substitutions."@follow@" = "${../../../modules/shared/plannotator-inbox/follow.nu}";
+  };
+
   home = config.users.users.${username}.home;
   logDir = "${home}/Library/Logs";
 
@@ -107,6 +114,14 @@ in
           unblock=$(/usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp "$app" 2>&1) || echo "plannotator: --unblockapp failed: $unblock"
         fi
       done
+    fi
+
+    # A detached Inbox can survive the plist reload. Check the logged-in user's Inbox, never
+    # root's, after nix-darwin has loaded the new agent. A login without a GUI has no agent.
+    inbox_uid=$(id -u ${lib.escapeShellArg username})
+    if launchctl print "gui/$inbox_uid/org.nixos.plannotator-inbox" >/dev/null 2>&1; then
+      launchctl asuser "$inbox_uid" sudo -H -u ${lib.escapeShellArg username} -- ${follow}/bin/plannotator-inbox-follow \
+        || echo "plannotator: could not verify the launchd Inbox" >&2
     fi
   '';
 }

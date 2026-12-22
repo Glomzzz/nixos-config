@@ -20,6 +20,14 @@ states that name or address in `services.plannotator-inbox.extraAllowedHosts`:
 the Inbox and the review servers answer exact names and `.suffix` patterns, and
 `*` would turn the check off.
 
+On Zephyrus and GeekPro, Home Manager checks the running Inbox after reloading
+user units. `modules/shared/plannotator-inbox/follow.nu` compares its PID with
+`plannotator-inbox.service`'s `MainPID` and its version with the installed CLI.
+A detached Inbox is stopped before systemd takes over, even if the unit is idle.
+An outdated managed Inbox is restarted by systemd directly. A clean stop is
+respected; a missing or masked unit never triggers a stop. The Mac mini uses
+the same check with [launchd](macmini.md).
+
 The approved UUIDs are declared in `modules/nixos/core/networking.nix`:
 
 - `77cdd16f-65e8-4dec-80cc-72ceb2b1700b`: home Wi-Fi, `sudo connect-me`;
