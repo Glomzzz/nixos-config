@@ -9,6 +9,7 @@
     ./nixos/programs/android.nix
     ./nixos/programs/steam.nix
     ./nixos/programs/vr.nix
+    ./nixos/services/openssh.nix
     ./nixos/services/plannotator-inbox.nix
     ./nixos/services/wivrn.nix
   ];
@@ -18,5 +19,6 @@
     ./home/programs/documents.nix
     ./home/programs/gaming
     ./home/services/power-alerts.nix
+    ./home/shell/ssh.nix
   ];
 }

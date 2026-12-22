@@ -46,8 +46,19 @@ This configuration does not run `nmcli connection modify` or change Wi-Fi
 credentials. An already-connected flow can remain accepted by normal conntrack
 state; these rules primarily govern new inbound connections. Tailscale also
 manages its own netfilter rules; these NixOS exceptions do not replace tailnet
-ACLs/grants or claim to enumerate every effective accept rule. SSH policy is
-unchanged, and this change does not open port 22 on the physical LAN.
+ACLs/grants or claim to enumerate every effective accept rule.
+
+SSH is a separate exception. `hosts/nixos/zephyrus/nixos/services/openssh.nix`
+admits only Geekpro and `redmi-1` on `tailscale0`, not the physical LAN.
+Only `glom` may log in. Update the device's IPv4 and IPv6 addresses there if
+it rejoins the tailnet as a new node.
+
+- From Geekpro, run `ssh zephyrus` with a public key or the laptop account
+  password, or [use the signing alias](yubikey.md#card-on-geekpro-signing-on-zephyrus)
+  to lend Geekpro's YubiKey for that session.
+- From `redmi-1` (not the older `redmi` node), connect to `glom@100.116.23.53`
+  on port 22 with the laptop account password. SSH forwarding is disabled for
+  the phone.
 
 After building/reviewing and activating:
 

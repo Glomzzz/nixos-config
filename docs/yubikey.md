@@ -568,6 +568,28 @@ identity; it does not depend on the removable key.
 
 ## SSH forwarding for YubiKey signing on remote hosts
 
+### Card on Geekpro, signing on Zephyrus
+
+From Geekpro, `ssh zephyrus` uses `~/.ssh/id_ed25519` with the laptop account
+password as a fallback. It forwards neither agent. To sign on the laptop with
+the card plugged into Geekpro, use **`ssh zephyrus-yubikey`** instead. This is
+an interactive shell, not an alias for running a single remote command. Check
+the laptop's SSH host fingerprint on first connection.
+
+The alias forwards only Geekpro's restricted `S.gpg-agent.extra` to a dedicated
+socket on the laptop. The login shell selects a separate GnuPG home under
+`$XDG_RUNTIME_DIR` and imports the public certificate. The desktop's ordinary
+agent socket and keyring stay in place. In this shell, check the connection
+with `gpg-connect-agent --no-autostart 'GETINFO version' /bye`. A version
+reply confirms the agent, not the card. Touch the key and handle PIN prompts
+on Geekpro when signing.
+
+Use one signing session at a time: a new one replaces the forwarded socket.
+Other processes running as `glom` on Zephyrus can request signatures or
+decryption while the connection is open. Exit the shell to stop forwarding.
+
+### Card on the laptop, signing on remote hosts
+
 The laptop can lend its YubiKey to remote hosts without copying a key or
 exposing the main agent socket. The `geekpro` and `macmini mac-mini` entries in
 `modules/home/shell/ssh.nix` forward the laptop's restricted extra socket to the
@@ -588,12 +610,11 @@ remote agent socket:
 `identityAgent none` keeps SSH login on the software key; only GPG signing
 requests reach the card. The laptop enables the extra socket in
 `modules/home/programs/dev/openpgp.nix` with
-`services.gpg-agent.enableExtraSocket = true;`. On geekpro,
-`hosts/nixos/geekpro/nixos/services/openssh.nix` sets
-`services.openssh.settings.StreamLocalBindUnlink = "yes";`; on the Mac mini,
-`hosts/darwin/macmini/default.nix` adds `StreamLocalBindUnlink yes` to
-`services.openssh.extraConfig`. In both cases sshd unlinks a stale or local
-gpg-agent socket before binding the forward. Linux uses
+`services.gpg-agent.enableExtraSocket = true;`. On the Mac mini,
+`hosts/darwin/macmini/default.nix` sets `StreamLocalBindUnlink yes` so sshd
+unlinks a stale or local gpg-agent socket before binding the forward. Geekpro
+does not set this option; an existing socket can prevent the laptop-to-desktop
+forward from binding. Linux uses
 `/run/user/1000/gnupg/S.gpg-agent`; macOS keeps its standard
 `~/.gnupg/S.gpg-agent` sockets (see [docs/macmini.md](macmini.md)).
 
