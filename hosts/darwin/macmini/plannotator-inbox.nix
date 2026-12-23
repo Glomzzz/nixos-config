@@ -32,6 +32,8 @@ let
     file = ./plannotator-inbox-connect.nu;
   };
 
+  serve = import ../../../modules/shared/plannotator-inbox/serve.nix { inherit lib pkgs; };
+
   follow = pkgs.writeNuApplication {
     name = "plannotator-inbox-follow";
     runtimeInputs = [ pkgs.plannotator ];
@@ -62,11 +64,7 @@ in
   # KeepAlive restarts it only after a crash.
   launchd.user.agents.plannotator-inbox = {
     serviceConfig = {
-      ProgramArguments = [
-        "${lib.getExe pkgs.plannotator}"
-        "inbox"
-        "--no-open"
-      ];
+      ProgramArguments = [ "${lib.getExe serve}" ];
       EnvironmentVariables = {
         # The agent configs belong to Home Manager, so the Inbox must not rewrite them.
         PLANNOTATOR_INBOX_CONNECT = "0";

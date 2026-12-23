@@ -24,6 +24,7 @@ let
       ../modules/shared/pi-render-secrets.nu
       ./plannotator-inbox
       ../modules/shared/plannotator-inbox/follow.nu
+      ../modules/shared/plannotator-inbox/codex-shim.nu
       ../modules/home/services/plannotator-inbox/follow-package.nu
       ../hosts/darwin/macmini/plannotator-inbox-follow.nu
       ./region-click

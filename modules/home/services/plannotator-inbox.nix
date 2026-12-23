@@ -28,6 +28,8 @@ let
     };
   };
 
+  serve = import ../../shared/plannotator-inbox/serve.nix { inherit lib pkgs; };
+
   followPackage = pkgs.writeNuApplication {
     name = "plannotator-inbox-follow";
     runtimeInputs = [
@@ -48,7 +50,7 @@ in
       Description=Plannotator Inbox
 
       [Service]
-      ExecStart=${lib.getExe pkgs.plannotator} inbox --no-open
+      ExecStart=${lib.getExe serve}
       Restart=on-failure
       RestartSec=5
     '';
@@ -58,7 +60,7 @@ in
     xdg.configFile."systemd/user/plannotator-inbox.service.d/connect.conf".text = ''
       [Service]
       ExecStart=
-      ExecStart=${lib.getExe pkgs.plannotator} inbox --no-open
+      ExecStart=${lib.getExe serve}
       Environment="XDG_DATA_HOME=${config.xdg.dataHome}"
       Environment=PLANNOTATOR_INBOX_CONNECT=0
       Environment=PLANNOTATOR_ALLOWED_HOSTS=${builtins.concatStringsSep "," allowedHosts}
