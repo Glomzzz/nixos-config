@@ -1,0 +1,13 @@
+# This directory is ~/.codex (modules/home/dotfiles/codex.nix). Default-deny: ignore everything,
+# re-admit only curated config. auth.json, history, sessions, databases and the generated profile
+# links stay ignored.
+*
+!.gitignore
+!profile.toml.tmpl
+!config.toml
+!AGENTS.md
+!hooks.json
+!prompts/
+!prompts/**
+!rules/
+!rules/**

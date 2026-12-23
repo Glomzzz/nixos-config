@@ -26,6 +26,35 @@ def check-menus [out: path, expected: record] {
     }
 }
 
+def check-migrate [home: path] {
+    let source = ($home | path join old-codex)
+    let target = ($home | path join repo-codex)
+    let store = ($home | path join x-home-manager-files)
+    let migrate = {^nu --no-config-file modules/home/dotfiles/codex-migrate.nu $source $target | complete}
+    mkdir ($source | path join sessions) $target $store
+    'token' | save ($source | path join auth.json)
+    'local' | save ($source | path join config.toml)
+    'tracked' | save ($target | path join config.toml)
+    'x' | save ($store | path join p)
+    ^ln -s ($store | path join p) ($source | path join p.config.toml)
+
+    # A clash leaves both directories untouched.
+    'other' | save ($target | path join auth.json)
+    assert ((do $migrate).exit_code != 0)
+    assert equal (open --raw ($source | path join auth.json)) 'token'
+    assert ($source | path join p.config.toml | path exists)
+    rm ($target | path join auth.json)
+
+    assert equal (do $migrate).exit_code 0
+    assert not ($source | path exists)
+    assert equal (open --raw ($target | path join auth.json)) 'token'
+    assert equal (open --raw ($target | path join config.toml)) 'tracked'
+    assert equal (open --raw ($target | path join config.toml.before-link)) 'local'
+    assert not ($target | path join p.config.toml | path exists)
+    assert ($target | path join sessions | path exists)
+    assert equal (do $migrate).exit_code 0
+}
+
 def main [] {
     let home = (mktemp -d)
     let out = ($home | path join runtime)
@@ -42,17 +71,22 @@ def main [] {
     let pi_only = {providers: {skillw: $original.providers.skillw}}
     with-env {
         HOME: $home, CODEX_HOME: $home, PI_SECRETS_FILE: $secrets, PI_MODELS_TEMPLATE: $tmpl,
-        CODEX_PROFILE_TEMPLATE: ('dotfiles/codex/config.toml' | path expand), PI_AGENT_DIR: ''
+        CODEX_PROFILE_TEMPLATE: ('dotfiles/codex/profile.toml.tmpl' | path expand), PI_AGENT_DIR: '',
+        CODEX_DIR: ($home | path join codex-home)
     } {
         for doc in [$original $added $pi_only $removed] {
             $doc | to json | save -f $tmpl
             ^nu --no-config-file modules/shared/pi-render-secrets.nu $out
             check-menus $out $doc.providers
+            # Exactly the current profiles are linked; dropped providers lose their links.
+            let links = (ls -a ($home | path join codex-home) | where type == symlink | get name | path basename | sort)
+            assert equal $links (ls ($out | path join codex) | get name | path basename | where $it ends-with '.config.toml' | sort)
         }
         'invalid' | save -f $tmpl
         let failure = (^nu --no-config-file modules/shared/pi-render-secrets.nu $out | complete)
         assert ($failure.exit_code != 0)
         check-menus $out $removed.providers
     }
+    check-migrate $home
     rm -r $home
 }

@@ -19,7 +19,8 @@ let
       ./motion-focus
       ./shared-models
       ../dotfiles/shared/models.json.tmpl
-      ../dotfiles/codex/config.toml
+      ../dotfiles/codex/profile.toml.tmpl
+      ../modules/home/dotfiles/codex-migrate.nu
       ../modules/shared/pi-render-secrets.nu
       ./plannotator-inbox
       ../modules/shared/plannotator-inbox/follow.nu

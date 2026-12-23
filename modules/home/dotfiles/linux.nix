@@ -25,7 +25,7 @@ in
     Unit.Description = "Refresh Pi and Codex when their templates change";
     Path.PathChanged = [
       "${repo}/shared/models.json.tmpl"
-      "${repo}/codex/config.toml"
+      "${repo}/codex/profile.toml.tmpl"
     ];
     Install.WantedBy = [ "graphical-session.target" ];
   };
@@ -41,6 +41,7 @@ in
       Environment = [
         "PI_SECRETS_FILE=/run/secrets/pi/apikey.json"
         "PI_AGENT_DIR=${repo}/pi/agent"
+        "CODEX_DIR=${repo}/codex"
       ];
       ExecStart = "${renderPi}/bin/pi-render-secrets";
     };

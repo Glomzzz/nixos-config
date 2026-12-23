@@ -27,12 +27,13 @@ in
     ];
     WatchPaths = [
       "${home}/nixos-config/dotfiles/shared/models.json.tmpl"
-      "${home}/nixos-config/dotfiles/codex/config.toml"
+      "${home}/nixos-config/dotfiles/codex/profile.toml.tmpl"
     ];
     EnvironmentVariables = {
       HOME = home;
       PI_SECRETS_FILE = "/run/secrets/pi/apikey.json";
       PI_AGENT_DIR = "${home}/nixos-config/dotfiles/pi/agent";
+      CODEX_DIR = "${home}/nixos-config/dotfiles/codex";
     };
     RunAtLoad = true;
     StartInterval = 300;

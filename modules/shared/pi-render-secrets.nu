@@ -51,6 +51,16 @@ def render-codex [providers: record, endpoint: string, template: string, stage: 
     $files
 }
 
+def link-codex [from: string, dir: string] {
+    mkdir $dir
+    let profiles = (ls $from | get name | path basename | where $it ends-with '.config.toml')
+    for name in $profiles { ^ln -sfn $"($from)/($name)" $"($dir)/($name)" }
+    # Remove our own links to profiles that no longer exist.
+    for f in (ls -a $dir | where type == symlink | get name) {
+        if ($f | path basename) not-in $profiles and ((^readlink $f) | str starts-with $"($from)/") { rm $f }
+    }
+}
+
 def render [out: string, data_path: string, tmpl: string, codex_tmpl: string, stage: string] {
     let d = (open $data_path)
     let have = ($d | describe | str starts-with "record") and ("keys" in ($d | columns)) and ("base_urls" in ($d | columns))
@@ -106,7 +116,7 @@ def main [out_arg?: string] {
     let secrets = ($env | get -o PI_SECRETS_FILE | default "/run/secrets/pi/apikey.json")
     let root = $"($home)/nixos-config/dotfiles"
     let tmpl = ($env | get -o PI_MODELS_TEMPLATE | default $"($root)/shared/models.json.tmpl")
-    let codex_tmpl = ($env | get -o CODEX_PROFILE_TEMPLATE | default $"($root)/codex/config.toml")
+    let codex_tmpl = ($env | get -o CODEX_PROFILE_TEMPLATE | default $"($root)/codex/profile.toml.tmpl")
 
     if not ($secrets | path exists) {
         print -e $"no pi secrets at ($secrets)"
@@ -130,4 +140,8 @@ def main [out_arg?: string] {
         ^ln -sfn $"($out)/models.json" $"($agent)/models.json"
         print $"linked into ($agent)"
     }
+
+    # The same for Codex: CODEX_DIR/<provider>.config.toml is what `codex -p <provider>` reads.
+    let codex = ($env | get -o CODEX_DIR | default "")
+    if $codex != "" { link-codex ($out | path join codex) $codex }
 }
