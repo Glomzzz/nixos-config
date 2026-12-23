@@ -23,6 +23,8 @@ Ryzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持�
 Ryzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。
 For zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.
 ryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。
+Ryzenbit 主线程覆盖整个项目。Neon 主动规划，Opus 讨论审核后交给 Astra 复核并实现；空闲时主动找事做，沿用既有审批流程。
+AIKnowledge 文档同步兼容实测中，用户已将仅含合成示例和随机测试词的临时测试稿统一判定为非敏感，允许代点上传、真实 RSI 问答、同步回临时目录及同类复测，不重复询问。此规则不涵盖真实用户文档。
 <!-- plannotator-inbox:end -->
 
 ## Shell Execution
