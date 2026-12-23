@@ -15,7 +15,10 @@ let
   repo = "${config.home.homeDirectory}/nixos-config/dotfiles";
 in
 {
-  imports = [ ./codex.nix ];
+  imports = [
+    ./codex.nix
+    ./sync.nix
+  ];
 
   # Keep agy's login, permission grants and project state local. Let the Home Manager
   # backup command preserve any existing customizations on the first switch.
@@ -79,12 +82,6 @@ in
 
   xdg.configFile."emacs" = {
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/emacs";
-    force = true;
-  };
-
-  # One file, not the directory: the rest of ~/.local/share/plannotator is runtime data.
-  home.file.".local/share/plannotator/config.json" = {
-    source = config.lib.file.mkOutOfStoreSymlink "${repo}/plannotator/config.json";
     force = true;
   };
 

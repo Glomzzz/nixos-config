@@ -1,17 +1,39 @@
 # Dotfiles
 
-Program configuration is versioned in this repository under `dotfiles/`. Home Manager links each program into `$HOME` from `modules/home/dotfiles/default.nix` (every host) and `modules/home/dotfiles/linux.nix` (Linux only), so an edit to a linked file takes effect without a rebuild. The links point into `~/nixos-config/dotfiles`, so every host needs a checkout there.
+Program configuration is versioned in this repository under `dotfiles/`. Home Manager links each program into `$HOME` from `modules/home/dotfiles/default.nix` (every host) and `modules/home/dotfiles/linux.nix` (Linux only), so an edit to a linked file takes effect without a rebuild. The links point into `~/nixos-config/dotfiles`, so every host needs a checkout there. Files that a program rewrites itself are not linked; see [Settings that programs rewrite](#settings-that-programs-rewrite).
 
 ## Layout
 
 - `dotfiles/agy/`: individual Antigravity CLI customizations under `~/.gemini/config/` (see [Antigravity CLI](#antigravity-cli)).
-- `dotfiles/pi/agent/`: pi agent configuration, linked to `~/.pi/agent`. `.gitignore` is default-deny: only the listed files are tracked. `models.json.tmpl` is a compatibility symlink for hosts still running the previous renderer.
+- `dotfiles/pi/agent/`: pi agent configuration, linked to `~/.pi/agent`. `.gitignore` is default-deny: only the listed files are tracked. `settings.json` and `AGENTS.md` are local; see below. `models.json.tmpl` is a compatibility symlink for hosts still running the previous renderer.
 - `dotfiles/shared/models.json.tmpl`: the single model list for Pi and Codex. `dotfiles/codex/profile.toml.tmpl` is the template for each Codex profile.
-- `dotfiles/codex/`: linked to `~/.codex`. `.gitignore` is default-deny: `config.toml`, `AGENTS.md`, `hooks.json`, `prompts/` and `rules/` can be tracked; `auth.json`, history, sessions and databases stay local. The first switch moves an existing `~/.codex` here (`modules/home/dotfiles/codex-migrate.nu`); quit Codex first. On a second host, a tracked `config.toml` wins and the local one is kept as `config.toml.before-link`.
+- `dotfiles/codex/`: linked to `~/.codex`. `.gitignore` is default-deny: `config.toml`, `hooks.json`, `prompts/` and `rules/` can be tracked; `auth.json`, history, sessions and databases stay local. The first switch moves an existing `~/.codex` here (`modules/home/dotfiles/codex-migrate.nu`); quit Codex first. On a second host, a tracked `config.toml` wins and the local one is kept as `config.toml.before-link`.
 - `dotfiles/cortexkit/`: `magic-context.jsonc`, default-deny `.gitignore`, linked to `~/.config/cortexkit`.
-- `dotfiles/plannotator/`: `config.json` only, default-deny `.gitignore`, linked as one file to `~/.local/share/plannotator/config.json`. The rest of that directory is runtime data (inbox, drafts, plans, history, logs) and is never tracked.
+- `dotfiles/plannotator/`: `settings.json` only, default-deny `.gitignore`. It holds the synced settings, merged into the local `~/.local/share/plannotator/config.json`. The rest of that directory is runtime data (inbox, drafts, plans, history, logs) and is never tracked.
 - `dotfiles/<program>/`: one file or small set per program. `modules/home/dotfiles/default.nix` links kitty, less, starship, tmux, zellij and nushell (`config.nu`, `vterm.nu`, `functions/`; the motion key lines are generated from `dotfiles/motion/keys.json`, see [motion keys](motion-keys.md)) on every host. `modules/home/dotfiles/linux.nix` links foot, fuzzel, celluloid, hyprlock, niri, and the waybar and swaync files on Linux only. The Nix module installs the program only; its settings live in the file.
 - `dotfiles/emacs/`: linked to `~/.config/emacs`. `dotfiles/nvim/`: deferred, not in this repository yet.
+
+## Settings that programs rewrite
+
+Plannotator and pi write their settings files themselves, mixing settings with state. Each host keeps those files local and writable, and the checkout holds only the shared part:
+
+| Checkout | Local file on each host |
+|---|---|
+| `dotfiles/plannotator/settings.json` | `~/.local/share/plannotator/config.json` |
+| `dotfiles/pi/agent/settings.shared.json` | `~/.pi/agent/settings.json` |
+| `dotfiles/shared/AGENTS.md` | `~/.pi/agent/AGENTS.md` and `~/.codex/AGENTS.md` |
+
+`dotfiles-sync` (`modules/home/dotfiles/sync.nu`) connects them:
+
+- `dotfiles-sync apply` merges the checkout into the local files. Home Manager activation runs it, and it can be run by hand after `jj` brings in changes.
+- `dotfiles-sync` alone lists synced keys whose local value differs from the checkout.
+- `dotfiles-sync pull` copies local changes of synced keys into the checkout, ready to commit.
+
+The top-level keys of a tracked JSON file are the synced ones. To sync another setting, add its key to the tracked file with any value, then run `dotfiles-sync pull`.
+
+The merge is three-way against the copy applied last (`~/.local/state/dotfiles-sync/`): a local change stays until the checkout changes the same value, and then the checkout's value wins with a notice.
+
+The local `AGENTS.md` files are the shared text followed by the block Plannotator writes on that host. Edit the shared text in `dotfiles/shared/AGENTS.md`; other text in a local file is replaced, with a copy kept beside it as `AGENTS.md.bak`.
 
 ## Antigravity CLI
 

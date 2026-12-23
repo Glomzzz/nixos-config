@@ -23,6 +23,8 @@ let
       ../modules/home/dotfiles/codex-migrate.nu
       ../modules/shared/pi-render-secrets.nu
       ./plannotator-inbox
+      ./dotfiles-sync
+      ../modules/home/dotfiles/sync.nu
       ../modules/shared/plannotator-inbox/follow.nu
       ../modules/shared/plannotator-inbox/codex-shim.nu
       ../modules/home/services/plannotator-inbox/follow-package.nu
@@ -69,6 +71,7 @@ lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
   ] "nu --no-config-file tests/shared-models/run.nu";
   motion-focus = nuTest "motion-focus";
   plannotator-inbox = nuTest "plannotator-inbox";
+  dotfiles-sync = nuTest "dotfiles-sync";
   region-click = nuTest "region-click";
   scrollback = nuTest "scrollback";
   zellij = nuTest "zellij";

@@ -2,9 +2,8 @@
 # Runtime data (sessions, npm, git, fff, fabric, pi-web-*, tokens, auth) stays ignored.
 *
 !.gitignore
-!AGENTS.md
 !keybindings.json
-!settings.json
+!settings.shared.json
 !mcp.json
 !web-search.json
 !models.json.tmpl

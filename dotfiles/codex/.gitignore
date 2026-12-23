@@ -5,7 +5,6 @@
 !.gitignore
 !profile.toml.tmpl
 !config.toml
-!AGENTS.md
 !hooks.json
 !prompts/
 !prompts/**

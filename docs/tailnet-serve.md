@@ -45,6 +45,12 @@ the declared entries exist afterwards and nothing set by hand survives.
 
 `tailscale serve status` shows the result, managed or not.
 
+## Temporary entries
+
+Use the CLI directly, for example `sudo tailscale serve --bg --http=8080 http://127.0.0.1:3000` or `--tcp=2222 tcp://127.0.0.1:22`, check with `tailscale serve status`, and remove with `sudo tailscale serve --yes --http=8080 off`. `sudo` is needed until the host has switched to a configuration that sets the operator.
+
+The service itself listens on `127.0.0.1` and `tailscaled` forwards to it. Who may connect is decided by the tailnet ACL, which is not in this repository. Changing a live host's serve configuration needs the user's approval: remove any temporary entry you added and leave `tailscale serve status` as you found it. Never use `tailscale funnel` (public internet), and never expose the proxy core's controller (9090) or dashboard.
+
 ## Operator
 
 `services.tailnet-serve.operator` (default: the host's user) is set as the tailscale operator, so `tailscale serve`

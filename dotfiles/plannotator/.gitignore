@@ -1,4 +1,4 @@
-# Default-deny: ignore everything, re-admit only the config file.
+# Default-deny: ignore everything, re-admit only the synced settings. config.json is local to each host.
 *
 !.gitignore
-!config.json
+!settings.json

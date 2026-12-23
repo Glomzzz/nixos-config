@@ -1,0 +1,103 @@
+{
+  "theme": {
+    "mode": "dark",
+    "dark": "plannotator",
+    "light": "plannotator"
+  },
+  "displayOptions": {
+    "showGrid": false,
+    "inputMethod": "drag",
+    "diagramShadow": 70,
+    "textSize": 15,
+    "autoOpenSidebar": true,
+    "stickyActions": true,
+    "planWidth": "compact",
+    "taterMode": false,
+    "htmlAnnotateOnStartup": true
+  },
+  "inboxTextSize": 15,
+  "inboxSidebar": {
+    "top": [
+      "search",
+      "new-message",
+      "inbox",
+      "drafts",
+      "board",
+      "scheduled",
+      "artifacts",
+      "reviews"
+    ],
+    "bottom": [
+      "copy-prompt",
+      "usage",
+      "settings"
+    ],
+    "hidden": [
+      "copy-prompt"
+    ],
+    "v": 2
+  },
+  "inboxRows": [
+    "smallNames",
+    "unreadDot",
+    "relativeTime",
+    "dividers",
+    "boldNames",
+    "agentProjectIcons"
+  ],
+  "inboxListStart": "grouped",
+  "diffOptions": {
+    "defaultDiffType": "since-base",
+    "diffStyle": "split",
+    "overflow": "scroll",
+    "diffIndicators": "bars",
+    "lineDiffType": "word-alt",
+    "showLineNumbers": true,
+    "showDiffBackground": true,
+    "semantic": true,
+    "powerUp": true,
+    "powerUpMotion": "still",
+    "hideWhitespace": false,
+    "expandUnchanged": false,
+    "tabSize": 2,
+    "lineBgIntensity": "subtle"
+  },
+  "reviewAnalysis": {
+    "semanticDiff": true,
+    "callFlow": false
+  },
+  "conventionalComments": false,
+  "agentTool": true,
+  "inboxTool": {
+    "pi": true
+  },
+  "experimental": {
+    "swarm": true,
+    "threadPane": true,
+    "coordinator": true,
+    "assistant": true,
+    "super": true,
+    "grid": true
+  },
+  "inboxCodeReview": true,
+  "inboxBoard": true,
+  "inboxScheduledThreads": true,
+  "inboxSteps": true,
+  "inboxAgentStatus": true,
+  "inboxFloatDrafts": true,
+  "inboxStraightIn": false,
+  "inboxMarkReadWarning": false,
+  "inboxVoice": {
+    "engine": "codex",
+    "on": true
+  },
+  "inboxSound": {
+    "volume": 60
+  },
+  "autoUpdate": false,
+  "inboxTailscale": true,
+  "urlHost": "plannotator.localhost",
+  "inboxLaunch": {
+    "fullPermissions": true
+  }
+}
