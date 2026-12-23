@@ -40,7 +40,7 @@ Use commands on `PATH` (including `plannotator inbox mcp`) in hooks and MCP regi
 
 Edit `dotfiles/shared/models.json.tmpl` in the host's checkout. The same renderer reads it once and writes Pi's list and one Codex profile and catalog per `sub2api-` provider. Linux watches both templates with `pi-render-secrets.path`; macOS uses launchd `WatchPaths` and refreshes every five minutes as a fallback. Both run at login. After a refresh, start a new client session. Adding or removing a model in an existing group needs no system rebuild. A new provider needs its own SOPS key and activation for its Home Manager link.
 
-Use `codex -p sub2api-openai`, `codex -p sub2api-claude`, `codex -p sub2api-minimax` or `codex -p sub2api-opencode-go`. The first model in a group is its default. `/model` switches within that group. `~/.codex/<group>.config.toml` links to the private runtime directory (`$XDG_RUNTIME_DIR/pi/codex` on Linux, `~/.local/state/pi/codex` on the Mac). Codex reads the group's key on demand. Plain `codex` keeps using the existing user configuration.
+Use `codex -p sub2api-openai`, `codex -p sub2api-claude`, `codex -p sub2api-minimax` or `codex -p sub2api-opencode-go`. The first model in a group is its default. `/model` switches within that group. `~/.codex/<group>.config.toml` links to the private runtime directory (`$XDG_RUNTIME_DIR/pi/codex` on Linux, `~/.local/state/pi/codex` on the Mac). Codex reads the group's key on demand. Plain `codex` uses `sub2api-openai`: `/etc/codex/config.toml` links to that profile (`modules/shared/codex-default.nix`), so it takes effect after a system switch. Settings in `~/.codex/config.toml` override it.
 
 ## Pi provider APIs
 
