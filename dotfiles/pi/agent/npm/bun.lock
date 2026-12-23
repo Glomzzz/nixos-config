@@ -5,19 +5,19 @@
     "": {
       "name": "pi-extensions",
       "dependencies": {
-        "@cortexkit/pi-magic-context": "^0.49.154",
+        "@cortexkit/pi-magic-context": "^0.49.157",
         "@ff-labs/pi-fff": "^0.12.1",
         "@howaboua/pi-codex-conversion": "^5.5.0",
         "@narumitw/pi-btw": "^0.68.1",
-        "@plannotator/pi-extension": "^0.29.51",
-        "@quintinshaw/pi-dynamic-workflows": "^3.18.1",
+        "@plannotator/pi-extension": "^0.29.52",
+        "@quintinshaw/pi-dynamic-workflows": "^3.19.0",
         "@spences10/pi-skills": "^0.0.37",
         "@zeroclover/pi-tps": "^0.3.3",
         "pi-anycopy": "^0.3.9",
         "pi-context-view": "^0.10.0",
         "pi-extmgr": "^0.5.0",
-        "pi-fabric": "^0.154.0",
-        "pi-mcp-extension": "^1.16.20",
+        "pi-fabric": "^0.154.1",
+        "pi-mcp-extension": "^1.16.21",
         "pi-rust-guardian": "^1.0.2",
         "pi-tool-display": "^0.5.0",
         "pi-web-access": "^0.49.0",
@@ -72,7 +72,7 @@
 
     "@bytecodealliance/preview2-shim": ["@bytecodealliance/preview2-shim@0.19.0", "", {}, "sha512-OSUlcM62fXLuzYP0DjBn/SwjKMZ/y/2PMXZ8v5cRiiFcroauntlPRl/oCnx0xYjYiqdYvE0PY50VCNutll0xOw=="],
 
-    "@cortexkit/pi-magic-context": ["@cortexkit/pi-magic-context@0.49.154", "", { "dependencies": { "@cortexkit/subc-client": "0.11.1", "@jitl/quickjs-singlefile-cjs-release-asyncify": "0.32.0", "ai-tokenizer": "^1.0.6", "comment-json": "^5.0.0", "onnxruntime-web": "1.26.0-dev.20260416-b7804b056c", "quickjs-emscripten": "^0.32.0", "zod": "^4.6.6" }, "optionalDependencies": { "onnxruntime-node": "1.30.0", "sharp": "^0.35.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*", "typebox": "*" }, "optionalPeers": ["@earendil-works/pi-coding-agent", "@earendil-works/pi-tui", "typebox"] }, "sha512-QZFLE5wV1UPknHpn0HXuIAF/q4exz908I0ORtmMZEh7mdPNgiy2ZYah/DtxpjuaX0PLbgKBgpxiOQ/pxIRE/wQ=="],
+    "@cortexkit/pi-magic-context": ["@cortexkit/pi-magic-context@0.49.157", "", { "dependencies": { "@cortexkit/subc-client": "0.11.1", "@jitl/quickjs-singlefile-cjs-release-asyncify": "0.32.0", "ai-tokenizer": "^1.0.6", "comment-json": "^5.0.0", "onnxruntime-web": "1.26.0-dev.20260416-b7804b056c", "quickjs-emscripten": "^0.32.0", "zod": "^4.6.6" }, "optionalDependencies": { "onnxruntime-node": "1.30.0", "sharp": "^0.35.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*", "typebox": "*" }, "optionalPeers": ["@earendil-works/pi-coding-agent", "@earendil-works/pi-tui", "typebox"] }, "sha512-n5s4OEl3Z1ExvA7v1DzlAW5P4CjKSYqz/UNUFvUUJC2IDct4VGL7uWNeQlsRzsELinaWB5mbsPeYUmYRWVoi2g=="],
 
     "@cortexkit/subc-client": ["@cortexkit/subc-client@0.11.1", "", {}, "sha512-+T2GzdIHMJKtvS5uPG3FydyGbdvREla7N3B3inLgnVWxsO8v77rzMbmPX63ZD9OcJtnkDZjO5eFbfeIF+RUFWA=="],
 
@@ -222,9 +222,9 @@
 
     "@modelcontextprotocol/sdk": ["@modelcontextprotocol/sdk@1.32.3", "", { "dependencies": { "@hono/node-server": "^1.19.9 || ^2.0.5", "ajv": "^8.17.1", "ajv-formats": "^3.0.1", "content-type": "^1.0.5", "cors": "^2.8.5", "cross-spawn": "^7.0.5", "eventsource": "^3.0.2", "eventsource-parser": "^3.0.0", "express": "^5.2.1", "express-rate-limit": "^8.2.1", "hono": "^4.11.4", "jose": "^6.1.3", "json-schema-typed": "^8.0.2", "pkce-challenge": "^5.0.0", "raw-body": "^3.0.0", "zod": "^3.25 || ^4.0", "zod-to-json-schema": "^3.25.1" }, "peerDependencies": { "@cfworker/json-schema": "^4.1.1" }, "optionalPeers": ["@cfworker/json-schema"] }, "sha512-S6tReHTa9RR8WYYnofFPnLG4nqKWAQV6Oso4565HRMaPf0UwwMnfjM1SM+7wwVWhnleXTxuf0C1C6CAqUjE90w=="],
 
-    "@monotykamary/jev-fabric-win32-arm64": ["@monotykamary/jev-fabric-win32-arm64@0.11.3", "", { "os": "win32", "cpu": "arm64" }, "sha512-+LDcGKHy7WmEF8sKbCgyDeGYwcTW78j90D22GuI3CCVvXNhFT8nTDSS5wRuaVL21UnBF0WZ9iYag0+MASM56Hg=="],
+    "@monotykamary/jev-fabric-win32-arm64": ["@monotykamary/jev-fabric-win32-arm64@0.11.4", "", { "os": "win32", "cpu": "arm64" }, "sha512-bxo+OInSwQVxTVH2deDMpnqQiLsP7lvJ1uhYycm8jtSfl2JxXslK/3ss8ZTxGlEOU1YTJRotMOwtFAlxUwx5IQ=="],
 
-    "@monotykamary/jev-fabric-win32-x64": ["@monotykamary/jev-fabric-win32-x64@0.11.3", "", { "os": "win32", "cpu": "x64" }, "sha512-agGnrngnpm58K3Y9H+Umm+A4aFspWbWXhY8V9mLzwF2c+IXTP6WXibDYXXNMH062gJYoYnc1uHa02Sw9DLUNMQ=="],
+    "@monotykamary/jev-fabric-win32-x64": ["@monotykamary/jev-fabric-win32-x64@0.11.4", "", { "os": "win32", "cpu": "x64" }, "sha512-J33UL5gU8VEQ+ZBAToWmXTWrf1/76FhSc3GAElCmSEag+kAPiX0RMeUj7fxrIuD33NPloPP+gi/fSoN+Tmy7LQ=="],
 
     "@mozilla/readability": ["@mozilla/readability@0.6.0", "", {}, "sha512-juG5VWh4qAivzTAeMzvY9xs9HY5rAcr2E4I7tiSSCokRFi7XIZCAu92ZkSTsIj1OPceCifL3cpfteP3pDT9/QQ=="],
 
@@ -250,7 +250,7 @@
 
     "@pierre/theming": ["@pierre/theming@1.0.2", "", { "peerDependencies": { "@pierre/theme": "^1.1.0 || ^2.0.0", "@shikijs/themes": "^3.0.0 || ^4.0.0", "react": "^18.3.1 || ^19.0.0", "react-dom": "^18.3.1 || ^19.0.0", "shiki": "^3.0.0 || ^4.0.0" }, "optionalPeers": ["@pierre/theme", "@shikijs/themes", "react", "react-dom", "shiki"] }, "sha512-RmXLLqtx31UGcR8kZyO5hGAQ1EXz6loT1Cu0BFAGsbnBboIxp2BlomkLfWyvdT4WZXnBGyu25onL1gKpFQuSUw=="],
 
-    "@plannotator/pi-extension": ["@plannotator/pi-extension@0.29.51", "", { "dependencies": { "@agentclientprotocol/sdk": "1.9.0", "@joplin/turndown-plugin-gfm": "^1.0.68", "@pierre/diffs": "1.7.2", "chokidar": "^5.0.0", "diff": "^8.0.4", "parse5": "^7.3.0", "picomatch": "4.0.7", "turndown": "^7.2.4", "zod": "4.6.7" }, "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.79.1" } }, "sha512-AOclUtzwFFw2o/CFVXIOSensU/gzk9+MWCIX2KOL7zwNEiiUS+oGqTbycYftxYeJkkZBDmOb0VWxPxfme/l0ow=="],
+    "@plannotator/pi-extension": ["@plannotator/pi-extension@0.29.52", "", { "dependencies": { "@agentclientprotocol/sdk": "1.9.0", "@joplin/turndown-plugin-gfm": "^1.0.68", "@pierre/diffs": "1.7.2", "chokidar": "^5.0.0", "diff": "^8.0.4", "parse5": "^7.3.0", "picomatch": "4.0.7", "turndown": "^7.2.4", "zod": "4.6.7" }, "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.79.1" } }, "sha512-C8+2MnghtuD1bE0OTIg/KGAKruehstWvNW86kRlp5njatT4+fUq8LQCrTbiJpUAX7UxoSi9czySiEoEGmrifaw=="],
 
     "@protobufjs/aspromise": ["@protobufjs/aspromise@1.1.2", "", {}, "sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ=="],
 
@@ -282,7 +282,7 @@
 
     "@pydantic/monty-win32-x64-msvc": ["@pydantic/monty-win32-x64-msvc@0.0.23", "", { "os": "win32", "cpu": "x64" }, "sha512-nYMNnaoYLFqbFFvv1sluwI7lb6ZNcKxKRG9H2lhpwv9gFZjBybp9/mCTveYfaNhVkyyLkcW/BHlkPrdj/yogMA=="],
 
-    "@quintinshaw/pi-dynamic-workflows": ["@quintinshaw/pi-dynamic-workflows@3.18.1", "", { "dependencies": { "acorn": "^8.16.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.80.8", "@earendil-works/pi-tui": ">=0.80.6", "typebox": "*" } }, "sha512-/d2V4g7fnNGd5Y6Y8Bf5UMGO7eFJDRVpAUpNpYPKSStU3ShkC3kZpCdsTdHtRWJWG42rWgvF4/8qDt5BtBsvMQ=="],
+    "@quintinshaw/pi-dynamic-workflows": ["@quintinshaw/pi-dynamic-workflows@3.19.0", "", { "dependencies": { "acorn": "^8.16.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.80.8", "@earendil-works/pi-tui": ">=0.80.6", "typebox": "*" } }, "sha512-coEGhkJpEURwGOy0/sDEYZnfMTztBuA1sqgP7YyqVNab0wupZgR7IEib1rdbt6TAU5gPD+ntH9xA+SZ53jT2tA=="],
 
     "@rolldown/binding-android-arm64": ["@rolldown/binding-android-arm64@1.2.0", "", { "os": "android", "cpu": "arm64" }, "sha512-9yB1l95IrJuNGDFdOYe79vdApdz6WWBCObE+rQ2LUliYUlcyFwSYIb2xb5/Ifw7dAtMy2ZqNyd8QTSOc7duAKw=="],
 
@@ -724,13 +724,13 @@
 
     "isexe": ["isexe@2.0.0", "", {}, "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw=="],
 
-    "jev-fabric": ["jev-fabric@0.11.3", "", { "optionalDependencies": { "@monotykamary/jev-fabric-win32-arm64": "0.11.3", "@monotykamary/jev-fabric-win32-x64": "0.11.3", "jev-fabric-darwin": "0.11.3", "jev-fabric-linux-arm64": "0.11.3", "jev-fabric-linux-x64": "0.11.3" }, "bin": { "jev-fabric": "bin/jev-fabric.js" } }, "sha512-3A2RooIkIBEh2+uCVoG0CZ58rruvKVVf5Q5LM2plqF2WPWqgwnPm/4+nDP4GXLrYX0G+Nnbur8a7gqag2V1/lg=="],
+    "jev-fabric": ["jev-fabric@0.11.4", "", { "optionalDependencies": { "@monotykamary/jev-fabric-win32-arm64": "0.11.4", "@monotykamary/jev-fabric-win32-x64": "0.11.4", "jev-fabric-darwin": "0.11.4", "jev-fabric-linux-arm64": "0.11.4", "jev-fabric-linux-x64": "0.11.4" }, "bin": { "jev-fabric": "bin/jev-fabric.js" } }, "sha512-/LgMexfvZO00otUfOT6NJWyJYpwpAG8jENN13n0lDGAdGlIhnpgUO2Nwu0fGnTx40n9I/YJ/54gpe2ZdD13jQw=="],
 
-    "jev-fabric-darwin": ["jev-fabric-darwin@0.11.3", "", { "os": "darwin", "cpu": [ "x64", "arm64", ] }, "sha512-Y8JXeOYnWd9ZWMSodoN18Btm313Vyd8CdxC7zslxVHjPry63DYWvl+ZNhHLcJr/FLEZ+zkEGgxfSt4J5Qe4WVA=="],
+    "jev-fabric-darwin": ["jev-fabric-darwin@0.11.4", "", { "os": "darwin", "cpu": [ "x64", "arm64", ] }, "sha512-3MwsaI2Z9K2GtrIDJHOhhkUpRDm6nSUyo15MjPGcOEna8IbbQwjHIjs2hL7g/5mRmjsO0WeLAOgAKHu1TFuNgA=="],
 
-    "jev-fabric-linux-arm64": ["jev-fabric-linux-arm64@0.11.3", "", { "os": "linux", "cpu": "arm64" }, "sha512-y/ADERkTr4/uhgwZPZc4YJV1FaS4/B8+H5OemwDES+Zl2fxsWe7bcBaHSPKiooawGSxl7/wTYzCgDvX80VvZcQ=="],
+    "jev-fabric-linux-arm64": ["jev-fabric-linux-arm64@0.11.4", "", { "os": "linux", "cpu": "arm64" }, "sha512-HsdMo+plZLzqNRQeKdhLZb73bzH6ioZbATJI0R4IQ731tfoku/opVz0KJ9ucacLGv1MlyTxC1Z285MfZMwvGSw=="],
 
-    "jev-fabric-linux-x64": ["jev-fabric-linux-x64@0.11.3", "", { "os": "linux", "cpu": "x64" }, "sha512-jT/cjs+RfLnZu56L8I2OK1di0OlBWnXX4yhY7NVQvHRntPYvSLpQ3szEXlpab9lwfcrLHfzJGJG63TxW7dzM5g=="],
+    "jev-fabric-linux-x64": ["jev-fabric-linux-x64@0.11.4", "", { "os": "linux", "cpu": "x64" }, "sha512-SrXTXb37eQVv54CoEx8i/LtAcM3929T7oG33faee6L4OGCK6VfiaBVtuVhKKoINMqOuFT8CkHNm+U6eUf+Gj0Q=="],
 
     "jiti": ["jiti@2.7.0", "", { "bin": "lib/jiti-cli.mjs" }, "sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ=="],
 
@@ -858,11 +858,11 @@
 
     "pi-extmgr": ["pi-extmgr@0.5.0", "", { "peerDependencies": { "@earendil-works/pi-coding-agent": ">=1.6.0", "@earendil-works/pi-tui": ">=1.6.0" } }, "sha512-eA4JoJDjwcx3KAqApranjyDGbQUa6w9/vAP+AYYSk8BD2eouyx+4tXAPwMUbrhkuGzKj5WWtbN8S3kOAyZl9BA=="],
 
-    "pi-fabric": ["pi-fabric@0.154.0", "", { "dependencies": { "@earendil-works/chord": "1.10.0", "@earendil-works/pi-codemode": "1.10.0", "@earendil-works/pi-durable": "1.10.0", "@jitl/quickjs-singlefile-mjs-release-sync": "^0.32.0", "@lezer/common": "^1.5.2", "@lezer/python": "^1.1.19", "@pydantic/monty": "0.0.23", "@shikijs/langs": "4.4.3", "@shikijs/themes": "4.4.3", "cross-spawn": "^7.0.6", "diff": "^9.0.0", "mcporter": "^0.12.3", "pi-fabric-worker-sdk": "npm:@earendil-works/pi-coding-agent@1.10.0", "quickjs-emscripten-core": "^0.32.0", "shiki": "4.4.3", "typescript": "^6.0.3", "yaml": "^2.9.0" }, "optionalDependencies": { "jev-fabric": "0.11.3" }, "peerDependencies": { "@earendil-works/pi-agent-core": "*", "@earendil-works/pi-ai": "*", "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*", "typebox": "*" }, "bin": { "pi-fabric": "dist/cli/pi-fabric", "pi-fabric-node": "dist/cli/index.js" } }, "sha512-xer/dhEb5H9WEHmw1D96dXMvguRbRVyfOXYSDXKUJ6asymEbZbZonyZKFFE6kHK0FSMATAN0d7sggQo5rrOJ/w=="],
+    "pi-fabric": ["pi-fabric@0.154.1", "", { "dependencies": { "@earendil-works/chord": "1.10.0", "@earendil-works/pi-codemode": "1.10.0", "@earendil-works/pi-durable": "1.10.0", "@jitl/quickjs-singlefile-mjs-release-sync": "^0.32.0", "@lezer/common": "^1.5.2", "@lezer/python": "^1.1.19", "@pydantic/monty": "0.0.23", "@shikijs/langs": "4.4.3", "@shikijs/themes": "4.4.3", "cross-spawn": "^7.0.6", "diff": "^9.0.0", "mcporter": "^0.12.3", "pi-fabric-worker-sdk": "npm:@earendil-works/pi-coding-agent@1.10.0", "quickjs-emscripten-core": "^0.32.0", "shiki": "4.4.3", "typescript": "^6.0.3", "yaml": "^2.9.0" }, "optionalDependencies": { "jev-fabric": "0.11.4" }, "peerDependencies": { "@earendil-works/pi-agent-core": "*", "@earendil-works/pi-ai": "*", "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*", "typebox": "*" }, "bin": { "pi-fabric": "dist/cli/pi-fabric", "pi-fabric-node": "dist/cli/index.js" } }, "sha512-0/2MCh3HJkxdAyZDPoKB6ZhE8mwlKGXVpWuG2k1H0wBRfQm5YElphGN4C2Ywri7aSnmNvPneNdMmvATmDb3spg=="],
 
     "pi-fabric-worker-sdk": ["@earendil-works/pi-coding-agent@1.10.0", "", { "dependencies": { "@earendil-works/pi-agent-core": "1.10.0", "@earendil-works/pi-ai": "1.10.0", "@earendil-works/pi-codemode": "1.10.0", "@earendil-works/pi-mcp": "1.10.0", "@earendil-works/pi-schema": "1.10.0", "@earendil-works/pi-tui": "1.10.0", "@silvia-odwyer/photon-node": "0.3.4", "brace-expansion": "5.0.12", "chalk": "6.0.0", "cross-spawn": "7.1.2", "diff": "8.0.4", "highlight.js": "10.7.3", "hosted-git-info": "9.0.3", "ignore": "7.0.8", "jiti": "2.7.0", "lovely-mermaid": "0.3.3", "minimatch": "11.0.9", "proper-lockfile": "4.1.2", "quickjs-wasi": "3.6.2", "semver": "7.8.5", "typebox": "1.3.27", "undici": "8.12.4", "yaml": "2.9.0" }, "bin": { "pi": "dist/bundle/cli.js" } }, "sha512-9300XHCA+1ZeRH8QeDhA2JVKhDhRAtyUZ5/goIzDMy0dfmNH+K4/wtLZczrSy10KyULW3c2a6E8XLmHqr6rArg=="],
 
-    "pi-mcp-extension": ["pi-mcp-extension@1.16.20", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.32.2", "zod": "^4.6.7" }, "peerDependencies": { "@earendil-works/pi-ai": "*", "@earendil-works/pi-coding-agent": "*", "typebox": "*" } }, "sha512-oRXAQqsqZMieHil1kCzqkyZ8Jzhjei+z6howXqwneogQyVX1mDyLxKK1W8WlXu3FJXFxioRR1VqmfxxDfPv5VQ=="],
+    "pi-mcp-extension": ["pi-mcp-extension@1.16.21", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.32.2", "zod": "^4.6.7" }, "peerDependencies": { "@earendil-works/pi-ai": "*", "@earendil-works/pi-coding-agent": "*", "typebox": "*" } }, "sha512-dGb/3tLoIiTZNgPm/tOhA8TwViReXSIgwqs/ImXCRlOFxHGX5Nd+zoU1pntvbhI4cNaVaMs9ct5TBNTJL+UJQg=="],
 
     "pi-rust-guardian": ["pi-rust-guardian@1.0.2", "", { "peerDependencies": { "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*" } }, "sha512-8GVUTDUXUGuESGBBEiQfdP/Ofp7L7x/Lykpth9V213yeUMFxvD/g9Z2mnKL8MuzYETgWhXpcBV24WOjXrrZfKA=="],
 
