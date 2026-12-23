@@ -1,10 +1,4 @@
-# Values both hosts decrypt with their own SSH host key: the model API keys behind pi's providers
-# and the GitHub read token. sops-nix decrypts them at activation, so neither host needs the YubiKey
-# for pi or for flake updates. nixos-secrets keeps them in shared/apikey.yaml and shared/token.yaml.
-#
-# The renderer wants one document, so sops.templates re-assembles the keys section it already read
-# from users/glom.yaml into /run/secrets/pi/apikey.json. sops-nix splits nested keys on "/", which is
-# why each secret's name is its path in apikey.yaml.
+# Both clients use full provider IDs, even with the older private flake pin.
 {
   config,
   lib,
@@ -13,29 +7,49 @@
   ...
 }:
 let
-  keyNames = [
-    "skillw"
-    "s2a-cld"
-    "s2a-agy"
-    "s2a-mnm"
-    "s2a-opg"
-    "s2a-oai"
-  ];
-  urlNames = [
-    "skillw"
-    "sub2api"
-  ];
-  fromApiKey = {
-    sopsFile = secretFiles.shared.apikey;
-    format = "yaml";
-    owner = username;
-    mode = "0400";
+  apiFile = secretFiles.shared.apikey;
+  # SOPS leaves field names visible. Drop the legacy branch once all pins use providers.
+  byProvider = builtins.elem "providers:" (lib.splitString "\n" (builtins.readFile apiFile));
+  legacyKeyNames = {
+    sub2api-claude = "s2a-cld";
+    sub2api-antigravity = "s2a-agy";
+    sub2api-minimax = "s2a-mnm";
+    sub2api-opencode-go = "s2a-opg";
+    sub2api-openai = "s2a-oai";
   };
+  keys = {
+    skillw = "providers/skillw/api_key";
+    sub2api-claude = "providers/sub2api/api_keys/claude";
+    sub2api-antigravity = "providers/sub2api/api_keys/antigravity";
+    sub2api-minimax = "providers/sub2api/api_keys/minimax";
+    sub2api-opencode-go = "providers/sub2api/api_keys/opencode_go";
+    sub2api-openai = "providers/sub2api/api_keys/openai";
+  };
+  urls = {
+    skillw = "providers/skillw/base_url";
+    sub2api = "providers/sub2api/base_url";
+  };
+  install =
+    group:
+    lib.mapAttrs' (
+      name: key:
+      let
+        path = "pi/${group}/${name}";
+      in
+      lib.nameValuePair path {
+        sopsFile = apiFile;
+        format = "yaml";
+        key = if byProvider then key else "pi/${group}/${legacyKeyNames.${name} or name}";
+        owner = username;
+        mode = "0400";
+      }
+    );
+  placeholders = group: lib.mapAttrs (name: _: config.sops.placeholder."pi/${group}/${name}");
 in
 {
   sops.secrets =
-    lib.genAttrs (map (name: "pi/keys/${name}") keyNames) (_: fromApiKey)
-    // lib.genAttrs (map (name: "pi/base_urls/${name}") urlNames) (_: fromApiKey)
+    install "keys" keys
+    // install "base_urls" urls
     // {
       "nix/github-read-token" = {
         sopsFile = secretFiles.shared.token;
@@ -51,8 +65,8 @@ in
     owner = username;
     mode = "0400";
     content = builtins.toJSON {
-      keys = lib.genAttrs keyNames (name: config.sops.placeholder."pi/keys/${name}");
-      base_urls = lib.genAttrs urlNames (name: config.sops.placeholder."pi/base_urls/${name}");
+      keys = placeholders "keys" keys;
+      base_urls = placeholders "base_urls" urls;
     };
   };
 }

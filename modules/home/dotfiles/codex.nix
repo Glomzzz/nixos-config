@@ -9,7 +9,9 @@
 }:
 let
   models = builtins.fromJSON (builtins.readFile ../../../dotfiles/shared/models.json.tmpl);
-  providers = lib.filterAttrs (id: _: builtins.match "s2a-[a-z0-9-]+" id != null) models.providers;
+  providers = lib.filterAttrs (
+    id: _: builtins.match "sub2api-[a-z0-9-]+" id != null
+  ) models.providers;
   runtime =
     if pkgs.stdenv.hostPlatform.isLinux then
       "/run/user/${toString osConfig.users.users.${config.home.username}.uid}/pi"

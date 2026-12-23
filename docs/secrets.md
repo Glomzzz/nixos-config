@@ -191,14 +191,13 @@ table and the steps for adding a host key):
   cloudflared service and its mihomo read the file at boot.
 - `secrets/hosts/macmini.yaml`: the Mac mini's own values (the frp token and the
   Cloudflare tunnel token), for its host key.
-- `secrets/shared/apikey.yaml`: the model provider keys and base URLs behind pi.
-  Both hosts decrypt it with their own host key, and the pi render turns
-  `/run/secrets/pi/apikey.json` into `auth.json` and `models.json` at login.
+- `secrets/shared/apikey.yaml`: provider credentials for Pi and Codex. Each host
+  decrypts the file with its own SSH host key. See [the field mapping](#model-provider-credentials).
 - `secrets/shared/token.yaml`: the GitHub read token that `scripts/with-github-token`
   passes to Nix for the private flake input, so neither host needs the YubiKey to
   evaluate or deploy. Both hosts are recipients.
 
-Moving the pi keys and the GitHub token out of `users/glom.yaml` is what lets the
+Moving the model provider keys and the GitHub token out of `users/glom.yaml` is what lets the
 Mac mini run pi and update Nix at all: nothing on that host holds the YubiKey. The
 trade is deliberate: both values now open with a host key, which is readable by
 root on those machines, instead of only with the card.
@@ -235,6 +234,16 @@ Boot/activation must not depend on the removable YubiKey. Machine secrets should
 remain narrowly scoped, and full-disk encryption is needed to protect the host
 SSH identity against offline disk access.
 
-## Pi and cortexkit configuration
+## Model provider credentials
 
-Pi provider keys and base URLs live under `pi` in `secrets/shared/apikey.yaml`, which both hosts decrypt with their own host key. The keys are `skillw`, `s2a-cld`, `s2a-agy`, `s2a-mnm`, `s2a-opg`, and `s2a-oai`; the base URLs are `skillw` and `sub2api`. Each `s2a-*` key is a separate sub2api key: `s2a-cld` is Claude, `s2a-agy` is the Antigravity provider `s2a-agy-cld` (Anthropic API), `s2a-mnm` is MiniMax, `s2a-opg` is the OpenCode Go provider `s2a-opg` (OpenAI API, `deepseek-v4.1-flash` only), and `s2a-oai` is the OpenAI provider `s2a-oai` (OpenAI API, `gpt-6.3-astra` and `gpt-6.2-sol`). The direct `deepseek` and `opencode-go` keys were dropped. `dotfiles/shared/models.json.tmpl` contains no credentials. The renderer writes Pi's `auth.json` and `models.json` into `$XDG_RUNTIME_DIR/pi` (`~/.local/state/pi` on macOS) and links them from `~/.pi/agent`. It also generates Codex profiles for the declared S2A groups. The profiles reference the SOPS key paths, not the keys themselves. See `docs/dotfiles.md`.
+`secrets/shared/apikey.yaml` groups credentials by service, independently of the client. `providers.skillw` has `base_url` and `api_key`. `providers.sub2api` has one `base_url` and these `api_keys` entries:
+
+| Sub2API key | Provider ID |
+|---|---|
+| `claude` | `sub2api-claude` |
+| `antigravity` | `sub2api-antigravity` |
+| `minimax` | `sub2api-minimax` |
+| `opencode_go` | `sub2api-opencode-go` |
+| `openai` | `sub2api-openai` |
+
+`modules/shared/sops-pi.nix` also accepts the older `pi.keys` and `pi.base_urls` layout while the private flake is pinned to it. Either layout produces the same `/run/secrets/pi/apikey.json` for the renderer and `/run/secrets/pi/keys/<provider-id>` for Codex. The shared [model list](dotfiles.md#shared-models-for-pi-and-codex) contains no credentials. Keeping a key here does not enable a model or create a Codex profile.

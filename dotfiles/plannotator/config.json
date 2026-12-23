@@ -19,7 +19,7 @@
   "inboxTailscale": true,
   "inboxMarkReadWarning": false,
   "urlHost": "plannotator.localhost",
-  "inboxTextSize": 14,
+  "inboxTextSize": 15,
   "inboxSidebar": {
     "top": [
       "search",
@@ -43,12 +43,24 @@
   },
   "inboxSidebarRev": 1,
   "inboxRows": [
-    "smallNames"
+    "smallNames",
+    "unreadDot",
+    "relativeTime",
+    "dividers",
+    "boldNames",
+    "agentProjectIcons"
   ],
-  "inboxRowsRev": 1,
+  "inboxRowsRev": 122,
   "inboxRowsDefaults": 2,
   "inboxRowsPrev": [
-    "smallNames"
+    "smallNames",
+    "unreadDot",
+    "relativeTime",
+    "marksProjects",
+    "repoLogo",
+    "dividers",
+    "boldNames",
+    "agentProjectIcons"
   ],
   "inboxRowsBy": null,
   "inboxBoard": true,
@@ -64,6 +76,26 @@
     "steps": {
       "at": 1796451395816,
       "by": "ibx_01M92AWQV8E557VM9XXP1126GM"
+    },
+    "swarm": {
+      "at": 1797952619457,
+      "by": "ibx_01M9HTKC59KY128HQXCBZ08C90"
+    },
+    "code_review": {
+      "at": 1797952623122,
+      "by": "ibx_01M9HTKC59KY128HQXCBZ08C90"
+    },
+    "thread_pane": {
+      "at": 1797952630541,
+      "by": "ibx_01M9HTKC59KY128HQXCBZ08C90"
+    },
+    "float_drafts": {
+      "at": 1797952638319,
+      "by": "ibx_01M9HTKC59KY128HQXCBZ08C90"
+    },
+    "grid": {
+      "at": 1797952652022,
+      "by": "ibx_01M9HTKC59KY128HQXCBZ08C90"
     }
   },
   "inboxScheduledThreads": true,
@@ -72,15 +104,51 @@
   "inboxListStart": "grouped",
   "prompts": {
     "inbox": {
-      "rules": "For zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread."
+      "rules": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。\n在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。\nRyzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。\nRyzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。\nRyzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。\nFor zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.\nryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。"
     }
   },
   "inboxRulesSavedBy": [
+    {
+      "text": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。",
+      "session": "01a293b7-6dbc-7552-aa44-cccd6f0bf9d9",
+      "host": "pi",
+      "at": "2026-12-20T14:25:12.247Z"
+    },
     {
       "text": "For zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.",
       "session": "01a28852-3e0e-7278-920a-d2807566d1f5",
       "host": "pi",
       "at": "2026-12-21T06:58:23.167Z"
+    },
+    {
+      "text": "在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。",
+      "session": "01a297bb-8dea-7552-aa44-ccd143c6ecd0",
+      "host": "pi",
+      "at": "2026-12-21T08:36:39.257Z"
+    },
+    {
+      "text": "Ryzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。",
+      "session": "01a297ce-7179-7552-aa44-ccd39a11246a",
+      "host": "pi",
+      "at": "2026-12-21T09:20:18.070Z"
+    },
+    {
+      "text": "Ryzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。",
+      "session": "01a297ce-7179-7552-aa44-ccd39a11246a",
+      "host": "pi",
+      "at": "2026-12-22T06:39:42.397Z"
+    },
+    {
+      "text": "Ryzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。",
+      "session": "01a297ce-7179-7552-aa44-ccd39a11246a",
+      "host": "pi",
+      "at": "2026-12-22T07:01:48.423Z"
+    },
+    {
+      "text": "ryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。",
+      "session": "01a29de0-c89f-77cf-98ab-e15c7233d467",
+      "host": "pi",
+      "at": "2026-12-22T21:21:34.286Z"
     }
   ],
   "inboxRulesMarks": [
@@ -88,7 +156,88 @@
       "slot": "shared",
       "text": "For zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.",
       "id": "9c7ffa05-f8ff-4f33-a760-34e4bd8ec422"
+    },
+    {
+      "slot": "shared",
+      "text": "Ryzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。",
+      "id": "333868e9-a987-4aaa-a526-3c0a4e12ec4d"
+    },
+    {
+      "slot": "shared",
+      "text": "Ryzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。",
+      "id": "ba0a4ed3-60a5-4f7d-a19b-f54fc6313f9d"
+    },
+    {
+      "slot": "shared",
+      "text": "Ryzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。",
+      "id": "5d882b5a-7421-44ff-8dc6-985c85ff362d"
+    },
+    {
+      "slot": "shared",
+      "text": "ryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。",
+      "id": "59444013-b6a0-45ee-8be8-06ef7794cfe2"
+    },
+    {
+      "slot": "shared",
+      "text": "在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。",
+      "id": "6ce2afb5-5e9d-49d3-9781-1019bd41429f"
+    },
+    {
+      "slot": "shared",
+      "text": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。",
+      "id": "ae8b30f4-b60c-4aa7-9f93-ff3cacfc3f55"
     }
   ],
-  "inboxRulesStamp": 1797836303173
+  "inboxRulesStamp": 1797974494824,
+  "inboxRulesBases": {
+    "ibx_01MABN47JQ9WPE23E3Z5PSSABS": {
+      "shared": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。\n在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。\nRyzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。\nRyzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。\nRyzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。\nFor zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.\nryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。",
+      "runtimes": {
+        "claude-code": null,
+        "pi": null,
+        "opencode": null
+      },
+      "kinds": true,
+      "stamp": 1797974494807,
+      "own": 1797974494824
+    },
+    "ibx_01MAF4K5W529BE956N3YNDKZSH": {
+      "shared": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。\n在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。\nRyzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。\nRyzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。\nRyzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。\nFor zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.\nryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。",
+      "runtimes": {
+        "claude-code": null,
+        "pi": null,
+        "opencode": null
+      },
+      "stamp": 1797974494288,
+      "own": 1797974494824,
+      "kinds": true
+    }
+  },
+  "inboxReactionsSynced": true,
+  "inboxVoice": {
+    "engine": "codex",
+    "on": true
+  },
+  "inboxLaunch": {
+    "fullPermissions": true
+  },
+  "experimental": {
+    "swarm": true,
+    "threadPane": true,
+    "coordinator": true,
+    "assistant": true,
+    "super": true,
+    "grid": true
+  },
+  "inboxCodeReview": true,
+  "inboxFloatDrafts": true,
+  "inboxSound": {
+    "volume": 60
+  },
+  "inboxStraightIn": false,
+  "inboxShowArchived": {
+    "on": true,
+    "rev": 1,
+    "by": "ibx_01M9HTKC59KY128HQXCBZ08C90"
+  }
 }

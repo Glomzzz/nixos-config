@@ -31,7 +31,7 @@
     "storageDir": "~/.local/state/pi/workspace-history"
   },
   "shellPath": "/run/current-system/sw/bin/bash",
-  "defaultProvider": "s2a-opg",
+  "defaultProvider": "sub2api-opencode-go",
   "defaultModel": "deepseek-v4.1-flash",
   "defaultThinkingLevel": "high",
   "lastChangelogVersion": "1.11.0",

@@ -1,5 +1,5 @@
 #!/usr/bin/env -S nu --no-config-file
-# Refresh Pi and the S2A-only Codex profiles from one snapshot of the shared template.
+# Refresh Pi and the Sub2API-only Codex profiles from one snapshot of the shared template.
 # Usage: pi-render-secrets [OUT_DIR]   (default: $XDG_RUNTIME_DIR/pi, else ~/.local/state/pi)
 # The input is the plaintext document sops-nix installs from nixos-secrets (PI_SECRETS_FILE,
 # default /run/secrets/pi/apikey.json), so this never touches the YubiKey.
@@ -24,7 +24,7 @@ def codex-model [model: record, priority: int, bundled: list, fallback: string] 
 }
 
 def render-codex [providers: record, endpoint: string, template: string, stage: string, out: string] {
-    let groups = ($providers | transpose id spec | where id =~ '^s2a-[a-z0-9-]+$')
+    let groups = ($providers | transpose id spec | where id =~ '^sub2api-[a-z0-9-]+$')
     if ($groups | is-empty) { return [] }
     # Do not consult the user's existing Codex configuration or cached models.
     let bundled = (with-env {CODEX_HOME: $stage} { ^codex debug models --bundled | from json | get models })
@@ -59,15 +59,15 @@ def render [out: string, data_path: string, tmpl: string, codex_tmpl: string, st
     # Only providers present in the template can receive credentials. Pi's
     # Anthropic client adds /v1 itself; the Responses client does not.
     let doc = (open --raw $tmpl | from json)
-    let s2a = ($d.base_urls.sub2api | str trim --right --char '/')
+    let sub2api = ($d.base_urls.sub2api | str trim --right --char '/')
     mut auth = {}
     mut provs = $doc.providers
     for name in ($doc.providers | columns) {
         let provider = ($doc.providers | get $name)
         let base = if $name == 'skillw' {
             $d.base_urls.skillw
-        } else if $name =~ '^s2a-[a-z0-9-]+$' {
-            if $provider.api == 'anthropic-messages' { $s2a } else { $"($s2a)/v1" }
+        } else if $name =~ '^sub2api-[a-z0-9-]+$' {
+            if $provider.api == 'anthropic-messages' { $sub2api } else { $"($sub2api)/v1" }
         } else { continue }
         $provs = ($provs | upsert $name ($provider | upsert baseUrl $base))
         $auth = ($auth | upsert $name {type: 'api_key', key: ($d.keys | get -o $name)})
@@ -78,7 +78,7 @@ def render [out: string, data_path: string, tmpl: string, codex_tmpl: string, st
     let dest = ($out | path join codex)
     let pending = ($stage | path join codex)
     mkdir $pending $dest
-    let files = (render-codex $provs $s2a (open --raw $codex_tmpl) $pending $dest)
+    let files = (render-codex $provs $sub2api (open --raw $codex_tmpl) $pending $dest)
     $auth | to json -i 2 | save $"($stage)/auth.json"
     $models | to json -i 2 | save $"($stage)/models.json"
     for name in $files {
@@ -86,7 +86,7 @@ def render [out: string, data_path: string, tmpl: string, codex_tmpl: string, st
         ^mv -f $"($pending)/($name)" $"($dest)/($name)"
     }
     # Drop stale menus if a group lost its final model or was removed.
-    let managed = '^s2a-[a-z0-9-]+\.(json|config\.toml)$'
+    let managed = '^(s2a|sub2api)-[a-z0-9-]+\.(json|config\.toml)$'
     for name in (ls $dest | each {|f| $f.name | path basename } | where $it =~ $managed) {
         if $name not-in $files { rm ($dest | path join $name) }
     }

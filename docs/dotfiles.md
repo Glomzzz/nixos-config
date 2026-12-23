@@ -32,15 +32,15 @@ Use commands on `PATH` (including `plannotator inbox mcp`) in hooks and MCP regi
 - `scan-secrets` on this repository: one false positive (public OpenPGP fingerprint), ignored.
 - The emacs configuration repository has committed pi runtime state (`.pi/fabric/mesh/state.json`, commits `26f84fa`, `338e237`). It is excluded from the dotfiles import, but remains in that repository's public history. Its values are unclassified and need review before the rotation step.
 
-## Pi credentials
+## Model credentials
 
-Provider keys and base URLs are stored under `pi` in `nixos-secrets` `secrets/shared/apikey.yaml`, which both hosts decrypt with their own SSH host key. `modules/shared/sops-pi.nix` installs them as sops secrets, and `modules/shared/pi-render-secrets.nu` renders `auth.json` and `models.json` into `$XDG_RUNTIME_DIR/pi` at login, with symlinks from `~/.pi/agent`. See `docs/secrets.md`.
+`secrets/shared/apikey.yaml` in `nixos-secrets` groups keys and base URLs by service. `modules/shared/sops-pi.nix` maps those fields to the existing runtime names used by Pi and Codex. See [the credential mapping](secrets.md#model-provider-credentials).
 
 ## Shared models for Pi and Codex
 
-Edit `dotfiles/shared/models.json.tmpl` in the host's checkout. The same renderer reads it once and writes Pi's list and one Codex profile and catalog per `s2a-` provider. Linux watches both templates with `pi-render-secrets.path`; macOS uses launchd `WatchPaths` and refreshes every five minutes as a fallback. Both run at login. After a refresh, start a new client session. Adding or removing a model in an existing group needs no system rebuild. A new provider needs its own SOPS key and activation for its Home Manager link.
+Edit `dotfiles/shared/models.json.tmpl` in the host's checkout. The same renderer reads it once and writes Pi's list and one Codex profile and catalog per `sub2api-` provider. Linux watches both templates with `pi-render-secrets.path`; macOS uses launchd `WatchPaths` and refreshes every five minutes as a fallback. Both run at login. After a refresh, start a new client session. Adding or removing a model in an existing group needs no system rebuild. A new provider needs its own SOPS key and activation for its Home Manager link.
 
-Use `codex -p s2a-oai`, `codex -p s2a-cld`, `codex -p s2a-mnm` or `codex -p s2a-opg`. The first model in a group is its default. `/model` switches within that group. `~/.codex/<group>.config.toml` links to the private runtime directory (`$XDG_RUNTIME_DIR/pi/codex` on Linux, `~/.local/state/pi/codex` on the Mac). Codex reads the group's key on demand. Plain `codex` keeps using the existing user configuration.
+Use `codex -p sub2api-openai`, `codex -p sub2api-claude`, `codex -p sub2api-minimax` or `codex -p sub2api-opencode-go`. The first model in a group is its default. `/model` switches within that group. `~/.codex/<group>.config.toml` links to the private runtime directory (`$XDG_RUNTIME_DIR/pi/codex` on Linux, `~/.local/state/pi/codex` on the Mac). Codex reads the group's key on demand. Plain `codex` keeps using the existing user configuration.
 
 ## Pi provider APIs
 
@@ -48,6 +48,6 @@ Use `"api": "openai-responses"` wherever a provider or model supports the OpenAI
 
 Current assignment in `dotfiles/shared/models.json.tmpl`:
 
-- `s2a-oai` and `s2a-opg` use `openai-responses` at provider level.
+- `sub2api-openai` and `sub2api-opencode-go` use `openai-responses` at provider level.
 - `skillw` keeps `openai-completions` as its provider default; `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon` and `gpt-6.2-sol` override `"api": "openai-responses"` per model. `gemini-4-argon` stays on `openai-completions`.
-- `s2a-cld` and `s2a-mnm` stay on `anthropic-messages` for their Anthropic endpoints.
+- `sub2api-claude` and `sub2api-minimax` stay on `anthropic-messages` for their Anthropic endpoints.

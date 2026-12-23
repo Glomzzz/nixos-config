@@ -1,4 +1,4 @@
-# Run `codex -p s2a-oai` (or another Pi S2A provider). The gateway translates
+# Run `codex -p sub2api-openai` (or another Pi Sub2API provider). The gateway translates
 # Responses for the groups that use Anthropic Messages in Pi.
 model_provider = "@provider@"
 model = "@model@"

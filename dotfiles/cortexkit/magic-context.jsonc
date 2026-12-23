@@ -9,10 +9,10 @@
   // Historian：高频压缩与记忆提取；Flash 不可用退 Haiku，跨网关再退 Sol
   "historian": {
     "pi": {
-      "model": "s2a-opg/deepseek-v4.1-flash",
+      "model": "sub2api-opencode-go/deepseek-v4.1-flash",
       "thinking_level": "high",
       "fallback_models": [
-        { "model": "s2a-cld/claude-haiku-5-5", "thinking_level": "high" },
+        { "model": "sub2api-claude/claude-haiku-5-5", "thinking_level": "high" },
         { "model": "skillw/gpt-6.2-sol", "thinking_level": "high" },
       ],
     },
@@ -22,10 +22,10 @@
   // 备用退 Sonnet，跨网关再退 Sol
   "dreamer": {
     "pi": {
-      "model": "s2a-oai/gpt-6.3-astra",
+      "model": "sub2api-openai/gpt-6.3-astra",
       "thinking_level": "max",
       "fallback_models": [
-        { "model": "s2a-cld/claude-sonnet-5-5", "thinking_level": "max" },
+        { "model": "sub2api-claude/claude-sonnet-5-5", "thinking_level": "max" },
         { "model": "skillw/gpt-6.2-sol", "thinking_level": "max" },
       ],
     },
@@ -50,6 +50,6 @@
   // 触发上下文压缩的 token 阈值
   "execute_threshold_tokens": {
     "default": 250000,
-    "s2a-cld/claude-haiku-5-5": 300000,
+    "sub2api-claude/claude-haiku-5-5": 300000,
   },
 }
