@@ -175,7 +175,8 @@ with `chsh`, using the path listed there.
   `shared/apikey.yaml` with the Mac's own SSH host key and installs
   `/run/secrets/pi/apikey.json`, and a launchd user agent
   (`modules/darwin/pi-render-secrets.nix`) renders `auth.json` and `models.json`
-  from it at login and every 300 s. No `pi login` is needed. Home Manager cannot
+  and Codex's S2A profiles from the shared templates at login, on template
+  changes and every 300 s. No `pi login` is needed. Home Manager cannot
   declare that agent: on this host it builds its own nixpkgs, and naming any Home
   Manager launchd agent recurses, so the agent is a nix-darwin one.
 

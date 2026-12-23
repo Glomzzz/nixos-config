@@ -15,6 +15,8 @@ let
   repo = "${config.home.homeDirectory}/nixos-config/dotfiles";
 in
 {
+  imports = [ ./codex.nix ];
+
   # Keep agy's login, permission grants and project state local. Let the Home Manager
   # backup command preserve any existing customizations on the first switch.
   home.file.".gemini/config/rules".source = config.lib.file.mkOutOfStoreSymlink "${repo}/agy/rules";

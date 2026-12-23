@@ -17,6 +17,10 @@ let
     root = ../.;
     fileset = lib.fileset.unions [
       ./motion-focus
+      ./shared-models
+      ../dotfiles/shared/models.json.tmpl
+      ../dotfiles/codex/config.toml
+      ../modules/shared/pi-render-secrets.nu
       ./plannotator-inbox
       ../modules/shared/plannotator-inbox/follow.nu
       ../modules/home/services/plannotator-inbox/follow-package.nu
@@ -56,6 +60,11 @@ let
     check area [ pkgs.nushell pkgs.procps pkgs.coreutils ] "nu --no-config-file tests/${area}/run.nu";
 in
 lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+  shared-models = check "shared-models" [
+    pkgs.nushell
+    pkgs.coreutils
+    (pkgs.callPackage ../pkgs/by-name/codex/package.nix { })
+  ] "nu --no-config-file tests/shared-models/run.nu";
   motion-focus = nuTest "motion-focus";
   plannotator-inbox = nuTest "plannotator-inbox";
   region-click = nuTest "region-click";

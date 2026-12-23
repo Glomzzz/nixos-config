@@ -13,7 +13,7 @@
 # cherry-studio, cockpit-tools: the export is a symlinkJoin, so the package passes pname, version and src through
 # passthru, which is where nix-update looks.
 # chinese-word-segmentation: upstream has no tags, so version-of asks for the branch head.
-const AUTO = ["bun", "ix", "phono-core", "mandible", "phono-fcitx5-addon", "plannotator", "cloudflare-warp", "cloudflared", "clipferry", "cherry-studio", "cockpit-tools", "chinese-word-segmentation", "phonedriver"]
+const AUTO = ["bun", "codex", "ix", "phono-core", "mandible", "phono-fcitx5-addon", "plannotator", "cloudflare-warp", "cloudflared", "clipferry", "cherry-studio", "cockpit-tools", "chinese-word-segmentation", "phonedriver"]
 # Packages that only an adapter (scripts/update-pkgs/adapters) can check. The adapter reports; `update` does not
 # apply it, so the package file is edited by hand.
 # concord-proxy, concord-tsnet: the version is the release tag with its + written as a dot, and the source is in
@@ -57,6 +57,7 @@ def pkg-ovr [checkout: string, pkg: string]: nothing -> string {
 def flags-of [pkg: string]: nothing -> list<string> {
     match $pkg {
         "bun" => ["-vr", "bun-v(.*)"],
+        "codex" => ["-vr", "rust-v([0-9]+[.][0-9]+[.][0-9]+)$"],
         "plannotator" => ["--custom-dep", "pasteSrc"],
         _ => [],
     }
@@ -87,7 +88,7 @@ def latest-apt-version [url: string]: nothing -> string {
 # nix-update rewrites only the hash of the platform it runs on; refresh-other-systems does the rest.
 def other-systems [pkg: string]: nothing -> list<string> {
     match $pkg {
-        "antigravity-cli" | "bun" | "plannotator" => ["aarch64-darwin"],
+        "antigravity-cli" | "bun" | "codex" | "plannotator" => ["aarch64-darwin"],
         _ => [],
     }
 }

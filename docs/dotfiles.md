@@ -5,7 +5,8 @@ Program configuration is versioned in this repository under `dotfiles/`. Home Ma
 ## Layout
 
 - `dotfiles/agy/`: individual Antigravity CLI customizations under `~/.gemini/config/` (see [Antigravity CLI](#antigravity-cli)).
-- `dotfiles/pi/agent/`: pi agent configuration, linked to `~/.pi/agent`. `.gitignore` is default-deny: only the listed files are tracked. `models.json.tmpl` holds placeholders for the two provider base URLs.
+- `dotfiles/pi/agent/`: pi agent configuration, linked to `~/.pi/agent`. `.gitignore` is default-deny: only the listed files are tracked. `models.json.tmpl` is a compatibility symlink for hosts still running the previous renderer.
+- `dotfiles/shared/models.json.tmpl`: the single model list for Pi and Codex. `dotfiles/codex/config.toml` is the template for each Codex profile.
 - `dotfiles/cortexkit/`: `magic-context.jsonc`, default-deny `.gitignore`, linked to `~/.config/cortexkit`.
 - `dotfiles/plannotator/`: `config.json` only, default-deny `.gitignore`, linked as one file to `~/.local/share/plannotator/config.json`. The rest of that directory is runtime data (inbox, drafts, plans, history, logs) and is never tracked.
 - `dotfiles/<program>/`: one file or small set per program. `modules/home/dotfiles/default.nix` links kitty, less, starship, tmux, zellij and nushell (`config.nu`, `vterm.nu`, `functions/`; the motion key lines are generated from `dotfiles/motion/keys.json`, see [motion keys](motion-keys.md)) on every host. `modules/home/dotfiles/linux.nix` links foot, fuzzel, celluloid, hyprlock, niri, and the waybar and swaync files on Linux only. The Nix module installs the program only; its settings live in the file.
@@ -35,11 +36,17 @@ Use commands on `PATH` (including `plannotator inbox mcp`) in hooks and MCP regi
 
 Provider keys and base URLs are stored under `pi` in `nixos-secrets` `secrets/shared/apikey.yaml`, which both hosts decrypt with their own SSH host key. `modules/shared/sops-pi.nix` installs them as sops secrets, and `modules/shared/pi-render-secrets.nu` renders `auth.json` and `models.json` into `$XDG_RUNTIME_DIR/pi` at login, with symlinks from `~/.pi/agent`. See `docs/secrets.md`.
 
+## Shared models for Pi and Codex
+
+Edit `dotfiles/shared/models.json.tmpl` in the host's checkout. The same renderer reads it once and writes Pi's list and one Codex profile and catalog per `s2a-` provider. Linux watches both templates with `pi-render-secrets.path`; macOS uses launchd `WatchPaths` and refreshes every five minutes as a fallback. Both run at login. After a refresh, start a new client session. Adding or removing a model in an existing group needs no system rebuild. A new provider needs its own SOPS key and activation for its Home Manager link.
+
+Use `codex -p s2a-oai`, `codex -p s2a-cld`, `codex -p s2a-mnm` or `codex -p s2a-opg`. The first model in a group is its default. `/model` switches within that group. `~/.codex/<group>.config.toml` links to the private runtime directory (`$XDG_RUNTIME_DIR/pi/codex` on Linux, `~/.local/state/pi/codex` on the Mac). Codex reads the group's key on demand. Plain `codex` keeps using the existing user configuration.
+
 ## Pi provider APIs
 
 Use `"api": "openai-responses"` wherever a provider or model supports the OpenAI Responses API, instead of `openai-completions`. sub2api's chat-completions conversion can fold replayed reasoning into literal `<thinking>` content; native Responses keeps reasoning in thinking blocks with signatures.
 
-Current assignment in `dotfiles/pi/agent/models.json.tmpl`:
+Current assignment in `dotfiles/shared/models.json.tmpl`:
 
 - `s2a-oai` and `s2a-opg` use `openai-responses` at provider level.
 - `skillw` keeps `openai-completions` as its provider default; `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon` and `gpt-6.2-sol` override `"api": "openai-responses"` per model. `gemini-4-argon` stays on `openai-completions`.

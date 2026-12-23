@@ -1,0 +1,15 @@
+# Run `codex -p s2a-oai` (or another Pi S2A provider). The gateway translates
+# Responses for the groups that use Anthropic Messages in Pi.
+model_provider = "@provider@"
+model = "@model@"
+model_catalog_json = "@catalog@"
+
+[model_providers."@provider@"]
+name = "@provider@"
+base_url = "@endpoint@/v1"
+wire_api = "responses"
+
+# Read the current SOPS key on demand. Only the path belongs in the profile.
+[model_providers."@provider@".auth]
+command = "@cat@"
+args = ["@keyPath@"]
