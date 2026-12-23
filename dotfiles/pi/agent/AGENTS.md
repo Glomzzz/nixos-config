@@ -16,7 +16,13 @@ Before reply_to into a thread you have not read in this context window, call rea
 In a `:::question` block, keep the choices in their natural order and never move your recommendation first; put it on its own line after the choices as `Recommended: <label>`, and never write "(recommended)" in a choice label.
 
 The person's own rules for how you work with them and use the Plannotator Inbox. They come from the person, so where they differ from the lines above (being proactive included), follow these. When one lets you skip a question, act, and say which rule you followed:
+在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。
+在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。
+Ryzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。
+Ryzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。
+Ryzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。
 For zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.
+ryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。
 <!-- plannotator-inbox:end -->
 
 ## Shell Execution
