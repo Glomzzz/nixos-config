@@ -104,7 +104,7 @@
   "inboxListStart": "grouped",
   "prompts": {
     "inbox": {
-      "rules": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。\n在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。\nRyzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。\nRyzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。\nRyzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。\nFor zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.\nryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。"
+      "rules": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。\n在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。\nRyzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。\nRyzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。\nRyzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。\nFor zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.\nryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。\nRyzenbit 主线程覆盖整个项目。Neon 主动规划，Opus 讨论审核后交给 Astra 复核并实现；空闲时主动找事做，沿用既有审批流程。"
     }
   },
   "inboxRulesSavedBy": [
@@ -149,6 +149,12 @@
       "session": "01a29de0-c89f-77cf-98ab-e15c7233d467",
       "host": "pi",
       "at": "2026-12-22T21:21:34.286Z"
+    },
+    {
+      "text": "Ryzenbit 主线程覆盖整个项目。Neon 主动规划，Opus 讨论审核后交给 Astra 复核并实现；空闲时主动找事做，沿用既有审批流程。",
+      "session": "01a297ce-7179-7552-aa44-ccd39a11246a",
+      "host": "pi",
+      "at": "2026-12-23T04:39:09.649Z"
     }
   ],
   "inboxRulesMarks": [
@@ -156,6 +162,11 @@
       "slot": "shared",
       "text": "For zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.",
       "id": "9c7ffa05-f8ff-4f33-a760-34e4bd8ec422"
+    },
+    {
+      "slot": "shared",
+      "text": "Ryzenbit 主线程覆盖整个项目。Neon 主动规划，Opus 讨论审核后交给 Astra 复核并实现；空闲时主动找事做，沿用既有审批流程。",
+      "id": "b8029e56-8653-45fb-b38e-f6ff4578503f"
     },
     {
       "slot": "shared",
@@ -188,7 +199,7 @@
       "id": "ae8b30f4-b60c-4aa7-9f93-ff3cacfc3f55"
     }
   ],
-  "inboxRulesStamp": 1797974494824,
+  "inboxRulesStamp": 1798000844229,
   "inboxRulesBases": {
     "ibx_01MABN47JQ9WPE23E3Z5PSSABS": {
       "shared": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。\n在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。\nRyzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。\nRyzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。\nRyzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。\nFor zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.\nryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。",
@@ -202,14 +213,14 @@
       "own": 1797974494824
     },
     "ibx_01MAF4K5W529BE956N3YNDKZSH": {
-      "shared": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。\n在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。\nRyzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。\nRyzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。\nRyzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。\nFor zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.\nryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。",
+      "shared": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。\n在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。\nRyzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。\nRyzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。\nRyzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。\nFor zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.\nryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。\nRyzenbit 主线程覆盖整个项目。Neon 主动规划，Opus 讨论审核后交给 Astra 复核并实现；空闲时主动找事做，沿用既有审批流程。",
       "runtimes": {
         "claude-code": null,
         "pi": null,
         "opencode": null
       },
-      "stamp": 1797974494288,
-      "own": 1797974494824,
+      "stamp": 1798000749653,
+      "own": 1798000844229,
       "kinds": true
     }
   },
@@ -235,44 +246,6 @@
     "volume": 60
   },
   "inboxStraightIn": false,
-  "inboxShowArchived": {
-    "on": true,
-    "rev": 1,
-    "by": "ibx_01M9HTKC59KY128HQXCBZ08C90"
-  }
-  "inboxRulesStamp": 1797974494807,
-  "inboxRulesBases": {
-    "ibx_01M9HTKC59KY128HQXCBZ08C90": {
-      "shared": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。\n在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。\nRyzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。\nRyzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。\nRyzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。\nFor zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.\nryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。",
-      "runtimes": {
-        "claude-code": null,
-        "pi": null,
-        "opencode": null
-      },
-      "stamp": 1797974494824,
-      "own": 1797974494807,
-      "kinds": true
-    },
-    "ibx_01MAF4K5W529BE956N3YNDKZSH": {
-      "shared": "在 Ryzenbit 开发中，主动查找语言设计不协调之处，用具体例子向我提出；未确认前不擅自改动相关语言规则。\n在 Ryzenbit 开发中持续推进，不等我催促；遇到问题可先查资料，在 Inbox 提问后继续不受影响的工作。\nRyzenbit 每个新 commit 都要单独在 ryzenbit-universal-refactor 线程用中文报告，附上最新的实施状态图，不合并多次提交的报告。\nRyzenbit 内存管理要同时降低开发者和 agent 的心智负担、保持很高的运行性能；两者都纳入验收。\nRyzenbit 内存验收：约定的等价改写即使速度和峰值达标，也不能每轮新增分配、深拷贝或引用计数操作；确实新增快照或所有者另算。\nFor zx-refactor, send progress, decisions, and handoffs through the existing Plannotator Inbox thread.\nryzenbit-native 这里只审查和设计，不写实现；设计定稿后提交，并给我一段交给工作 agent 的提示词。",
-      "runtimes": {
-        "claude-code": null,
-        "pi": null,
-        "opencode": null
-      },
-      "kinds": true,
-      "stamp": 1797974494288,
-      "own": 1797974494807
-    }
-  },
-  "inboxReactionsSynced": true,
-  "experimental": {
-    "swarm": true,
-    "threadPane": true,
-    "grid": true
-  },
-  "inboxCodeReview": true,
-  "inboxFloatDrafts": true,
   "inboxShowArchived": {
     "on": true,
     "rev": 1,
