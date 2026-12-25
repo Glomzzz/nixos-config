@@ -63,12 +63,11 @@ in
       };
       geekpro = {
         # Unattended administration from the laptop, for the same reason as mac-mini. The
-        # desktop authorizes the key from the home LAN and the tailnet only.
+        # desktop authorizes the key from the home LAN and the tailnet only. The Zephyrus
+        # host module adds a dedicated-socket GPG forward for interactive shells so Geekpro's
+        # local gpg-agent.socket is never unlinked.
         identityAgent = "none";
         identityFile = [ "~/.ssh/id_ed25519_geekpro" ];
-        # Forward gpg-agent requests to the laptop's restricted socket for YubiKey commit signing.
-        exitOnForwardFailure = false;
-        remoteForward = "/run/user/1000/gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra";
       };
     };
   };

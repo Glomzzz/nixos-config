@@ -5,6 +5,21 @@ let
   identity = import (../../../../../users + "/${username}/openpgp.nix");
 in
 {
+  # Forward Zephyrus's restricted extra socket to a dedicated socket on Geekpro
+  # for interactive shells only, mirroring the Geekpro -> Zephyrus direction so
+  # Geekpro's local gpg-agent.socket stays intact and explicit commands/transfers
+  # are unaffected. Reuse one connection across concurrent shells so closing the
+  # first does not drop the forwarded socket.
+  programs.ssh.settings."Match originalhost geekpro sessiontype shell" = {
+    controlMaster = "auto";
+    controlPath = "~/.ssh/geekpro-%C";
+    controlPersist = "no";
+    remoteForward = "/run/user/1000/gnupg/S.gpg-agent.zephyrus /run/user/1000/gnupg/S.gpg-agent.extra";
+    exitOnForwardFailure = true;
+    requestTTY = "yes";
+    remoteCommand = "exec nu --login --execute use-zephyrus-yubikey";
+  };
+
   # Home Manager sets GNUPGHOME back to ~/.gnupg at each interactive Nu
   # startup. Restore the login's choice in child shells (including Zellij
   # panes), never just because another session has a live forward.

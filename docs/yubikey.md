@@ -599,15 +599,41 @@ decryption while the connection is open. Exit the shell to stop forwarding.
 ### Card on the laptop, signing on remote hosts
 
 The laptop can lend its YubiKey to remote hosts without copying a key or
-exposing the main agent socket. The `geekpro` and `macmini mac-mini` entries in
-`modules/home/shell/ssh.nix` forward the laptop's restricted extra socket to the
-remote agent socket:
+exposing the main agent socket. Both remote hosts use `identityAgent none` so
+SSH login stays on the software key and only GPG requests reach the card. The
+laptop enables the extra socket in `modules/home/programs/dev/openpgp.nix` with
+`services.gpg-agent.enableExtraSocket = true;`.
 
-    # geekpro
-    exitOnForwardFailure no
-    identityAgent none
-    identityFile ~/.ssh/id_ed25519_geekpro
-    remoteForward /run/user/1000/gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra
+#### Geekpro
+
+`modules/home/shell/ssh.nix` keeps only the software key identity for `geekpro`.
+`hosts/nixos/zephyrus/home/shell/ssh.nix` mirrors the Geekpro-to-Zephyrus setup
+for interactive shells (`Match originalhost geekpro sessiontype shell`):
+
+    controlMaster auto
+    controlPath ~/.ssh/geekpro-%C
+    controlPersist no
+    remoteForward /run/user/1000/gnupg/S.gpg-agent.zephyrus /run/user/1000/gnupg/S.gpg-agent.extra
+    exitOnForwardFailure yes
+    requestTTY yes
+    remoteCommand exec nu --login --execute use-zephyrus-yubikey
+
+`use-zephyrus-yubikey` in `hosts/nixos/geekpro/home/shell/ssh.nix` selects a
+separate GnuPG home (`$XDG_RUNTIME_DIR/gnupg-zephyrus`), links its agent socket
+to `S.gpg-agent.zephyrus`, imports the public certificate, and stores
+`ZEPHYRUS_GNUPGHOME` so child Nushell and Zellij panes inherit it. Geekpro's
+local `gpg-agent.socket` stays untouched, and explicit commands
+(`ssh geekpro hostname`), file transfers and `-N` tunnels do not forward the
+card. `hosts/nixos/geekpro/nixos/services/openssh.nix` sets
+`StreamLocalBindUnlink = true` so sshd replaces a stale
+`S.gpg-agent.zephyrus` socket on reconnect. Concurrent `ssh geekpro` shells
+reuse one master connection until the last shell closes. In an older Zellij
+pane, run `use-zephyrus-yubikey` while the SSH connection is open.
+
+#### Mac mini
+
+The `macmini mac-mini` entry in `modules/home/shell/ssh.nix` forwards the
+laptop's restricted extra socket to the Mac's agent socket:
 
     # macmini mac-mini
     exitOnForwardFailure no
@@ -618,16 +644,10 @@ remote agent socket:
     controlPersist no
     remoteForward /Users/glom/.gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra
 
-`identityAgent none` keeps SSH login on the software key; only GPG signing
-requests reach the card. The laptop enables the extra socket in
-`modules/home/programs/dev/openpgp.nix` with
-`services.gpg-agent.enableExtraSocket = true;`. On the Mac mini,
-`hosts/darwin/macmini/default.nix` sets `StreamLocalBindUnlink yes` so sshd
-unlinks a stale or local gpg-agent socket before binding the forward. Geekpro
-does not set this option; an existing socket can prevent the laptop-to-desktop
-forward from binding. Linux uses
-`/run/user/1000/gnupg/S.gpg-agent`; macOS keeps its standard
-`~/.gnupg/S.gpg-agent` sockets (see [docs/macmini.md](macmini.md)).
+On the Mac mini, `hosts/darwin/macmini/default.nix` sets
+`StreamLocalBindUnlink yes` so sshd unlinks a stale or local gpg-agent socket
+before binding the forward. Linux uses `/run/user/1000/gnupg/S.gpg-agent`; macOS
+keeps its standard `~/.gnupg/S.gpg-agent` sockets (see [docs/macmini.md](macmini.md)).
 
 On both Linux clients, `ssh macmini` and `ssh mac-mini` share an open SSH
 connection to the Mac. A second command from the same client reuses the
@@ -682,8 +702,8 @@ independent login that leaves the current signing forward alone.
 ### Using and verifying on the remote host
 
 Keep the SSH connection that carries the `RemoteForward` open while signing.
-Run `ssh geekpro` or `ssh macmini` (or a non-interactive
-`ssh <host> <command>`) and invoke the signing command in that session; the
+Run `ssh geekpro` (interactive shell), `ssh macmini`, or a non-interactive
+`ssh macmini <command>` and invoke the signing command in that session; the
 YubiKey prompts for touch (and PIN if not already supplied by the laptop) when
 the remote asks gpg-agent to sign.
 
