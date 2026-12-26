@@ -8,6 +8,7 @@ const flash = "deepseek-v4.1-flash";
 const go = "sub2api-opencode-go";
 const mini = "sub2api-minimax";
 const extension = join(import.meta.dir, "../index.ts");
+const pcc = join(import.meta.dir, "../../../npm/node_modules/@howaboua/pi-codex-conversion/dist/index.js");
 const template = join(import.meta.dir, "../../../../../shared/models.json.tmpl");
 
 function sse(events: { type: string; [field: string]: unknown }[]) {
@@ -17,8 +18,9 @@ function sse(events: { type: string; [field: string]: unknown }[]) {
 }
 
 // Exercise the actual Pi loader and both HTTP clients, without the user's config or credentials.
-for (const [status, message, fallback] of [
+for (const [status, message, fallback, withPcc = false] of [
 	[429, "GoUsageLimitError: Monthly usage limit reached", true],
+	[429, "PCC developer messages", true, true],
 	[503, "service unavailable", true],
 	[400, "invalid request", false],
 	[200, "success", false],
@@ -28,11 +30,14 @@ for (const [status, message, fallback] of [
 	test(`OpenCode Go ${status}: ${message}`, async () => {
 		const dir = await mkdtemp(join(tmpdir(), "pi-flash-"));
 		const requests: string[] = [];
+		const toolArgs = withPcc ? ["-e", pcc] : ["--no-tools"];
+		const payloads: string[] = [];
 		const server = Bun.serve({
 			hostname: "127.0.0.1", port: 0,
 			async fetch(req) {
 				const path = new URL(req.url).pathname;
 				const body = await req.json() as { model: string };
+				if (withPcc) payloads.push(JSON.stringify(body));
 				const correctAuth = path === "/v1/responses"
 					? req.headers.get("authorization") === "Bearer primary"
 					: req.headers.get("x-api-key") === "backup" && !req.headers.has("authorization");
@@ -67,7 +72,7 @@ for (const [status, message, fallback] of [
 			} }));
 			await Bun.write(join(dir, "settings.json"), JSON.stringify({ retry: { enabled: false } }));
 			const proc = Bun.spawn(["pi", "--agent-dir", dir, "--no-session", "--no-extensions", "--no-mcp",
-				"--no-skills", "--no-context-files", "--no-tools", "-e", extension, "--model", `${go}/${flash}`, "-p", "test"], {
+				"--no-skills", "--no-context-files", "-e", extension, ...toolArgs, "--model", `${go}/${flash}`, "-p", "test"], {
 				cwd: dir, env: { HOME: dir, PATH: process.env.PATH, PI_TEST_GO: "primary", PI_TEST_MINI: "backup" },
 				stdout: "pipe", stderr: "pipe", timeout: 15000,
 			});
@@ -76,6 +81,12 @@ for (const [status, message, fallback] of [
 			expect(code === 0, stderr).toBe(fallback || message === "success");
 			if (message === "success") expect(stdout.trim()).toBe("primary");
 			if (fallback) expect(stdout.trim()).toBe("recovered");
+			if (withPcc) {
+				expect(payloads[0], stderr).toContain('"role":"developer"');
+				expect(payloads[1]).toContain("<current_time_reminder>");
+				expect(payloads[1]).toContain('"text":"test"');
+				expect(payloads.join("")).not.toContain("<pi-codex-developer-carrier:");
+			}
 		} finally {
 			server.stop(true);
 			await rm(dir, { recursive: true, force: true });
