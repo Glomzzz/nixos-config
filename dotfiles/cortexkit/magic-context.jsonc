@@ -6,12 +6,13 @@
   // 本地的 all-MiniLM 嵌入模型也以英文语料训练，英文正文的检索质量更好
   "language": "en",
 
-  // Historian：高频压缩与记忆提取；Flash 不可用时跨网关退 Sol
+  // Historian：高频压缩与记忆提取；OpenCode Go 不可用时先用 MiniMax 的 Flash，再跨网关退 Sol
   "historian": {
     "pi": {
       "model": "sub2api-opencode-go/deepseek-v4.1-flash",
       "thinking_level": "high",
       "fallback_models": [
+        { "model": "sub2api-minimax/deepseek-v4.1-flash", "thinking_level": "high" },
         { "model": "skillw/gpt-6.2-sol", "thinking_level": "high" },
       ],
     },

@@ -74,3 +74,5 @@ Current assignment in `dotfiles/shared/models.json.tmpl`:
 - `sub2api-openai` and `sub2api-opencode-go` use `openai-responses` at provider level.
 - `skillw` keeps `openai-completions` as its provider default; `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon` and `gpt-6.2-sol` override `"api": "openai-responses"` per model. `gemini-4-argon` stays on `openai-completions`.
 - `sub2api-claude` and `sub2api-minimax` stay on `anthropic-messages` for their Anthropic endpoints.
+
+Pi uses `sub2api-opencode-go/deepseek-v4.1-flash` first. On a transient error or exhausted quota before content arrives, `extensions/deepseek-fallback` tries the same model once through `sub2api-minimax` with that group's credentials. It does not switch the session default, replay partial output, or reroute cancellations and invalid requests. Magic Context's historian lists MiniMax Flash before its existing Sol fallback. Codex exposes Flash in both profiles; it does not load Pi extensions.

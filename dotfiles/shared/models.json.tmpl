@@ -107,6 +107,42 @@
         }
       ]
     },
+    "sub2api-opencode-go": {
+      "name": "SkillW Sub2API OpenCode Go",
+      "baseUrl": "@SUB2API_BASE_URL@",
+      "api": "openai-responses",
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash",
+          "cost": {
+            "input": 0.3,
+            "output": 1.2,
+            "cacheRead": 0.006,
+            "cacheWrite": 0
+          },
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": "low",
+            "low": "low",
+            "medium": "high",
+            "high": "high",
+            "xhigh": "high",
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 384000,
+          "compat": {
+            "supportsDeveloperRole": false
+          }
+        }
+      ]
+    },
     "sub2api-minimax": {
       "name": "SkillW Sub2API MiniMax",
       "baseUrl": "@SUB2API_BASE_URL@",
@@ -150,14 +186,7 @@
           },
           "contextWindow": 1000000,
           "maxTokens": 262144
-        }
-      ]
-    },
-    "sub2api-opencode-go": {
-      "name": "SkillW Sub2API OpenCode Go",
-      "baseUrl": "@SUB2API_BASE_URL@",
-      "api": "openai-responses",
-      "models": [
+        },
         {
           "id": "deepseek-v4.1-flash",
           "name": "DeepSeek V4.1 Flash",
@@ -169,8 +198,8 @@
           },
           "reasoning": true,
           "thinkingLevelMap": {
-            "off": "none",
-            "minimal": "low",
+            "off": null,
+            "minimal": null,
             "low": "low",
             "medium": "high",
             "high": "high",
@@ -182,10 +211,7 @@
             "image"
           ],
           "contextWindow": 1048576,
-          "maxTokens": 384000,
-          "compat": {
-            "supportsDeveloperRole": false
-          }
+          "maxTokens": 384000
         }
       ]
     },

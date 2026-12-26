@@ -10,6 +10,8 @@
 !extensions/
 extensions/*
 !extensions/*.ts
+!extensions/deepseek-fallback/
+!extensions/deepseek-fallback/**
 !extensions/modal-editor/
 !extensions/modal-editor/**
 !extensions/transcript/
