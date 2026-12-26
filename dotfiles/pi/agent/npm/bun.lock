@@ -9,7 +9,7 @@
         "@ff-labs/pi-fff": "^0.12.1",
         "@howaboua/pi-codex-conversion": "^6.1.0",
         "@narumitw/pi-btw": "^0.68.1",
-        "@plannotator/pi-extension": "^0.29.55",
+        "@plannotator/pi-extension": "^0.29.56",
         "@quintinshaw/pi-dynamic-workflows": "^3.19.1",
         "@spences10/pi-skills": "^0.0.37",
         "@zeroclover/pi-tps": "^0.5.0",
@@ -250,7 +250,7 @@
 
     "@pierre/theming": ["@pierre/theming@1.0.2", "", { "peerDependencies": { "@pierre/theme": "^1.1.0 || ^2.0.0", "@shikijs/themes": "^3.0.0 || ^4.0.0", "react": "^18.3.1 || ^19.0.0", "react-dom": "^18.3.1 || ^19.0.0", "shiki": "^3.0.0 || ^4.0.0" }, "optionalPeers": ["@pierre/theme", "@shikijs/themes", "react", "react-dom", "shiki"] }, "sha512-RmXLLqtx31UGcR8kZyO5hGAQ1EXz6loT1Cu0BFAGsbnBboIxp2BlomkLfWyvdT4WZXnBGyu25onL1gKpFQuSUw=="],
 
-    "@plannotator/pi-extension": ["@plannotator/pi-extension@0.29.55", "", { "dependencies": { "@agentclientprotocol/sdk": "1.9.0", "@joplin/turndown-plugin-gfm": "^1.0.68", "@pierre/diffs": "1.7.2", "chokidar": "^5.0.0", "diff": "^8.0.4", "parse5": "^7.3.0", "picomatch": "4.0.7", "turndown": "^7.2.4", "zod": "4.6.7" }, "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.79.1" } }, "sha512-8saHX2lIQDlOdKnFeZUORQmYOye4FxXmXVUA4ZETn8wr/PR8XZosOKzaVYF+pT6Ot2Kf7iOwzbzJZYL9mVIm6w=="],
+    "@plannotator/pi-extension": ["@plannotator/pi-extension@0.29.56", "", { "dependencies": { "@agentclientprotocol/sdk": "1.9.0", "@joplin/turndown-plugin-gfm": "^1.0.68", "@pierre/diffs": "1.7.2", "chokidar": "^5.0.0", "diff": "^8.0.4", "parse5": "^7.3.0", "picomatch": "4.0.7", "turndown": "^7.2.4", "zod": "4.6.7" }, "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.79.1" } }, "sha512-lOm3c9LavH1LgieHs/wrtm94CI1ivDGfw7DzdzQpVCZ8y7i0ESW99SM414V1DoXlraXuVzzSXznONud5IL1SYw=="],
 
     "@protobufjs/aspromise": ["@protobufjs/aspromise@1.1.2", "", {}, "sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ=="],
 
