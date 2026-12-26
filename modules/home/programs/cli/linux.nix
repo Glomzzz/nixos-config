@@ -1,4 +1,4 @@
-# Linux-only command-line packages: nix-alien runs foreign Linux binaries, sysstat reads /proc, comma runs a program
+# Linux-only packages: nix-alien runs foreign Linux binaries, sysstat reads /proc, comma runs a program
 # that is not installed, nix-locate finds which package ships a file.
 {
   inputs,
@@ -11,6 +11,7 @@
 
   home.packages = [
     inputs.nix-alien-source.packages.${system}.nix-alien
+    pkgs.antigravity-hub # The desktop client, separate from the cross-platform agy CLI.
     pkgs.sysstat
   ];
 
