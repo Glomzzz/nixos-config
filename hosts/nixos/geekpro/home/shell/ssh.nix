@@ -48,7 +48,19 @@ in
   '';
 
   programs.nushell.extraConfig = ''
-    def --env use-zephyrus-yubikey [] {
+    # Zephyrus calls this at login even when the card has moved to Geekpro.
+    # Ask the live card for slot 1: the agent can retain a stub after removal.
+    def --env use-zephyrus-yubikey [--force] {
+        if not $force {
+            let local = ($env.HOME | path join .gnupg)
+            let card = (^timeout 3s gpg-connect-agent --homedir $local 'SCD GETATTR KEY-FPR' /bye | complete)
+            if $card.exit_code == 0 and ('S KEY-FPR 1 ${lib.removeSuffix "!" identity.signingKey}' in ($card.stdout | lines)) {
+                hide-env -i ZEPHYRUS_GNUPGHOME
+                $env.GNUPGHOME = $local
+                return
+            }
+        }
+
         let home = ($env.XDG_RUNTIME_DIR | path join gnupg-zephyrus)
         let forward = ($env.XDG_RUNTIME_DIR | path join gnupg S.gpg-agent.zephyrus)
         let probe = (^gpg-connect-agent -S $forward 'GETINFO version' /bye | complete)

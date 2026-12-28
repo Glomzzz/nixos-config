@@ -618,8 +618,14 @@ for interactive shells (`Match originalhost geekpro sessiontype shell`):
     requestTTY yes
     remoteCommand exec nu --login --execute use-zephyrus-yubikey
 
-`use-zephyrus-yubikey` in `hosts/nixos/geekpro/home/shell/ssh.nix` selects a
-separate GnuPG home (`$XDG_RUNTIME_DIR/gnupg-zephyrus`), links its agent socket
+`use-zephyrus-yubikey` in `hosts/nixos/geekpro/home/shell/ssh.nix` first checks
+Geekpro's local OpenPGP card. If its signing slot matches the configured signing
+fingerprint, the shell uses `~/.gnupg` and clears `ZEPHYRUS_GNUPGHOME`. A
+cached key listing alone does not establish that the card is present.
+
+If the card is absent, does not match, or the check times out after three
+seconds, the shell uses Zephyrus's forwarded agent. It selects a separate
+GnuPG home (`$XDG_RUNTIME_DIR/gnupg-zephyrus`), links its agent socket
 to `S.gpg-agent.zephyrus`, imports the public certificate, and stores
 `ZEPHYRUS_GNUPGHOME` so child Nushell and Zellij panes inherit it. Geekpro's
 local `gpg-agent.socket` stays untouched, and explicit commands
@@ -627,8 +633,11 @@ local `gpg-agent.socket` stays untouched, and explicit commands
 card. `hosts/nixos/geekpro/nixos/services/openssh.nix` sets
 `StreamLocalBindUnlink = true` so sshd replaces a stale
 `S.gpg-agent.zephyrus` socket on reconnect. Concurrent `ssh geekpro` shells
-reuse one master connection until the last shell closes. In an older Zellij
-pane, run `use-zephyrus-yubikey` while the SSH connection is open.
+reuse one master connection until the last shell closes. Moving the card or
+reattaching to Zellij does not change an existing shell. Run
+`use-zephyrus-yubikey` in that pane to check again, or
+`use-zephyrus-yubikey --force` to select the forwarded agent explicitly while
+the SSH connection is open.
 
 #### Mac mini
 
