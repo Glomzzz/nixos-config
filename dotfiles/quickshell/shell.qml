@@ -18,6 +18,34 @@ ShellRoot {
     property bool powerOpen: false
     property var activeScreen: null
 
+    readonly property bool anyPopupOpen: controlCenterOpen
+        || calendarOpen
+        || notificationsOpen
+        || monitorOpen
+        || launcherOpen
+        || clipboardOpen
+    readonly property bool dimModalOpen: launcherOpen || clipboardOpen
+
+    readonly property var focusedScreen: {
+        const screens = Quickshell.screens;
+        if (!screens || screens.length === 0)
+            return null;
+        const focusedName = niriService ? niriService.focusedOutputName : "";
+        if (focusedName !== "") {
+            for (let i = 0; i < screens.length; i++) {
+                if (screens[i] && screens[i].name === focusedName)
+                    return screens[i];
+            }
+        }
+        return root.activeScreen || screens[0];
+    }
+
+    function resolveScreen(explicitScreen) {
+        if (explicitScreen)
+            return explicitScreen;
+        return focusedScreen;
+    }
+
     function closeAllPopups() {
         controlCenterOpen = false;
         calendarOpen = false;
@@ -33,7 +61,7 @@ ShellRoot {
     }
 
     function openExclusive(name, screen) {
-        const target = screen || activeScreen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
+        const target = resolveScreen(screen);
         const alreadyOpen = (name === "controlCenter" && controlCenterOpen)
             || (name === "calendar" && calendarOpen)
             || (name === "notifications" && notificationsOpen)
@@ -42,7 +70,7 @@ ShellRoot {
             || (name === "clipboard" && clipboardOpen)
             || (name === "power" && powerOpen);
 
-        const sameScreen = (!screen || activeScreen === screen);
+        const sameScreen = (!target || activeScreen === target);
         closeAllPopups();
         if (alreadyOpen && sameScreen)
             return;
@@ -116,8 +144,8 @@ ShellRoot {
     // Single lightweight click-catcher for compact AnimatedPopup surfaces (no blur)
     PanelWindow {
         id: backdropCatcher
-        screen: root.activeScreen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
-        visible: root.controlCenterOpen || root.calendarOpen || root.notificationsOpen || root.monitorOpen || root.launcherOpen || root.clipboardOpen
+        screen: root.activeScreen || root.focusedScreen
+        visible: root.anyPopupOpen
 
         anchors {
             top: true
@@ -126,11 +154,21 @@ ShellRoot {
             right: true
         }
         exclusiveZone: -1
-        color: (root.launcherOpen || root.clipboardOpen) ? Qt.rgba(11 / 255, 13 / 255, 23 / 255, 0.36) : "transparent"
+        color: "transparent"
 
         WlrLayershell.namespace: "quickshell-backdrop"
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(9 / 255, 11 / 255, 19 / 255, 0.38)
+            opacity: root.dimModalOpen ? 1.0 : 0.0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+            }
+        }
 
         MouseArea {
             anchors.fill: parent
@@ -140,7 +178,7 @@ ShellRoot {
 
     ControlCenter {
         open: root.controlCenterOpen
-        targetScreen: root.activeScreen
+        targetScreen: root.activeScreen || root.focusedScreen
         niri: niriService
         system: systemService
         audio: audioService
@@ -154,52 +192,55 @@ ShellRoot {
 
     CalendarPopup {
         open: root.calendarOpen
-        targetScreen: root.activeScreen
+        targetScreen: root.activeScreen || root.focusedScreen
         system: systemService
         onRequestClose: root.calendarOpen = false
     }
 
     NotificationCenter {
         open: root.notificationsOpen
-        targetScreen: root.activeScreen
+        targetScreen: root.activeScreen || root.focusedScreen
         notifications: notificationService
         onRequestClose: root.notificationsOpen = false
     }
 
     SystemMonitorPopup {
         open: root.monitorOpen
-        targetScreen: root.activeScreen
+        targetScreen: root.activeScreen || root.focusedScreen
         system: systemService
         onRequestClose: root.monitorOpen = false
     }
 
     LauncherPopup {
         open: root.launcherOpen
-        targetScreen: root.activeScreen
+        targetScreen: root.activeScreen || root.focusedScreen
         launcher: launcherService
         onRequestClose: root.launcherOpen = false
     }
 
     ClipboardPopup {
         open: root.clipboardOpen
-        targetScreen: root.activeScreen
+        targetScreen: root.activeScreen || root.focusedScreen
         clipboard: clipboardService
         onRequestClose: root.clipboardOpen = false
     }
 
     PowerOverlay {
         open: root.powerOpen
-        targetScreen: root.activeScreen
+        targetScreen: root.activeScreen || root.focusedScreen
         onRequestClose: root.powerOpen = false
     }
 
     NotificationPopups {
         notifications: notificationService
         centerOpen: root.notificationsOpen
+        targetScreen: root.focusedScreen
+        osdActive: osdPopup.shown
     }
 
     OsdPopup {
         id: osdPopup
+        targetScreen: root.focusedScreen
         audio: audioService
         system: systemService
     }
@@ -245,8 +286,7 @@ ShellRoot {
 
         function open(): void {
             root.closeAllPopups();
-            if (!root.activeScreen && Quickshell.screens.length > 0)
-                root.activeScreen = Quickshell.screens[0];
+            root.activeScreen = root.resolveScreen(null);
             root.launcherOpen = true;
         }
 
@@ -264,8 +304,7 @@ ShellRoot {
 
         function open(): void {
             root.closeAllPopups();
-            if (!root.activeScreen && Quickshell.screens.length > 0)
-                root.activeScreen = Quickshell.screens[0];
+            root.activeScreen = root.resolveScreen(null);
             root.clipboardOpen = true;
         }
 
@@ -283,8 +322,7 @@ ShellRoot {
 
         function open(): void {
             root.closeAllPopups();
-            if (!root.activeScreen && Quickshell.screens.length > 0)
-                root.activeScreen = Quickshell.screens[0];
+            root.activeScreen = root.resolveScreen(null);
             root.powerOpen = true;
         }
 

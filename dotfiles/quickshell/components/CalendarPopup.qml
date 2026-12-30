@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Wayland
 import ".."
 
@@ -11,9 +12,9 @@ AnimatedPopup {
     layerNamespace: "quickshell-popup"
     layerLevel: WlrLayer.Overlay
     keyboardMode: WlrKeyboardFocus.OnDemand
-    popupAlign: Qt.AlignHCenter | Qt.AlignTop
-    cardWidth: 320
-    cardHeight: contentCol.implicitHeight + 28
+    popupAlign: Qt.AlignHCenter | Qt.AlignBottom
+    cardWidth: 324
+    cardHeight: contentCol.implicitHeight + 26
 
     property date today: new Date()
     property int viewYear: today.getFullYear()
@@ -21,6 +22,13 @@ AnimatedPopup {
     property int navDir: 1
 
     readonly property bool isCurrentMonth: viewYear === today.getFullYear() && viewMonth === today.getMonth()
+
+    // Live seconds clock runs ONLY while CalendarPopup is open
+    SystemClock {
+        id: liveClock
+        precision: SystemClock.Seconds
+        enabled: root.shown
+    }
 
     function monthName(year, month) {
         return Qt.formatDate(new Date(year, month, 1), "MMMM yyyy");
@@ -61,7 +69,6 @@ AnimatedPopup {
 
     readonly property var calendarDays: {
         const first = new Date(viewYear, viewMonth, 1);
-        // Convert JS Sunday=0..Saturday=6 into Monday=0..Sunday=6
         const startOffset = (first.getDay() + 6) % 7;
         const startDate = new Date(viewYear, viewMonth, 1 - startOffset);
         const cells = [];
@@ -70,10 +77,12 @@ AnimatedPopup {
             const isToday = d.getFullYear() === today.getFullYear()
                 && d.getMonth() === today.getMonth()
                 && d.getDate() === today.getDate();
+            const dow = d.getDay();
             cells.push({
                 day: d.getDate(),
                 inMonth: d.getMonth() === viewMonth,
-                isToday: isToday
+                isToday: isToday,
+                isWeekend: dow === 0 || dow === 6
             });
         }
         return cells;
@@ -132,21 +141,36 @@ AnimatedPopup {
     ColumnLayout {
         id: contentCol
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 10
+        anchors.margins: 13
+        spacing: 9
 
-        // Current date headline
-        Text {
-            text: Qt.formatDate(root.today, "dddd, d MMMM yyyy")
-            font.family: Theme.fontSans
-            font.pixelSize: 11
-            color: Theme.subtext0
+        // Live HH:mm:ss clock & full date headline
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+
+            Text {
+                text: Qt.formatDateTime(liveClock.date, "HH:mm:ss")
+                font.family: Theme.fontMono
+                font.pixelSize: 20
+                font.bold: true
+                color: Theme.textBright
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Text {
+                text: Qt.formatDate(root.today, "ddd, d MMM")
+                font.family: Theme.fontSans
+                font.pixelSize: 12
+                color: Theme.subtext0
+            }
         }
 
         // Month navigation header with clickable Today jump pill
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 5
 
             Item {
                 Layout.fillWidth: true
@@ -169,14 +193,14 @@ AnimatedPopup {
             }
 
             Rectangle {
-                Layout.preferredHeight: 26
-                Layout.preferredWidth: todayTxt.implicitWidth + 16
-                radius: 8
+                Layout.preferredHeight: 24
+                Layout.preferredWidth: todayTxt.implicitWidth + 14
+                radius: Theme.pillRadius
                 color: todayMouse.containsMouse
-                    ? (root.isCurrentMonth ? Theme.surface1 : Qt.rgba(137 / 255, 180 / 255, 250 / 255, 0.30))
+                    ? (root.isCurrentMonth ? Theme.tileHoverBg : Qt.rgba(137 / 255, 180 / 255, 250 / 255, 0.28))
                     : (root.isCurrentMonth ? Theme.tileBg : Theme.tileActiveBg)
                 border.width: 1
-                border.color: root.isCurrentMonth ? Theme.borderGlass : Theme.borderBlue
+                border.color: root.isCurrentMonth ? Theme.borderInner : Theme.borderBlue
                 opacity: root.isCurrentMonth ? 0.65 : 1.0
                 scale: todayMouse.pressed ? 0.94 : 1.0
 
@@ -184,9 +208,6 @@ AnimatedPopup {
                     NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic }
                 }
                 Behavior on color {
-                    ColorAnimation { duration: Theme.animFast }
-                }
-                Behavior on border.color {
                     ColorAnimation { duration: Theme.animFast }
                 }
                 Behavior on opacity {
@@ -213,20 +234,18 @@ AnimatedPopup {
             }
 
             Rectangle {
-                Layout.preferredWidth: 26
-                Layout.preferredHeight: 26
-                radius: 8
-                color: pmMouse.containsMouse ? Theme.surface1 : Theme.tileBg
+                Layout.preferredWidth: 24
+                Layout.preferredHeight: 24
+                radius: Theme.pillRadius
+                color: pmMouse.containsMouse ? Theme.tileHoverBg : Theme.tileBg
+                border.width: 1
+                border.color: Theme.borderInner
                 scale: pmMouse.pressed ? 0.92 : 1.0
 
-                Behavior on scale {
-                    NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic }
-                }
-                Behavior on color {
-                    ColorAnimation { duration: Theme.animInstant }
-                }
+                Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: Theme.animInstant } }
 
-                SvgIcon { anchors.centerIn: parent; name: "chevron-left"; color: Theme.text; size: 13 }
+                SvgIcon { anchors.centerIn: parent; name: "chevron-left"; color: Theme.text; size: 12 }
                 MouseArea {
                     id: pmMouse
                     anchors.fill: parent
@@ -237,20 +256,18 @@ AnimatedPopup {
             }
 
             Rectangle {
-                Layout.preferredWidth: 26
-                Layout.preferredHeight: 26
-                radius: 8
-                color: nmMouse.containsMouse ? Theme.surface1 : Theme.tileBg
+                Layout.preferredWidth: 24
+                Layout.preferredHeight: 24
+                radius: Theme.pillRadius
+                color: nmMouse.containsMouse ? Theme.tileHoverBg : Theme.tileBg
+                border.width: 1
+                border.color: Theme.borderInner
                 scale: nmMouse.pressed ? 0.92 : 1.0
 
-                Behavior on scale {
-                    NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic }
-                }
-                Behavior on color {
-                    ColorAnimation { duration: Theme.animInstant }
-                }
+                Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: Theme.animInstant } }
 
-                SvgIcon { anchors.centerIn: parent; name: "chevron-right"; color: Theme.text; size: 13 }
+                SvgIcon { anchors.centerIn: parent; name: "chevron-right"; color: Theme.text; size: 12 }
                 MouseArea {
                     id: nmMouse
                     anchors.fill: parent
@@ -268,16 +285,18 @@ AnimatedPopup {
             columnSpacing: 4
 
             Repeater {
-                model: ["M", "T", "W", "T", "F", "S", "S"]
+                model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
                 delegate: Text {
                     required property string modelData
+                    required property int index
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
                     font.family: Theme.fontMono
-                    font.pixelSize: 11
+                    font.pixelSize: 10
                     font.bold: true
-                    color: Theme.overlay0
+                    color: index >= 5 ? Theme.lavender : Theme.overlay0
+                    opacity: index >= 5 ? 0.72 : 1.0
                 }
             }
         }
@@ -292,7 +311,7 @@ AnimatedPopup {
                 id: daysGrid
                 width: parent.width
                 columns: 7
-                rowSpacing: 4
+                rowSpacing: 3
                 columnSpacing: 4
 
                 transform: Translate {
@@ -305,8 +324,8 @@ AnimatedPopup {
                     delegate: Rectangle {
                         required property var modelData
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 28
-                        radius: 8
+                        Layout.preferredHeight: 27
+                        radius: Theme.pillRadius
                         color: modelData.isToday
                             ? Theme.blue
                             : (dayHover.hovered ? Theme.tileBg : "transparent")
@@ -325,9 +344,13 @@ AnimatedPopup {
                             font.family: Theme.fontMono
                             font.pixelSize: 11
                             font.bold: modelData.isToday
-                            color: modelData.isToday
-                                ? Theme.crust
-                                : (modelData.inMonth ? Theme.text : Theme.surface2)
+                            color: {
+                                if (modelData.isToday)
+                                    return Theme.crust;
+                                if (!modelData.inMonth)
+                                    return Theme.surface2;
+                                return modelData.isWeekend ? Theme.subtext1 : Theme.text;
+                            }
                         }
                     }
                 }
@@ -346,18 +369,18 @@ AnimatedPopup {
             spacing: 10
 
             Rectangle {
-                Layout.preferredWidth: 36
-                Layout.preferredHeight: 36
-                radius: 10
+                Layout.preferredWidth: 34
+                Layout.preferredHeight: 34
+                radius: Theme.cardRadius
                 color: Theme.cardBg
                 border.width: 1
-                border.color: Theme.borderGlass
+                border.color: Theme.borderInner
 
                 SvgIcon {
                     anchors.centerIn: parent
                     name: root.system.weatherAvailable ? root.system.weatherIcon : "cloud-off"
                     color: Theme.yellow
-                    size: 20
+                    size: 18
                 }
             }
 

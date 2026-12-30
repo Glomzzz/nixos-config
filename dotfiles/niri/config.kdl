@@ -251,12 +251,20 @@ layer-rule {
 layer-rule {
     match namespace="^quickshell-bar$"
     background-effect {
+        blur true
+        xray false
+        noise 0.012
+    }
+}
+layer-rule {
+    match namespace="^quickshell-notif$"
+    background-effect {
         xray false
     }
 }
 layer-rule {
     match namespace="^quickshell-(popup|launcher|clipboard)$"
-    geometry-corner-radius 16
+    geometry-corner-radius 12
     background-effect {
         blur true
         xray false
@@ -265,7 +273,7 @@ layer-rule {
 }
 layer-rule {
     match namespace="^quickshell-osd$"
-    geometry-corner-radius 24
+    geometry-corner-radius 12
     background-effect {
         blur true
         xray false

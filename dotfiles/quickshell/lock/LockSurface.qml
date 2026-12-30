@@ -301,6 +301,8 @@ Item {
         onStatusChanged: {
             if (status === Image.Error && !root.usedFallback)
                 root.usedFallback = true;
+            else if (status === Image.Ready)
+                blurMask.scheduleUpdate();
         }
     }
 
@@ -315,12 +317,16 @@ Item {
         opacity: root.sidebarOpacity
         transform: Translate { x: root.sidebarSlideX }
 
+        onWidthChanged: blurMask.scheduleUpdate()
+        onHeightChanged: blurMask.scheduleUpdate()
+
+        // Wallpaper is static, so capturing once instead of live-blurring every frame avoids continuous 48px blur passes
         ShaderEffectSource {
             id: blurMask
             anchors.fill: parent
             sourceItem: backgroundImage
             sourceRect: Qt.rect(0, 0, formArea.width, formArea.height)
-            live: true
+            live: false
         }
 
         MultiEffect {

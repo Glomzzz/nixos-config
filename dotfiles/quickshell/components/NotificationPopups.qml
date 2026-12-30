@@ -9,9 +9,11 @@ PanelWindow {
 
     required property var notifications
     required property bool centerOpen
+    property var targetScreen: null
+    property bool osdActive: false
 
-    readonly property int cardWidth: 360
-    readonly property int sidePad: 20
+    readonly property int cardWidth: 376
+    readonly property int horizPad: 12
 
     property var entryMap: ({})
     property int gcRevision: 0
@@ -24,15 +26,20 @@ PanelWindow {
         return -1;
     }
 
+    // Bottom-center stacking: oldest on top, newest at bottom (closest to the bottom bar)
     function syncPopups() {
         const incoming = (root.notifications && root.notifications.popups) ? root.notifications.popups : [];
+        const ordered = [];
+        for (let idx = incoming.length - 1; idx >= 0; idx--)
+            ordered.push(incoming[idx]);
+
         const activeIds = {};
         const nextMap = Object.assign({}, entryMap);
         const now = Date.now();
         let mapDirty = false;
 
-        for (let i = 0; i < incoming.length; i++) {
-            const e = incoming[i];
+        for (let i = 0; i < ordered.length; i++) {
+            const e = ordered[i];
             activeIds[e.id] = true;
             const prev = nextMap[e.id];
 
@@ -76,14 +83,14 @@ PanelWindow {
             }
         }
 
-        // Mark removed popups as exiting so they animate out smoothly
+        // Mark removed popups as exiting so they glide down cleanly
         let hasExiting = false;
         for (let j = 0; j < toastModel.count; j++) {
             const item = toastModel.get(j);
             if (!activeIds[item.notifId]) {
                 if (!item.exiting) {
                     toastModel.setProperty(j, "exiting", true);
-                    toastModel.setProperty(j, "exitAt", now + Theme.animFast + 40);
+                    toastModel.setProperty(j, "exitAt", now + Theme.animFast + 30);
                 }
                 hasExiting = true;
             }
@@ -129,7 +136,7 @@ PanelWindow {
 
     Timer {
         id: gcTimer
-        interval: 40
+        interval: 35
         repeat: true
         onTriggered: {
             const now = Date.now();
@@ -157,19 +164,18 @@ PanelWindow {
         }
     }
 
-    screen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
+    screen: root.targetScreen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
     visible: toastModel.count > 0 && !centerOpen
 
+    // Bottom-center placement directly above the 32px bottom bar
     anchors {
-        top: true
-        right: true
+        bottom: true
     }
     margins {
-        top: 52
-        right: 12
+        bottom: Theme.barHeight + 12
     }
-    implicitWidth: cardWidth + sidePad
-    implicitHeight: screen ? Math.min(720, Math.max(360, screen.height - 96)) : 640
+    implicitWidth: cardWidth + horizPad * 2
+    implicitHeight: screen ? Math.min(640, Math.max(320, screen.height - 96)) : 560
     exclusiveZone: -1
     color: "transparent"
 
@@ -179,16 +185,30 @@ PanelWindow {
         }
     }
 
+    // Per-stack rounded blur region (Niri blurs only active cards, never empty space above)
+    BackgroundEffect.blurRegion: Region {
+        Region {
+            item: stackCol
+            radius: Theme.popupRadius
+        }
+    }
+
     WlrLayershell.namespace: "quickshell-notif"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     Column {
         id: stackCol
-        x: root.sidePad
-        y: 4
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        // Gracefully yield space whenever bottom-center OSD pops up
+        anchors.bottomMargin: root.osdActive ? 54 : 4
         width: root.cardWidth
-        spacing: 10
+        spacing: 8
+
+        Behavior on anchors.bottomMargin {
+            NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
+        }
 
         move: Transition {
             NumberAnimation {
@@ -220,7 +240,7 @@ PanelWindow {
 
                 property bool entered: false
                 property bool countdownResetting: false
-                property real slideX: 40
+                property real slideY: 22
                 property real cardOpacity: 0.0
 
                 function restartCountdown() {
@@ -236,7 +256,7 @@ PanelWindow {
 
                 Component.onCompleted: {
                     entered = true;
-                    slideX = 0;
+                    slideY = 0;
                     cardOpacity = 1.0;
                 }
 
@@ -253,7 +273,7 @@ PanelWindow {
                     if (exiting) {
                         cardOpacity = 0.0;
                     } else {
-                        slideX = 0;
+                        slideY = 0;
                         cardOpacity = 1.0;
                         if (timeoutMs > 0)
                             restartCountdown();
@@ -270,27 +290,26 @@ PanelWindow {
                         restartCountdown();
                 }
 
-                Behavior on slideX {
+                Behavior on slideY {
                     enabled: !toastSlot.exiting
                     NumberAnimation {
-                        duration: 190
+                        duration: 185
                         easing.type: Easing.OutQuint
                     }
                 }
 
                 Behavior on cardOpacity {
                     NumberAnimation {
-                        duration: toastSlot.exiting ? Theme.animFast : Theme.animFast
+                        duration: Theme.animFast
                         easing.type: toastSlot.exiting ? Easing.InCubic : Easing.OutCubic
                     }
                 }
 
-                // Exit slide animation (faster, no bounce on dismiss)
                 NumberAnimation {
                     id: exitSlideAnim
                     target: toastSlot
-                    property: "slideX"
-                    to: 48
+                    property: "slideY"
+                    to: 16
                     duration: Theme.animFast
                     easing.type: Easing.InCubic
                     running: toastSlot.exiting
@@ -301,11 +320,11 @@ PanelWindow {
                     width: parent.width
                     height: parent.height
                     radius: Theme.popupRadius
-                    color: Qt.rgba(17 / 255, 17 / 255, 27 / 255, 0.92)
+                    color: Theme.toastBg
                     border.width: 1
                     border.color: (toastSlot.entry && toastSlot.entry.urgency === 2)
                         ? Theme.borderDanger
-                        : (toastSlot.isHovered ? Theme.borderStrong : Theme.borderGlass)
+                        : (toastSlot.isHovered ? Theme.borderStrong : Theme.borderPopup)
                     opacity: Math.max(0.0, Math.min(1.0, toastSlot.cardOpacity))
                     clip: true
 
@@ -314,7 +333,19 @@ PanelWindow {
                     }
 
                     transform: Translate {
-                        x: toastSlot.slideX
+                        y: toastSlot.slideY
+                    }
+
+                    // Crisp 1px top specular glass rim
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.topMargin: 1
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: Theme.popupRadius
+                        anchors.rightMargin: Theme.popupRadius
+                        height: 1
+                        color: Theme.specularTop
                     }
 
                     // Left urgency accent strip
@@ -335,6 +366,15 @@ PanelWindow {
                         }
                     }
 
+                    // Right-click or middle-click anywhere on the toast dismisses immediately
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton | Qt.MiddleButton
+                        onTapped: {
+                            if (!toastSlot.exiting)
+                                root.notifications.dismiss(toastSlot.notifId);
+                        }
+                    }
+
                     ColumnLayout {
                         id: cardInner
                         anchors.top: parent.top
@@ -343,7 +383,7 @@ PanelWindow {
                         anchors.topMargin: 11
                         anchors.leftMargin: 14
                         anchors.rightMargin: 12
-                        spacing: 6
+                        spacing: 5
 
                         // App header row
                         RowLayout {
@@ -356,7 +396,7 @@ PanelWindow {
                                 radius: 7
                                 color: Theme.cardBg
                                 border.width: 1
-                                border.color: Theme.borderGlass
+                                border.color: Theme.borderInner
                                 clip: true
 
                                 Image {
@@ -397,8 +437,8 @@ PanelWindow {
                             Rectangle {
                                 Layout.preferredWidth: 20
                                 Layout.preferredHeight: 20
-                                radius: 10
-                                color: closeM.containsMouse ? Theme.surface1 : Theme.tileBg
+                                radius: 6
+                                color: closeM.containsMouse ? Theme.tileHoverBg : Theme.tileBg
                                 scale: closeM.pressed ? 0.92 : 1.0
 
                                 Behavior on scale {
@@ -470,7 +510,7 @@ PanelWindow {
                                 readonly property bool copied: root.notifications.copiedOtpId === toastSlot.notifId
                                 height: 24
                                 width: otpRow.implicitWidth + 16
-                                radius: 7
+                                radius: Theme.pillRadius
                                 color: copied ? Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.22) : Theme.tileActiveBg
                                 border.width: 1
                                 border.color: copied ? Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.45) : Theme.borderBlue
@@ -518,10 +558,10 @@ PanelWindow {
                                     required property var modelData
                                     height: 24
                                     width: actTxt.implicitWidth + 16
-                                    radius: 7
-                                    color: actM.containsMouse ? Theme.surface1 : Theme.tileBg
+                                    radius: Theme.pillRadius
+                                    color: actM.containsMouse ? Theme.tileHoverBg : Theme.tileBg
                                     border.width: 1
-                                    border.color: Theme.borderGlass
+                                    border.color: Theme.borderInner
                                     scale: actM.pressed ? 0.95 : 1.0
 
                                     Behavior on scale {
@@ -555,13 +595,13 @@ PanelWindow {
                         }
                     }
 
-                    // GPU-driven smooth countdown bar (120-240Hz, pauses cleanly on hover)
+                    // GPU-driven smooth countdown bar (pauses cleanly on hover)
                     Rectangle {
                         visible: toastSlot.timeoutMs > 0
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
-                        height: 3
+                        height: 2.5
                         color: Theme.trackBg
 
                         Rectangle {
@@ -571,7 +611,7 @@ PanelWindow {
                             anchors.bottom: parent.bottom
                             width: parent.width
                             color: toastSlot.accent
-                            opacity: toastSlot.isHovered ? 0.45 : 0.85
+                            opacity: toastSlot.isHovered ? 0.45 : 0.88
 
                             property real progress: 1.0
 

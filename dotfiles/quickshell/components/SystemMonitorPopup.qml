@@ -10,9 +10,9 @@ AnimatedPopup {
     required property var system
 
     layerNamespace: "quickshell-popup"
-    popupAlign: Qt.AlignRight | Qt.AlignTop
-    cardWidth: 380
-    cardHeight: monCol.implicitHeight + 28
+    popupAlign: Qt.AlignRight | Qt.AlignBottom
+    cardWidth: 376
+    cardHeight: monCol.implicitHeight + 26
     blurRadius: Theme.popupRadius
 
     onOpenChanged: {
@@ -30,10 +30,10 @@ AnimatedPopup {
     ColumnLayout {
         id: monCol
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 11
+        anchors.margins: 13
+        spacing: 9
 
-        // Header + Uptime & Load Average chips
+        // Header + Uptime & Load Average
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
@@ -41,7 +41,7 @@ AnimatedPopup {
             Rectangle {
                 Layout.preferredWidth: 30
                 Layout.preferredHeight: 30
-                radius: 9
+                radius: Theme.cardRadius
                 color: Theme.tileActiveBg
                 border.width: 1
                 border.color: Theme.borderBlue
@@ -50,7 +50,7 @@ AnimatedPopup {
                     anchors.centerIn: parent
                     name: "activity"
                     color: Theme.blue
-                    size: 16
+                    size: 15
                 }
             }
 
@@ -80,9 +80,12 @@ AnimatedPopup {
                 Layout.preferredWidth: 28
                 Layout.preferredHeight: 28
                 radius: 8
-                color: clsM.containsMouse ? Theme.surface1 : Theme.tileBg
+                color: clsM.containsMouse ? Theme.tileHoverBg : Theme.tileBg
                 border.width: 1
-                border.color: Theme.borderGlass
+                border.color: Theme.borderInner
+                scale: clsM.pressed ? 0.92 : 1.0
+
+                Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
 
                 SvgIcon {
                     anchors.centerIn: parent
@@ -104,20 +107,20 @@ AnimatedPopup {
         // CPU Sparkline card
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 96
+            Layout.preferredHeight: 92
             radius: Theme.cardRadius
             color: Theme.cardBg
             border.width: 1
-            border.color: Theme.borderGlass
+            border.color: Theme.borderInner
 
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 10
-                spacing: 6
+                spacing: 5
 
                 RowLayout {
                     Layout.fillWidth: true
-                    SvgIcon { name: "cpu"; color: Theme.blue; size: 14 }
+                    SvgIcon { name: "cpu"; color: Theme.blue; size: 13 }
                     Text {
                         text: "CPU"
                         font.family: Theme.fontSans
@@ -145,6 +148,7 @@ AnimatedPopup {
                 Sparkline {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    visible: root.shown
                     values: root.system.cpuHistory
                     maxValue: 100
                     lineColor: Theme.blue
@@ -157,11 +161,11 @@ AnimatedPopup {
         // Memory + Swap Sparkline card
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 104
+            Layout.preferredHeight: 100
             radius: Theme.cardRadius
             color: Theme.cardBg
             border.width: 1
-            border.color: Theme.borderGlass
+            border.color: Theme.borderInner
 
             ColumnLayout {
                 anchors.fill: parent
@@ -170,7 +174,7 @@ AnimatedPopup {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    SvgIcon { name: "memory"; color: Theme.green; size: 14 }
+                    SvgIcon { name: "memory"; color: Theme.green; size: 13 }
                     Text {
                         text: "Memory"
                         font.family: Theme.fontSans
@@ -198,6 +202,7 @@ AnimatedPopup {
                 Sparkline {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    visible: root.shown
                     values: root.system.ramHistory
                     maxValue: 100
                     lineColor: Theme.green
@@ -245,16 +250,16 @@ AnimatedPopup {
         // Network RX / TX dual Sparkline card (auto-scale)
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 96
+            Layout.preferredHeight: 92
             radius: Theme.cardRadius
             color: Theme.cardBg
             border.width: 1
-            border.color: Theme.borderGlass
+            border.color: Theme.borderInner
 
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 10
-                spacing: 6
+                spacing: 5
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -292,6 +297,7 @@ AnimatedPopup {
                 Sparkline {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    visible: root.shown
                     values: root.system.netRxHistory
                     secondaryValues: root.system.netTxHistory
                     maxValue: 0
@@ -303,20 +309,20 @@ AnimatedPopup {
             }
         }
 
-        // Top 5 CPU processes
+        // Top 5 CPU processes with subtle utilization bar
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: procCol.implicitHeight + 18
             radius: Theme.cardRadius
             color: Theme.cardBg
             border.width: 1
-            border.color: Theme.borderGlass
+            border.color: Theme.borderInner
 
             ColumnLayout {
                 id: procCol
                 anchors.fill: parent
                 anchors.margins: 9
-                spacing: 5
+                spacing: 4
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -349,36 +355,55 @@ AnimatedPopup {
                 Repeater {
                     model: root.system.topProcesses
 
-                    delegate: RowLayout {
+                    delegate: Item {
                         required property var modelData
+                        readonly property real cpuVal: Math.max(0, Math.min(100, parseFloat(modelData.cpu) || 0))
                         Layout.fillWidth: true
-                        spacing: 6
+                        Layout.preferredHeight: 20
 
-                        Text {
-                            Layout.fillWidth: true
-                            text: modelData.name
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            color: Theme.text
-                            elide: Text.ElideRight
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: Math.max(0, parent.width * (parent.cpuVal / 100.0))
+                            radius: 4
+                            color: parent.cpuVal >= 25
+                                ? Qt.rgba(250 / 255, 179 / 255, 135 / 255, 0.12)
+                                : Qt.rgba(137 / 255, 180 / 255, 250 / 255, 0.09)
                         }
 
-                        Text {
-                            Layout.preferredWidth: 44
-                            horizontalAlignment: Text.AlignRight
-                            text: modelData.cpu + "%"
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            color: parseFloat(modelData.cpu) >= 25 ? Theme.peach : Theme.blue
-                        }
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 4
+                            anchors.rightMargin: 2
+                            spacing: 6
 
-                        Text {
-                            Layout.preferredWidth: 44
-                            horizontalAlignment: Text.AlignRight
-                            text: modelData.mem + "%"
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            color: Theme.subtext0
+                            Text {
+                                Layout.fillWidth: true
+                                text: modelData.name
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                color: Theme.text
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                Layout.preferredWidth: 44
+                                horizontalAlignment: Text.AlignRight
+                                text: modelData.cpu + "%"
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                color: parseFloat(modelData.cpu) >= 25 ? Theme.peach : Theme.blue
+                            }
+
+                            Text {
+                                Layout.preferredWidth: 44
+                                horizontalAlignment: Text.AlignRight
+                                text: modelData.mem + "%"
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                color: Theme.subtext0
+                            }
                         }
                     }
                 }

@@ -33,11 +33,11 @@ Variants {
         screen: modelData
 
         anchors {
-            top: true
+            bottom: true
             left: true
             right: true
         }
-        implicitHeight: Theme.barWindowHeight
+        implicitHeight: Theme.barHeight
         exclusiveZone: Theme.barExclusiveZone
         color: "transparent"
 
@@ -45,57 +45,72 @@ Variants {
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-        BackgroundEffect.blurRegion: Region {
-            Region {
-                item: leftIsland
-                radius: Theme.barRadius
-            }
-            Region {
-                item: centerIsland
-                radius: Theme.barRadius
-            }
-            Region {
-                item: rightIsland
-                radius: Theme.barRadius
-            }
-        }
-
         property bool trayExpanded: false
         readonly property string outputName: modelData ? (modelData.name || "") : ""
         readonly property var outputWorkspaces: root.niri.workspacesForOutput(outputName)
-        readonly property string activeTitle: root.niri.truncateTitle(root.niri.activeWindowTitleForOutput(outputName), 50)
+        readonly property string activeTitle: root.niri.truncateTitle(root.niri.activeWindowTitleForOutput(outputName), 52)
+        readonly property int activeWsIndex: {
+            let fallback = -1;
+            for (let i = 0; i < outputWorkspaces.length; i++) {
+                const ws = outputWorkspaces[i];
+                if (ws && ws.is_focused)
+                    return i;
+                if (ws && ws.is_active && fallback === -1)
+                    fallback = i;
+            }
+            return fallback;
+        }
+        readonly property bool activeWsFocused: activeWsIndex >= 0
+            && activeWsIndex < outputWorkspaces.length
+            && !!outputWorkspaces[activeWsIndex].is_focused
 
+        // Minute precision avoids needless 1Hz full-bar redraws across every monitor.
         SystemClock {
             id: clock
-            precision: SystemClock.Seconds
+            precision: SystemClock.Minutes
         }
 
-        // Left floating glass island
+        // Full-width flush bottom obsidian glass bar (Style A)
         Rectangle {
-            id: leftIsland
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.barSideMargin
-            anchors.top: parent.top
-            anchors.topMargin: Theme.barTopMargin
-            height: Theme.barIslandHeight
-            width: leftRow.implicitWidth + 20
-            radius: Theme.barRadius
+            id: barSurface
+            anchors.fill: parent
             color: Theme.barBg
-            border.width: 1
-            border.color: Theme.borderGlass
 
+            // Crisp 1px top hairline border
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: 1
+                color: Theme.borderGlass
+            }
+
+            // Subtle 1px inner specular top highlight
+            Rectangle {
+                anchors.top: parent.top
+                anchors.topMargin: 1
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: 1
+                color: Theme.specularTop
+                opacity: 0.7
+            }
+
+            // Left section: Launcher + Sliding Workspaces + keyd badge + Window title
             RowLayout {
                 id: leftRow
-                anchors.centerIn: parent
+                anchors.left: parent.left
+                anchors.leftMargin: Theme.barSideMargin
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
 
                 // NixOS launcher button -> Spotlight Launcher
                 Rectangle {
-                    Layout.preferredWidth: 26
-                    Layout.preferredHeight: 26
-                    radius: 7
+                    Layout.preferredWidth: 24
+                    Layout.preferredHeight: 24
+                    radius: Theme.pillRadius
                     color: launcherMouse.containsMouse ? Theme.pillBg : "transparent"
-                    scale: launcherMouse.pressed ? 0.92 : (launcherMouse.containsMouse ? 1.04 : 1.0)
+                    scale: launcherMouse.pressed ? 0.92 : 1.0
 
                     Behavior on scale {
                         NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic }
@@ -108,7 +123,7 @@ Variants {
                         anchors.centerIn: parent
                         name: "nixos"
                         color: Theme.blue
-                        size: 18
+                        size: 16
                     }
 
                     MouseArea {
@@ -120,83 +135,118 @@ Variants {
                     }
                 }
 
-                // Niri workspaces (per-output, sorted by idx)
-                RowLayout {
-                    spacing: 3
+                // Niri workspaces with smooth sliding active capsule (zero layout jitter)
+                Rectangle {
+                    visible: barWin.outputWorkspaces.length > 0
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: wsTrackRow.implicitWidth + 4
+                    radius: 7
+                    color: Qt.rgba(255 / 255, 255 / 255, 255 / 255, 0.04)
+                    border.width: 1
+                    border.color: Theme.borderInner
 
-                    Repeater {
-                        model: barWin.outputWorkspaces
+                    Item {
+                        anchors.fill: parent
+                        anchors.margins: 2
 
-                        delegate: Rectangle {
-                            required property var modelData
-                            readonly property bool isFocused: !!modelData.is_focused
-                            readonly property bool isActive: !!modelData.is_active
-                            readonly property bool isUrgent: !!modelData.is_urgent
-                            readonly property bool isEmpty: modelData.active_window_id === null || modelData.active_window_id === undefined
+                        // Sliding highlight capsule behind active workspace
+                        Rectangle {
+                            id: wsSlider
+                            readonly property Item targetItem: (barWin.activeWsIndex >= 0 && barWin.activeWsIndex < wsRepeater.count)
+                                ? wsRepeater.itemAt(barWin.activeWsIndex)
+                                : null
+                            visible: targetItem !== null
+                            x: targetItem ? targetItem.x : 0
+                            y: 0
+                            width: targetItem ? targetItem.width : 24
+                            height: parent.height
+                            radius: 5
+                            color: barWin.activeWsFocused ? Theme.blue : Theme.tileActiveBg
+                            border.width: barWin.activeWsFocused ? 0 : 1
+                            border.color: Theme.borderBlue
 
-                            // Constant width prevents sibling pills, keyd badge, and window title from jittering on focus switch
-                            Layout.preferredWidth: modelData.name ? Math.max(26, wsTxt.implicitWidth + 12) : 26
-                            Layout.preferredHeight: 22
-                            radius: 7
-                            scale: wsMouse.pressed ? 0.93 : 1.0
-                            color: {
-                                if (isFocused)
-                                    return Theme.blue;
-                                if (wsMouse.containsMouse)
-                                    return Theme.surface2;
-                                if (isEmpty)
-                                    return "transparent";
-                                return Theme.pillBg;
+                            Behavior on x {
+                                NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
                             }
-
+                            Behavior on width {
+                                NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
+                            }
                             Behavior on color {
-                                ColorAnimation { duration: Theme.animInstant }
+                                ColorAnimation { duration: Theme.animFast }
                             }
-                            Behavior on scale {
-                                NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic }
-                            }
+                        }
 
-                            Text {
-                                id: wsTxt
-                                anchors.centerIn: parent
-                                text: modelData.name ? String(modelData.name) : String(modelData.idx)
-                                font.family: Theme.fontMono
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                color: {
-                                    if (parent.isFocused)
-                                        return Theme.base;
-                                    if (parent.isUrgent)
-                                        return Theme.red;
-                                    if (parent.isActive)
-                                        return Theme.blue;
-                                    if (parent.isEmpty)
-                                        return Theme.overlay0;
-                                    return Theme.text;
+                        Row {
+                            id: wsTrackRow
+                            spacing: 2
+                            height: parent.height
+
+                            Repeater {
+                                id: wsRepeater
+                                model: barWin.outputWorkspaces
+
+                                delegate: Item {
+                                    required property var modelData
+                                    readonly property bool isFocused: !!modelData.is_focused
+                                    readonly property bool isActive: !!modelData.is_active
+                                    readonly property bool isUrgent: !!modelData.is_urgent
+                                    readonly property bool isEmpty: modelData.active_window_id === null || modelData.active_window_id === undefined
+
+                                    width: modelData.name ? Math.max(24, wsTxt.implicitWidth + 12) : 24
+                                    height: parent.height
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: 5
+                                        scale: wsMouse.pressed ? 0.92 : 1.0
+                                        color: {
+                                            if (parent.isFocused || parent.isActive)
+                                                return "transparent";
+                                            if (wsMouse.containsMouse)
+                                                return Theme.pillBg;
+                                            return "transparent";
+                                        }
+
+                                        Behavior on color {
+                                            ColorAnimation { duration: Theme.animInstant }
+                                        }
+                                        Behavior on scale {
+                                            NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic }
+                                        }
+                                    }
+
+                                    Text {
+                                        id: wsTxt
+                                        anchors.centerIn: parent
+                                        text: modelData.name ? String(modelData.name) : String(modelData.idx)
+                                        font.family: Theme.fontMono
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
+                                        color: {
+                                            if (parent.isFocused)
+                                                return Theme.crust;
+                                            if (parent.isUrgent)
+                                                return Theme.red;
+                                            if (parent.isActive)
+                                                return Theme.blue;
+                                            if (parent.isEmpty)
+                                                return Theme.overlay0;
+                                            return Theme.text;
+                                        }
+
+                                        Behavior on color {
+                                            ColorAnimation { duration: Theme.animInstant }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: wsMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.niri.focusWorkspace(modelData.idx)
+                                    }
                                 }
-
-                                Behavior on color {
-                                    ColorAnimation { duration: Theme.animInstant }
-                                }
-                            }
-
-                            // Active-not-focused blue underline for secondary monitor
-                            Rectangle {
-                                anchors.bottom: parent.bottom
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                width: 12
-                                height: 2
-                                radius: 1
-                                color: Theme.blue
-                                visible: parent.isActive && !parent.isFocused
-                            }
-
-                            MouseArea {
-                                id: wsMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.niri.focusWorkspace(modelData.idx)
                             }
                         }
                     }
@@ -206,10 +256,10 @@ Variants {
                 Rectangle {
                     visible: root.system.keydLayerText !== ""
                     Layout.preferredHeight: 20
-                    Layout.preferredWidth: keydTxt.implicitWidth + 12
-                    radius: 6
+                    Layout.preferredWidth: keydTxt.implicitWidth + 10
+                    radius: 5
                     color: root.system.keydLayerText.includes("SEL")
-                        ? Qt.rgba(249 / 255, 226 / 255, 175 / 255, 0.22)
+                        ? Qt.rgba(249 / 255, 226 / 255, 175 / 255, 0.20)
                         : Theme.tileMauveBg
                     border.width: 1
                     border.color: root.system.keydLayerText.includes("SEL")
@@ -231,7 +281,7 @@ Variants {
                 Rectangle {
                     visible: barWin.activeTitle !== ""
                     Layout.preferredWidth: 1
-                    Layout.preferredHeight: 16
+                    Layout.preferredHeight: 14
                     color: Theme.divider
                 }
 
@@ -245,115 +295,186 @@ Variants {
                     Layout.maximumWidth: 260
                 }
             }
-        }
 
-        // Center floating glass island (clock + weather -> toggles CalendarPopup)
-        Rectangle {
-            id: centerIsland
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: Theme.barTopMargin
-            height: Theme.barIslandHeight
-            width: centerRow.implicitWidth + 24
-            radius: Theme.barRadius
-            scale: centerMouse.pressed ? 0.96 : 1.0
-            color: (centerMouse.containsMouse || root.calendarOpen) ? Theme.barBgHover : Theme.barBg
-            border.width: 1
-            border.color: root.calendarOpen ? Theme.borderBlue : Theme.borderGlass
-
-            Behavior on color {
-                ColorAnimation { duration: Theme.animInstant }
-            }
-            Behavior on border.color {
-                ColorAnimation { duration: Theme.animInstant }
-            }
-            Behavior on scale {
-                NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic }
-            }
-
+            // Center section: Clock (HH:mm) + Weather + Live Music Capsule
             RowLayout {
-                id: centerRow
-                anchors.centerIn: parent
-                spacing: 9
-
-                Text {
-                    text: Qt.formatDateTime(clock.date, "HH:mm:ss")
-                    font.family: Theme.fontMono
-                    font.pixelSize: 14
-                    font.bold: true
-                    color: Theme.textBright
-                }
-
-                Rectangle {
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: 16
-                    color: Theme.divider
-                }
-
-                RowLayout {
-                    spacing: 5
-
-                    SvgIcon {
-                        name: root.system.weatherAvailable ? root.system.weatherIcon : "cloud-off"
-                        color: Theme.yellow
-                        opacity: root.system.weatherAvailable ? 1.0 : 0.65
-                        size: 15
-                    }
-
-                    Text {
-                        text: root.system.weatherAvailable ? root.system.weatherTempText : "--°C"
-                        font.family: Theme.fontMono
-                        font.pixelSize: 12
-                        color: root.system.weatherAvailable ? Theme.text : Theme.yellow
-                        opacity: root.system.weatherAvailable ? 1.0 : 0.72
-                    }
-
-                    Text {
-                        visible: root.system.weatherAvailable
-                        text: "KL"
-                        font.family: Theme.fontSans
-                        font.pixelSize: 11
-                        color: Theme.subtext0
-                    }
-                }
-            }
-
-            MouseArea {
-                id: centerMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.toggleCalendar(barWin.modelData)
-            }
-        }
-
-        // Right floating glass island
-        Rectangle {
-            id: rightIsland
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.barSideMargin
-            anchors.top: parent.top
-            anchors.topMargin: Theme.barTopMargin
-            height: Theme.barIslandHeight
-            width: rightRow.implicitWidth + 18
-            radius: Theme.barRadius
-            color: Theme.barBg
-            border.width: 1
-            border.color: (root.controlCenterOpen || root.monitorOpen || root.notificationsOpen) ? Theme.borderBlue : Theme.borderGlass
-
-            Behavior on width {
-                NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
-            }
-            Behavior on border.color {
-                ColorAnimation { duration: Theme.animInstant }
-            }
-
-            RowLayout {
-                id: rightRow
+                id: centerCluster
                 anchors.centerIn: parent
                 spacing: 8
 
-                // Smooth animated horizontal clip-reveal tray drawer
+                Rectangle {
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: clockWeatherRow.implicitWidth + 16
+                    radius: Theme.pillRadius
+                    scale: centerMouse.pressed ? 0.96 : 1.0
+                    color: (centerMouse.containsMouse || root.calendarOpen) ? Theme.pillBg : "transparent"
+                    border.width: root.calendarOpen ? 1 : 0
+                    border.color: Theme.borderBlue
+
+                    Behavior on color { ColorAnimation { duration: Theme.animInstant } }
+                    Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
+
+                    RowLayout {
+                        id: clockWeatherRow
+                        anchors.centerIn: parent
+                        spacing: 8
+
+                        Text {
+                            text: Qt.formatDateTime(clock.date, "HH:mm")
+                            font.family: Theme.fontMono
+                            font.pixelSize: 13
+                            font.bold: true
+                            color: Theme.textBright
+                        }
+
+                        Rectangle {
+                            Layout.preferredWidth: 1
+                            Layout.preferredHeight: 12
+                            color: Theme.divider
+                        }
+
+                        RowLayout {
+                            spacing: 4
+
+                            SvgIcon {
+                                name: root.system.weatherAvailable ? root.system.weatherIcon : "cloud-off"
+                                color: Theme.yellow
+                                opacity: root.system.weatherAvailable ? 0.95 : 0.60
+                                size: 13
+                            }
+
+                            Text {
+                                text: root.system.weatherAvailable ? root.system.weatherTempText : "--°C"
+                                font.family: Theme.fontMono
+                                font.pixelSize: 12
+                                color: root.system.weatherAvailable ? Theme.text : Theme.yellow
+                                opacity: root.system.weatherAvailable ? 1.0 : 0.72
+                            }
+
+                            Text {
+                                visible: root.system.weatherAvailable
+                                text: "KL"
+                                font.family: Theme.fontSans
+                                font.pixelSize: 11
+                                color: Theme.subtext0
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        id: centerMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.toggleCalendar(barWin.modelData)
+                    }
+                }
+
+                // Live Music Capsule (directly visible on bar whenever a player is active)
+                Rectangle {
+                    id: musicPill
+                    visible: root.media.hasPlayer && root.media.title !== ""
+                    Layout.preferredHeight: 22
+                    Layout.preferredWidth: Math.min(186, musicRow.implicitWidth + 16)
+                    radius: Theme.pillRadius
+                    scale: musicMouse.pressed ? 0.96 : 1.0
+                    color: root.media.isPlaying
+                        ? (musicMouse.containsMouse ? Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.16) : Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.10))
+                        : (musicMouse.containsMouse ? Theme.tileHoverBg : Theme.tileBg)
+                    border.width: 1
+                    border.color: root.media.isPlaying
+                        ? Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.26)
+                        : Theme.borderInner
+
+                    Behavior on color { ColorAnimation { duration: Theme.animInstant } }
+                    Behavior on border.color { ColorAnimation { duration: Theme.animFast } }
+                    Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
+
+                    RowLayout {
+                        id: musicRow
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 6
+
+                        // 3-bar mini equalizer (animates only while playing)
+                        Row {
+                            spacing: 1.5
+                            Layout.alignment: Qt.AlignVCenter
+                            height: 10
+
+                            Repeater {
+                                model: [
+                                    { minH: 3, maxH: 10, restH: 4, dur: 460 },
+                                    { minH: 4, maxH: 9, restH: 7, dur: 380 },
+                                    { minH: 2, maxH: 8, restH: 3, dur: 520 }
+                                ]
+
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    width: 2
+                                    radius: 1
+                                    color: root.media.isPlaying ? Theme.green : Theme.subtext0
+                                    anchors.bottom: parent.bottom
+                                    height: root.media.isPlaying ? modelData.maxH : modelData.restH
+
+                                    SequentialAnimation on height {
+                                        running: root.media.isPlaying
+                                        loops: Animation.Infinite
+                                        NumberAnimation {
+                                            to: modelData.minH
+                                            duration: modelData.dur
+                                            easing.type: Easing.InOutSine
+                                        }
+                                        NumberAnimation {
+                                            to: modelData.maxH
+                                            duration: modelData.dur
+                                            easing.type: Easing.InOutSine
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.media.artist !== ""
+                                ? (root.media.title + " · " + root.media.artist)
+                                : root.media.title
+                            font.family: Theme.fontSans
+                            font.pixelSize: 11
+                            color: root.media.isPlaying ? Theme.text : Theme.subtext0
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    MouseArea {
+                        id: musicMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton)
+                                root.media.next();
+                            else if (mouse.button === Qt.MiddleButton)
+                                root.media.previous();
+                            else
+                                root.media.togglePlaying();
+                        }
+                    }
+                }
+            }
+
+            // Right section: Tray Drawer + 2-line Netspeed + CPU/Temp + Audio/BT/Notif/Battery
+            RowLayout {
+                id: rightRow
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.barSideMargin
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 7
+
+                // Smooth clip-reveal tray drawer (no competing outer bar width animation)
                 Item {
                     id: trayReveal
                     clip: true
@@ -374,9 +495,9 @@ Variants {
                         id: trayInner
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: 6
+                        spacing: 5
 
-                        // SystemTray SNI icons
+                        // SystemTray SNI icons (context menu opens cleanly above bottom bar)
                         Repeater {
                             model: SystemTray.items
 
@@ -384,13 +505,13 @@ Variants {
                                 required property var modelData
                                 Layout.preferredWidth: 22
                                 Layout.preferredHeight: 22
-                                radius: 6
+                                radius: 5
                                 color: trayItemMouse.containsMouse ? Theme.pillBg : "transparent"
 
                                 IconImage {
                                     anchors.centerIn: parent
-                                    width: 16
-                                    height: 16
+                                    width: 15
+                                    height: 15
                                     source: modelData.icon
                                     mipmap: true
                                 }
@@ -404,7 +525,7 @@ Variants {
                                     onClicked: mouse => {
                                         if (mouse.button === Qt.RightButton || modelData.onlyMenu) {
                                             if (modelData.hasMenu) {
-                                                const pt = mapToItem(null, 0, height + 6);
+                                                const pt = mapToItem(null, 0, -4);
                                                 modelData.display(barWin, Math.round(pt.x), Math.round(pt.y));
                                             } else {
                                                 modelData.secondaryActivate();
@@ -414,77 +535,6 @@ Variants {
                                         }
                                     }
                                 }
-                            }
-                        }
-
-                        // Compact MPRIS playing chip with 3-bar mini equalizer
-                        Rectangle {
-                            visible: root.media.hasPlayer && root.media.isPlaying
-                            Layout.preferredHeight: 22
-                            Layout.preferredWidth: Math.min(140, mprisTxt.implicitWidth + 30)
-                            radius: 6
-                            color: Theme.tileActiveBg
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 6
-                                anchors.rightMargin: 6
-                                spacing: 5
-
-                                // Animated 3-bar mini equalizer
-                                Row {
-                                    spacing: 1.5
-                                    Layout.alignment: Qt.AlignVCenter
-                                    height: 10
-
-                                    Repeater {
-                                        model: [
-                                            { minH: 3, maxH: 10, dur: 460 },
-                                            { minH: 4, maxH: 9, dur: 380 },
-                                            { minH: 2, maxH: 8, dur: 520 }
-                                        ]
-
-                                        delegate: Rectangle {
-                                            required property var modelData
-                                            width: 2
-                                            radius: 1
-                                            color: Theme.green
-                                            anchors.bottom: parent.bottom
-                                            height: modelData.maxH
-
-                                            SequentialAnimation on height {
-                                                running: root.media.isPlaying && barWin.trayExpanded
-                                                loops: Animation.Infinite
-                                                NumberAnimation {
-                                                    to: modelData.minH
-                                                    duration: modelData.dur
-                                                    easing.type: Easing.InOutSine
-                                                }
-                                                NumberAnimation {
-                                                    to: modelData.maxH
-                                                    duration: modelData.dur
-                                                    easing.type: Easing.InOutSine
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Text {
-                                    id: mprisTxt
-                                    Layout.fillWidth: true
-                                    text: root.media.title
-                                    font.family: Theme.fontSans
-                                    font.pixelSize: 10
-                                    color: Theme.green
-                                    elide: Text.ElideRight
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.media.togglePlaying()
                             }
                         }
 
@@ -512,11 +562,11 @@ Variants {
                             }
                         }
 
-                        // Clipboard history button -> Quickshell ClipboardPopup
+                        // Clipboard history button
                         Rectangle {
                             Layout.preferredWidth: 22
                             Layout.preferredHeight: 22
-                            radius: 6
+                            radius: 5
                             color: clipMouse.containsMouse ? Theme.pillBg : "transparent"
                             scale: clipMouse.pressed ? 0.90 : 1.0
 
@@ -547,7 +597,7 @@ Variants {
                     visible: root.niri.isScreensharing
                     Layout.preferredWidth: 22
                     Layout.preferredHeight: 22
-                    radius: 6
+                    radius: 5
                     color: Theme.dangerBg
                     border.width: 1
                     border.color: Theme.borderDanger
@@ -564,7 +614,7 @@ Variants {
                 Rectangle {
                     Layout.preferredHeight: 22
                     Layout.preferredWidth: drawerChipRow.implicitWidth + 12
-                    radius: 7
+                    radius: Theme.pillRadius
                     scale: drawerMouse.pressed ? 0.92 : 1.0
                     color: (drawerMouse.containsMouse || barWin.trayExpanded) ? Theme.pillBg : Theme.tileBg
 
@@ -579,7 +629,7 @@ Variants {
                         SvgIcon {
                             name: "chevron-left"
                             color: Theme.subtext0
-                            size: 12
+                            size: 11
                             rotation: barWin.trayExpanded ? 180 : 0
 
                             Behavior on rotation {
@@ -589,8 +639,8 @@ Variants {
 
                         Rectangle {
                             visible: SystemTray.items.values && SystemTray.items.values.length > 0 && !barWin.trayExpanded
-                            width: 6
-                            height: 6
+                            width: 5
+                            height: 5
                             radius: 3
                             color: Theme.blue
                         }
@@ -613,11 +663,11 @@ Variants {
                     }
                 }
 
-                // Combined clickable Sensor pill (Netspeed + CPU + Temp -> SystemMonitorPopup)
+                // Clickable Sensor pill (2-line fixed-width Netspeed + fixed-width CPU & Temp -> SystemMonitorPopup)
                 Rectangle {
-                    Layout.preferredHeight: 28
-                    Layout.preferredWidth: sensorRow.implicitWidth + 12
-                    radius: 8
+                    Layout.preferredHeight: 26
+                    Layout.preferredWidth: sensorRow.implicitWidth + 10
+                    radius: Theme.pillRadius
                     scale: sensorMouse.pressed ? 0.96 : 1.0
                     color: (sensorMouse.containsMouse || root.monitorOpen) ? Theme.pillBg : "transparent"
 
@@ -627,16 +677,16 @@ Variants {
                     RowLayout {
                         id: sensorRow
                         anchors.centerIn: parent
-                        spacing: 8
+                        spacing: 7
 
-                        // 2-line fixed-width monospaced netspeed
+                        // 2-line stacked fixed-width monospaced netspeed (down on top, up on bottom)
                         Item {
-                            Layout.preferredWidth: 66
-                            Layout.preferredHeight: 26
+                            Layout.preferredWidth: 64
+                            Layout.preferredHeight: 24
 
                             Column {
                                 anchors.centerIn: parent
-                                spacing: 0
+                                spacing: -1
 
                                 Row {
                                     spacing: 3
@@ -644,14 +694,14 @@ Variants {
                                         anchors.verticalCenter: parent.verticalCenter
                                         name: "arrow-down"
                                         color: Theme.sky
-                                        size: 9
+                                        size: 8
                                     }
                                     Text {
                                         text: root.system.netDown
                                         font.family: Theme.fontMono
                                         font.pixelSize: 10
                                         color: Theme.text
-                                        width: 52
+                                        width: 51
                                         horizontalAlignment: Text.AlignRight
                                     }
                                 }
@@ -662,14 +712,14 @@ Variants {
                                         anchors.verticalCenter: parent.verticalCenter
                                         name: "arrow-up"
                                         color: Theme.mauve
-                                        size: 9
+                                        size: 8
                                     }
                                     Text {
                                         text: root.system.netUp
                                         font.family: Theme.fontMono
                                         font.pixelSize: 10
-                                        color: Theme.text
-                                        width: 52
+                                        color: Theme.subtext1
+                                        width: 51
                                         horizontalAlignment: Text.AlignRight
                                     }
                                 }
@@ -678,17 +728,17 @@ Variants {
 
                         Rectangle {
                             Layout.preferredWidth: 1
-                            Layout.preferredHeight: 16
+                            Layout.preferredHeight: 14
                             color: Theme.divider
                         }
 
-                        // CPU usage
+                        // CPU usage (fixed width prevents horizontal shift)
                         RowLayout {
-                            spacing: 4
+                            spacing: 3
                             SvgIcon {
                                 name: "cpu"
                                 color: Theme.subtext0
-                                size: 13
+                                size: 12
                             }
                             Text {
                                 text: root.system.cpuPercent + "%"
@@ -696,23 +746,26 @@ Variants {
                                 font.pixelSize: 11
                                 color: Theme.text
                                 Layout.preferredWidth: 28
+                                horizontalAlignment: Text.AlignRight
                             }
                         }
 
-                        // Package temperature
+                        // Package temperature (fixed width prevents horizontal shift)
                         RowLayout {
                             visible: root.system.hasTempSensor
-                            spacing: 3
+                            spacing: 2
                             SvgIcon {
                                 name: "temp"
                                 color: root.system.cpuTempC >= 105 ? Theme.red : (root.system.cpuTempC >= 95 ? Theme.yellow : Theme.subtext0)
-                                size: 13
+                                size: 12
                             }
                             Text {
                                 text: root.system.cpuTempC + "°C"
                                 font.family: Theme.fontMono
                                 font.pixelSize: 11
                                 color: root.system.cpuTempC >= 105 ? Theme.red : (root.system.cpuTempC >= 95 ? Theme.yellow : Theme.text)
+                                Layout.preferredWidth: 32
+                                horizontalAlignment: Text.AlignRight
                             }
                         }
                     }
@@ -734,15 +787,15 @@ Variants {
 
                 Rectangle {
                     Layout.preferredWidth: 1
-                    Layout.preferredHeight: 16
+                    Layout.preferredHeight: 14
                     color: Theme.divider
                 }
 
-                // Audio volume (scroll adjusts, left-click mutes, right-click opens pwvucontrol)
+                // Audio volume (fixed-width text prevents bar jitter on 9%->10%->100%)
                 Rectangle {
                     Layout.preferredHeight: 24
                     Layout.preferredWidth: volRow.implicitWidth + 8
-                    radius: 7
+                    radius: Theme.pillRadius
                     scale: volMouse.pressed ? 0.92 : 1.0
                     color: volMouse.containsMouse ? Theme.pillBg : "transparent"
 
@@ -756,8 +809,8 @@ Variants {
 
                         SvgIcon {
                             name: root.audio.muted ? "volume-mute" : (root.audio.volumePercent < 35 ? "volume-low" : "volume")
-                            color: root.audio.muted ? Theme.overlay0 : Theme.blue
-                            size: 14
+                            color: root.audio.muted ? Theme.overlay0 : (volMouse.containsMouse ? Theme.blue : Theme.subtext1)
+                            size: 13
                         }
 
                         Text {
@@ -765,6 +818,8 @@ Variants {
                             font.family: Theme.fontMono
                             font.pixelSize: 11
                             color: root.audio.muted ? Theme.overlay0 : Theme.text
+                            Layout.preferredWidth: 30
+                            horizontalAlignment: Text.AlignRight
                         }
                     }
 
@@ -791,7 +846,7 @@ Variants {
                     visible: root.system.btAvailable
                     Layout.preferredHeight: 24
                     Layout.preferredWidth: btRow.implicitWidth + 8
-                    radius: 7
+                    radius: Theme.pillRadius
                     scale: btMouse.pressed ? 0.92 : 1.0
                     color: btMouse.containsMouse ? Theme.pillBg : "transparent"
 
@@ -806,7 +861,7 @@ Variants {
                         SvgIcon {
                             name: root.system.btEnabled ? "bluetooth" : "bluetooth-off"
                             color: root.system.btConnectedCount > 0 ? Theme.blue : (root.system.btEnabled ? Theme.subtext0 : Theme.overlay0)
-                            size: 14
+                            size: 13
                         }
 
                         Text {
@@ -823,16 +878,22 @@ Variants {
                         id: btMouse
                         anchors.fill: parent
                         hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.system.openBluetoothManager()
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton)
+                                root.system.openBluetoothManager();
+                            else
+                                root.toggleControlCenter(barWin.modelData);
+                        }
                     }
                 }
 
-                // Notification bell (native Quickshell.Services.Notifications)
+                // Notification bell
                 Rectangle {
                     Layout.preferredHeight: 24
-                    Layout.preferredWidth: bellRow.implicitWidth + 10
-                    radius: 7
+                    Layout.preferredWidth: bellRow.implicitWidth + 8
+                    radius: Theme.pillRadius
                     scale: bellMouse.pressed ? 0.92 : 1.0
                     color: (bellMouse.containsMouse || root.notificationsOpen) ? Theme.pillBg : "transparent"
 
@@ -845,8 +906,8 @@ Variants {
                         spacing: 3
 
                         Item {
-                            Layout.preferredWidth: 15
-                            Layout.preferredHeight: 15
+                            Layout.preferredWidth: 14
+                            Layout.preferredHeight: 14
 
                             SvgIcon {
                                 anchors.centerIn: parent
@@ -855,8 +916,8 @@ Variants {
                                     ? Theme.overlay0
                                     : (root.notifications.inhibited
                                         ? Theme.yellow
-                                        : (root.notifications.hasUnread ? Theme.textBright : Theme.subtext0))
-                                size: 14
+                                        : (root.notifications.hasUnread ? Theme.textBright : Theme.subtext1))
+                                size: 13
                             }
 
                             Rectangle {
@@ -868,7 +929,7 @@ Variants {
                                 radius: 3
                                 color: root.notifications.inhibited ? Theme.yellow : Theme.red
                                 border.width: 1
-                                border.color: Theme.mantle
+                                border.color: Theme.crust
                             }
                         }
 
@@ -876,7 +937,7 @@ Variants {
                             visible: root.notifications.hasUnread && !root.notifications.dnd
                             text: String(root.notifications.unreadCount)
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                             font.bold: true
                             color: root.notifications.inhibited ? Theme.yellow : Theme.textBright
                         }
@@ -900,9 +961,9 @@ Variants {
                 // Battery (laptop) or Power button (desktop) -> toggles Control Center
                 Rectangle {
                     id: ccTrigger
-                    Layout.preferredHeight: 24
+                    Layout.preferredHeight: 22
                     Layout.preferredWidth: ccRow.implicitWidth + 12
-                    radius: 8
+                    radius: Theme.pillRadius
                     scale: ccMouse.pressed ? 0.92 : 1.0
 
                     property bool blinkAlt: false
@@ -920,13 +981,22 @@ Variants {
                         if (root.controlCenterOpen || ccMouse.containsMouse)
                             return root.system.hasBattery
                                 ? Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.22)
-                                : Theme.surface1;
+                                : Theme.tileHoverBg;
                         if (root.system.hasBattery)
-                            return Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.10);
+                            return Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.11);
                         return Theme.tileBg;
+                    }
+                    border.width: 1
+                    border.color: {
+                        if (root.controlCenterOpen)
+                            return Theme.borderBlue;
+                        if (root.system.hasBattery)
+                            return Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.22);
+                        return Theme.borderInner;
                     }
 
                     Behavior on color { ColorAnimation { duration: Theme.animInstant } }
+                    Behavior on border.color { ColorAnimation { duration: Theme.animInstant } }
                     Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
 
                     RowLayout {
@@ -955,7 +1025,7 @@ Variants {
                                     return Theme.yellow;
                                 return Theme.green;
                             }
-                            size: 15
+                            size: 14
                         }
 
                         Text {

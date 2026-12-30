@@ -14,6 +14,7 @@ PanelWindow {
 
     property int selectedIndex: 0
     property real headerProgress: 0.0
+    property bool shown: false
 
     NumberAnimation {
         id: headerEnterAnim
@@ -21,12 +22,26 @@ PanelWindow {
         property: "headerProgress"
         from: 0.0
         to: 1.0
-        duration: 240
+        duration: 210
         easing.type: Easing.OutQuint
     }
 
+    NumberAnimation {
+        id: headerExitAnim
+        target: root
+        property: "headerProgress"
+        from: 1.0
+        to: 0.0
+        duration: 125
+        easing.type: Easing.InCubic
+        onFinished: {
+            if (!root.open)
+                root.shown = false;
+        }
+    }
+
     screen: targetScreen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
-    visible: root.open
+    visible: root.shown
 
     anchors {
         top: true
@@ -108,12 +123,19 @@ PanelWindow {
 
     onOpenChanged: {
         headerEnterAnim.stop();
+        headerExitAnim.stop();
         if (open) {
             selectedIndex = 0;
-            headerProgress = 0.0;
+            shown = true;
+            headerEnterAnim.from = headerProgress;
+            headerEnterAnim.to = 1.0;
             headerEnterAnim.start();
             Qt.callLater(() => keySurface.forceActiveFocus());
             focusTimer.restart();
+        } else if (shown) {
+            headerExitAnim.from = headerProgress;
+            headerExitAnim.to = 0.0;
+            headerExitAnim.start();
         } else {
             headerProgress = 0.0;
         }
@@ -132,13 +154,14 @@ PanelWindow {
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
-        enabled: root.visible
+        enabled: root.shown
     }
 
     Rectangle {
         id: backdrop
         anchors.fill: parent
-        color: Qt.rgba(11 / 255, 13 / 255, 23 / 255, 0.56)
+        color: Qt.rgba(9 / 255, 11 / 255, 19 / 255, 0.62)
+        opacity: root.headerProgress
 
         MouseArea {
             anchors.fill: parent
@@ -182,7 +205,7 @@ PanelWindow {
 
         Column {
             anchors.centerIn: parent
-            spacing: 28
+            spacing: 26
 
             // Clock + Session heading
             Column {
@@ -190,7 +213,7 @@ PanelWindow {
                 spacing: 6
                 opacity: root.headerProgress
                 transform: Translate {
-                    y: (1.0 - root.headerProgress) * -14
+                    y: (1.0 - root.headerProgress) * -12
                 }
 
                 Text {
@@ -233,10 +256,10 @@ PanelWindow {
                 }
             }
 
-            // 6 tactile action cards with staggered entrance
+            // 6 tactile action cards with staggered entrance & smooth exit
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 16
+                spacing: 14
 
                 Repeater {
                     model: root.actions
@@ -248,9 +271,10 @@ PanelWindow {
 
                         readonly property bool isSelected: root.selectedIndex === index
                         property real enterProgress: root.open ? 1.0 : 0.0
+                        readonly property real effectiveProgress: root.open ? enterProgress : root.headerProgress
 
-                        width: 126
-                        height: 146
+                        width: 122
+                        height: 140
 
                         Connections {
                             target: root
@@ -259,8 +283,6 @@ PanelWindow {
                                 if (root.open) {
                                     cardWrap.enterProgress = 0.0;
                                     enterAnim.start();
-                                } else {
-                                    cardWrap.enterProgress = 0.0;
                                 }
                             }
                         }
@@ -274,41 +296,42 @@ PanelWindow {
 
                         SequentialAnimation {
                             id: enterAnim
-                            PauseAnimation { duration: cardWrap.index * 32 }
+                            PauseAnimation { duration: cardWrap.index * 24 }
                             NumberAnimation {
                                 target: cardWrap
                                 property: "enterProgress"
                                 from: 0.0
                                 to: 1.0
-                                duration: 280
+                                duration: 240
                                 easing.type: Easing.OutQuint
                             }
                         }
 
-                        opacity: enterProgress
+                        opacity: effectiveProgress
                         transform: [
                             Translate {
-                                y: (1.0 - cardWrap.enterProgress) * 24
+                                y: (1.0 - cardWrap.effectiveProgress) * 20
                             },
                             Scale {
                                 origin.x: cardWrap.width / 2
                                 origin.y: cardWrap.height / 2
-                                xScale: (0.90 + 0.10 * cardWrap.enterProgress) * cardRect.interactionScale
-                                yScale: (0.90 + 0.10 * cardWrap.enterProgress) * cardRect.interactionScale
+                                xScale: (0.92 + 0.08 * cardWrap.effectiveProgress) * cardRect.interactionScale
+                                yScale: (0.92 + 0.08 * cardWrap.effectiveProgress) * cardRect.interactionScale
                             }
                         ]
 
                         Rectangle {
                             id: cardRect
                             anchors.fill: parent
-                            radius: 18
+                            radius: Theme.popupRadius
+                            clip: true
 
                             property real interactionScale: cardMouse.pressed
                                 ? 0.95
                                 : ((cardWrap.isSelected || cardMouse.containsMouse) ? 1.04 : 1.0)
 
                             Behavior on interactionScale {
-                                NumberAnimation { duration: 115; easing.type: Easing.OutCubic }
+                                NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                             }
 
                             color: (cardWrap.isSelected || cardMouse.containsMouse)
@@ -317,31 +340,39 @@ PanelWindow {
                             border.width: (cardWrap.isSelected || cardMouse.containsMouse) ? 1.5 : 1
                             border.color: (cardWrap.isSelected || cardMouse.containsMouse)
                                 ? Qt.rgba(cardWrap.modelData.accent.r, cardWrap.modelData.accent.g, cardWrap.modelData.accent.b, 0.72)
-                                : Theme.borderGlass
+                                : Theme.borderPopup
 
-                            Behavior on color {
-                                ColorAnimation { duration: 130; easing.type: Easing.OutCubic }
-                            }
-                            Behavior on border.color {
-                                ColorAnimation { duration: 130; easing.type: Easing.OutCubic }
+                            Behavior on color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+                            Behavior on border.color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+
+                            // 1px top specular highlight
+                            Rectangle {
+                                anchors.top: parent.top
+                                anchors.topMargin: 1
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.leftMargin: Theme.popupRadius
+                                anchors.rightMargin: Theme.popupRadius
+                                height: 1
+                                color: Theme.specularTop
                             }
 
-                            // Subtle keycap badge
+                            // Keycap badge
                             Rectangle {
                                 anchors.top: parent.top
                                 anchors.right: parent.right
-                                anchors.topMargin: 10
-                                anchors.rightMargin: 10
-                                width: 22
-                                height: 22
-                                radius: 6
+                                anchors.topMargin: 9
+                                anchors.rightMargin: 9
+                                width: 21
+                                height: 21
+                                radius: 5
                                 color: (cardWrap.isSelected || cardMouse.containsMouse)
                                     ? Qt.rgba(cardWrap.modelData.accent.r, cardWrap.modelData.accent.g, cardWrap.modelData.accent.b, 0.25)
                                     : Theme.tileBg
                                 border.width: 1
                                 border.color: (cardWrap.isSelected || cardMouse.containsMouse)
                                     ? Qt.rgba(cardWrap.modelData.accent.r, cardWrap.modelData.accent.g, cardWrap.modelData.accent.b, 0.55)
-                                    : Theme.borderGlass
+                                    : Theme.borderInner
 
                                 Text {
                                     anchors.centerIn: parent
@@ -358,13 +389,13 @@ PanelWindow {
                             Column {
                                 anchors.centerIn: parent
                                 anchors.verticalCenterOffset: 6
-                                spacing: 12
+                                spacing: 11
 
                                 Rectangle {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    width: 54
-                                    height: 54
-                                    radius: 16
+                                    width: 50
+                                    height: 50
+                                    radius: 12
                                     color: Qt.rgba(cardWrap.modelData.accent.r, cardWrap.modelData.accent.g, cardWrap.modelData.accent.b,
                                         (cardWrap.isSelected || cardMouse.containsMouse) ? 0.28 : 0.14)
                                     border.width: 1
@@ -375,7 +406,7 @@ PanelWindow {
                                         anchors.centerIn: parent
                                         name: cardWrap.modelData.icon
                                         color: cardWrap.modelData.accent
-                                        size: 24
+                                        size: 22
                                     }
                                 }
 

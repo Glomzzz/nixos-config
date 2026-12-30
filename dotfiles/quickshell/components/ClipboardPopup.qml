@@ -14,21 +14,41 @@ AnimatedPopup {
     layerLevel: WlrLayer.Overlay
     keyboardMode: WlrKeyboardFocus.Exclusive
     popupAlign: Qt.AlignCenter
-    cardWidth: 580
-    cardHeight: 500
+    cardWidth: 620
+    cardHeight: 540
     dimBackdrop: true
     blurRadius: Theme.popupRadius
-    slideOffsetY: -12
-    startScale: 0.96
+    slideOffsetY: -10
+    startScale: 0.975
 
     property string query: ""
+    property string filterMode: "all" // "all" | "text" | "image"
     property int selectedIndex: 0
 
-    readonly property int rowHeight: 58
+    readonly property int rowHeight: 52
     readonly property int rowSpacing: 2
     readonly property int rowStride: rowHeight + rowSpacing
 
-    readonly property var items: root.clipboard ? root.clipboard.filter(root.query) : []
+    readonly property var items: {
+        const base = root.clipboard ? root.clipboard.filter(root.query) : [];
+        if (filterMode === "all")
+            return base;
+        const wantImg = filterMode === "image";
+        const out = [];
+        for (let i = 0; i < base.length; i++) {
+            if (!!base[i].isImage === wantImg)
+                out.push(base[i]);
+        }
+        return out;
+    }
+
+    readonly property var selectedEntry: (selectedIndex >= 0 && selectedIndex < items.length)
+        ? items[selectedIndex]
+        : null
+    readonly property bool selectedThumbReady: !!(selectedEntry
+        && selectedEntry.isImage
+        && root.clipboard
+        && root.clipboard.isThumbReady(selectedEntry.id))
 
     function clampSelection() {
         if (items.length <= 0)
@@ -64,11 +84,22 @@ AnimatedPopup {
         listView.contentY = 0;
     }
 
+    onFilterModeChanged: {
+        selectedIndex = 0;
+        listView.contentY = 0;
+    }
+
     onItemsChanged: clampSelection()
+
+    onSelectedEntryChanged: {
+        if (selectedEntry && selectedEntry.isImage && root.clipboard)
+            root.clipboard.ensureThumbnail(selectedEntry.id);
+    }
 
     onOpenChanged: {
         if (open) {
             query = "";
+            filterMode = "all";
             selectedIndex = 0;
             searchInput.text = "";
             listView.contentY = 0;
@@ -91,8 +122,8 @@ AnimatedPopup {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 11
+        anchors.margins: 14
+        spacing: 9
 
         // Search + Clear All row
         RowLayout {
@@ -101,26 +132,26 @@ AnimatedPopup {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 44
+                Layout.preferredHeight: 40
                 radius: Theme.cardRadius
                 color: Theme.cardBg
                 border.width: 1
-                border.color: searchInput.activeFocus ? Theme.borderBlue : Theme.borderGlass
+                border.color: searchInput.activeFocus ? Theme.borderBlue : Theme.borderInner
 
                 Behavior on border.color {
-                    ColorAnimation { duration: 140; easing.type: Easing.OutCubic }
+                    ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
                 }
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 13
+                    anchors.leftMargin: 12
                     anchors.rightMargin: 10
-                    spacing: 10
+                    spacing: 9
 
                     SvgIcon {
                         name: "search"
                         color: searchInput.activeFocus ? Theme.blue : Theme.subtext0
-                        size: 16
+                        size: 15
                     }
 
                     Item {
@@ -163,6 +194,15 @@ AnimatedPopup {
                                 } else if (event.key === Qt.Key_Delete) {
                                     root.deleteSelected();
                                     event.accepted = true;
+                                } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_1) {
+                                    root.filterMode = "all";
+                                    event.accepted = true;
+                                } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_2) {
+                                    root.filterMode = "text";
+                                    event.accepted = true;
+                                } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_3) {
+                                    root.filterMode = "image";
+                                    event.accepted = true;
                                 } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab
                                     || ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_N)) {
                                     root.moveSelection(1);
@@ -181,7 +221,7 @@ AnimatedPopup {
                         Layout.preferredWidth: 22
                         Layout.preferredHeight: 22
                         radius: 6
-                        color: clrSearchM.containsMouse ? Theme.surface1 : Theme.tileBg
+                        color: clrSearchM.containsMouse ? Theme.tileHoverBg : Theme.tileBg
 
                         SvgIcon {
                             anchors.centerIn: parent
@@ -205,22 +245,18 @@ AnimatedPopup {
             }
 
             Rectangle {
-                Layout.preferredHeight: 44
-                Layout.preferredWidth: wipeRow.implicitWidth + 22
+                Layout.preferredHeight: 40
+                Layout.preferredWidth: wipeRow.implicitWidth + 20
                 radius: Theme.cardRadius
                 enabled: root.clipboard && root.clipboard.entries.length > 0
                 opacity: enabled ? 1.0 : 0.45
                 color: wipeMouse.containsMouse ? Theme.dangerBg : Theme.cardBg
                 border.width: 1
-                border.color: wipeMouse.containsMouse ? Theme.borderDanger : Theme.borderGlass
+                border.color: wipeMouse.containsMouse ? Theme.borderDanger : Theme.borderInner
                 scale: wipeMouse.pressed ? 0.96 : 1.0
 
-                Behavior on scale {
-                    NumberAnimation { duration: 100; easing.type: Easing.OutCubic }
-                }
-                Behavior on color {
-                    ColorAnimation { duration: 120; easing.type: Easing.OutCubic }
-                }
+                Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
 
                 RowLayout {
                     id: wipeRow
@@ -230,7 +266,7 @@ AnimatedPopup {
                     SvgIcon {
                         name: "trash"
                         color: wipeMouse.containsMouse ? Theme.red : Theme.subtext1
-                        size: 14
+                        size: 13
                     }
 
                     Text {
@@ -256,13 +292,72 @@ AnimatedPopup {
             }
         }
 
+        // Filter pills row (All / Text / Images)
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+
+            Repeater {
+                model: [
+                    { key: "all", label: "All" },
+                    { key: "text", label: "Text" },
+                    { key: "image", label: "Images" }
+                ]
+
+                delegate: Rectangle {
+                    required property var modelData
+                    readonly property bool active: root.filterMode === modelData.key
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: tabTxt.implicitWidth + 18
+                    radius: Theme.pillRadius
+                    color: active ? Theme.tileActiveBg : (tabM.containsMouse ? Theme.tileHoverBg : Theme.tileBg)
+                    border.width: 1
+                    border.color: active ? Theme.borderBlue : Theme.borderInner
+                    scale: tabM.pressed ? 0.95 : 1.0
+
+                    Behavior on color { ColorAnimation { duration: Theme.animInstant } }
+                    Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
+
+                    Text {
+                        id: tabTxt
+                        anchors.centerIn: parent
+                        text: modelData.label
+                        font.family: Theme.fontSans
+                        font.pixelSize: 11
+                        font.bold: parent.active
+                        color: parent.active ? Theme.blue : Theme.subtext1
+                    }
+
+                    MouseArea {
+                        id: tabM
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.filterMode = modelData.key;
+                            searchInput.forceActiveFocus();
+                        }
+                    }
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Text {
+                text: "Ctrl+1/2/3"
+                font.family: Theme.fontMono
+                font.pixelSize: 10
+                color: Theme.overlay0
+            }
+        }
+
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
             color: Theme.divider
         }
 
-        // Clipboard items list with smooth sliding highlight bar
+        // Clipboard items list
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -271,28 +366,28 @@ AnimatedPopup {
             Column {
                 visible: root.items.length === 0
                 anchors.centerIn: parent
-                spacing: 8
+                spacing: 7
 
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 44
-                    height: 44
-                    radius: 14
+                    width: 42
+                    height: 42
+                    radius: 10
                     color: Theme.cardBg
                     border.width: 1
-                    border.color: Theme.borderGlass
+                    border.color: Theme.borderInner
 
                     SvgIcon {
                         anchors.centerIn: parent
                         name: "clipboard"
                         color: Theme.overlay0
-                        size: 20
+                        size: 18
                     }
                 }
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: root.query !== "" ? "No matching entries" : "Clipboard history is empty"
+                    text: root.query !== "" || root.filterMode !== "all" ? "No matching entries" : "Clipboard history is empty"
                     font.family: Theme.fontSans
                     font.pixelSize: 13
                     font.bold: true
@@ -315,6 +410,7 @@ AnimatedPopup {
                 model: root.items
                 spacing: root.rowSpacing
                 boundsBehavior: Flickable.StopAtBounds
+                flickDeceleration: 3200
                 clip: true
                 highlightFollowsCurrentItem: false
 
@@ -334,8 +430,8 @@ AnimatedPopup {
 
                     Behavior on y {
                         SpringAnimation {
-                            spring: 5.5
-                            damping: 0.38
+                            spring: 6.0
+                            damping: 0.42
                         }
                     }
                 }
@@ -355,7 +451,7 @@ AnimatedPopup {
                     scale: rowMouse.pressed ? 0.988 : 1.0
 
                     Behavior on scale {
-                        NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic }
                     }
 
                     Component.onCompleted: {
@@ -373,7 +469,19 @@ AnimatedPopup {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onEntered: root.selectedIndex = rowItem.index
+                        property real lastX: -1
+                        property real lastY: -1
+                        onEntered: {
+                            lastX = mouseX;
+                            lastY = mouseY;
+                        }
+                        onPositionChanged: (mouse) => {
+                            if (Math.abs(mouse.x - lastX) > 2 || Math.abs(mouse.y - lastY) > 2) {
+                                lastX = mouse.x;
+                                lastY = mouse.y;
+                                root.selectedIndex = rowItem.index;
+                            }
+                        }
                         onClicked: root.activateIndex(rowItem.index)
                     }
 
@@ -381,17 +489,16 @@ AnimatedPopup {
                         anchors.fill: parent
                         anchors.leftMargin: 10
                         anchors.rightMargin: 10
-                        spacing: 11
+                        spacing: 10
 
-                        // Thumbnail for images, index badge for text
                         ClippingRectangle {
                             visible: rowItem.modelData.isImage
-                            Layout.preferredWidth: 74
-                            Layout.preferredHeight: 42
-                            radius: 8
+                            Layout.preferredWidth: 68
+                            Layout.preferredHeight: 38
+                            radius: Theme.pillRadius
                             color: Theme.cardBg
                             border.width: 1
-                            border.color: rowItem.isSelected ? Theme.borderBlue : Theme.borderGlass
+                            border.color: rowItem.isSelected ? Theme.borderBlue : Theme.borderInner
 
                             Image {
                                 id: thumbImg
@@ -406,16 +513,16 @@ AnimatedPopup {
                                 anchors.centerIn: parent
                                 name: "image"
                                 color: Theme.overlay0
-                                size: 17
+                                size: 16
                                 visible: !rowItem.thumbReady || thumbImg.status !== Image.Ready
                             }
                         }
 
                         Rectangle {
                             visible: !rowItem.modelData.isImage
-                            Layout.preferredWidth: 28
-                            Layout.preferredHeight: 28
-                            radius: 8
+                            Layout.preferredWidth: 26
+                            Layout.preferredHeight: 26
+                            radius: Theme.pillRadius
                             color: rowItem.isSelected ? Theme.pillBg : Theme.tileBg
 
                             Text {
@@ -428,7 +535,6 @@ AnimatedPopup {
                             }
                         }
 
-                        // Entry text / image metadata
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
@@ -439,9 +545,9 @@ AnimatedPopup {
                                 spacing: 6
 
                                 Rectangle {
-                                    Layout.preferredHeight: 17
+                                    Layout.preferredHeight: 16
                                     Layout.preferredWidth: fmtTxt.implicitWidth + 10
-                                    radius: 5
+                                    radius: 4
                                     color: Theme.tileMauveBg
                                     border.width: 1
                                     border.color: Theme.borderMauve
@@ -459,7 +565,7 @@ AnimatedPopup {
 
                                 Text {
                                     Layout.fillWidth: true
-                                    text: "Image preview"
+                                    text: "Image"
                                     font.family: Theme.fontSans
                                     font.pixelSize: 12
                                     font.bold: rowItem.isSelected
@@ -483,29 +589,24 @@ AnimatedPopup {
                             }
                         }
 
-                        // Per-item delete button
                         Rectangle {
-                            Layout.preferredWidth: 28
-                            Layout.preferredHeight: 28
-                            radius: 8
-                            opacity: (rowItem.isSelected || delMouse.containsMouse) ? 1.0 : 0.32
+                            Layout.preferredWidth: 26
+                            Layout.preferredHeight: 26
+                            radius: Theme.pillRadius
+                            opacity: (rowItem.isSelected || delMouse.containsMouse) ? 1.0 : 0.30
                             color: delMouse.containsMouse ? Theme.dangerBg : "transparent"
                             border.width: delMouse.containsMouse ? 1 : 0
                             border.color: Theme.borderDanger
                             scale: delMouse.pressed ? 0.92 : 1.0
 
-                            Behavior on opacity {
-                                NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
-                            }
-                            Behavior on scale {
-                                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
-                            }
+                            Behavior on opacity { NumberAnimation { duration: Theme.animInstant } }
+                            Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
 
                             SvgIcon {
                                 anchors.centerIn: parent
                                 name: "trash"
                                 color: delMouse.containsMouse ? Theme.red : Theme.subtext0
-                                size: 13
+                                size: 12
                             }
 
                             MouseArea {
@@ -521,6 +622,91 @@ AnimatedPopup {
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            Rectangle {
+                visible: listView.visible && listView.contentHeight > listView.height
+                anchors.right: parent.right
+                width: 3
+                radius: 2
+                color: Theme.borderStrong
+                opacity: 0.65
+                y: listView.contentHeight > 0 ? (listView.contentY / listView.contentHeight) * parent.height : 0
+                height: listView.contentHeight > 0 ? Math.max(24, (listView.height / listView.contentHeight) * parent.height) : 0
+            }
+        }
+
+        // Live preview pane for the selected item (large image or full wrapped text snippet)
+        Rectangle {
+            visible: root.selectedEntry !== null
+            Layout.fillWidth: true
+            Layout.preferredHeight: (root.selectedEntry && root.selectedEntry.isImage) ? 116 : 68
+            radius: Theme.cardRadius
+            color: Theme.cardBg
+            border.width: 1
+            border.color: Theme.borderInner
+            clip: true
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 9
+                spacing: 10
+
+                ClippingRectangle {
+                    visible: !!(root.selectedEntry && root.selectedEntry.isImage)
+                    Layout.preferredWidth: 164
+                    Layout.fillHeight: true
+                    radius: Theme.pillRadius
+                    color: Theme.crust
+                    border.width: 1
+                    border.color: Theme.borderInner
+
+                    Image {
+                        id: bigPreviewImg
+                        anchors.fill: parent
+                        source: root.selectedThumbReady ? ("file://" + root.selectedEntry.thumbPath) : ""
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                        visible: root.selectedThumbReady && status === Image.Ready
+                    }
+
+                    SvgIcon {
+                        anchors.centerIn: parent
+                        name: "image"
+                        color: Theme.overlay0
+                        size: 22
+                        visible: !root.selectedThumbReady || bigPreviewImg.status !== Image.Ready
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: 3
+
+                    Text {
+                        text: (root.selectedEntry && root.selectedEntry.isImage)
+                            ? ("PREVIEW · " + (root.selectedEntry.imageFormat || "IMAGE"))
+                            : "PREVIEW"
+                        font.family: Theme.fontMono
+                        font.pixelSize: 9
+                        font.bold: true
+                        color: Theme.overlay0
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        text: root.selectedEntry ? root.selectedEntry.preview : ""
+                        textFormat: Text.PlainText
+                        font.family: (root.selectedEntry && root.selectedEntry.isImage) ? Theme.fontMono : Theme.fontSans
+                        font.pixelSize: 11
+                        color: Theme.subtext1
+                        wrapMode: Text.Wrap
+                        maximumLineCount: (root.selectedEntry && root.selectedEntry.isImage) ? 4 : 3
+                        elide: Text.ElideRight
                     }
                 }
             }

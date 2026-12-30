@@ -92,14 +92,16 @@ AnimatedPopup {
     layerNamespace: "quickshell-popup"
     layerLevel: WlrLayer.Overlay
     keyboardMode: WlrKeyboardFocus.OnDemand
-    popupAlign: Qt.AlignRight | Qt.AlignTop
-    cardWidth: 380
-    cardHeight: (notifications && notifications.hasUnread) ? 520 : 260
+    popupAlign: Qt.AlignRight | Qt.AlignBottom
+    cardWidth: 376
+    cardHeight: (notifications && notifications.hasUnread)
+        ? Math.min(500, Math.max(290, 128 + notifications.unreadCount * 114))
+        : 240
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 11
+        anchors.margins: 13
+        spacing: 10
 
         // Header: title + unread badge + Clear All + close
         RowLayout {
@@ -110,7 +112,7 @@ AnimatedPopup {
             Text {
                 text: "Notifications"
                 font.family: Theme.fontSans
-                font.pixelSize: 14
+                font.pixelSize: 13
                 font.bold: true
                 color: Theme.textBright
             }
@@ -119,7 +121,7 @@ AnimatedPopup {
                 visible: centerRoot.notifications.hasUnread
                 Layout.preferredHeight: 19
                 Layout.preferredWidth: Math.max(22, badgeTxt.implicitWidth + 10)
-                radius: 10
+                radius: Theme.pillRadius
                 color: Theme.tileActiveBg
                 border.width: 1
                 border.color: Theme.borderBlue
@@ -141,10 +143,10 @@ AnimatedPopup {
                 visible: centerRoot.notifications.hasUnread
                 Layout.preferredHeight: 26
                 Layout.preferredWidth: clearRow.implicitWidth + 14
-                radius: 8
-                color: clrM.containsMouse ? Theme.surface1 : Theme.tileBg
+                radius: 7
+                color: clrM.containsMouse ? Theme.tileHoverBg : Theme.tileBg
                 border.width: 1
-                border.color: Theme.borderGlass
+                border.color: Theme.borderInner
                 scale: clrM.pressed ? 0.96 : 1.0
 
                 Behavior on scale {
@@ -183,10 +185,10 @@ AnimatedPopup {
             Rectangle {
                 Layout.preferredWidth: 26
                 Layout.preferredHeight: 26
-                radius: 8
-                color: closeHdrM.containsMouse ? Theme.surface1 : Theme.tileBg
+                radius: 7
+                color: closeHdrM.containsMouse ? Theme.tileHoverBg : Theme.tileBg
                 border.width: 1
-                border.color: Theme.borderGlass
+                border.color: Theme.borderInner
                 scale: closeHdrM.pressed ? 0.94 : 1.0
 
                 Behavior on scale {
@@ -213,15 +215,15 @@ AnimatedPopup {
             }
         }
 
-        // DND toggle row matching ControlCenter Aurora Glass style
+        // DND toggle row
         Rectangle {
             id: dndRow
             Layout.fillWidth: true
-            Layout.preferredHeight: 46
+            Layout.preferredHeight: 44
             radius: Theme.cardRadius
             color: centerRoot.notifications.dnd ? Theme.tileMauveBg : Theme.cardBg
             border.width: 1
-            border.color: centerRoot.notifications.dnd ? Theme.borderMauve : (dndM.containsMouse ? Theme.borderStrong : Theme.borderGlass)
+            border.color: centerRoot.notifications.dnd ? Theme.borderMauve : (dndM.containsMouse ? Theme.borderStrong : Theme.borderInner)
             scale: dndM.pressed ? 0.98 : 1.0
 
             Behavior on scale {
@@ -237,7 +239,7 @@ AnimatedPopup {
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: 10
-                anchors.rightMargin: 12
+                anchors.rightMargin: 11
                 spacing: 10
 
                 Rectangle {
@@ -300,7 +302,7 @@ AnimatedPopup {
                         Behavior on x {
                             SpringAnimation {
                                 spring: Theme.springStiff
-                                damping: 0.42
+                                damping: 0.44
                                 epsilon: 0.1
                             }
                         }
@@ -327,26 +329,25 @@ AnimatedPopup {
             Layout.fillHeight: true
             clip: true
 
-            // Empty state
             Column {
                 visible: !centerRoot.notifications.hasUnread
                 anchors.centerIn: parent
-                spacing: 8
+                spacing: 7
 
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 42
-                    height: 42
-                    radius: 14
+                    width: 40
+                    height: 40
+                    radius: 10
                     color: Theme.cardBg
                     border.width: 1
-                    border.color: Theme.borderGlass
+                    border.color: Theme.borderInner
 
                     SvgIcon {
                         anchors.centerIn: parent
                         name: centerRoot.notifications.dnd ? "bell-off" : "bell"
                         color: Theme.overlay0
-                        size: 20
+                        size: 18
                     }
                 }
 
@@ -372,9 +373,10 @@ AnimatedPopup {
                 id: histList
                 visible: centerRoot.notifications && centerRoot.notifications.hasUnread
                 anchors.fill: parent
-                spacing: 8
+                spacing: 7
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+                flickDeceleration: 3200
                 cacheBuffer: 240
                 model: histModel
 
@@ -409,14 +411,14 @@ AnimatedPopup {
                     readonly property color accent: (svc && entry) ? svc.urgencyColor(entry.urgency) : Theme.blue
                     readonly property string iconUrl: (svc && entry) ? svc.resolveIconSource(entry) : ""
 
-                    width: ListView.view ? ListView.view.width : 352
-                    height: histInner.implicitHeight + 20
+                    width: ListView.view ? ListView.view.width : 350
+                    height: histInner.implicitHeight + 18
                     radius: Theme.cardRadius
-                    color: cardHover.hovered ? Theme.barBgHover : Theme.cardBg
+                    color: cardHover.hovered ? Theme.tileBg : Theme.cardBg
                     border.width: 1
                     border.color: (entry && entry.urgency === 2)
                         ? Theme.borderDanger
-                        : (cardHover.hovered ? Theme.borderStrong : Theme.borderGlass)
+                        : (cardHover.hovered ? Theme.borderStrong : Theme.borderInner)
                     clip: true
 
                     Behavior on color {
@@ -443,10 +445,10 @@ AnimatedPopup {
                         anchors.top: parent.top
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.topMargin: 10
+                        anchors.topMargin: 9
                         anchors.leftMargin: 13
                         anchors.rightMargin: 10
-                        spacing: 5
+                        spacing: 4
 
                         RowLayout {
                             Layout.fillWidth: true
@@ -497,8 +499,8 @@ AnimatedPopup {
                             Rectangle {
                                 Layout.preferredWidth: 18
                                 Layout.preferredHeight: 18
-                                radius: 9
-                                color: hCloseM.containsMouse ? Theme.surface1 : "transparent"
+                                radius: 5
+                                color: hCloseM.containsMouse ? Theme.tileHoverBg : "transparent"
                                 scale: hCloseM.pressed ? 0.90 : 1.0
 
                                 Behavior on scale {
@@ -564,7 +566,7 @@ AnimatedPopup {
                                 readonly property bool copied: (histCard.svc && histCard.entry) ? (histCard.svc.copiedOtpId === histCard.entry.id) : false
                                 height: 22
                                 width: hOtpRow.implicitWidth + 14
-                                radius: 6
+                                radius: Theme.pillRadius
                                 color: copied ? Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.22) : Theme.tileActiveBg
                                 border.width: 1
                                 border.color: copied ? Qt.rgba(166 / 255, 227 / 255, 161 / 255, 0.45) : Theme.borderBlue
@@ -610,10 +612,10 @@ AnimatedPopup {
                                     required property var modelData
                                     height: 22
                                     width: hActTxt.implicitWidth + 14
-                                    radius: 6
-                                    color: hActM.containsMouse ? Theme.surface1 : Theme.tileBg
+                                    radius: Theme.pillRadius
+                                    color: hActM.containsMouse ? Theme.tileHoverBg : Theme.tileBg
                                     border.width: 1
-                                    border.color: Theme.borderGlass
+                                    border.color: Theme.borderInner
                                     scale: hActM.pressed ? 0.95 : 1.0
 
                                     Behavior on scale {

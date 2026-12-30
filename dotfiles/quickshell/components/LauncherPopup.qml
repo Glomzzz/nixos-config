@@ -14,17 +14,18 @@ AnimatedPopup {
     layerLevel: WlrLayer.Overlay
     keyboardMode: WlrKeyboardFocus.Exclusive
     popupAlign: Qt.AlignCenter
-    cardWidth: 580
-    cardHeight: 480
+    cardWidth: 560
+    cardHeight: 468
     dimBackdrop: true
     blurRadius: Theme.popupRadius
-    slideOffsetY: -12
-    startScale: 0.96
+    slideOffsetY: -10
+    startScale: 0.975
 
     property string query: ""
     property int selectedIndex: 0
+    property bool keyboardNav: false
 
-    readonly property int rowHeight: 54
+    readonly property int rowHeight: 50
     readonly property int rowSpacing: 2
     readonly property int rowStride: rowHeight + rowSpacing
 
@@ -55,6 +56,7 @@ AnimatedPopup {
     function moveSelection(delta) {
         if (totalItems <= 0)
             return;
+        keyboardNav = true;
         selectedIndex = (selectedIndex + delta + totalItems) % totalItems;
         if (activeAppIndex >= 0)
             listView.positionViewAtIndex(activeAppIndex, ListView.Contain);
@@ -84,6 +86,7 @@ AnimatedPopup {
 
     onQueryChanged: {
         selectedIndex = 0;
+        keyboardNav = false;
         listView.contentY = 0;
     }
 
@@ -91,6 +94,7 @@ AnimatedPopup {
         if (open) {
             query = "";
             selectedIndex = 0;
+            keyboardNav = false;
             searchInput.text = "";
             listView.contentY = 0;
             Qt.callLater(() => searchInput.forceActiveFocus());
@@ -110,32 +114,32 @@ AnimatedPopup {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 11
+        anchors.margins: 14
+        spacing: 10
 
         // Search input row
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 46
+            Layout.preferredHeight: 42
             radius: Theme.cardRadius
             color: Theme.cardBg
             border.width: 1
-            border.color: searchInput.activeFocus ? Theme.borderBlue : Theme.borderGlass
+            border.color: searchInput.activeFocus ? Theme.borderBlue : Theme.borderInner
 
             Behavior on border.color {
-                ColorAnimation { duration: 140; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
             }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 14
-                anchors.rightMargin: 12
-                spacing: 10
+                anchors.leftMargin: 13
+                anchors.rightMargin: 10
+                spacing: 9
 
                 SvgIcon {
                     name: root.hasCalc ? "calculator" : "search"
                     color: (root.hasCalc || searchInput.activeFocus) ? Theme.blue : Theme.subtext0
-                    size: 17
+                    size: 16
                 }
 
                 Item {
@@ -190,16 +194,16 @@ AnimatedPopup {
 
                 Rectangle {
                     visible: root.query !== ""
-                    Layout.preferredWidth: 24
-                    Layout.preferredHeight: 24
-                    radius: 7
-                    color: clearMouse.containsMouse ? Theme.surface1 : Theme.tileBg
+                    Layout.preferredWidth: 22
+                    Layout.preferredHeight: 22
+                    radius: Theme.pillRadius
+                    color: clearMouse.containsMouse ? Theme.tileHoverBg : Theme.tileBg
 
                     SvgIcon {
                         anchors.centerIn: parent
                         name: "close"
                         color: Theme.subtext1
-                        size: 12
+                        size: 11
                     }
 
                     MouseArea {
@@ -216,12 +220,12 @@ AnimatedPopup {
 
                 Rectangle {
                     visible: root.query === ""
-                    Layout.preferredHeight: 21
-                    Layout.preferredWidth: escHintTxt.implicitWidth + 12
-                    radius: 6
+                    Layout.preferredHeight: 20
+                    Layout.preferredWidth: escHintTxt.implicitWidth + 10
+                    radius: 5
                     color: Theme.tileBg
                     border.width: 1
-                    border.color: Theme.borderGlass
+                    border.color: Theme.borderInner
 
                     Text {
                         id: escHintTxt
@@ -242,40 +246,34 @@ AnimatedPopup {
             readonly property bool selected: root.hasCalc && root.selectedIndex === 0
             visible: root.hasCalc
             Layout.fillWidth: true
-            Layout.preferredHeight: root.hasCalc ? 62 : 0
+            Layout.preferredHeight: root.hasCalc ? 58 : 0
             radius: Theme.cardRadius
             color: selected ? Theme.tileActiveBg : Theme.cardBg
             border.width: 1
-            border.color: selected ? Theme.borderBlue : Theme.borderGlass
+            border.color: selected ? Theme.borderBlue : Theme.borderInner
             scale: calcMouse.pressed ? 0.985 : 1.0
 
-            Behavior on scale {
-                NumberAnimation { duration: 100; easing.type: Easing.OutCubic }
-            }
-            Behavior on color {
-                ColorAnimation { duration: 130; easing.type: Easing.OutCubic }
-            }
-            Behavior on border.color {
-                ColorAnimation { duration: 130; easing.type: Easing.OutCubic }
-            }
+            Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+            Behavior on border.color { ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                spacing: 12
+                anchors.leftMargin: 11
+                anchors.rightMargin: 11
+                spacing: 11
 
                 Rectangle {
-                    Layout.preferredWidth: 38
-                    Layout.preferredHeight: 38
-                    radius: 10
+                    Layout.preferredWidth: 36
+                    Layout.preferredHeight: 36
+                    radius: 8
                     color: calcCard.selected ? Theme.blue : Theme.tileActiveBg
 
                     SvgIcon {
                         anchors.centerIn: parent
                         name: "calculator"
                         color: calcCard.selected ? Theme.crust : Theme.blue
-                        size: 18
+                        size: 17
                     }
                 }
 
@@ -296,7 +294,7 @@ AnimatedPopup {
                         Layout.fillWidth: true
                         text: root.hasCalc ? ("= " + root.calcResult.result) : ""
                         font.family: Theme.fontMono
-                        font.pixelSize: 18
+                        font.pixelSize: 17
                         font.bold: true
                         color: Theme.textBright
                         elide: Text.ElideRight
@@ -304,12 +302,12 @@ AnimatedPopup {
                 }
 
                 Rectangle {
-                    Layout.preferredHeight: 24
-                    Layout.preferredWidth: copyHintRow.implicitWidth + 14
-                    radius: 7
+                    Layout.preferredHeight: 22
+                    Layout.preferredWidth: copyHintRow.implicitWidth + 12
+                    radius: Theme.pillRadius
                     color: Theme.pillBg
                     border.width: 1
-                    border.color: calcCard.selected ? Theme.borderBlue : Theme.borderGlass
+                    border.color: calcCard.selected ? Theme.borderBlue : Theme.borderInner
 
                     RowLayout {
                         id: copyHintRow
@@ -336,7 +334,10 @@ AnimatedPopup {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onEntered: root.selectedIndex = 0
+                onPositionChanged: {
+                    root.keyboardNav = false;
+                    root.selectedIndex = 0;
+                }
                 onClicked: {
                     if (root.hasCalc) {
                         root.launcher.copyCalc(root.calcResult.result);
@@ -352,32 +353,31 @@ AnimatedPopup {
             color: Theme.divider
         }
 
-        // Application list with spring-animated sliding selection bar
+        // Application list with spring-animated sliding selection highlight
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
 
-            // Empty state
             Column {
                 visible: root.totalItems === 0
                 anchors.centerIn: parent
-                spacing: 8
+                spacing: 7
 
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 44
-                    height: 44
-                    radius: 14
+                    width: 42
+                    height: 42
+                    radius: 10
                     color: Theme.cardBg
                     border.width: 1
-                    border.color: Theme.borderGlass
+                    border.color: Theme.borderInner
 
                     SvgIcon {
                         anchors.centerIn: parent
                         name: "search"
                         color: Theme.overlay0
-                        size: 20
+                        size: 18
                     }
                 }
 
@@ -406,10 +406,10 @@ AnimatedPopup {
                 model: root.results
                 spacing: root.rowSpacing
                 boundsBehavior: Flickable.StopAtBounds
+                flickDeceleration: 3200
                 clip: true
                 highlightFollowsCurrentItem: false
 
-                // Smooth sliding selection highlight behind active row
                 Rectangle {
                     id: highlightBar
                     parent: listView.contentItem
@@ -426,8 +426,8 @@ AnimatedPopup {
 
                     Behavior on y {
                         SpringAnimation {
-                            spring: 5.5
-                            damping: 0.38
+                            spring: 6.0
+                            damping: 0.42
                         }
                     }
                 }
@@ -447,32 +447,31 @@ AnimatedPopup {
                     scale: rowMouse.pressed ? 0.988 : 1.0
 
                     Behavior on scale {
-                        NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic }
                     }
 
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 10
-                        anchors.rightMargin: 12
-                        spacing: 12
+                        anchors.rightMargin: 11
+                        spacing: 11
 
-                        // Crisp app icon with styled initial fallback
                         Rectangle {
-                            Layout.preferredWidth: 36
-                            Layout.preferredHeight: 36
-                            radius: 10
+                            Layout.preferredWidth: 34
+                            Layout.preferredHeight: 34
+                            radius: 8
                             color: rowItem.iconReady
                                 ? "transparent"
-                                : Qt.rgba(rowItem.fallbackTint.r, rowItem.fallbackTint.g, rowItem.fallbackTint.b, 0.2)
+                                : Qt.rgba(rowItem.fallbackTint.r, rowItem.fallbackTint.g, rowItem.fallbackTint.b, 0.20)
                             border.width: rowItem.iconReady ? 0 : 1
-                            border.color: Qt.rgba(rowItem.fallbackTint.r, rowItem.fallbackTint.g, rowItem.fallbackTint.b, 0.38)
+                            border.color: Qt.rgba(rowItem.fallbackTint.r, rowItem.fallbackTint.g, rowItem.fallbackTint.b, 0.36)
 
                             IconImage {
                                 id: iconImg
                                 anchors.centerIn: parent
-                                implicitSize: 32
-                                width: 32
-                                height: 32
+                                implicitSize: 30
+                                width: 30
+                                height: 30
                                 source: rowItem.iconUrl
                                 asynchronous: true
                                 mipmap: true
@@ -486,7 +485,7 @@ AnimatedPopup {
                                     ? rowItem.modelData.name.charAt(0).toUpperCase()
                                     : "?"
                                 font.family: Theme.fontSans
-                                font.pixelSize: 15
+                                font.pixelSize: 14
                                 font.bold: true
                                 color: rowItem.fallbackTint
                             }
@@ -519,9 +518,9 @@ AnimatedPopup {
 
                         Rectangle {
                             visible: rowItem.isSelected
-                            Layout.preferredHeight: 22
-                            Layout.preferredWidth: launchHintTxt.implicitWidth + 12
-                            radius: 6
+                            Layout.preferredHeight: 21
+                            Layout.preferredWidth: launchHintTxt.implicitWidth + 10
+                            radius: 5
                             color: Theme.pillBg
                             border.width: 1
                             border.color: Theme.borderBlue
@@ -538,15 +537,41 @@ AnimatedPopup {
                         }
                     }
 
+                    // Pointer movement only claims focus when mouse actually moves (never fights keyboard scrolling)
                     MouseArea {
                         id: rowMouse
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onEntered: root.selectedIndex = (root.hasCalc ? 1 : 0) + rowItem.index
+                        property real lastX: -1
+                        property real lastY: -1
+                        onEntered: {
+                            lastX = mouseX;
+                            lastY = mouseY;
+                        }
+                        onPositionChanged: (mouse) => {
+                            if (Math.abs(mouse.x - lastX) > 2 || Math.abs(mouse.y - lastY) > 2) {
+                                lastX = mouse.x;
+                                lastY = mouse.y;
+                                root.keyboardNav = false;
+                                root.selectedIndex = (root.hasCalc ? 1 : 0) + rowItem.index;
+                            }
+                        }
                         onClicked: root.activateApp(rowItem.index)
                     }
                 }
+            }
+
+            // Minimal right-edge scroll indicator
+            Rectangle {
+                visible: listView.visible && listView.contentHeight > listView.height
+                anchors.right: parent.right
+                width: 3
+                radius: 2
+                color: Theme.borderStrong
+                opacity: 0.65
+                y: listView.contentHeight > 0 ? (listView.contentY / listView.contentHeight) * parent.height : 0
+                height: listView.contentHeight > 0 ? Math.max(24, (listView.height / listView.contentHeight) * parent.height) : 0
             }
         }
 

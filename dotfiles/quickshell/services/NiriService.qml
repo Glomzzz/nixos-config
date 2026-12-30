@@ -22,6 +22,24 @@ Item {
         return false;
     }
 
+    readonly property string focusedOutputName: {
+        for (let i = 0; i < workspaces.length; i++) {
+            const ws = workspaces[i];
+            if (ws && ws.is_focused && ws.output)
+                return String(ws.output);
+        }
+        for (let j = 0; j < windows.length; j++) {
+            const w = windows[j];
+            if (w && w.is_focused && w.workspace_id !== undefined && w.workspace_id !== null) {
+                for (let k = 0; k < workspaces.length; k++) {
+                    if (workspaces[k] && workspaces[k].id === w.workspace_id && workspaces[k].output)
+                        return String(workspaces[k].output);
+                }
+            }
+        }
+        return "";
+    }
+
     readonly property string keyboardLayoutShort: {
         if (keyboardLayoutIndex < 0 || keyboardLayoutIndex >= keyboardLayoutNames.length)
             return "";

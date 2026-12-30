@@ -9,8 +9,10 @@ PanelWindow {
 
     required property var audio
     required property var system
+    property var targetScreen: null
 
     property bool osdVisible: false
+    property bool shown: false
     property string osdMode: "volume" // "volume" | "brightness" | "mic"
     property real progress: 0.0
 
@@ -46,6 +48,14 @@ PanelWindow {
         return audio.muted ? Theme.overlay0 : Theme.blue;
     }
 
+    readonly property color accentStartColor: {
+        if (osdMode === "brightness")
+            return Theme.peach;
+        if (osdMode === "mic")
+            return micMuted ? Theme.red : Theme.sky;
+        return audio.muted ? Theme.overlay0 : Theme.sky;
+    }
+
     readonly property string displayLabel: {
         if (osdMode === "mic")
             return micMuted ? "Off" : "On";
@@ -59,35 +69,32 @@ PanelWindow {
             iconPopAnim.restart();
     }
 
-    function showVolume() {
+    function present(mode) {
         const wasHidden = !osdVisible;
-        osdMode = "volume";
+        osdMode = mode;
         osdVisible = true;
-        if (wasHidden)
-            contentEnterAnim.restart();
+        if (wasHidden) {
+            exitAnim.stop();
+            shown = true;
+            enterAnim.from = progress;
+            enterAnim.to = 1.0;
+            enterAnim.restart();
+        }
         iconPopAnim.restart();
         hideTimer.restart();
+    }
+
+    function showVolume() {
+        present("volume");
     }
 
     function showBrightness() {
-        const wasHidden = !osdVisible;
         system.refreshBrightness();
-        osdMode = "brightness";
-        osdVisible = true;
-        if (wasHidden)
-            contentEnterAnim.restart();
-        iconPopAnim.restart();
-        hideTimer.restart();
+        present("brightness");
     }
 
     function showMic() {
-        const wasHidden = !osdVisible;
-        osdMode = "mic";
-        osdVisible = true;
-        if (wasHidden)
-            contentEnterAnim.restart();
-        iconPopAnim.restart();
-        hideTimer.restart();
+        present("mic");
     }
 
     onDisplayValueChanged: triggerIconPop()
@@ -99,32 +106,52 @@ PanelWindow {
 
     onOsdVisibleChanged: {
         if (!osdVisible) {
-            contentEnterAnim.stop();
-            progress = 0.0;
+            enterAnim.stop();
+            if (shown) {
+                exitAnim.from = progress;
+                exitAnim.to = 0.0;
+                exitAnim.restart();
+            } else {
+                progress = 0.0;
+            }
         }
     }
 
     NumberAnimation {
-        id: contentEnterAnim
+        id: enterAnim
         target: root
         property: "progress"
         from: 0.0
         to: 1.0
-        duration: Theme.animNormal
+        duration: 165
         easing.type: Easing.OutQuint
     }
 
-    screen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
-    visible: root.osdVisible
+    NumberAnimation {
+        id: exitAnim
+        target: root
+        property: "progress"
+        from: 1.0
+        to: 0.0
+        duration: 110
+        easing.type: Easing.InCubic
+        onFinished: {
+            if (!root.osdVisible)
+                root.shown = false;
+        }
+    }
+
+    screen: root.targetScreen || (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null)
+    visible: root.shown
 
     anchors {
         bottom: true
     }
     margins {
-        bottom: 42
+        bottom: Theme.barHeight + 14
     }
-    implicitWidth: 256
-    implicitHeight: 48
+    implicitWidth: 260
+    implicitHeight: 42
     exclusiveZone: -1
     color: "transparent"
 
@@ -137,7 +164,7 @@ PanelWindow {
 
     Timer {
         id: hideTimer
-        interval: 1800
+        interval: 1700
         repeat: false
         onTriggered: root.osdVisible = false
     }
@@ -153,25 +180,39 @@ PanelWindow {
         }
     }
 
-    // Exact pill surface; Niri layer-rule handles rounded hardware blur
+    // Exact sleek Style A rounded bar surface (matched by Niri layer-rule corner radius 12)
     Rectangle {
         id: pill
         anchors.fill: parent
-        radius: 24
+        radius: Theme.popupRadius
         color: Theme.popupBg
         border.width: 1
-        border.color: Theme.borderGlass
+        border.color: Theme.borderPopup
+        opacity: 0.25 + 0.75 * root.progress
         clip: true
+
+        // Crisp 1px top specular highlight
+        Rectangle {
+            anchors.top: parent.top
+            anchors.topMargin: 1
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: Theme.popupRadius
+            anchors.rightMargin: Theme.popupRadius
+            height: 1
+            color: Theme.specularTop
+            opacity: root.progress
+        }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
-            spacing: 12
+            anchors.leftMargin: 14
+            anchors.rightMargin: 14
+            spacing: 11
             opacity: root.progress
 
             transform: Translate {
-                y: (1.0 - root.progress) * 10
+                y: (1.0 - root.progress) * 8
             }
 
             Item {
@@ -183,7 +224,7 @@ PanelWindow {
                     anchors.centerIn: parent
                     name: root.displayIcon
                     color: root.accentColor
-                    size: 18
+                    size: 16
 
                     transform: Scale {
                         id: iconScale
@@ -199,14 +240,14 @@ PanelWindow {
                             NumberAnimation {
                                 target: iconScale
                                 property: "xScale"
-                                to: 1.24
+                                to: 1.20
                                 duration: Theme.animInstant
                                 easing.type: Easing.OutCubic
                             }
                             NumberAnimation {
                                 target: iconScale
                                 property: "yScale"
-                                to: 1.24
+                                to: 1.20
                                 duration: Theme.animInstant
                                 easing.type: Easing.OutCubic
                             }
@@ -217,14 +258,14 @@ PanelWindow {
                                 property: "xScale"
                                 to: 1.0
                                 duration: Theme.animFast
-                                easing.type: Easing.OutBack
+                                easing.type: Easing.OutCubic
                             }
                             NumberAnimation {
                                 target: iconScale
                                 property: "yScale"
                                 to: 1.0
                                 duration: Theme.animFast
-                                easing.type: Easing.OutBack
+                                easing.type: Easing.OutCubic
                             }
                         }
                     }
@@ -233,33 +274,33 @@ PanelWindow {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 7
-                radius: 4
+                Layout.preferredHeight: 6
+                radius: 3
                 color: Theme.trackBg
                 clip: true
 
                 Rectangle {
                     height: parent.height
                     width: Math.max(0, Math.min(parent.width, parent.width * (root.displayValue / 100.0)))
-                    radius: 4
-                    color: root.accentColor
+                    radius: 3
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: root.accentStartColor }
+                        GradientStop { position: 1.0; color: root.accentColor }
+                    }
 
                     Behavior on width {
                         SpringAnimation {
                             spring: Theme.springStiff
-                            damping: 0.55
+                            damping: 0.56
                             epsilon: 0.5
                         }
-                    }
-
-                    Behavior on color {
-                        ColorAnimation { duration: Theme.animFast }
                     }
                 }
             }
 
             Text {
-                Layout.preferredWidth: 38
+                Layout.preferredWidth: 36
                 horizontalAlignment: Text.AlignRight
                 text: root.displayLabel
                 font.family: Theme.fontMono
