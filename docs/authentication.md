@@ -19,8 +19,8 @@ to an enrolled YubiKey touch. Face recognition is less secure
 than a password and can be spoofed. YubiKey enrollment is initially empty; see
 [yubikey.md](yubikey.md) for enrollment, OpenPGP provisioning, and commit signing.
 
-Screen unlocking with `hyprlock` accepts **Howdy OR YubiKey touch OR password**.
-hyprlock starts the PAM conversation as soon as the screen locks, so the password
+Screen unlocking with Quickshell (`quickshell-lock`) accepts **Howdy OR YubiKey touch OR password**.
+`lock-screen` launches `dotfiles/quickshell/lock/shell.qml` as `quickshell-lock.service`, which starts the PAM conversation as soon as the screen locks, so the password
 prompt is shown immediately; the methods run one after the other, not concurrently:
 
 - **Password:** type the account password and press Enter. A correct password

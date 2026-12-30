@@ -151,6 +151,7 @@ binds {
     Mod+Shift+Ctrl+K { move-column-to-workspace-up; }
     Mod+Shift+Ctrl+L { move-column-to-monitor-right; }
     Mod+Shift+E { quit; }
+    Mod+Shift+Escape { spawn "sh" "-c" "qs -p ~/.config/quickshell/shell.qml ipc call power toggle || true"; }
     Mod+Shift+End { move-column-to-last; }
     Mod+Shift+Equal { set-window-height "+10%"; }
     Mod+Shift+F { fullscreen-window; }
@@ -176,14 +177,14 @@ binds {
     Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
     Print { screenshot; }
     XF86AudioLowerVolume allow-when-locked=true { spawn "sh" "-c" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
-    XF86AudioMicMute allow-when-locked=true { spawn "sh" "-c" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "sh" "-c" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle && qs -p ~/.config/quickshell/shell.qml ipc call osd showMic || true"; }
     XF86AudioMute allow-when-locked=true { spawn "sh" "-c" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
     XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
     XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
     XF86AudioRaiseVolume allow-when-locked=true { spawn "sh" "-c" "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
-    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "sh" "-c" "brightnessctl set 5%- && qs -p ~/.config/quickshell/shell.qml ipc call osd showBrightness || true"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "sh" "-c" "brightnessctl set 5%+ && qs -p ~/.config/quickshell/shell.qml ipc call osd showBrightness || true"; }
 }
 switch-events { lid-close { spawn "sh" "-c" "loginctl lock-session"; }; }
 window-rule {
@@ -242,6 +243,41 @@ window-rule {
 layer-rule {
     match namespace="^launcher$"
     block-out-from "screencast"
+}
+layer-rule {
+    match namespace="^quickshell-(launcher|clipboard)$"
+    block-out-from "screencast"
+}
+layer-rule {
+    match namespace="^quickshell-bar$"
+    background-effect {
+        xray false
+    }
+}
+layer-rule {
+    match namespace="^quickshell-(popup|launcher|clipboard)$"
+    geometry-corner-radius 16
+    background-effect {
+        blur true
+        xray false
+        noise 0.015
+    }
+}
+layer-rule {
+    match namespace="^quickshell-osd$"
+    geometry-corner-radius 24
+    background-effect {
+        blur true
+        xray false
+    }
+}
+layer-rule {
+    match namespace="^quickshell-overlay$"
+    background-effect {
+        blur true
+        xray false
+        noise 0.015
+    }
 }
 animations {
     // Snappier keyboard-driven movement: faster slowdown and critically damped

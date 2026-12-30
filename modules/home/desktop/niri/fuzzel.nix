@@ -9,6 +9,7 @@ let
   app-launcher = pkgs.writeNuApplication {
     name = "app-launcher";
     runtimeInputs = [
+      pkgs.quickshell
       pkgs.fuzzel
       pkgs.coreutils
       pkgs.findutils

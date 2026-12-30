@@ -52,7 +52,7 @@ unit, not as a blanket global default. Confirm
 
 ## Screen lock that does not unlock
 
-`lock-screen` starts hyprlock, which unlocks through the PAM service `hyprlock`
+`lock-screen` starts Quickshell's lock screen (`quickshell-lock.service`), which unlocks through the PAM service `quickshell-lock`
 (password prompt first; an empty or wrong password tries face, then key; see
 [authentication](authentication.md)). If none of them unlocks the screen:
 

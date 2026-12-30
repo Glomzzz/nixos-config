@@ -3,7 +3,7 @@ _: {
   #   sudo linux-enable-ir-emitter configure
   #   sudo howdy add
   #   sudo howdy test
-  # hyprlock prompts for the password first; an empty or wrong password starts
+  # quickshell-lock prompts for the password first; an empty or wrong password starts
   # Howdy, then falls back to YubiKey touch if recognition fails or the camera is
   # absent. Sudo tries Howdy first, then the password, then touch. Ordering is in
   # yubikey.nix.
@@ -15,7 +15,7 @@ _: {
   };
 
   # Howdy normally applies to every PAM service. Opt in only for sudo and
-  # hyprlock; SSH, login, su and polkit remain password/key based.
+  # quickshell-lock; SSH, login, su and polkit remain password/key based.
   security.pam = {
     howdy.enable = false;
     services = {
@@ -23,9 +23,9 @@ _: {
         enable = true;
         control = "sufficient";
       };
-      hyprlock.howdy = {
+      quickshell-lock.howdy = {
         enable = true;
-        # yubikey.nix orders Howdy after pam_unix for hyprlock: the password
+        # yubikey.nix orders Howdy after pam_unix for quickshell-lock: the password
         # prompt comes first, and a failed face match does not veto a password.
         control = "sufficient";
       };

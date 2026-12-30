@@ -35,7 +35,7 @@
   };
 
   # pam-u2f opens/closes these empty markers during authentication. The user
-  # notifier watches the events to name sudo/hyprlock without inspecting root
+  # notifier watches the events to name sudo/quickshell-lock without inspecting root
   # processes. Markers are advisory only and never affect authentication.
   systemd.tmpfiles.rules = [
     "d /run/yubikey-touch 0755 root root -"
@@ -43,7 +43,7 @@
   ]
   ++ map (service: "f /run/yubikey-touch/${username}/${service} 0444 root root -") [
     "sudo"
-    "hyprlock"
+    "quickshell-lock"
   ];
 
   security.pam = {
@@ -77,19 +77,19 @@
         };
         rules.auth.howdy.order = config.security.pam.services.sudo.rules.auth.unix.order - 10;
       };
-      # hyprlock: password prompt first, then Howdy, then touch. An empty or
+      # quickshell-lock: password prompt first, then Howdy, then touch. An empty or
       # wrong password starts Howdy; failed recognition falls through to the
       # key. Order Howdy after pam_unix explicitly because NixOS normally
       # places Howdy before it. Still sequential.
-      hyprlock = {
+      quickshell-lock = {
         u2f = {
           enable = true;
           control = "sufficient";
         };
-        rules.auth.howdy.order = config.security.pam.services.hyprlock.rules.auth.unix.order + 10;
+        rules.auth.howdy.order = config.security.pam.services.quickshell-lock.rules.auth.unix.order + 10;
         rules.auth.u2f = {
-          settings.authpending_file = "/run/yubikey-touch/${username}/hyprlock";
-          order = config.security.pam.services.hyprlock.rules.auth.howdy.order + 10;
+          settings.authpending_file = "/run/yubikey-touch/${username}/quickshell-lock";
+          order = config.security.pam.services.quickshell-lock.rules.auth.howdy.order + 10;
         };
       };
     };

@@ -1,0 +1,7 @@
+# Quickshell layout
+
+- `../quickshell.nix`: Home Manager entrypoint, cropped lock-screen wallpaper (`~/.local/share/quickshell/lock-wallpaper.jpg`), `pkgs.quickshell`, `pkgs.libnotify` (`notify-send`), helper installation, and `systemd.user.services.quickshell`.
+- `helpers.nix`: wraps the Nushell scripts under `scripts/` with `pkgs.writeNuApplication` (`shell-set-profile`, `shell-idle-inhibit`, `shell-weather`, `shell-keyd-layer`, `shell-netspeed`).
+- `dotfiles/quickshell/`: live QML desktop shell (`shell.qml`, `Theme.qml` high-refresh motion tokens, `services/`, `components/`, `assets/icons/`), linked into `~/.config/quickshell` by `modules/home/dotfiles/linux.nix`. Includes the top bar, animated `AnimatedPopup` popovers (`ControlCenter` with audio output/Bluetooth expanders, `CalendarPopup`, `NotificationCenter`, `SystemMonitorPopup` with `Sparkline` charts), `NotificationPopups`, `OsdPopup` (volume, brightness, mic mute), `LauncherPopup` (Spotlight app search + safe math evaluator), `ClipboardPopup` (`cliphist` text/image thumbnails), and fullscreen `PowerOverlay` (`Mod+Shift+Escape`).
+- `dotfiles/quickshell/lock/`: native Quickshell lock screen matching the SDDM greeter with animated entrance and tactile feedback, started by `lock-screen` as the transient user unit `quickshell-lock.service`.
+- `../scripts/app-launcher.nu` and `../scripts/clipboard-history.nu`: prefer Quickshell IPC (`launcher` / `clipboard` `toggle`) and fall back to `fuzzel` when Quickshell is unavailable.

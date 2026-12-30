@@ -1,11 +1,10 @@
-# Linux-only dotfiles links (foot, fuzzel, waybar, swaync, hyprlock, celluloid, niri) and the
+# Linux-only dotfiles links (foot, fuzzel, quickshell, celluloid, niri) and the
 # shared Pi and Codex renderer. The render reads the document sops-nix installs
 # (/run/secrets/pi/apikey.json, modules/shared/sops-pi.nix), so it needs no YubiKey and writes only
 # to $XDG_RUNTIME_DIR; the agent directory links (./default.nix) point there. The Mac runs the same
 # script from a launchd agent (modules/darwin/pi-render-secrets.nix).
 {
   config,
-  lib,
   pkgs,
   ...
 }:
@@ -58,38 +57,13 @@ in
     force = true;
   };
 
-  xdg.configFile."waybar/style.css" = {
-    source = config.lib.file.mkOutOfStoreSymlink "${repo}/waybar/style.css";
-    force = true;
-  };
-
-  xdg.configFile."swaync/style.css" = {
-    source = config.lib.file.mkOutOfStoreSymlink "${repo}/swaync/style.css";
+  xdg.configFile."quickshell" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${repo}/quickshell";
     force = true;
   };
 
   xdg.configFile."celluloid/mpv.conf" = {
     source = config.lib.file.mkOutOfStoreSymlink "${repo}/celluloid/mpv.conf";
-    force = true;
-  };
-
-  xdg.configFile."swaync/config.json" = {
-    source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/swaync/config.json");
-    force = true;
-  };
-
-  xdg.configFile."hypr/hyprlock.conf" = {
-    source = config.lib.file.mkOutOfStoreSymlink "${repo}/hyprlock/hyprlock.conf";
-    force = true;
-  };
-
-  xdg.configFile."waybar/config" = {
-    source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${repo}/waybar/config");
-    force = true;
-  };
-
-  xdg.configFile."waybar/power-menu.xml" = {
-    source = config.lib.file.mkOutOfStoreSymlink "${repo}/waybar/power-menu.xml";
     force = true;
   };
 

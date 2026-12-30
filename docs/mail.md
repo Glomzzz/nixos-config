@@ -200,7 +200,7 @@ the SMTP password or prove delivery.
 
 `mail-notify.service` runs after each successful sync and posts a desktop
 notification for mail that arrived in the `new/` folder of each notified folder,
-through the notification daemon (swaync). Each notification shows the sender and subject.
+through the notification daemon (Quickshell). Each notification shows the sender and subject.
 
 - Notified folders: INBOX, alimail, gmail, monash, and qqmail. Spam, Promotions, SocialNetworks, Sent, and other folders do not.
 - Notifications follow the sync timer, so they can arrive up to five minutes late.

@@ -104,7 +104,7 @@ in
       #
       # Theme is pinned to the Catppuccin Mocha theme written below rather than
       # to the bundled "default-dark", because default-dark is pure #000000 with
-      # grey borders and would not match foot/waybar/swaync/Thunar.
+      # grey borders and would not match foot/quickshell/Thunar.
       #
       # UseDarkTheme is deliberately left False. When True, classicui swaps
       # between Theme and DarkTheme based on the XDG portal's
@@ -311,7 +311,7 @@ in
       # Any other name is looked up in the user directory, which is what makes
       # this file take effect.
       #
-      # Colours are the same Mocha values used in waybar/swaync/foot: base
+      # Colours are the same Mocha values used in quickshell/foot: base
       # #1e1e2e for backgrounds, text #cdd6f4, surface0 #45475a for the selected
       # candidate, blue #89b4fa for the border, matching niri's focus ring.
       "fcitx5/themes/catppuccin-mocha/theme.conf" = {
@@ -321,7 +321,7 @@ in
           Name=Catppuccin Mocha
           Version=1
           Author=local
-          Description=Catppuccin Mocha, matching foot/waybar/swaync
+          Description=Catppuccin Mocha, matching foot/quickshell
           ScaleWithDPI=True
 
           [InputPanel]

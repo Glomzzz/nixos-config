@@ -6,7 +6,7 @@
 #
 # yubikey-pin runs against the relay built from pkgs/by-name/yubikey-pin-relay, in the sandbox: systemd-socket-activate
 # stands in for the user socket unit and strace checks which files the client opens. It checks the lock script only
-# against fake relay, hyprlock and loginctl recorders, so a real lock, suspend and unlock stay a manual test.
+# against fake relay, quickshell, systemctl and loginctl recorders, so a real lock, suspend and unlock stay a manual test.
 #
 # Linux only: motion-focus and region-click exercise the keyd and niri side of the motion layer, which has no
 # counterpart on the Mac.
@@ -40,7 +40,7 @@ let
       ../dotfiles/motion
       ../dotfiles/nushell
       ../dotfiles/niri
-      ../dotfiles/waybar/config
+      ../dotfiles/quickshell
       ../dotfiles/firefox/motion-keys
       ../modules/home/desktop/niri/lock-screen.nu
       ../modules/home/desktop/niri/lock.nix

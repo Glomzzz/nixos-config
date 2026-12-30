@@ -23,9 +23,9 @@ def main [--bin: string = ""] {
         {name: "confirm-mismatch-stays-locked", run: {|c| spec-confirm-mismatch $c}},
         {name: "confirm-match-reenables", run: {|c| spec-confirm-match $c}},
         {name: "service-down-qt-without-pin-file", run: {|c| spec-service-down $c}},
-        {name: "lock-resets-before-hyprlock", run: {|c| spec-lock-order $c}},
+        {name: "lock-resets-before-quickshell-lock", run: {|c| spec-lock-order $c}},
         {name: "lock-reset-failure-restarts-then-locks", run: {|c| spec-lock-failure $c}},
-        {name: "lock-does-not-start-a-second-hyprlock", run: {|c| spec-lock-running $c}},
+        {name: "lock-does-not-start-a-second-quickshell-lock", run: {|c| spec-lock-running $c}},
         {name: "lock-entry-covers-all-triggers", run: {|c| spec-entry-coverage $c}},
     ]
     let results = ($specs | each {|s|
@@ -153,34 +153,48 @@ def loginctl-recorder [path: string] {
     ^chmod +x $path
 }
 
+# Stands in for systemctl: answers is-active queries for quickshell-lock.service with is_active_exit, and exits 0
+# for other calls (such as restarting yubikey-pin-relay.service).
+def systemctl-recorder [path: string, is_active_exit: int] {
+    [
+        "#!/bin/sh"
+        "printf 'systemctl %s\\n' \"$*\" >> \"$LOCK_CALLS\""
+        "if [ \"$1\" = \"--user\" ] && [ \"$2\" = \"--quiet\" ] && [ \"$3\" = \"is-active\" ] && [ \"$4\" = \"quickshell-lock.service\" ]; then"
+        $"    exit ($is_active_exit)"
+        "fi"
+        "exit 0"
+        ""
+    ] | str join "\n" | save --force --raw $path
+    ^chmod +x $path
+}
+
 # Runs a copy of lock-screen.nu whose @...@ paths point at recorders; returns the calls in order, with the
-# recorder directory shown as <dir>. pgrep_exit 0 means that a hyprlock is already running.
-def lock-calls [ctx: record, relay_exit: int, pgrep_exit: int] {
+# recorder directory shown as <dir>. is_active_exit 0 means that quickshell-lock.service is already running.
+def lock-calls [ctx: record, relay_exit: int, is_active_exit: int] {
     let dir = ($ctx.base | path join lock)
     ^mkdir -p $dir
     let calls = ($dir | path join calls.log)
     "" | save --force --raw $calls
     rm --force $"($calls).n"
     let relay = ($dir | path join relay)
-    let hyprlock = ($dir | path join hyprlock)
+    let quickshell = ($dir | path join quickshell)
+    let lock_config = ($dir | path join lock-shell.qml)
     let systemctl = ($dir | path join systemctl)
     let systemd_run = ($dir | path join systemd-run)
     let loginctl = ($dir | path join loginctl)
-    let pgrep = ($dir | path join pgrep)
     recorder $relay "relay" $relay_exit
-    recorder $hyprlock "hyprlock" 0
-    recorder $systemctl "systemctl" 0
+    recorder $quickshell "quickshell" 0
+    systemctl-recorder $systemctl $is_active_exit
     recorder $systemd_run "systemd-run" 0
-    recorder $pgrep "pgrep" $pgrep_exit
     loginctl-recorder $loginctl
     let script = ($dir | path join lock-screen.nu)
     open --raw ($ctx.repo | path join modules/home/desktop/niri/lock-screen.nu)
-    | str replace --all "@hyprlock@" $hyprlock
+    | str replace --all "@quickshell@" $quickshell
+    | str replace --all "@lockConfig@" $lock_config
     | str replace --all "@relay@" $relay
     | str replace --all "@systemctl@" $systemctl
     | str replace --all "@systemd-run@" $systemd_run
     | str replace --all "@loginctl@" $loginctl
-    | str replace --all "@pgrep@" $pgrep
     | save --force --raw $script
     # Run the copy with the running nu instead of its shebang: the Nix sandbox has no /usr/bin/env.
     with-env {LOCK_CALLS: $calls, XDG_SESSION_ID: "7", USER: "tester"} { ^$nu.current-exe --no-config-file $script | complete } | ignore
@@ -287,12 +301,12 @@ def spec-service-down [ctx: record] {
     ] | compact
 }
 
-# What a lock does once the reset is done: look for a running hyprlock, start one as its own user unit, then ask
-# logind twice until niri reports the session as locked.
+# What a lock does once the reset is done: check for an active quickshell-lock unit, start one as its own user unit,
+# then ask logind twice until niri reports the session as locked.
 def lock-tail [] {
     [
-        "pgrep --uid tester --exact hyprlock",
-        "systemd-run --user --collect --quiet --unit=hyprlock --setenv=WAYLAND_DISPLAY <dir>/hyprlock",
+        "systemctl --user --quiet is-active quickshell-lock.service",
+        "systemd-run --user --collect --quiet --unit=quickshell-lock --setenv=WAYLAND_DISPLAY <dir>/quickshell -p <dir>/lock-shell.qml",
         "loginctl show-session 7 --property=LockedHint --value",
         "loginctl show-session 7 --property=LockedHint --value",
     ]
@@ -301,7 +315,7 @@ def lock-tail [] {
 def spec-lock-order [ctx: record] {
     let calls = (lock-calls $ctx 0 1)
     [
-        (if $calls != (["relay reset"] | append (lock-tail)) { "lock did not reset the saved PIN before hyprlock, or did not wait for the lock" } else { null }),
+        (if $calls != (["relay reset"] | append (lock-tail)) { "lock did not reset the saved PIN before quickshell-lock, or did not wait for the lock" } else { null }),
     ] | compact
 }
 
@@ -315,20 +329,23 @@ def spec-lock-failure [ctx: record] {
 def spec-lock-running [ctx: record] {
     let calls = (lock-calls $ctx 0 0)
     [
-        (if ($calls | any {|l| $l | str starts-with "systemd-run" }) { "lock started a second hyprlock while one was running" } else { null }),
+        (if ($calls | any {|l| $l | str starts-with "systemd-run" }) { "lock started a second quickshell-lock while one was running" } else { null }),
         (if ($calls | where {|l| $l | str starts-with "loginctl" } | is-empty) { "lock did not wait for niri to report the lock" } else { null }),
     ] | compact
 }
 
 def spec-entry-coverage [ctx: record] {
     let niri = (open --raw ($ctx.repo | path join dotfiles/niri/config.kdl))
-    let waybar = (open --raw ($ctx.repo | path join dotfiles/waybar/config))
+    let control_center = (open --raw ($ctx.repo | path join dotfiles/quickshell/components/ControlCenter.qml))
+    let power_overlay = (open --raw ($ctx.repo | path join dotfiles/quickshell/components/PowerOverlay.qml))
     let lock = (open --raw ($ctx.repo | path join modules/home/desktop/niri/lock.nix))
     [
         (if not ($niri | str contains 'spawn "lock-screen"') { "Mod+Escape does not start lock-screen" } else { null }),
-        (if ($niri | str contains "hyprlock") { "niri config starts hyprlock directly" } else { null }),
-        (if not ($waybar | str contains '"lock-screen"') { "waybar lock action does not start lock-screen" } else { null }),
-        (if ($waybar | str contains "hyprlock") { "waybar config starts hyprlock directly" } else { null }),
+        (if (($niri | str contains "quickshell-lock") or ($niri | str contains "lock/shell.qml")) { "niri config starts quickshell-lock directly" } else { null }),
+        (if not ($control_center | str contains '"lock-screen"') { "quickshell lock action does not start lock-screen" } else { null }),
+        (if (($control_center | str contains "quickshell-lock") or ($control_center | str contains "lock/shell.qml")) { "quickshell control center starts quickshell-lock directly" } else { null }),
+        (if not ($power_overlay | str contains '"lock-screen"') { "power overlay lock action does not start lock-screen" } else { null }),
+        (if (($power_overlay | str contains "quickshell-lock") or ($power_overlay | str contains "lock/shell.qml")) { "power overlay starts quickshell-lock directly" } else { null }),
         (if not ($lock | str contains "lockScreen}/bin/lock-screen") { "swayidle does not start lock-screen" } else { null }),
     ] | compact
 }

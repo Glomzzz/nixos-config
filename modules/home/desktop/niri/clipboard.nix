@@ -56,6 +56,7 @@
     (pkgs.writeNuApplication {
       name = "clipboard-history";
       runtimeInputs = [
+        pkgs.quickshell
         pkgs.cliphist
         pkgs.fuzzel
         pkgs.wl-clipboard

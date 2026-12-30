@@ -29,7 +29,7 @@ Notation: `C-` is Ctrl, `M-` is Alt, `S-` is Shift (on a letter with Ctrl), so `
 | nushell prompt | `dotfiles/motion/keys.json` through `gen-motion-binds.nu` | `dotfiles/nushell/motion-keys.nu` | New shells read it. An open shell runs `source ~/nixos-config/dotfiles/nushell/motion-keys.nu`. |
 | pi prompt and transcript | `keys.json` through `gen-shared-actions.nu` | `modal-editor/shared-actions.ts` | pi reads them when it starts, so restart pi. |
 | scrollback viewer | `dotfiles/motion/keys.json`, each time it opens | none | No rebuild needed. |
-| Every other program (keyd, all keyboards) | `dotfiles/motion/keys.json`, `keyd.json` and `keyd-apps.json` through `gen-keyd-config.nu` | `dotfiles/motion/keyd.conf`, `dotfiles/motion/keyd-binds.json` | Read by the NixOS module `modules/nixos/desktop/motion-keyd.nix`, so a `nixos-rebuild` applies it. `motion-focus.nu` (a user service) applies the table of the focused program: it turns every translation off in kitty and Emacs, which bind the standard themselves, gives Firefox, Telegram, Thunar, WeChat and QQ their own keys (`keyd-apps.json`; QQ's `C-l` and `C-j` reach `region-click` through niri binds), and leaves the selection and navigation layers on a window switch. Waybar shows SEL or NAV while one of those layers is on (`waybar-keyd-layer`). |
+| Every other program (keyd, all keyboards) | `dotfiles/motion/keys.json`, `keyd.json` and `keyd-apps.json` through `gen-keyd-config.nu` | `dotfiles/motion/keyd.conf`, `dotfiles/motion/keyd-binds.json` | Read by the NixOS module `modules/nixos/desktop/motion-keyd.nix`, so a `nixos-rebuild` applies it. `motion-focus.nu` (a user service) applies the table of the focused program: it turns every translation off in kitty and Emacs, which bind the standard themselves, gives Firefox, Telegram, Thunar, WeChat and QQ their own keys (`keyd-apps.json`; QQ's `C-l` and `C-j` reach `region-click` through niri binds), and leaves the selection and navigation layers on a window switch. Waybar was replaced by Quickshell, which shows SEL or NAV while one of those layers is on (`shell-keyd-layer`). |
 
 After editing `keys.json`, run `keys-reload`. It also regenerates `dotfiles/motion/keyd.conf`, which takes effect after a `nixos-rebuild`. It regenerates the nushell and pi files, applies the keys in Emacs, and says what to restart. Nix sees only git-tracked files, so `git add` a new file before a rebuild.
 
@@ -88,7 +88,7 @@ In nushell, C-n is no longer history Next: it opens the menu when the menu is cl
 | Zellij (`dotfiles/zellij/config.kdl`) | Partial: direct pane and tab navigation; `Ctrl+B` for destructive actions and as a fallback. See below. |
 | kitty (`dotfiles/kitty/kitty.conf`) | `C-l` at the nushell prompt opens the scrollback viewer; kitty_mod (Ctrl+Alt+Shift) shortcuts; keyd passes keys through, and the shell or program binds them |
 | foot (`dotfiles/foot/foot.ini`) | Copy and paste on Ctrl+Shift+C and V; no motion keys |
-| fuzzel, hyprlock | No keys set in their config files |
+| fuzzel, quickshell-lock | No motion keys set in their config files |
 | pinentry Qt dialog | Qt's own keys |
 | niri | Window and column focus; not text input |
 | Plannotator review UI | Outside this repository; its own keys |

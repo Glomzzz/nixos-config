@@ -1,16 +1,16 @@
 #!/usr/bin/env -S nu --no-config-file
 # The one entry point for locking the session. swayidle's lock and before-sleep events, the 300-second idle timeout,
-# Mod+Escape, and the lid switch (through swayidle's lock event) all run this. The @hyprlock@, @relay@, @systemctl@,
-# @systemd-run@, @loginctl@ and @pgrep@ paths are filled in by Nix.
+# Mod+Escape, and the lid switch (through swayidle's lock event) all run this. The @quickshell@, @lockConfig@,
+# @relay@, @systemctl@, @systemd-run@ and @loginctl@ paths are filled in by Nix.
 # Before the screen locks, the saved card PIN is reset, so the first PIN request after unlocking is typed by hand.
 # If the PIN service does not answer the reset, it is restarted. The screen locks in either case.
 #
-# hyprlock stays in the foreground until the session is unlocked and has no "locked" notification, but swayidle runs
-# with -w and waits for this script, so hyprlock is started as its own transient user unit (it also survives a
-# restart of swayidle.service) and the script waits for niri to confirm the lock instead. niri sets the logind
-# LockedHint of the session only once every output shows a lock surface. That is what keeps the lock in place
-# before the machine sleeps. The wait is bounded, so a hyprlock that never locks cannot hold off sleep. If a hyprlock
-# died while locked, niri stays locked and accepts the new one this script starts.
+# quickshell-lock stays in the foreground until the session is unlocked and has no "locked" notification, but swayidle
+# runs with -w and waits for this script, so it is started as its own transient user unit (it also survives a restart of
+# swayidle.service) and the script waits for niri to confirm the lock instead. niri sets the logind LockedHint of the
+# session only once every output shows a lock surface. That is what keeps the lock in place before the machine sleeps.
+# The wait is bounded, so a lock screen that never locks cannot hold off sleep. If the lock screen died while locked,
+# niri stays locked and accepts the new one this script starts.
 
 # The graphical session that niri sets the LockedHint on.
 def session-id [] {
@@ -40,10 +40,10 @@ def main [] {
     if $reset.exit_code != 0 {
         ^@systemctl@ --user restart yubikey-pin-relay.service | complete | ignore
     }
-    # A second hyprlock would only ask the compositor for a lock that is already taken and exit.
-    let running = (^@pgrep@ --uid $env.USER --exact hyprlock | complete)
+    # A second lock instance would only ask the compositor for a lock that is already taken and exit.
+    let running = (^@systemctl@ --user --quiet is-active quickshell-lock.service | complete)
     if $running.exit_code != 0 {
-        ^@systemd-run@ --user --collect --quiet --unit=hyprlock --setenv=WAYLAND_DISPLAY @hyprlock@ | complete | ignore
+        ^@systemd-run@ --user --collect --quiet --unit=quickshell-lock --setenv=WAYLAND_DISPLAY @quickshell@ -p @lockConfig@ | complete | ignore
     }
     let session = (session-id)
     if $session == "" or not (wait-locked $session) {

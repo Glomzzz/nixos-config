@@ -235,11 +235,19 @@ Foot remains available as a fallback.
 See [terminal Emacs](docs/terminal-emacs.md) for mouse/clipboard integration,
 optional image/PDF support, reserved terminal shortcuts, and GUI limitations.
 
-## Waybar
+## Quickshell
 
-`modules/home/desktop/niri/waybar.nix` is a small entrypoint. Its sibling
-`waybar/` directory owns Nix settings, GTK CSS, the XML menu, and shell helpers;
-see the [Waybar layout](modules/home/desktop/niri/waybar/README.md).
+`modules/home/desktop/niri/quickshell.nix` is the entrypoint. Its sibling
+`quickshell/` directory wraps the Nushell helpers (`shell-set-profile`,
+`shell-idle-inhibit`, `shell-weather`, `shell-keyd-layer`, `shell-netspeed`);
+see the [Quickshell layout](modules/home/desktop/niri/quickshell/README.md).
+The QML desktop shell lives in `dotfiles/quickshell/` (providing
+`org.freedesktop.Notifications`, animated popovers, Spotlight launcher with
+calculator, clipboard-history viewer with image thumbnails, live system
+monitor, fullscreen power overlay on `Mod+Shift+Escape`, and volume/brightness/mic
+OSD), and the native lock screen lives in `dotfiles/quickshell/lock/`.
+`app-launcher` and `clipboard-history` toggle Quickshell via IPC and fall back
+to `fuzzel` when the shell is not running.
 
 ## Media playback
 
@@ -248,7 +256,7 @@ It embeds libmpv rather than installing a second standalone player. Its generate
 `~/.config/celluloid/mpv.conf` retains safe hardware decoding, the high-quality
 profile, and keep-open behavior. The old standalone `vo=gpu-next` and Vulkan
 options are not carried over: Celluloid manages its embedded GTK render context.
-MPRIS remains enabled for media keys and Waybar through playerctld.
+MPRIS remains enabled for media keys and Quickshell through playerctld.
 
 Rendering and hardware decoding still need a playback test after activation.
 

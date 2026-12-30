@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
   # The one entry point for locking: swayidle, Mod+Escape and the lid switch all use it.
   lockScreen = pkgs.writeNuApplication {
@@ -6,22 +6,22 @@ let
     file = ./lock-screen.nu;
     runtimeInputs = [ pkgs.coreutils ];
     substitutions = {
-      "@hyprlock@" = "${pkgs.hyprlock}/bin/hyprlock";
+      "@quickshell@" = "${pkgs.quickshell}/bin/quickshell";
+      "@lockConfig@" = "${config.xdg.configHome}/quickshell/lock/shell.qml";
       "@relay@" = "${pkgs.yubikey-pin-relay}/bin/yubikey-pin-relay";
       "@systemctl@" = "${pkgs.systemd}/bin/systemctl";
       "@systemd-run@" = "${pkgs.systemd}/bin/systemd-run";
       "@loginctl@" = "${pkgs.systemd}/bin/loginctl";
-      "@pgrep@" = "${pkgs.procps}/bin/pgrep";
     };
   };
 in
 {
-  # hyprlock draws the lock screen; swayidle decides when to show it.
-  # The NixOS-side PAM service for hyprlock (security.pam.services.hyprlock) is defined in
+  # Quickshell draws the lock screen; swayidle decides when to show it.
+  # The NixOS-side PAM service (security.pam.services.quickshell-lock) is defined in
   # modules/nixos/security/yubikey.nix and howdy.nix; without it unlocking always fails.
-  # The lock screen config is dotfiles/hyprlock/hyprlock.conf, linked from the repo in
-  # modules/home/dotfiles/linux.nix. lock-screen starts hyprlock by its store path, so
-  # the package does not need to be installed.
+  # The lock screen QML lives in dotfiles/quickshell/lock/, linked from the repo in
+  # modules/home/dotfiles/linux.nix. lock-screen starts quickshell by its store path, so
+  # it does not depend on PATH.
   home.packages = [ lockScreen ];
 
   services.swayidle = {
