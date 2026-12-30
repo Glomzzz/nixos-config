@@ -1,0 +1,28 @@
+Keep a newly created Phono engine when the triggering request is cancelled.
+
+Loading the format 3.0 Beta01 model together with the 2M-entry Base-v3 SQLite
+dictionary takes ~3.7 s on first use. At normal typing speed, subsequent
+keystrokes cancel the first request while phono_engine_create is still running.
+Checking request.cancelled before moving `next` into `impl_->handles` throws
+away the newly loaded engine and repeats the ~3.7 s load on every keystroke,
+preventing model inference and user lexicon binding from ever completing unless
+the user pauses for several seconds on a single keystroke.
+
+No upstream issue or PR exists yet in phono-project/phono-fcitx5-addon (checked
+at v0.2.0 on 2026-12-30). Remove this patch once upstream retains `impl_->handles`
+before returning on cancellation in `src/core.cpp`.
+
+--- a/src/core.cpp
++++ b/src/core.cpp
+@@ -71,10 +71,10 @@
+         check(phono_context_manager_create(next->engine.get(), settings.contextJson.c_str(),
+                                            settings.slots, &next->manager));
+         check(phono_session_create(next->engine.get(), settings.contextJson.c_str(), &next->session));
+-        if (request.cancelled->load()) return result;
+         impl_->handles = std::move(next);
+         impl_->settings = settings;
+         impl_->attached = false;
++        if (request.cancelled->load()) return result;
+     }
+     auto &h = *impl_->handles;
+     // Preserve model inference during storage failures. Retry the binding on

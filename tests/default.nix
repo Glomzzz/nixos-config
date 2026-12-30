@@ -23,6 +23,8 @@ let
       ../modules/home/dotfiles/codex-migrate.nu
       ../modules/shared/pi-render-secrets.nu
       ./plannotator-inbox
+      ./phono
+      ../modules/home/desktop/sync-phono-config.nu
       ./dotfiles-sync
       ../modules/home/dotfiles/sync.nu
       ../modules/shared/plannotator-inbox/follow.nu
@@ -70,6 +72,7 @@ lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
     (pkgs.callPackage ../pkgs/by-name/codex/package.nix { })
   ] "nu --no-config-file tests/shared-models/run.nu";
   motion-focus = nuTest "motion-focus";
+  phono = nuTest "phono";
   plannotator-inbox = nuTest "plannotator-inbox";
   dotfiles-sync = nuTest "dotfiles-sync";
   region-click = nuTest "region-click";

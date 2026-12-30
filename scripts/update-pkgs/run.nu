@@ -25,7 +25,9 @@ const AUTO = ["bun", "codex", "ix", "phono-core", "mandible", "phono-fcitx5-addo
 # (adapters/ffmpeg.nu).
 # antigravity-cli: the version is a `latest` pointer and the tarball hash is a vendor sha512 (adapters/antigravity-cli.nu).
 # antigravity-hub: the Linux manifest identifies the build but hashes the AppImage, not the tarball we use.
-const ADAPTED = ["antigravity-cli", "antigravity-hub", "concord-proxy", "concord-tsnet", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "zotero"]
+# phono-dict-base, phono-model: pinned from HuggingFace's afirelily/Phono-P2C channels/stable.json, and their
+# encoding_id must stay aligned with phono-core (adapters/phono-p2c.nu).
+const ADAPTED = ["antigravity-cli", "antigravity-hub", "concord-proxy", "concord-tsnet", "fff-emacs-helper", "ffmpeg91", "ffmpeg-prebuilt", "phono-dict-base", "phono-model", "zotero"]
 # Wrappers that only add a desktop entry to another package and carry no pin of their own.
 const WRAPPERS = ["cherry-studio-with-desktop"]
 

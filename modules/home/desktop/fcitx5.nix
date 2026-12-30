@@ -13,6 +13,11 @@ let
     name = "remove-obsolete-fcitx-pinyin";
     file = ./remove-obsolete-fcitx-pinyin.nu;
   };
+  syncPhonoConfig = pkgs.writeNuApplication {
+    name = "sync-phono-config";
+    runtimeInputs = [ pkgs.coreutils ];
+    file = ./sync-phono-config.nu;
+  };
   # Explicit PNGs avoid procedural-background rendering differences in bundled
   # Qt clients such as WeChat. Keep one solid pixel inside the two-pixel border
   # before the stretchable center starts (Background/Margin=3 below).
@@ -440,6 +445,11 @@ in
         "${pkgs.fcitx5}/share/fcitx5/themes/default-dark/radio.png";
       "fcitx5/themes/catppuccin-mocha/arrow.png".source =
         "${pkgs.fcitx5}/share/fcitx5/themes/default-dark/arrow.png";
+
+      # Version-matched Beta01 model and base SQLite dictionary for Phono 0.2.x.
+      # Stable paths keep ~/.config/fcitx5/conf/phono.conf valid across upgrades.
+      "phono/models/current".source = pkgs.phono-model;
+      "phono/dictionaries/base".source = pkgs.phono-dict-base;
     };
   };
 
@@ -459,6 +469,9 @@ in
     activation = {
       removeObsoleteFcitxPinyinConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         run ${removeObsoletePinyin}/bin/remove-obsolete-fcitx-pinyin
+      '';
+      syncPhonoConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        run ${syncPhonoConfig}/bin/sync-phono-config
       '';
     };
   };
