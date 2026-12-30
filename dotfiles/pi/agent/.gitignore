@@ -12,6 +12,8 @@ extensions/*
 !extensions/*.ts
 !extensions/deepseek-fallback/
 !extensions/deepseek-fallback/**
+!extensions/cyber-policy-wrapup/
+!extensions/cyber-policy-wrapup/**
 !extensions/modal-editor/
 !extensions/modal-editor/**
 !extensions/transcript/
