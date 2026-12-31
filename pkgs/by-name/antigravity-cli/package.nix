@@ -12,8 +12,8 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "antigravity-cli";
-  version = "1.6.3";
-  buildId = "6235377506320384";
+  version = "1.6.7";
+  buildId = "6098544143237120";
 
   src =
     finalAttrs.passthru.sources.${system} or (throw "antigravity-cli: unsupported system ${system}");
@@ -44,11 +44,11 @@ stdenv.mkDerivation (finalAttrs: {
     {
       x86_64-linux = fetchurl {
         url = "${base}/linux-x64/cli_linux_x64.tar.gz";
-        hash = "sha512-jHuKRt2By2bRvq4HcFaUlZymRkYZPi/lVmn9dU12H5OHd0W5H+aLoidNa/TSrxKtnQLr83cb33W3xhCj8gEm5w==";
+        hash = "sha512-LeIVUNjuv5iyHnxbu0MNrezj3GahrgIcqz/uqy/kK3b8Vyn0RvTXFY9kUiUDS3hGXcvbzaS3yrIFAHRN5Y+6aw==";
       };
       aarch64-darwin = fetchurl {
         url = "${base}/darwin-arm/cli_mac_arm64.tar.gz";
-        hash = "sha512-2gJW6d8OxdSESTVAsvMT082hWfMeZZuLWXde6MQDaHDUNgvLwHoOiiudzwsCf4wMSXovIFiuFagzOn/X7kEy1g==";
+        hash = "sha512-CavKE1UBOybMenEb0FjFohMY5LoaLync71abs5AeV2CI87zcwwoNaA5DzkGarZ2zNtiSJlgriXkwxXDqaKdYUg==";
       };
     };
 
