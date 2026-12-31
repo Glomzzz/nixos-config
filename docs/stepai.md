@@ -65,6 +65,10 @@ YubiKey PIN and a touch. Nothing is written to Git config or to disk.
 - `stepai-zp`: the `zp` package manager. Its binary is pinned by hash, but Nix cannot fetch it
   without the package token. Add it once, from the directory that holds the extracted `zp` file:
   `nix-store --add-fixed sha256 zp`.
+- `zx` discovers its `zx-*` subcommands on PATH. Bootstrap installs them together in
+  `/opt/stepai/earth/cmd`. A deploy does not rerun bootstrap, so GeekPro also picks up all
+  `zx-*` packages exported by the locked `shell-tools-nix` flake as fallbacks. No per-command
+  entry is needed in the host configuration.
 - `stepai-gcc11`: GCC 11 (`gcc`, `g++`, `c++`) from the private flake's `nixpkgs-gcc11` input,
   because nixos-unstable no longer packages it. Emacs prefers it for C/C++.
 - `doxygen`, `flawfinder`: build-time tools that shell-tools declares.
