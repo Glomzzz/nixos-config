@@ -60,7 +60,6 @@ def pkg-ovr [checkout: string, pkg: string]: nothing -> string {
 def flags-of [pkg: string]: nothing -> list<string> {
     match $pkg {
         "bun" => ["-vr", "bun-v(.*)"],
-        "codex" => ["-vr", "rust-v([0-9]+[.][0-9]+[.][0-9]+)$"],
         "plannotator" => ["--custom-dep", "pasteSrc"],
         _ => [],
     }
@@ -73,6 +72,14 @@ def flags-of [pkg: string]: nothing -> list<string> {
 def version-of [pkg: string]: nothing -> string {
     match $pkg {
         "cloudflare-warp" => (latest-apt-version "https://pkg.cloudflareclient.com/dists/noble/main/binary-amd64/Packages"),
+        # The ten entries in GitHub's Atom feed can all be Codex alphas. Ask for the stable release directly.
+        "codex" => {
+            let release = (^timeout 60 curl -sSfL https://api.github.com/repos/openai/codex/releases/latest | complete)
+            if $release.exit_code != 0 { return "" }
+            let tag = (try { $release.stdout | from json | get tag_name } catch { "" })
+            if $tag !~ '^rust-v[0-9]+[.][0-9]+[.][0-9]+$' { return "" }
+            $tag | str replace 'rust-v' ''
+        },
         "pi-lsp" | "chinese-word-segmentation" => "branch",
         _ => "stable",
     }
