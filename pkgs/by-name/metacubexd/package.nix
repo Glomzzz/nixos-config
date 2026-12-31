@@ -32,7 +32,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_10;
     fetcherVersion = 3;
-    hash = "sha256-VJsWGnHYjPM5H7qxdwGlNydW7rME54uDwytfD8unKJ8=";
+    hash = "sha256-2bt604GVessGSHrntsvdvkDijEg+hyRH8GIybUfPwfE=";
   };
 
   # 1.280 loads the Ubuntu font and Monaco's codicon font from fonts.google.com while it builds (the @nuxt/fonts
