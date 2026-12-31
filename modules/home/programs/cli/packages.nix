@@ -22,6 +22,7 @@ let
 in
 {
   programs.nushell.commandCompletions = {
+    codex.nuScripts = "use";
     just.file = justCompletions;
     rg.nuScripts = "use";
     uv.nuScripts = "use";
