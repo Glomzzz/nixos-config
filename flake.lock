@@ -282,11 +282,11 @@
         "nixpkgs-gcc11": "nixpkgs-gcc11"
       },
       "locked": {
-        "lastModified": 1798684346,
-        "narHash": "sha256-evpI+hjWA1w8yufRaRtWN/l0RZwvX9J/h6/RnFhG6T4=",
+        "lastModified": 1798685205,
+        "narHash": "sha256-sP/IhMzu+eEtaqPkErShJRLaXagRs8vKIKodsYPEujg=",
         "ref": "refs/heads/main",
-        "rev": "e09b0d8c12a79eb762dc9a96bdd38147a3fc5f15",
-        "revCount": 85,
+        "rev": "28bc6e92fca44fda7f9ea23e0557f2be5ec9fbdb",
+        "revCount": 86,
         "type": "git",
         "url": "ssh://git@jihulab.com/shaotian/shell-tools-nix.git"
       },
