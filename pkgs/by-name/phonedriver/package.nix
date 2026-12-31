@@ -12,12 +12,12 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "phonedriver";
-  version = "0.2.1";
+  version = "0.2.5";
 
   # The tarball holds one ELF binary plus LICENSE, NOTICE, and the changelog.
   src = fetchurl {
     url = "https://github.com/hridaya423/phonedriver/releases/download/v${finalAttrs.version}/phonedriver-x86_64-unknown-linux-gnu.tar.gz";
-    hash = "sha256-cPusrkp5IhYtKoFcFuYF+0ijLAM3JLn8yQsywI2h6Lc=";
+    hash = "sha256-VWg2eAIDRcQFMTsJCNaZKdOOU5bwgSFOFQG+QBq5PkE=";
   };
 
   strictDeps = true;
